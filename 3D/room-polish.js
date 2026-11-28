@@ -419,12 +419,24 @@ export function installRoomMaterialArt(T,scene,{plants=[],rug=null,table=null}={
     ctx.restore();
    }
    disc(45,'#b19b71');disc(37,'#ddd0ad');disc(24,'#918965');
-   for(let y=-191;y<=191;y+=3){
-    ctx.strokeStyle=y%2?'#2f38231c':'#fff8df2d';ctx.lineWidth=.60;ctx.beginPath();ctx.moveTo(-192,y);ctx.lineTo(192,y);ctx.stroke();
+   // The flattened color art carries both thread directions. The separate
+   // linear height map modulates light without adding visual geometry or passes.
+   const height=document.createElement('canvas');height.width=height.height=384;
+   const h=height.getContext('2d');if(!h)return art;
+   const pixels=h.createImageData(384,384),rounded=Array.from({length:4},(_,i)=>Math.sin(Math.PI*(i+.5)/4)**2);
+   for(let y=0;y<384;y++)for(let x=0;x<384;x++){
+    const warp=rounded[x&3],weft=rounded[y&3],parity=((x>>2)+(y>>2))&1;
+    const n=Math.round(105+72*(parity?warp:weft)+18*(parity?weft:warp));
+    const i=(y*384+x)*4;pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=n;pixels.data[i+3]=255;
    }
-   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
-   // Existing lighting installation runs after this helper on the same receiver.
-   rug.material=new T.MeshStandardMaterial({color:'#f6ecd6',map,roughness:.94});
+   h.putImageData(pixels,0,0);
+   ctx.globalAlpha=.085;ctx.globalCompositeOperation='soft-light';
+   ctx.drawImage(height,-192,-192);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+   const bumpMap=new T.CanvasTexture(height);bumpMap.anisotropy=4;
+   // Existing lighting runs after this helper. The reflection still sees the
+   // original geometric surface and the lighter/darker threads in its color map.
+   rug.material=new T.MeshStandardMaterial({color:'#f6ecd6',map,bumpMap,bumpScale:.009,roughness:.96});
   }
  }
  return art;
