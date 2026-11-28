@@ -912,7 +912,7 @@ function createNappingCat({T,mesh,ball,rod,position=[-1.4,.03,-1.75],rotation=0,
   function detail(name,points,r,color,parent){const p=curve(name,points,r,color,parent,12);p.castShadow=false;return p;}
   // Soft contact with a shallow cushion: the underside is at local y=0.
   oval('cat-cushion-piping',0,.048,.035,.61,.048,.47,C.piping);
-  oval('cat-cushion',0,.066,.035,.585,.058,.445,C.cushion);
+  roomFinish(oval('cat-cushion',0,.066,.035,.585,.058,.445,C.cushion),'woven',1,1);
   const body=oval('cat-curled-body',.085,.285,-.015,.405,.225,.285,C.fur);body.rotation.y=-.18;
   const rump=oval('cat-rounded-haunch',.29,.27,-.08,.235,.205,.245,C.fur);rump.rotation.y=.18;
   // A clean cream coat avoids intersecting patch meshes; tail/ears carry warm accents.
@@ -1459,7 +1459,7 @@ function performanceParts(){
   for(const[parent,values]of buckets){const g=new T.BufferGeometry();for(const key of attributes)g.setAttribute(key,new T.Float32BufferAttribute(values[key],3));const mesh=new T.Mesh(g,source.material);mesh.name=parent===instrument?'performance-cello-'+source.material.color.getHexString():'performance-bow-'+source.material.color.getHexString();mesh.userData.partNames=(source.userData.parts||[]).filter(p=>p.name.startsWith('bow-')===(parent===bow)).map(p=>p.name);mesh.castShadow=source.castShadow;mesh.receiveShadow=true;mesh.raycast=()=>{};parent.add(mesh);}
  }
  for(const child of bow.children)child.geometry.translate(-.399,-.208,-.047);
- const stool=new T.Group();stool.name='performance-stool';for(const x of[-.17,.17])for(const z of[-.13,.13])box(x,.17,z,.045,.32,.045,'#967650',stool);box(0,.345,0,.48,.06,.40,'#b99a6c',stool);stool.traverse(o=>o.userData.station='cello');
+ const stool=new T.Group();stool.name='performance-stool';for(const x of[-.17,.17])for(const z of[-.13,.13])roomFinish(box(x,.17,z,.045,.32,.045,'#967650',stool),'joinery-oil',.44,1.1);roomFinish(box(0,.345,0,.48,.06,.40,'#b99a6c',stool),'oak',1.05,.7);stool.traverse(o=>o.userData.station='cello');
  const grip=new T.Group();grip.name='bow-thumb-index-grip';const skin=OPTIONS.skin[state.skin];ball(-.018,.012,.018,.030,.023,.026,skin,grip);ball(.014,-.017,.006,.025,.028,.022,skin,grip);scene.add(instrument,bow,stool,grip);instrument.visible=bow.visible=stool.visible=grip.visible=false;
  const back=$('cat-view-back').cloneNode(true);back.id='performance-back';back.setAttribute('aria-label','返回房間視角');back.title='返回房間視角';back.hidden=true;document.querySelector('.stage').append(back);back.onclick=finishPerformance;
  return performanceAssets={instrument,bow,stool,grip,back};

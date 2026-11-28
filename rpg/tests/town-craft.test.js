@@ -65,3 +65,17 @@ test('umbrella preparation raises a hand before the canopy starts to open',async
  assert.ok(rects.some(d=>d[0]===-8&&d[1]===-35&&d[4]==='#f5cfa7'));
  assert.deepEqual(rain.sample(2100,'sun',actors).actorGrip,[0,0]);
 });
+
+test('cottage plaster has deterministic tonal grain, warm shallow relief and heavier weathering at its base',async()=>{
+ const {cottageWallSwatch}=await import('../town-webgl.js');
+ const w=192,h=96,{map,bump}=cottageWallSwatch(w,h);
+ assert.deepEqual(cottageWallSwatch(w,h),{map,bump});
+ const channel=(y,k)=>Array.from({length:w},(_,x)=>map[(y*w+x)*4+k]);
+ const mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
+ assert.ok(mean(channel(h-7,2))+12 < mean(channel(24,2)));
+ assert.ok(new Set(channel(41,1)).size>12);
+ assert.ok(bump.filter((_,i)=>i%4!==3).every(v=>v>115&&v<160));
+ assert.ok(map.filter((_,i)=>i%4===3).every(v=>v===255));
+ const js=fs.readFileSync(new URL('../town-webgl.js',import.meta.url),'utf8');
+ assert.match(js,/shape\('cottage-wall',cx,42,cy,140,72,76,/);
+});

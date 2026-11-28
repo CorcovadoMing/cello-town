@@ -303,6 +303,37 @@ function roofClay(T){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=bumpMap.anisotropy=4;
  return {map,bumpMap};
 }
+// Dry wall grain with broad earth washes and a restrained darker splash
+// zone at the foot. Color and relief are baked once; geometry holds still.
+export function cottageWallSwatch(width=256,height=128){
+ const map=new Uint8ClampedArray(width*height*4),bump=new Uint8ClampedArray(map.length);
+ const hash=(x,y)=>{let k=Math.imul(x+107,374761393)+Math.imul(y+211,668265263);
+  k=Math.imul(k^(k>>>13),1274126177);return ((k^(k>>>16))>>>0)/4294967296;};
+ const fade=x=>x*x*(3-2*x),mix=(a,b,f)=>a+(b-a)*f,clamp=x=>Math.max(0,Math.min(1,x));
+ function field(x,y){
+  const i=Math.floor(x),j=Math.floor(y),u=fade(x-i),v=fade(y-j);
+  return mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v);
+ }
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const u=x/(width-1),v=y/(height-1),cloud=field(2+7*u,5+5*v)-.5,patch=field(17+21*u,19+17*v)-.5;
+  const grain=hash(x+37,y+513)-.5;
+  const damp=fade(clamp((v-.70+cloud*.17)*3.15))*(.48+.52*field(29+13*u,1+9*v));
+  const brushing=field(31+11*u,79+72*v)-.5;
+  const tone=35*cloud+12*patch+10*brushing+9*grain-23*damp,i=4*(y*width+x);
+  map[i]=244+tone;map[i+1]=239+tone-4*damp;map[i+2]=223+tone-10*damp;map[i+3]=255;
+  bump[i]=bump[i+1]=bump[i+2]=138+12*patch+17*grain+8*brushing;bump[i+3]=255;
+ }
+ return {map,bump};
+}
+function cottageWallFinish(T){
+ const width=256,height=128,{map,bump}=cottageWallSwatch(width,height);
+ function texture(pixels){
+  const c=Object.assign(document.createElement('canvas'),{width,height}),g=c.getContext('2d'),image=g.createImageData(width,height);
+  image.data.set(pixels);g.putImageData(image,0,0);const t=new T.CanvasTexture(c);t.anisotropy=4;return t;
+ }
+ const pigment=texture(map);pigment.colorSpace=T.SRGBColorSpace;
+ return {map:pigment,bumpMap:texture(bump)};
+}
 function woodWearMap(T){
  const c=document.createElement('canvas');c.width=128;c.height=64;
  const g=c.getContext('2d');g.fillStyle='#ece6d5';g.fillRect(0,0,128,64);
@@ -646,13 +677,14 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  const leafy=makeOrchardLeaf(T),needles=makeOrchardLeaf(T,true);
  const meadowPigment=landscapePigment(T,'meadow'),soilPigment=landscapePigment(T,'soil'),pondPigment=pondBed(T);
  const geometry={
-  box:new T.BoxGeometry(1,1,1),'weathered-board':new T.BoxGeometry(1,1,1),'fired-clay':new T.BoxGeometry(1,1,1), sphere:new T.IcosahedronGeometry(1,1),
+  box:new T.BoxGeometry(1,1,1),'weathered-board':new T.BoxGeometry(1,1,1),'fired-clay':new T.BoxGeometry(1,1,1),'cottage-wall':new T.BoxGeometry(1,1,1), sphere:new T.IcosahedronGeometry(1,1),
   trunk:new T.CylinderGeometry(.36,.51,1,11,2), cone:new T.ConeGeometry(1,1,5),
   circle:new T.CircleGeometry(1,18), 'orchard-leaf':leafy.geometry,'orchard-needle':needles.geometry, 'window-glass':new T.BoxGeometry(1,1,1)
  };
  const material=new T.MeshLambertMaterial({flatShading:true});
  const boardSkin=new T.MeshLambertMaterial({map:woodWearMap(T),flatShading:true});
  const claySkin=new T.MeshPhongMaterial({...roofClay(T),bumpScale:.18,shininess:8,specular:'#392a25',flatShading:true});
+ const cottageSkin=new T.MeshPhongMaterial({...cottageWallFinish(T),bumpScale:.075,shininess:5,specular:'#211b12',flatShading:true});
  const leafyMaterial=leafy.material;
  const bark=makeOrchardBark(T);
  const barkMaterial=new T.MeshPhongMaterial({...bark,bumpScale:.22,shininess:6,specular:'#272219'});
@@ -1066,7 +1098,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  const cx=room.x+96,fr=room.depth-2,cy=fr-38;
  markingHouse=true;
  box(cx,5,cy,148,10,82,'#9c8d6b');
- box(cx,42,cy,140,72,76,'#e4c58e');
+ shape('cottage-wall',cx,42,cy,140,72,76,'#ecd2a4');
  for(let y=15;y<79;y+=9){
   box(cx,y,fr+1,140,.8,1.1,'#be9b61');box(cx+70,y,cy,.9,.8,75,'#aa8654');
  }
@@ -1260,7 +1292,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  const updateShore=addShoreCraft({T,scene,W,H,trees,room,shape});
  const swaying=[];
  for(const [kind,items] of batches){
-  const batch=new T.InstancedMesh(geometry[kind],kind==='orchard-leaf'?leafyMaterial:kind==='orchard-needle'?needles.material:kind==='trunk'?barkMaterial:kind==='window-glass'?windowGlass:kind==='weathered-board'?boardSkin:kind==='fired-clay'?claySkin:material,items.length);
+  const batch=new T.InstancedMesh(geometry[kind],kind==='orchard-leaf'?leafyMaterial:kind==='orchard-needle'?needles.material:kind==='trunk'?barkMaterial:kind==='window-glass'?windowGlass:kind==='weathered-board'?boardSkin:kind==='fired-clay'?claySkin:kind==='cottage-wall'?cottageSkin:material,items.length);
   const houseIds=new Set();
   items.forEach(([matrix,tint,flex,x,z,house],i)=>{
    if(house)houseIds.add(i);

@@ -44,3 +44,13 @@ test('both floor plants retain their original placement and batch budget with sh
   }
  }
 });
+
+test('cat cushion and playing stool gain finishes without adding geometry or changing contact',()=>{
+ assert.match(app,/roomFinish\(oval\('cat-cushion',0,\.066,\.035,\.585,\.058,\.445,C\.cushion\),'woven',1,1\)/);
+ const stool=app.slice(app.indexOf('const stool=new T.Group();'),app.indexOf('const grip=new T.Group();'));
+ assert.match(stool,/box\(x,\.17,z,\.045,\.32,\.045,/);
+ assert.match(stool,/box\(0,\.345,0,\.48,\.06,\.40,/);
+ assert.match(stool,/\bjoinery-oil\b/);
+ assert.match(stool,/station='cello'/);
+ assert.equal((stool.match(/\bbox\(/g)||[]).length,2);
+});
