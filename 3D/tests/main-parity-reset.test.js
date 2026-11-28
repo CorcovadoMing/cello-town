@@ -15,7 +15,7 @@ function normalized(s){
 // Preserve the main parity fixture: allow only the exact tested experimental
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
- '3D/index.html':'e6fec3b0f6f99613a00561ff95b2b2e68b8e957d162f842ff8d1f343dceeb9c8',
+ '3D/index.html':'596d0d97a597c840e380ae29a8dc092ebde3319da90f2e28e6c0e426e3d29798',
  '3D/window-landscape.js':'fa6ac99b13edca08a0ff6f8121e7a12f7b9eda27d3bfb877e345bf4d2bbe1a43',
  'rpg/garden.js':'76dd6cd336f756937afc76d96244f7aa7a53c6e55c8827e3397987b96ba56a74',
  'rpg/terrain-art.js':'eb6113cd6a5bebc2b26ee5c8c37fd737c0daf332eafe46c69e8a3be6b96b04ca',
@@ -27,12 +27,12 @@ const reviewedExperimentalHashes={
  'rpg/town-shore.js':'9aa667fb953e593e430729c2256bf46fc27442b3cdf072835e885124379b0302',
  'rpg/town-breeze.js':'5ee13d0757bf03906ace68a9398b1807cb38f3937b0073b3dc60eae6a5f69fe3',
  'rpg/style.css':'5ead5010e045d1bdc85ec3e0c5c5b3a29fa5063720582676e6e94c7999c101ee',
- 'rpg/app.js':'3e69fdbd6e8c731a69ea1c31dd0c5a926affc3130184cc6a50748d8aa8915ffd',
- 'rpg/index.html':'22ca946c208a06698880041ad0c1591661dc83d9a3c98f18319fbece3694e7b5',
+ 'rpg/app.js':'84e6a77bbd172c4e1ed18e7ab92c2bd674614249e5ed5c8bc299f41daadafad6',
+ 'rpg/index.html':'964f732c64f143b6f7b708526c3f4cbba420b160026bcc3f8cbaf1421eec771c',
  'rpg/town-depth.js':'3b082ca07119d517e0b747dd8ba8433c3aed0aa14bd18d07b2df6451c8efc7af',
  'rpg/music-room-art.js':'3292e702170bf184ab5f20403991b6e4395131184591b346463e5812f91e5a09',
- 'rpg/town-webgl.js':'558ccfc00b573b1a27fe7997915769fd2d5e38d806a1d4acad7ba2b505cfdc36',
- 'rpg/town-orchard.js':'babad8ab4eaa7869390eae298c01a787c21d9a8f61b6ea1d93804439927fbf21',
+ 'rpg/town-webgl.js':'44fda17a4015be873b5cee356f541620e938b909c291f8f50aced7aed6192ede',
+ 'rpg/town-orchard.js':'5de8e9e6658b5f345b83060222c214dd27f294eed90b8a0c6ec058bad346f868',
  'rpg/town-craft.js':'68d1f1cfc80eb714f275ab2236c4cc990271ea5b1d8e09caf258862b7fb033ab',
  'rpg/rain-system.js':'7c06e4903209151f74401f093f22bd7e830435d1c434e20fd23ed655e49e6e4a',
  'rpg/lounge-art.js':'b77c3c3a9b48c9913fb4029386a86f58ebbd92bfa801aa79fecb750e8a04b644',

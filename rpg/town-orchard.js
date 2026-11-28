@@ -34,6 +34,28 @@ function leaflet(g,x,y,angle,len,wide,tone,season=0,needle=false){
  }
  g.restore();
 }
+// Directional thin-leaf transmission on the same painted cutouts. The
+// first, shadow-casting directional light is the sun; there is no extra
+// pass or light and the alpha/shadow materials still own the silhouette.
+export function installLeafTransmission(material,amount){
+ const marker='#include <lights_fragment_end>';
+ material.onBeforeCompile=shader=>{
+  if(!shader.fragmentShader.includes(marker))return;
+  shader.uniforms.leafTransmissionGain={value:amount};
+  shader.fragmentShader='uniform float leafTransmissionGain;\n'+shader.fragmentShader.replace(marker,marker+`
+#if NUM_DIR_LIGHTS > 0
+  vec3 sunDirection = directionalLights[0].direction;
+  vec3 sunColor = directionalLights[0].color;
+  float edgeInLight = smoothstep(0.06, 0.79, -dot(normal, sunDirection));
+  float towardSun = smoothstep(-0.35, 0.80, dot(geometryViewDir, sunDirection));
+  float translucence = (0.3 + 0.7 * towardSun) * edgeInLight * leafTransmissionGain;
+  // The diffuse pigment (incl. individual leaf tint) filters the glow.
+  reflectedLight.indirectDiffuse += diffuseColor.rgb * sunColor * vec3(1.0, 0.93, 0.64) * translucence;
+#endif
+`);
+ };
+ material.customProgramCacheKey=()=> 'town-leaf-transmission-v1';
+}
 export function makeOrchardLeaf(T,needle=false){
  const c=document.createElement('canvas');c.width=c.height=256;
  const g=c.getContext('2d');g.scale(4/3,4/3);
@@ -79,11 +101,12 @@ export function makeOrchardLeaf(T,needle=false){
  const texture=new T.CanvasTexture(c);
  texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=2;
  const geometry=new T.PlaneGeometry(1,1);
- // MeshLambert's texture and alpha threshold are forwarded by Three's
+ // The texture and alpha threshold are forwarded by Three's
  // directional depth material, giving fine perforated leaf shadows.
  const material=new T.MeshPhongMaterial({map:texture,bumpMap:texture,bumpScale:.14,shininess:4,specular:'#273221',alphaTest:.30,alphaToCoverage:true,side:T.DoubleSide,
-  emissive:'#668d4a',emissiveIntensity:needle?.25:.25});
+  emissive:'#668d4a',emissiveIntensity:.21});
  material.shadowSide=T.DoubleSide;
+ installLeafTransmission(material,needle?.17:.25);
  return {geometry,material};
 }
 // Scaly furrows are composed in two registered textures. Height is kept

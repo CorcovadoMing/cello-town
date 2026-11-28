@@ -48,3 +48,20 @@ test('same 12-minute clock swings and returns continuously, and projected sun sh
  assert.doesNotMatch(renderer,/plane\(x-12\*s|box\(250,6,211/);
  assert.match(renderer,/sun\.position\.set\(lamp\.x,lamp\.y,lamp\.z\)/);
 });
+
+test('one sun-oriented transfer augments existing leaf shading without another draw or texture sample',async()=>{
+ const {installLeafTransmission}=await import('../town-orchard.js');
+ const leaf={},fir={};installLeafTransmission(leaf,.25);installLeafTransmission(fir,.17);
+ const fragmentShader='#include <lights_fragment_end>\n#include <aomap_fragment>';
+ const a={uniforms:{},fragmentShader},b={uniforms:{},fragmentShader};
+ leaf.onBeforeCompile(a);fir.onBeforeCompile(b);
+ assert.equal(a.uniforms.leafTransmissionGain.value,.25);
+ assert.equal(b.uniforms.leafTransmissionGain.value,.17);
+ assert.equal(a.fragmentShader,b.fragmentShader);
+ assert.equal(leaf.customProgramCacheKey(),fir.customProgramCacheKey());
+ assert.match(a.fragmentShader,/#if NUM_DIR_LIGHTS > 0/);
+ assert.match(a.fragmentShader,/directionalLights\[0\].direction/);
+ assert.match(a.fragmentShader,/-dot\(normal, sunDirection\)/);
+ assert.match(a.fragmentShader,/diffuseColor\.rgb \* sunColor/);
+ assert.doesNotMatch(a.fragmentShader,/texture2D|sampler2D/);
+});
