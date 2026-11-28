@@ -13,6 +13,24 @@ import {drawWetSoil} from './wet-soil.js?v=pond-fish-049';
 
 // Keep phase on high-refresh displays without repeatedly rounding from the
 // last paint. Allow jitter on a 60 Hz display; never queue a catch-up paint.
+// Flowers sit in two shallow clusters at the front of each cottage bed.
+// Keep the full flower head clear of the path, not just its stem.
+export function cottageBloomPlan({x,z,w,d,a,seed},cx,onPath){
+ const pale=['#fff6df','#f3ca74','#f5dfaa'];
+ const rose=['#f4e7d6','#e9a4b4','#f0c46a'];
+ const palette=x<cx?pale:rose;
+ const c=Math.cos(a),s=Math.sin(a);
+ const groups=[[-.58,.64,1.12,6.8],[-.35,.80,.93,5.15],
+  [.18,.78,1.02,5.8],[.38,.91,.77,3.8],[.63,.59,.83,4.6]];
+ return groups.flatMap(([u,v,scale,y],i)=>{
+  const xx=x+w*u*c-d*v*s,zz=z+w*u*s+d*v*c;
+  const safe=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,-.7],[.7,-.7],[-.7,.7]];
+  if(safe.some(([dx,dz])=>{const X=xx+dx*3.8*scale,Z=zz+dz*3.8*scale;return Math.abs(X-cx)<56||onPath(X,Z);}))return [];
+  const tint=palette[(i+seed)%palette.length];
+  return [{x:xx,z:zz,scale,y:y+(seed%3)*.22,tint,seed:seed+i*7}];
+ });
+}
+
 export function createTownFramePacer(hz=60){
  const ms=1000/hz,slack=2;
  let deadline=NaN,seen=NaN;
@@ -1229,7 +1247,10 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
    if(pathAt(xx,zz)||Math.abs(xx-cx)<56)continue;
    verge.cover(xx,zz,seed+i,1.08+(i*7%11)*.085);
    if(i%5===0)verge.tuft(xx,zz,3.2+(i%4)*.28,deep[i%deep.length],seed+i);
-   if(i%8===3)verge.flower(xx,3.0,zz,west?'#f0d8bf':'#e8c3c4',seed+i,.66);
+  }
+  for(const f of cottageBloomPlan({x,z,w,d,a,seed},cx,pathAt)){
+   shape('trunk',f.x,(f.y+1.48)*.50,f.z,.62,f.y-1.48,.62,'#8caa68');
+   verge.flower(f.x,f.y,f.z,f.tint,f.seed,f.scale);
   }
  }
  for(const [x,z,len]of[[14,382,27],[17,360,24],[22,413,24]]){
