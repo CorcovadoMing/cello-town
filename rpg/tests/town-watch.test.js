@@ -49,3 +49,31 @@ test('each weather sky has its own silhouette with a solar disk only on sunny da
   else globalThis.document=prior;
  }
 });
+
+test('only the town map has movement focus; watch buttons may leave observation but do not move the player',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ const snippet=app.slice(app.indexOf('const dirs={ArrowUp:'),app.indexOf('canvas.onpointerdown='));
+ const canvas={},body={},documentElement={},journal={},watch=[{focus(){}},{}],listeners={},docListeners={},keys=new Set();
+ const sandbox={canvas,watchButtons:watch,dlg:{open:false},enteringRoom:false,firstMapPainted:true,keys,
+  document:{body,documentElement,addEventListener:(k,f)=>docListeners[k]=f},window:{addEventListener:(k,f)=>listeners[k]=f},
+  teacherApproach:{cancel(){}},selectWatchView(view){sandbox.watchView=view;},target:null,watchView:'play',
+  interact(){sandbox.interactions++;},interactions:0};
+ runInNewContext(snippet,sandbox);
+ const deduce=(target,key,mod={})=>{
+  const e={key,target,preventDefault(){this.defaultPrevented=true;},...mod};
+  listeners.keydown(e);return !!e.defaultPrevented;
+ };
+ assert.equal(deduce(journal,'ArrowRight'),false);
+ assert.equal(deduce(journal,'e'),false);assert.equal(sandbox.interactions,0);
+ assert.equal(deduce(body,'d',{metaKey:true}),false);
+ assert.equal(deduce(canvas,'ArrowRight'),true);assert.ok(keys.has('right'));
+ docListeners.focusin({target:journal});assert.equal(keys.size,0);
+ assert.equal(deduce(canvas,'Enter'),true);assert.equal(sandbox.interactions,1);
+ assert.equal(deduce(body,'ArrowLeft'),true);
+ listeners.keyup({key:'ArrowLeft'});assert.equal(keys.size,0);
+ sandbox.watchView='pond';
+ assert.equal(deduce(journal,'Escape'),false);assert.equal(sandbox.watchView,'pond');
+ assert.equal(deduce(watch[1],'ArrowRight'),false);
+ assert.equal(deduce(watch[1],'Escape'),true);assert.equal(sandbox.watchView,'play');
+});
