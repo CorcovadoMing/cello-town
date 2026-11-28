@@ -89,6 +89,41 @@ export function decoratePerformanceRoom(T, scene) {
   dispose.updatePresentation=updatePresentation;return dispose;
 }
 
+// Bake the trailing foliage into ordinary meshes so leaves participate in
+// both the regular render and the room's geometry-based mirror.
+function bakeTrailingLeaves(T, leaves, tint, plant, suffix){
+ const position=[],color=[],index=[],v=new T.Vector3();
+ const across=[-1,-.46,-.065,0,.065,.46,1];
+ const stations=[0,.12,.27,.44,.61,.77,.9,.97,1];
+ for(const {x,y,z,length,width,roll,pitch,yaw,shape} of leaves){
+  const offset=position.length/3,rot=new T.Euler(pitch,yaw,roll);
+  stations.forEach((t,i)=>{
+   const profile=Math.max(.035,Math.sin(Math.PI*t)**(shape===1?.88:.70))*(1.17-t*.36);
+   for(const side of across){
+    const spine=.09*Math.sin(Math.PI*t)+.24*t*t;
+    const curl=(1-Math.abs(side)**1.16)*.14*Math.sin(Math.PI*t);
+    v.set(side*width*profile+(shape-1)*.11*t*t*length,-length*t,(spine+curl)*length);
+    v.applyEuler(rot);position.push(v.x+x,v.y+y,v.z+z);
+    const crease=side===0?.14:Math.abs(side)===.065?.018:0;
+    const shade=.79+.15*t+crease+side*.075;
+    color.push(shade,shade*.995,shade*.95);
+   }
+   if(i===0)return;
+   for(let c=0;c<across.length-1;c++){
+    const a=offset+(i-1)*across.length+c,b=a+across.length;
+    index.push(a,b,a+1,a+1,b,b+1);
+   }
+  });
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(position,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3));
+ g.setIndex(index);g.computeVertexNormals();g.computeBoundingSphere();
+ const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:tint,side:T.DoubleSide,vertexColors:true,roughness:.82}));
+ mesh.name='wall-planter-folded-leaves-'+suffix;mesh.receiveShadow=true;mesh.raycast=()=>{};
+ mesh.userData.leafCount=leaves.length;plant.add(mesh);
+}
+
 /** Permanent rear west-wall joinery. Same objects in room and close-up. */
 export function installWestRoomDetail(T,scene){
  const source=scene.getObjectByName('side-wall-grounded');if(!source)return null;
@@ -117,16 +152,25 @@ export function installWestRoomDetail(T,scene){
  hand(.085,-.8,.013,'clock-hour-hand');hand(.132,.8,.008,'clock-minute-hand');disk(.013,.005,brass,0,.095,.138,'clock-spindle');
  // Separate true wall-mounted half-pot; the existing floor plant is not reused.
  const plant=new T.Group();plant.name='west-wall-trailing-planter';plant.position.set(-2.99,2.35,-.68);plant.rotation.y=Math.PI/2;group.add(plant);
- const clay=new T.MeshStandardMaterial({color:'#c79e83',roughness:.9}),leafMat=new T.MeshStandardMaterial({color:'#839b75',roughness:.9}),leafLight=new T.MeshStandardMaterial({color:'#a6b88a',roughness:.9});
+ const clay=new T.MeshStandardMaterial({color:'#c79e83',roughness:.9}),leafMat=new T.MeshStandardMaterial({color:'#829365',roughness:.88});
  const plate=add(new T.BoxGeometry(.13,.15,.012),wood,0,.04,.006,'wall-planter-flush-backplate',plant);
  const pot=add(new T.SphereGeometry(1,24,12,0,Math.PI,Math.PI/2,Math.PI/2),clay,0,.04,.012,'wall-planter-ceramic-pocket',plant);pot.scale.set(.145,.14,.14);
  // A visible brass mounting button fixes the ornament to its flush backplate.
  const button=add(new T.SphereGeometry(.018,12,8),brass,0,.14,.025,'wall-planter-mount',plant);button.scale.z=.35;
+ const tints=['#6f9464','#9db577','#b2c394'],batches=tints.map(()=>[]);
  for(let strand=0;strand<3;strand++){
-   const points=[];for(let k=0;k<6;k++)points.push(new T.Vector3((strand-1)*.077+Math.sin(k*.9+strand)*.025,.055-k*(strand===1?.082:.063),.12+Math.sin(k*.7)*.017));
-   add(new T.TubeGeometry(new T.CatmullRomCurve3(points),24,.006,6,false),leafMat,0,0,0,'wall-planter-vine-'+strand,plant);
-   points.forEach((v,k)=>{if(!k)return;for(const side of[-1,1]){const leaf=add(new T.SphereGeometry(1,12,8),k%2?leafMat:leafLight,v.x+side*.027,v.y+.010,v.z+.008,'wall-planter-leaf',plant);leaf.scale.set(.039,.061,.012);leaf.rotation.z=-side*.65;}});
+   const points=[];for(let k=0;k<6;k++)points.push(new T.Vector3((strand-1)*.077+Math.sin(k*.9+strand)*.025,.055-k*(strand===1?.082:.063),.105+Math.sin(k*.7)*.017));
+   add(new T.TubeGeometry(new T.CatmullRomCurve3(points),24,.0042,6,false),leafMat,0,0,0,'wall-planter-vine-'+strand,plant);
+   for(let k=1;k<points.length;k++){
+    for(const side of [-1,1]){
+     const v=points[k].clone().lerp(points[k-1],side<0?.31:.06);
+     const seed=strand*13+k*7+(side+1)*3,small=1-k*.062;
+     batches[seed%3].push({x:v.x,y:v.y,z:v.z+.002,length:(.093+seed%5*.009)*small,width:(.027+seed%4*.004)*small,
+      roll:side*(.60+(seed%5)*.15),pitch:.14+(seed%4)*.12,yaw:side*.2+(seed%3-1)*.17,shape:seed%3});
+    }
+   }
  }
+ batches.forEach((leaves,i)=>bakeTrailingLeaves(T,leaves,tints[i],plant,i));
  group.userData.wallSegment={minZ,maxZ,base:bottom,top};clock.userData.wallBackX=-2.990;clock.userData.permanent=true;plant.userData.wallBackX=-2.990;plant.userData.wallMounted=true;
  return {group,clock,wall,plant};
 }
