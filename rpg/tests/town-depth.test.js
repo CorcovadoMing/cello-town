@@ -51,7 +51,7 @@ test('bench cat stays seated during stretch and follows its real support through
  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
  assert.equal((app.match(/sprite\('bench-cat'/g)||[]).length,1);
  assert.match(app,/sprite\('bench-cat',active\?b.x:222,active\?b.y\+6:220,66,53/);
- assert.match(app,/drawRainBenchCat\(g,\{\.\.\.b,jump:0\}\)/);
+ assert.match(app,/drawRainBenchCat\(g,\{\.\.\.b,jump:0,visualOffset:0\}\)/);
 });
 
 test('ground uses the formal palette as paint on geometry, not a veil over actors or rain',()=>{

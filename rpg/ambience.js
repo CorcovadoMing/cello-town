@@ -186,6 +186,14 @@ export function drawGardenCat(g,c){
    for(let i=0;i<5;i++){put(3-i,10-i,'O');put(10+i,10-i,'O');}put(-2,5,'L');put(15,5,'L');}
  }
 
+ if(!vertical&&c.greetingTail>.1){
+  for(const id of [...pixels.keys()]){const [x,y]=id.split(',').map(Number);if(x<6&&y<h-3)pixels.delete(id);}
+  const rise=Math.round(c.greetingTail*4);
+  for(let k=0;k<=rise+6;k++){
+   const x=Math.max(1,8-k),y=h-7-k;
+   if(y>=-1){put(x,y,'S');put(x+1,y,'O');}
+  }
+ }
  if(!vertical&&c.pondLean>.06){
   const front=[];
   for(const [id,color] of pixels){const [x,y]=id.split(',').map(Number);
@@ -481,6 +489,30 @@ export function createPetStoryWindow(quietMs=1800000, saved={}, store=()=>{}){
   return true;
  }};
 }
+// Shared behavior choices are based on reachable space, not coat or name.
+export function chooseCasualCatVisit(kind, actors, {navigation,people=[],dog,tableFree=false}){
+ const options=[];
+ for(const {origin,...actor} of actors){
+  const targets=kind==='greet'?people.filter(p=>p&&!p.walking&&p.x>48&&p.y>140)
+   .map(person=>({person,target:{x:person.x+(person.x<800?34:-34),y:person.y+4}})):
+   kind==='perch'&&tableFree?[{target:{x:489,y:253}}]:
+   kind==='playDog'&&dog&&!dog.moving&&['home','dryRest'].includes(dog.mode)?
+    [{target:{x:dog.x+(dog.x<810?44:-44),y:dog.y+9}}]:
+   kind==='groom'?[{target:{x:origin.x-13,y:origin.y}}]:[];
+  for(const {person,target} of targets){
+   if(!navigation.isWalkable(target.x,target.y))continue;
+   // The other cat still has its own routine; keep visits out of its resting
+   // footprint, even when two candidate routes would offer the same scene.
+   if(actor.avoid&&Math.hypot(target.x-actor.avoid.x,target.y-actor.avoid.y)<33)continue;
+   const path=navigation.findPath(origin,target);
+   if(!path)continue;
+   let p=origin,length=0;
+   for(const q of path){length+=Math.hypot(q.x-p.x,q.y-p.y);p=q;}
+   options.push({...actor,origin,target,person,path,length});
+  }
+ }
+ return options.sort((a,b)=>a.length-b.length||a.origin.x-b.origin.x||a.origin.y-b.origin.y)[0]??null;
+}
 export function createRainPets({navigation,rainNavigation=navigation,canopies=[],trees=[],random=Math.random,
  gestureSeed=null,storyOffset=0,storyHistory={},saveStories=()=>{}}={}){
  let shelterEpisode=0,gestureOrigin=0,currentTime=0;
@@ -533,17 +565,94 @@ export function createRainPets({navigation,rainNavigation=navigation,canopies=[]
 
  function route(p,q){const path=(p.rainRoute?rainNavigation:navigation).findPath(p,q);if(path){p.path=path;p.goal=point(q);}return !!path;}
  function step(p,dt,speed){let budget=dt*speed,moved=0;while(p.path.length&&budget>0){const q=p.path[0],d=Math.hypot(q.x-p.x,q.y-p.y);if(d<.01){p.path.shift();continue;}const n=Math.min(d,budget),next={x:p.x+(q.x-p.x)/d*n,y:p.y+(q.y-p.y)/d*n};if(!(p.rainRoute?rainNavigation:navigation).lineClear(p,next)){p.path=[];break;}p.facing=catFacing(next.x-p.x,next.y-p.y,p.facing);p.x=next.x;p.y=next.y;budget-=n;moved+=n;if(n===d)p.path.shift();}p.moving=moved>.01;if(p.moving)advancePetGait(p,moved,speed);return moved;}
- function endSocial(){cat.jump=0;cat.visualOffset=0;social=null;cat.mode='return';route(cat,returnCat);}
- function lostPartner(){
-  return (social.kind==='playDog'&&(dog.moving||!['home','dryRest'].includes(dog.mode)||Math.hypot(dog.x-cat.x,dog.y-cat.y)>62))||
-   (social.kind==='greet'&&(social.person.walking||Math.hypot(social.person.x-cat.x,social.person.y-cat.y)>66));
+ const socialFor=p=>social?.actor===p?social:null;
+ function endSocial(){
+  const {actor,back,returnMode}=social;actor.jump=0;actor.visualOffset=0;social=null;
+  if(actor===cat){actor.mode='return';route(actor,returnCat);}
+  else{actor.mode='socialReturn';actor.visitRest={back,returnMode};route(actor,back);}
  }
- const dogInVisit=()=>social?.kind==='playDog'&&(cat.mode==='socialPause'||cat.mode==='socialAct');
+ function lostPartner(){
+  const p=social.actor;
+  return (social.kind==='playDog'&&(dog.moving||!['home','dryRest'].includes(dog.mode)||Math.hypot(dog.x-p.x,dog.y-p.y)>62))||
+   (social.kind==='greet'&&(social.person.walking||Math.hypot(social.person.x-p.x,social.person.y-p.y)>66));
+ }
+ const dogInVisit=()=>social?.kind==='playDog'&&['socialPause','socialAct'].includes(social.actor.mode);
+ const publicSocial=()=>social?.actor.mode==='socialAct'?social.kind:null;
+ function startSocial(t,people,tableFree,reduced){
+  socialAfter=t+18000;
+  const actors=[];
+  if(cat.mode==='home'){
+   const base=gardenLife(clock,reduced,gardenStory).cat;
+   // Do not cut off the last part of an established bit of a chase.
+   if(!base.running)actors.push({actor:cat,origin:{x:base.x,y:base.groundY},facing:base.facing,avoid:benchCat});
+  }
+  if(benchCat.mode==='dryRest')actors.push({actor:benchCat,origin:point(benchCat),facing:benchCat.facing,avoid:cat});
+  else if(benchCat.mode==='home'&&benchDryDone)
+   actors.push({actor:benchCat,origin:benchLanding,facing:'down',avoid:cat,onBench:true});
+  const order=['perch','playDog','greet','groom'];
+  for(let offset=0;offset<order.length;offset++){
+   const k=order[(socialTurn+offset+gestureOrigin%order.length)%order.length];
+   if(!stories.free(k,t+storyOffset))continue;
+   const selected=chooseCasualCatVisit(k,actors,{navigation,people,dog,tableFree});
+   if(!selected)continue;
+   const {actor,origin,target,path,person,facing,onBench}=selected;
+   const back=onBench?benchLanding:point(origin);
+   social={actor,kind:k,age:0,at:target,person,travel:0,back,returnMode:onBench?'return':'dryRest',
+    variation:visitVariation(socialTurn,0x3629),onLanding:onBench?path:null};
+   socialTurn+=offset+1;
+   if(actor===cat)returnCat=origin;
+   if(onBench)jumpBench(false);
+   else Object.assign(actor,{...origin,facing,path,mode:'socialTravel',jump:0});
+   break;
+  }
+ }
+ function updateSocial(dt,tableFree){
+  const p=social.actor;
+  if(p.mode==='socialTravel'){
+   social.travel+=dt;
+   if(!p.path.length){
+    if(Math.hypot(p.x-social.at.x,p.y-social.at.y)>2||
+     (social.kind==='perch'&&!tableFree)||lostPartner()){endSocial();return;}
+    p.mode='socialPause';social.age=0;
+   }
+  }
+  if(p.mode==='socialPause'){
+   social.age+=dt;
+   if((social.kind==='perch'&&!tableFree)||lostPartner()){endSocial();return;}
+   if(social.age>=1.45+social.variation*1.55){
+    if(!take(social.kind)){endSocial();return;}
+    p.mode='socialAct';social.age=0;
+   }
+  }
+  if(p.mode!=='socialAct')return;
+  social.age+=dt;
+  const {kind,person}=social;
+  const pose=samplePetVisit(kind,social.age,social.variation,social.travel);
+  social.pose=pose;
+  if(kind==='perch'){
+   p.visualOffset=-26*pose.lift;p.jump=27*pose.lift+pose.hop*8;
+   if(social.age>2.25&&social.age<pose.dwell)p.facing='left';
+   else if(social.age>=pose.dwell)p.facing='down';
+   else p.facing='up';
+  }else if(kind==='playDog')p.facing=dog.x<p.x?'left':'right';
+  else if(kind==='greet'&&person)p.facing=catFacing(person.x-p.x,person.y-p.y,p.facing);
+  if((kind==='perch'&&!tableFree&&social.age<1.2)||lostPartner()||pose.done)endSocial();
+ }
+ function sharedCatPose(p,wet,reduced){
+  const visit=socialFor(p),act=visit&&p.mode==='socialAct',pose=visit?.pose;
+  return {social:act?visit?.kind:null,socialPaw:!reduced?(pose?.paw||0):0,
+   greetingTail:!reduced&&visit?.kind==='greet'&&(p.mode==='socialTravel'||p.mode==='socialPause'||act)?
+    p.mode==='socialTravel'?(Math.hypot(p.x-visit.at.x,p.y-visit.at.y)<83?.88:0):1:0,
+   sit:p.moving||['follow','pondWatch','pondStartle'].includes(p.mode)?0:
+    p.mode==='socialPause'&&visit?ease(visit.age/1.5):
+    act?(visit.kind==='perch'?ease((visit.age-2.05)/1.2)*(1-ease((visit.age-pose?.dwell+.9)/.9)):(pose?.settle??0)):wet?1:0,
+   groom:!wet&&!reduced&&visit?.kind==='groom'&&act?(pose?.groom||0):0};
+ }
  return {update(time,{weather='sun',player=null,playerUmbrella=null,reduced=false,socialNPC=null,tableFree=false}={}){
   const dt=last===null?0:Math.min(.05,Math.max(0,(time-last)/1000));if(last===null){clock=time;gestureOrigin=(gestureSeed??(time*1000))>>>0;}last=time;
   currentTime=time;
   const wet=weather==='rain';
-  if(wet&&!raining){social=null;cat.visualOffset=0;shelterEpisode++;for(const p of[dog,cat,benchCat])p.rainRoute=true;if(cat.mode==='home'){const base=gardenLife(clock,reduced,gardenStory).cat;Object.assign(cat,{x:base.x,y:base.groundY,facing:base.facing});returnCat=point(cat);}Object.assign(cat,{mode:'notice',path:[],jump:0,pondPaw:0});pondHop=null;pondRipple=null;dog.mode='notice';dog.path=[];dog.listening=0;leafScene=null;rainAge=0;dogGoal=chooseShelter(dog);catGoal=chooseShelter(cat,[dogGoal?.q]);}
+  if(wet&&!raining){social=null;cat.visualOffset=0;benchCat.visualOffset=0;shelterEpisode++;for(const p of[dog,cat,benchCat])p.rainRoute=true;if(cat.mode==='home'){const base=gardenLife(clock,reduced,gardenStory).cat;Object.assign(cat,{x:base.x,y:base.groundY,facing:base.facing});returnCat=point(cat);}Object.assign(cat,{mode:'notice',path:[],jump:0,pondPaw:0});pondHop=null;pondRipple=null;dog.mode='notice';dog.path=[];dog.listening=0;leafScene=null;rainAge=0;dogGoal=chooseShelter(dog);catGoal=chooseShelter(cat,[dogGoal?.q]);}
   if(!wet&&raining){for(const p of[dog,cat]){p.mode='return';p.path=[];}route(dog,homeDog);route(cat,returnCat);}
   if(pondRipple&&!reduced){pondRipple.age+=dt;if(pondRipple.age>=1.10)pondRipple=null;}
   raining=wet;rainAge+=dt;replan-=dt;dryAge=wet?0:dryAge+dt;benchAge+=dt;
@@ -556,56 +665,8 @@ export function createRainPets({navigation,rainNavigation=navigation,canopies=[]
     }else if(cat.mode==='follow'){cat.mode='shelter';catGoal=chooseShelter(cat,[dogGoal?.q]);cat.path=catGoal?catGoal.path.slice():[];}
     if(cat.mode==='notice'&&rainAge>=cat.wait){cat.mode='shelter';if(catGoal)cat.path=catGoal.path.slice();}
    }
-   if(!wet&&cat.mode==='home'&&time>=socialAfter){
-    socialAfter=time+18000;
-    const order=['perch','playDog','greet','groom'];
-    const base=gardenLife(clock,reduced,gardenStory).cat;
-    for(let offset=0;offset<order.length;offset++){
-     const k=order[(socialTurn+offset+gestureOrigin%order.length)%order.length];
-     if(!stories.free(k,time+storyOffset))continue;
-     const person=[player,socialNPC].filter(Boolean).find(p=>!p.walking&&p.x>48&&p.y>140);
-     const target=k==='perch'&&tableFree?{x:489,y:253}:
-         k==='playDog'&&!dog.moving&&['home','dryRest'].includes(dog.mode)?{x:dog.x+(dog.x<810?44:-44),y:dog.y+9}:
-         k==='greet'&&person?{x:person.x+(person.x<800?34:-34),y:person.y+4}:
-         k==='groom'?{x:base.x-13,y:base.groundY}:null;
-     if(!target||!navigation.isWalkable(target.x,target.y))continue;
-     const origin={x:base.x,y:base.groundY},routeTo=navigation.findPath(origin,target);
-     if(!routeTo)continue;
-     Object.assign(cat,{...origin,path:routeTo,mode:'socialTravel',jump:0});
-     returnCat=origin;
-     social={kind:k,age:0,at:target,person,travel:0,variation:visitVariation(socialTurn,0x3629)};socialTurn+=offset+1;break;
-    }
-   }
-   if(social&&cat.mode==='socialTravel'){
-    social.travel+=dt;
-    if(!cat.path.length){
-     if(Math.hypot(cat.x-social.at.x,cat.y-social.at.y)>2||
-      (social.kind==='perch'&&!tableFree)||lostPartner())endSocial();
-     else{cat.mode='socialPause';social.age=0;}
-    }
-   }
-   if(social&&cat.mode==='socialPause'){
-    social.age+=dt;
-    if((social.kind==='perch'&&!tableFree)||lostPartner())endSocial();
-    else if(social.age>=1.45+social.variation*1.55){
-     if(!take(social.kind))endSocial();
-     else{cat.mode='socialAct';social.age=0;}
-    }
-   }
-   if(social&&cat.mode==='socialAct'){
-    social.age+=dt;
-    const {kind,person}=social;
-    const pose=samplePetVisit(kind,social.age,social.variation,social.travel);
-    social.pose=pose;
-    if(kind==='perch'){
-     cat.visualOffset=-26*pose.lift;cat.jump=27*pose.lift+pose.hop*8;
-     if(social.age>2.25&&social.age<pose.dwell)cat.facing='left';
-     else if(social.age>=pose.dwell)cat.facing='down';
-     else cat.facing='up';
-    }else if(kind==='playDog')cat.facing=dog.x<cat.x?'left':'right';
-    else if(kind==='greet'&&person)cat.facing=catFacing(person.x-cat.x,person.y-cat.y,cat.facing);
-    if((kind==='perch'&&!tableFree&&social.age<1.2)||lostPartner()||pose.done)endSocial();
-   }
+   if(!wet&&!social&&time>=socialAfter)startSocial(time,[player,socialNPC],tableFree,reduced);
+   if(social)updateSocial(dt,tableFree);
    // Pond visits stay rare, but a long visit to town can see one again.
    // The target stays on land; only the drawn paw/ripple reaches the water.
    if(!wet&&dryAge>110&&time>=pondAfter&&cat.mode==='home'){
@@ -670,13 +731,22 @@ if(wet||dog.restAge>24&&!dogInVisit()){dog.mode=wet?'shelter':'return';if(wet){d
    if(wet&&benchCat.mode==='home'){
     if(take('catStretch')){benchCat.mode='stretch';benchAge=0;}else jumpBench(false);
    }
-   if(benchJump){benchCat.moving=false;benchJump.age+=dt;const u=Math.min(1,benchJump.age/.8),q=benchJump;benchCat.x=q.from.x+(q.to.x-q.from.x)*u;benchCat.y=q.from.y+(q.to.y-q.from.y)*u;benchCat.jump=Math.sin(u*Math.PI)*14;benchCat.facing=q.up?'up':'down';if(u===1){const up=q.up;benchJump=null;benchCat.jump=0;if(up){benchCat.rainRoute=false;benchCat.mode='home';benchCat.facing='left';}else{benchCat.mode=wet?'shelter':'dryStroll';const place=wet?chooseShelter(benchCat,[dogGoal?.q,catGoal?.q]):null;if(place)benchCat.path=place.path.slice();else route(benchCat,{x:388,y:270});}}}
+   if(benchJump){benchCat.moving=false;benchJump.age+=dt;const u=Math.min(1,benchJump.age/.8),q=benchJump;benchCat.x=q.from.x+(q.to.x-q.from.x)*u;benchCat.y=q.from.y+(q.to.y-q.from.y)*u;benchCat.jump=Math.sin(u*Math.PI)*14;benchCat.facing=q.up?'up':'down';if(u===1){const up=q.up;benchJump=null;benchCat.jump=0;if(up){benchCat.rainRoute=false;benchCat.mode='home';benchCat.facing='left';}else{const visit=socialFor(benchCat);
+    if(!wet&&visit?.onLanding){benchCat.mode='socialTravel';benchCat.path=visit.onLanding;visit.onLanding=null;}
+    else{benchCat.mode=wet?'shelter':'dryStroll';const place=wet?chooseShelter(benchCat,[dogGoal?.q,catGoal?.q]):null;if(place)benchCat.path=place.path.slice();else route(benchCat,{x:388,y:270});}}}}
    else if(benchCat.mode==='dryStroll'&&!benchCat.path.length){benchCat.mode='dryRest';benchCat.facing='left';benchAge=0;}
-   if(wet&&['dryStroll','dryRest','return'].includes(benchCat.mode)){benchCat.mode='shelter';const place=chooseShelter(benchCat,[dogGoal?.q,catGoal?.q]);benchCat.path=place?place.path.slice():[];}
+   if(wet&&['dryStroll','dryRest','return','socialTravel','socialPause','socialAct','socialReturn'].includes(benchCat.mode)){benchCat.mode='shelter';const place=chooseShelter(benchCat,[dogGoal?.q,catGoal?.q]);benchCat.path=place?place.path.slice():[];}
    if(!wet&&benchCat.mode==='shelter'){benchCat.mode='return';route(benchCat,benchLanding);}
    if(!wet&&benchCat.mode==='dryRest'&&benchAge>31){benchCat.mode='return';route(benchCat,benchLanding);}
    if(benchCat.mode==='return'&&!benchCat.path.length&&Math.hypot(benchCat.x-benchLanding.x,benchCat.y-benchLanding.y)<1)jumpBench(true);
-   if(!benchJump)step(benchCat,dt,wet?52:29);
+   if(!wet&&benchCat.mode==='socialReturn'&&!benchCat.path.length){
+    benchCat.mode=benchCat.visitRest.returnMode;benchCat.visitRest=null;benchAge=0;
+   }
+   if(!benchJump){
+    const lastLeg=benchCat.path.length===1&&(benchCat.mode==='socialTravel'||benchCat.mode==='socialReturn');
+    const q=benchCat.path[0],speed=lastLeg?18+21*ease(Math.hypot(benchCat.x-q.x,benchCat.y-q.y)/35):socialFor(benchCat)?39:29;
+    step(benchCat,dt,wet?52:speed);
+   }
    step(dog,dt,wet?67:37);
    if(!pondHop){const lastLeg=cat.path.length===1,goal=cat.path[0];
     const slowdown=lastLeg&&(cat.mode==='socialTravel'||cat.mode==='return'||cat.mode==='pondTravel')?
@@ -697,8 +767,8 @@ if(wet||dog.restAge>24&&!dogInVisit()){dog.mode=wet?'shelter':'return';if(wet){d
    }
   }
   const life=gardenLife(clock,reduced,gardenStory),activeCat=cat.mode!=='home';
-  if(activeCat){life.visitor=null;life.cat={...life.cat,x:cat.x,y:cat.y+(cat.visualOffset||0)-(cat.jump||0),groundY:cat.y+(cat.visualOffset||0),navY:cat.y,facing:cg.look||cat.facing,dir:(cg.look||cat.facing)==='left'?-1:1,pounce:false,paw:0,socialPaw:!reduced?(social?.pose?.paw||0):0,pondPaw:cat.mode==='pondWatch',aim:0,wiggle:0,burst:0,searching:false,running:cat.moving,gaitPhase:cat.gaitPhase||0,moving:cat.moving,stride:cat.moving?Math.sin(cat.gaitPhase||0)*3:0,sit:cat.moving||cat.mode==='follow'||cat.mode==='pondWatch'||cat.mode==='pondStartle'?0:(cat.mode==='socialPause'?ease(social.age/1.5):cat.mode==='socialAct'?(social.kind==='perch'?ease((social.age-2.05)/1.2)*(1-ease((social.age-social.pose?.dwell+.9)/.9)):(social.pose?.settle??0)):1),lie:0,phase:cat.mode,rainAlert:wet&&cat.mode==='shelter'&&!cat.moving,shake:wet&&!cat.moving?cg.shake:0,wetShake:cg.wetShake??null,groom:wet&&!cat.moving?cg.groom:!reduced&&social?.kind==='groom'&&cat.mode==='socialAct'?(social.pose?.groom||0):0,
-      social:cat.mode==='socialAct'?social?.kind:null};}
+  const catVisitPose=activeCat?sharedCatPose(cat,wet,reduced):null,benchVisitPose=sharedCatPose(benchCat,wet,reduced);
+  if(activeCat){life.visitor=null;life.cat={...life.cat,x:cat.x,y:cat.y+(cat.visualOffset||0)-(cat.jump||0),groundY:cat.y+(cat.visualOffset||0),navY:cat.y,facing:cg.look||cat.facing,dir:(cg.look||cat.facing)==='left'?-1:1,pounce:false,paw:0,...catVisitPose,pondPaw:cat.mode==='pondWatch',aim:0,wiggle:0,burst:0,searching:false,running:cat.moving,gaitPhase:cat.gaitPhase||0,moving:cat.moving,stride:cat.moving?Math.sin(cat.gaitPhase||0)*3:0,lie:0,phase:cat.mode,rainAlert:wet&&cat.mode==='shelter'&&!cat.moving,shake:wet&&!cat.moving?cg.shake:0,wetShake:cg.wetShake??null,groom:wet&&!cat.moving?cg.groom:catVisitPose.groom};}
   if(!activeCat){const c=life.cat,dist=homePrevious?Math.hypot(c.x-homePrevious.x,c.groundY-homePrevious.y):0;homePrevious={x:c.x,y:c.groundY};c.moving=!reduced&&dt>0&&dist>.01;c.gaitPhase=advancePetGait(homeGait,c.moving?dist:0,dt>0?dist/dt:0);c.stride=c.moving?Math.sin(c.gaitPhase)*3:0;}else homePrevious=null;
   const leafU=leafScene?Math.min(1,leafScene.age/5.3):0;
   const dogLeaf=leafScene&&!reduced?{x:leafScene.from.x+(leafScene.to.x-leafScene.from.x)*leafU,
@@ -714,7 +784,7 @@ if(wet||dog.restAge>24&&!dogInVisit()){dog.mode=wet?'shelter':'return';if(wet){d
    life.cat.sit=ease((pondAge-2.2)/1.6);
    life.cat.pondLean=reach;
   }
-  return {life,dogLeaf,pondReach,pondContact:!reduced&&pondRipple?{...pondWater,progress:pondRipple.age/1.10}:null,pondFish:cat.mode==='pondWatch'?pondLife(time,reduced).map(point):null,benchCat:{...point(benchCat),rainAlert:wet&&benchCat.mode==='shelter'&&!benchCat.moving,shake:wet&&!benchCat.moving?bg.shake:0,wetShake:bg.wetShake??null,groom:wet&&!benchCat.moving?bg.groom:0,facing:bg.look||benchCat.facing,moving:benchCat.moving,mode:benchCat.mode,jump:benchCat.jump||0,gaitPhase:benchCat.gaitPhase||0,stride:benchCat.moving?Math.sin(benchCat.gaitPhase||0)*3:0},benchCatActive:benchCat.mode!=='home',dog:{...point(dog),listening:!reduced&&(dog.listening||0)>.04,leafTracking:!reduced&&dog.mode==='leafWatch',sniff:dog.mode==='drySniff'&&!reduced?Math.sin(Math.min(1,dog.restAge/2.2)*Math.PI)*(.88+.12*Math.sin(dog.restAge*14)):0,playing:!reduced&&cat.mode==='socialAct'&&social?.kind==='playDog',playBow:!reduced?(social?.pose?.bow||0):0,rainAlert:wet&&dog.mode==='shelter'&&!dog.moving,shake:wet&&!dog.moving?dg.shake:0,wetShake:dg.wetShake??null,groom:wet&&!dog.moving?dg.groom:0,facing:dg.look||(social?.kind==='playDog'&&cat.mode==='socialAct'?(cat.x<dog.x?'left':'right'):dog.listening>0?dog.listenFace:dog.facing),moving:dog.moving,mode:dog.mode,gaitPhase:dog.gaitPhase||0,stride:dog.moving?Math.sin(dog.gaitPhase||0)*3:0},dogActive:dog.mode!=='home'||(!reduced&&cat.mode==='socialAct'&&social?.kind==='playDog'),catActive:activeCat,stories:{garden:gardenStory,window:wave,social:cat.mode==='socialAct'?social?.kind:null,gestures:[dg.story||null,cg.story||null,bg.story||null]},covered:{dog:sheltered(dog.x,dog.y),cat:sheltered(cat.x,cat.y)},clock};
+  return {life,dogLeaf,pondReach,pondContact:!reduced&&pondRipple?{...pondWater,progress:pondRipple.age/1.10}:null,pondFish:cat.mode==='pondWatch'?pondLife(time,reduced).map(point):null,benchCat:{...point(benchCat),...benchVisitPose,visualOffset:benchCat.visualOffset||0,rainAlert:wet&&benchCat.mode==='shelter'&&!benchCat.moving,shake:wet&&!benchCat.moving?bg.shake:0,wetShake:bg.wetShake??null,groom:wet&&!benchCat.moving?bg.groom:benchVisitPose.groom,facing:bg.look||benchCat.facing,moving:benchCat.moving,mode:benchCat.mode,jump:benchCat.jump||0,gaitPhase:benchCat.gaitPhase||0,stride:benchCat.moving?Math.sin(benchCat.gaitPhase||0)*3:0},benchCatActive:benchCat.mode!=='home',dog:{...point(dog),listening:!reduced&&(dog.listening||0)>.04,leafTracking:!reduced&&dog.mode==='leafWatch',sniff:dog.mode==='drySniff'&&!reduced?Math.sin(Math.min(1,dog.restAge/2.2)*Math.PI)*(.88+.12*Math.sin(dog.restAge*14)):0,playing:!reduced&&publicSocial()==='playDog',playBow:!reduced?(social?.pose?.bow||0):0,rainAlert:wet&&dog.mode==='shelter'&&!dog.moving,shake:wet&&!dog.moving?dg.shake:0,wetShake:dg.wetShake??null,groom:wet&&!dog.moving?dg.groom:0,facing:dg.look||(publicSocial()==='playDog'?(social.actor.x<dog.x?'left':'right'):dog.listening>0?dog.listenFace:dog.facing),moving:dog.moving,mode:dog.mode,gaitPhase:dog.gaitPhase||0,stride:dog.moving?Math.sin(dog.gaitPhase||0)*3:0},dogActive:dog.mode!=='home'||(!reduced&&publicSocial()==='playDog'),catActive:activeCat,stories:{garden:gardenStory,window:wave,social:publicSocial(),gestures:[dg.story||null,cg.story||null,bg.story||null]},covered:{dog:sheltered(dog.x,dog.y),cat:sheltered(cat.x,cat.y)},clock};
  },get positions(){return{dog:point(dog),cat:point(cat),benchCat:point(benchCat)}}};
 }
 
@@ -800,7 +870,7 @@ export function drawDogLeaf(g,leaf){
  g.fillStyle=shade;g.fill();g.lineWidth=.65;g.strokeStyle='#776936';g.beginPath();g.moveTo(-6,1);g.quadraticCurveTo(0,0,5,-1);g.stroke();g.restore();
 }
 
-export function drawRainBenchCat(g,c){drawGardenCat(g,{...c,calico:true,groundY:c.y,y:c.y-(c.jump||0),dir:c.facing==='left'?-1:1,lie:c.mode==='dryRest'?1:0,sit:c.rainAlert?1:0,pounce:c.mode==='stretch',paw:c.mode==='stretch'?4:0,tail:0,palette:{W:'#fff0cb',I:'#b9854a',H:'#cd955d',O:'#ead4ae',L:'#f5e2c1',S:'#665b50',E:'#6b5944',N:'#ad7f71'}});}
+export function drawRainBenchCat(g,c){drawGardenCat(g,{...c,calico:true,groundY:c.y+(c.visualOffset||0),y:c.y+(c.visualOffset||0)-(c.jump||0),dir:c.facing==='left'?-1:1,lie:c.mode==='dryRest'?1:0,sit:c.rainAlert?1:(c.sit||0),pounce:c.mode==='stretch',paw:c.mode==='stretch'?4:0,tail:0,palette:{W:'#fff0cb',I:'#b9854a',H:'#cd955d',O:'#ead4ae',L:'#f5e2c1',S:'#665b50',E:'#6b5944',N:'#ad7f71'}});}
 
 // Local pet splash only; does not create or wet a soil cell or alter fish.
 export function drawPetPondReach(g,reach){

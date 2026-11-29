@@ -1,11 +1,11 @@
-import test from 'node:test';import assert from 'node:assert/strict';import{createRainPets,samplePetVisit,drawPetPondReach}from'../ambience.js';import{createNavigation}from'../navigation.js';import{roomBlocks}from'../music-room-art.js';
+import test from 'node:test';import assert from 'node:assert/strict';import{createRainPets,samplePetVisit,drawPetPondReach,chooseCasualCatVisit}from'../ambience.js';import{createNavigation}from'../navigation.js';import{roomBlocks}from'../music-room-art.js';
 const trees=[[45,99,1.5],[115,105,1.3],[210,83,1.2],[325,87,1.4],[435,91,1.6],[870,103,1.8],[930,178,1.4],[65,250,1.8],[139,279,1.2],[848,281,1.4],[919,356,1.2],[340,476,1.2],[585,495,1.3],[690,500,1]];
 const blocked=(x,y)=>roomBlocks(x,y)||(x>=478&&x<=542&&y>=214&&y<=245)||(x>=450&&x<=470&&y>=225&&y<=237)||(x>=550&&x<=570&&y>=225&&y<=237)||x<30||x>930||y<130||y>542||(x<275&&y>380)||(x>174&&x<330&&y>170&&y<240);
 const navigation=createNavigation({trees:trees.map(([x,y,s])=>({x:x+.5*s,y:y+32*s})),blocked});const canopies=trees.map(([x,y,s])=>({left:x-29*s,columns:new Float32Array(Math.ceil(58*s)).fill(y-25*s)}));
 const factory=(options={})=>createRainPets({navigation,canopies,trees,...options});
 test('rain responses are staggered and reach reachable tree edges without teleport or blocked segments',()=>{const a=factory();let last=a.update(0,{weather:'rain'}),seenDog=false,seenCat=false;for(let t=50;t<=18000;t+=50){const r=a.update(t,{weather:'rain'});for(const name of['dog','cat']){const p=name==='dog'?r.dog:r.life.cat,q=name==='dog'?last.dog:last.life.cat;assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<=3.36);assert.ok(navigation.lineClear({x:q.x,y:q.groundY??q.y},{x:p.x,y:p.groundY??p.y}));}if(t===1000){assert.equal(r.dog.moving,true);assert.equal(r.life.cat.running,false);}seenDog||=r.covered.dog&&!r.dog.moving;seenCat||=r.covered.cat&&!r.life.cat.running;last=r;}assert.ok(seenDog);assert.ok(seenCat);});
 test('only nearby fully open player umbrella attracts cat and closing returns to shelter',()=>{const a=factory();let r;for(let t=0;t<=2000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:.5}});assert.notEqual(r.life.cat.phase,'follow');for(let t=2050;t<=5000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:1}});assert.equal(r.life.cat.phase,'follow');assert.ok(Math.abs(r.life.cat.x-840)+13<35);assert.ok(Math.hypot(r.life.cat.x-830,r.life.cat.y-520)>10);r=a.update(5050,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:0}});assert.equal(r.life.cat.phase,'shelter');});
-test('dry dog and bench calico have distinct finite visits and return without modifying caller inputs',()=>{const a=factory(),seen=new Set(),player={x:460,y:425},before=JSON.stringify(player);let r;for(let t=0;t<=100000;t+=50){r=a.update(t,{weather:'sun',player});seen.add(r.dog.mode);seen.add(r.benchCat.mode);if(r.dog.mode==='dryRest'&&r.benchCat.mode==='dryRest')assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(Number.isFinite(r.benchCat.x));if(!['home','stretch','jumpUp','jumpDown'].includes(r.benchCat.mode))assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));}for(const mode of['stretch','jumpDown','dryStroll','dryRest','jumpUp','dryStretch'])assert.ok(seen.has(mode),mode);assert.equal(r.benchCatActive,false);assert.equal(r.dogActive,false);assert.equal(JSON.stringify(player),before);});
+test('dry dog and bench calico have distinct finite visits and return without modifying caller inputs',()=>{const a=factory({storyHistory:{perch:0,playDog:0,greet:0,groom:0}}),seen=new Set(),player={x:460,y:425},before=JSON.stringify(player);let r;for(let t=0;t<=100000;t+=50){r=a.update(t,{weather:'sun',player});seen.add(r.dog.mode);seen.add(r.benchCat.mode);if(r.dog.mode==='dryRest'&&r.benchCat.mode==='dryRest')assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(Number.isFinite(r.benchCat.x));if(!['home','stretch','jumpUp','jumpDown'].includes(r.benchCat.mode))assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));}for(const mode of['stretch','jumpDown','dryStroll','dryRest','jumpUp','dryStretch'])assert.ok(seen.has(mode),mode);assert.equal(r.benchCatActive,false);assert.equal(r.dogActive,false);assert.equal(JSON.stringify(player),before);});
 test('reduced motion avoids decorative pet relocations',()=>{const a=factory();const start=a.update(0,{weather:'rain',reduced:true});let r;for(let t=50;t<30000;t+=50)r=a.update(t,{weather:'rain',reduced:true});assert.equal(r.dog.x,start.dog.x);assert.equal(r.life.cat.x,start.life.cat.x);assert.equal(r.benchCat.mode,'home');});
 test('a cat waits at the pond, reaches three times, and only the wet paw starts a ripple',async()=>{
  const {OPEN_POND_BANK}=await import('../town-shore.js');
@@ -110,8 +110,12 @@ test('long shared world run: no discretionary replay, valid routes, and clear ta
    if(prev===undefined||t-prev>2500)first.set(k,t);
    visible.add(k);
   }
-  if(f.stories.social==='perch')assert.ok(navigation.isWalkable(f.life.cat.x,f.life.cat.navY));
-  if(f.stories.social==='playDog'){assert.equal(f.dog.playing,true);assert.ok(Math.hypot(f.dog.x-f.life.cat.x,f.dog.y-f.life.cat.navY)<56);}
+  if(f.stories.social){
+   const cats=[{...f.life.cat,y:f.life.cat.navY},f.benchCat].filter(p=>p.social===f.stories.social);
+   assert.equal(cats.length,1,'one owner and no simultaneous reservation');
+   const [p]=cats;assert.ok(navigation.isWalkable(p.x,p.y));
+   if(f.stories.social==='playDog'){assert.equal(f.dog.playing,true);assert.ok(Math.hypot(f.dog.x-p.x,f.dog.y-p.y)<62);}
+  }
   latest.clear();for(const k of active)latest.add(k);
  }
  for(const k of ['perch','playDog','greet','groom','sniff','chase','listen'])assert.ok(visible.has(k),k);
@@ -161,19 +165,63 @@ test('visits reserve room for observing and independent turns instead of looping
   assert.ok(paw>=1&&paw<=2&&bow>=1&&bow<=2&&first>2&&pose.dwell-last>3);
  }
 });
-test('a moving person can end a greeting without the cat performing at empty space',()=>{
+test('a moving person can end a greeting without either cat performing at empty space',()=>{
  const a=factory({gestureSeed:10}),person={x:455,y:270,walking:false};let greeting=false;
  for(let t=0;t<300000;t+=50){
   const f=a.update(t,{weather:'sun',player:person,tableFree:true});
   if(f.stories.social!=='greet')continue;
-  greeting=true;
-  const after=a.update(t+50,{weather:'sun',player:{...person,walking:true},tableFree:true});
-  // The real player object owns the walking flag; don't replace it during observation.
+  greeting=true;const bench=f.benchCat.social==='greet';
+  const before=bench?f.benchCat:{...f.life.cat,y:f.life.cat.navY};
   person.walking=true;
-  const actual=a.update(t+100,{weather:'sun',player:person,tableFree:true});
-  assert.equal(actual.stories.social,null);assert.equal(actual.life.cat.phase,'return');
-  assert.ok(Math.hypot(actual.life.cat.x-after.life.cat.x,actual.life.cat.navY-after.life.cat.navY)<2.1);
+  const actual=a.update(t+50,{weather:'sun',player:person,tableFree:true});
+  const actor=bench?actual.benchCat:{...actual.life.cat,y:actual.life.cat.navY};
+  assert.equal(actual.stories.social,null);assert.equal(bench?actor.mode:actor.phase,bench?'socialReturn':'return');
+  assert.ok(Math.hypot(actor.x-before.x,actor.y-before.y)<2.1);
   break;
  }
  assert.ok(greeting);
+});
+test('the two origins share greeting, table, dog and grooming eligibility, not a coat or slot',()=>{
+ const actors=[{actor:'a',origin:{x:442,y:274}},{actor:'b',origin:{x:820,y:535}}];
+ const blocked={x:450,y:214},teacher={x:303,y:290},dog={x:240,y:245,mode:'home'};
+ assert.ok(!navigation.isWalkable(484,218));
+ for(const swapped of [false,true]){
+  const batch=actors.map((a,i)=>({...a,origin:actors[swapped?1-i:i].origin}));
+  const wrap=(kind,x)=>chooseCasualCatVisit(kind,x,{navigation,people:[blocked,teacher],dog,tableFree:true});
+  for(const k of ['greet','perch','playDog','groom']){
+   for(const actor of batch)assert.equal(wrap(k,[actor])?.actor,actor.actor,k);
+   assert.equal(wrap(k,batch)?.actor,wrap(k,batch.toReversed())?.actor);
+  }
+  const greeting=wrap('greet',batch);
+  assert.equal(greeting.person,teacher);
+  assert.equal(greeting.actor,swapped?'b':'a');
+ }
+});
+test('a blocked first stationary person does not suppress the other reachable greeting',()=>{
+ const a=factory({gestureSeed:10,random:()=>.42}),player={x:450,y:214},socialNPC={x:303,y:290};let found=false;
+ for(let t=0;t<180000;t+=50){
+  const f=a.update(t,{weather:'sun',player,socialNPC,tableFree:true});
+  if(f.stories.social==='greet'){
+   const p=f.benchCat.social==='greet'?f.benchCat:f.life.cat;
+   assert.ok(Math.hypot(p.x-337,(p.navY??p.y)-294)<2);assert.ok(p.greetingTail>.8);
+   found=true;break;
+  }
+ }
+ assert.equal(found,true);
+});
+
+test('both actual cats can greet while the other keeps its ordinary state; actor follows location',()=>{
+ for(const [who,player,socialNPC] of [['bench',{x:450,y:214},{x:303,y:290}],['garden',{x:782,y:505},null]]){
+  const a=factory({gestureSeed:10,random:()=>.42,storyHistory:{perch:0,playDog:0,groom:0}});
+  let first,last;
+  for(let t=0;t<100000;t+=50){
+   const f=a.update(t,{weather:'sun',player,socialNPC,tableFree:true});
+   if(f.stories.social==='greet'){
+    const lead=who==='bench'?f.benchCat:f.life.cat,other=who==='bench'?f.life.cat:f.benchCat;
+    assert.equal(lead.social,'greet');assert.notEqual(other.social,'greet');
+    assert.ok(lead.greetingTail>.8);first??=t;last=t;
+   }
+  }
+  assert.ok(last-first>=7900,who);
+ }
 });

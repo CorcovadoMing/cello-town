@@ -1,4 +1,4 @@
-import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=joinery-071';
+import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=cat-visits-072';
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=joinery-071';
@@ -8,7 +8,7 @@ import {treeRainCanopies,umbrellaPose} from './rain-geometry.js?v=35';
 import {MUSIC_ROOM,MUSIC_ROOM_DOOR,musicRoomHouseHit,roomBlocks,drawMusicRoom,musicRoomRainCanopy} from './music-room-art.js?v=joinery-071';
 import {createLounge} from './lounge-state.js?v=46';
 import {LOUNGE_LAYOUT,drawLoungeTable,drawLoungeChair,drawSeatedResident,drawRainUmbrella,drawUmbrellaResident} from './lounge-art.js?v=silk-rain-062';
-import {createWetSoil,drawWetSoil} from './wet-soil.js?v=joinery-071';
+import {createWetSoil,drawWetSoil} from './wet-soil.js?v=cat-visits-072';
 const RAIN_EXCLUSIONS=Object.freeze([{x:410,y:175,w:160,h:95}]);
 const wetSoil=createWetSoil({excludeRects:RAIN_EXCLUSIONS});
 import {createTownDepth} from './town-depth.js?v=diorama-002';
@@ -19,7 +19,7 @@ import {facingForMotion,drawPlayer} from './avatar.js?v=45';
 import {resumeFromTap,requestPlaybackSession,clockStalled} from './audio-start.js?v=23';
 import {demoEnvelope,applyDemoEnvelope,stopVoices} from './audio-envelope.js?v=23';
 import {installPullToRefreshGuard} from './scroll-guard.js?v=23';
-import {foliageWind,fishVariants,drawPondLife,drawGardenLife,drawGardenCat,drawGardenVisitor,drawTownWeather,drawBenchLife,drawRainFrame,createRainPets,createPetTrunkBlocker,drawRainDog,drawDogLeaf,drawRainBenchCat,drawPetPondContact,drawPetPondReach} from './ambience.js?v=pet-visits-070';
+import {foliageWind,fishVariants,drawPondLife,drawGardenLife,drawGardenCat,drawGardenVisitor,drawTownWeather,drawBenchLife,drawRainFrame,createRainPets,createPetTrunkBlocker,drawRainDog,drawDogLeaf,drawRainBenchCat,drawPetPondContact,drawPetPondReach} from './ambience.js?v=cat-visits-072';
 import {gardenScene,gardenPlants,townPlantPosition,drawPreparedSoil,weatherAt} from './garden.js?v=woodland-037';
 import {DEV_TOOLS} from './config.js?v=23';
 import {fresh,normalize,accept,complete,turnIn,again,NOTES,questView,resetRound,clearStoredRecords,FLOWERS,collection,bloomCount,addElapsed,formatElapsed,historyDuration,completeRoundForTest} from './model.js?v=23';
@@ -380,9 +380,9 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
  // same sheet dimensions, even on a world load during rain.
  const b=petFrame.benchCat,active=petFrame.benchCatActive;
  sprite('bench-cat',active?b.x:222,active?b.y+6:220,66,53,()=>{
-  if(active)drawRainBenchCat(g,{...b,jump:0});
+  if(active)drawRainBenchCat(g,{...b,jump:0,visualOffset:0});
   else drawBenchLife(g,t,reduced,{dogActive:true});
- },benchCatLift(b));
+ },benchCatLift(b)+(b.social==='perch'?Math.max(0,b.jump-(b.visualOffset||0))/v.petProjectionScale:0));
  for(let i=0;i<2;i++)if(rainFrame.actorStage[i]!=='closed'){
   const a=i===0?player:npc;
   if(rearUmbrella(a,i,rainFrame))continue;
