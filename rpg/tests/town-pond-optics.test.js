@@ -36,3 +36,14 @@ test('wind crosses irregular local waves while refractive floor remains visible'
  assert.match(s,/\.019\*ripplet/);
  assert.doesNotMatch(s,/windWave\*gust/);
 });
+
+test('both outdoor cameras use the same 3D fish and canvas styling is renderer-specific',()=>{
+ const web=readFileSync(new URL('../town-webgl.js',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
+ assert.doesNotMatch(web,/if\(close\)for\(let i=0;i<fish.value.length/);
+ assert.match(web,/pond-?shared-swimmers-v5/);
+ assert.match(web,/ripple\.visible=motion&&/);
+ assert.equal((app.match(/drawPondLife\(g,t,/g)||[]).length,1,'only the independent 2D fallback draws sprites');
+ assert.match(css,/#world\[data-renderer="webgl"\]\{image-rendering:auto\}/);
+});

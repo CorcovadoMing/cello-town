@@ -524,12 +524,13 @@ function pondSurface(T,map,spanX,spanZ){
    vec3 sky = mix(townWaterSky,vec3(.12,.26,.20),shade*.78);
    vec3 bed = mix(diffuseColor.rgb*.91,diffuseColor.rgb*vec3(1.12,1.08,.91),shallow);
    vec3 pool = mix(bed,sky,reflectedSky*(.84+longWave*.10+shortWave*.06));
+   // Both views refract the same swimmer positions. Only the close view
+   // samples a second, softened pond-floor texel and adds point glints.
+   vec3 eye=normalize(townWaterView);
+   vec3 N=normalize(vec3(.10*shortWave+.06*crossWave+.019*ripplet,1.,.105*longWave+.014*ripplet));
+   vec3 rq=refract(-eye,N,1./1.333);
+   float fresnel=.021+.979*pow(1.-max(0.,dot(N,eye)),5.);
    if(townWaterDetail>0.5){
-    // Snell-law ray from the water surface to each fish's depth plane.
-    vec3 eye=normalize(townWaterView);
-    vec3 N=normalize(vec3(.10*shortWave+.06*crossWave+.019*ripplet,1.,.105*longWave+.014*ripplet));
-    vec3 rq=refract(-eye,N,1./1.333);
-    float fresnel=.021+.979*pow(1.-max(0.,dot(N,eye)),5.);
     float depth=mix(5.6,20.0,smoothstep(.018,.51,edgeDistance));
     float floorRay=depth/max(.18,-rq.y);
     vec2 bedUV=clamp(uvPond+vec2(rq.x,-rq.z)*floorRay/townWaterSpan,.006,.994);
@@ -537,6 +538,7 @@ function pondSurface(T,map,spanX,spanZ){
     vec3 clearBottom=mix(mud*vec3(1.12,1.10,.95),vec3(.13,.29,.24),1.-exp(-floorRay*.028));
     float clearWeight=(1.-fresnel)*(.23+.77*pow(townWaterBrightness,.72));
     pool=mix(pool,clearBottom,clearWeight*(.42+.52*shallow));
+   }
     float transmission=(1.-fresnel)*(.54+.46*townWaterBrightness);
     for(int j=0;j<3;j++){
      vec4 f=townFish[j];
@@ -578,6 +580,7 @@ function pondSurface(T,map,spanX,spanZ){
      tint+=vec3(.72,.75,.66)*townEllipse(F-vec2(7.27,-.98),vec2(.33,.28))*eyeMark*.61;
      pool=mix(pool,tint,fishAlpha*transmission*exp(-dist*.018));
     }
+   if(townWaterDetail>0.5){
     // The current sun map includes the moving, alpha-tested leaves.
     float sunlit=getShadowMask();
     float facing=.23+.77*pow(max(dot(N,normalize(townWaterSun+eye)),0.),8.);
@@ -602,13 +605,13 @@ function pondSurface(T,map,spanX,spanZ){
    diffuseColor.rgb = pool*(1.+longWave*.013+shortWave*.010+ripplet*.073);
   `);
  };
- material.customProgramCacheKey=()=> 'town-pond-angular-ripples-v4';
+ material.customProgramCacheKey=()=> 'town-pond-shared-swimmers-v5';
  let lastWeather;
  return {material,update(now,weather,lamp,motion,close,clock,cx,cz){
   detail.value=close?1:0;time.value=motion?clock/1000:0;wind.value=motion&&weather==='breeze'?1:0;
   phase.value=motion?(clock%96000)/96000*Math.PI*2:0;
   light.value.set(lamp.x,lamp.y,lamp.z).normalize();
-  if(close)for(let i=0;i<fish.value.length;i++){
+  for(let i=0;i<fish.value.length;i++){
    const u=fish.value[i];
    pondSwimmer(i,time.value,u);
    u.x=.5+(u.x-cx)/spanX;u.y=.5+(cz-u.y)/spanZ;
@@ -1014,7 +1017,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   lowRain.visible=close&&rain&&motion;
   for(let i=0;i<ripples.length;i++){
    const ripple=ripples[i];
-   ripple.visible=close&&motion&&(rain||(weather!=='breeze'&&i<3));
+   ripple.visible=motion&&(rain||(weather!=='breeze'&&i<3));
    if(!ripple.visible)continue;
    const duration=rain?1600:3400,shifted=t+(i*719),cycle=Math.floor(shifted/duration),u=shifted%duration/duration;
    const x=55+((i*49+cycle*83)%183),z=411+((i*31+cycle*23)%107),radius=1+u*(rain?9:18);

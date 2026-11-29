@@ -1,4 +1,4 @@
-import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL} from './town-webgl.js?v=fence-joinery-058';
+import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL} from './town-webgl.js?v=shared-pond-059';
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=exp3';
@@ -370,9 +370,8 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
  if(!v.render(key,moisture,Date.now(),!reduced,watchView,t))return false;
  g.drawImage(v.output,0,0);
  if(watchView==='pond')return true;
- // Ground projection is the original Canvas identity, so the shared pond
- // life and sheltered rain contacts stay aligned with the same landmarks.
- drawPondLife(g,t,reduced,townFish);
+ // The WebGL water owns the swimmers and ground ripples for both cameras.
+ // Keep the 2D contact accent tied to the unchanged overhead map projection.
  drawPetPondContact(g,petFrame.pondContact);
  if(key==='rain')drawRainFrame(g,rainFrame);
  else drawTownWeather(g,t,key,reduced,RAIN_EXCLUSIONS);

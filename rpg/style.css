@@ -236,3 +236,8 @@ body,body *{font-family:var(--town-font)!important}
 /* Keep the 960:560 map footprint without exposing the legacy renderer on startup. */
 .world-loading{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#edf0df;color:#3c5b44;font-weight:650;font-size:clamp(.8rem,2.8vw,1rem);pointer-events:auto}
 .map-stage:has(.world-loading) :is(.quest-sign,.teacher-marker-layer,#toast){visibility:hidden}
+
+/* The 3D scene already antialiases its edges; never re-pixelate the complete
+   terrain at an intermediate CSS scale. Sprite sheets stay nearest-filtered
+   within WebGL and the 2D fallback retains its original pixel treatment. */
+#world[data-renderer="webgl"]{image-rendering:auto}
