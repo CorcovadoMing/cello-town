@@ -130,3 +130,116 @@ export function makeVerge(T,scene,W,H){
  }
  return {flower,tuft,cover,shrub,trailFan,finish};
 }
+
+// The playable garden uses world-space stems, curved petals and visitors,
+// not camera-facing pixel cards. Fixed meshes are reused across turns/cameras.
+export function makeGardenLifeMesh(T,scene,W,H){
+ const group=new T.Group();group.name='live-garden-detail';scene.add(group);
+ const matte=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const plantCache=new Map(),flyCache=new Map();
+ function baker(){
+  const vertices=[],normals=[],colours=[];
+  const pose=new T.Object3D(),ink=new T.Color();
+  function piece(g,xyz,size,tint,yaw=0,tilt=0,pitch=0){
+   const shape=g.index?g.toNonIndexed():g;
+   pose.position.set(...xyz);pose.scale.set(...size);pose.rotation.set(pitch,yaw,tilt);pose.updateMatrix();shape.applyMatrix4(pose.matrix);
+   ink.set(tint);vertices.push(...shape.attributes.position.array);normals.push(...shape.attributes.normal.array);
+   for(let i=0;i<shape.attributes.position.count;i++)colours.push(ink.r,ink.g,ink.b);
+   shape.dispose();if(shape!==g)g.dispose();
+  }
+  const oval=(xyz,size,tint,yaw=0,tilt=0,pitch=0)=>piece(new T.SphereGeometry(1,12,8),xyz,size,tint,yaw,tilt,pitch);
+  const stem=(x,h,z,rad,tint,tilt=0)=>piece(new T.CylinderGeometry(rad*.62,rad,1,8,1),[x,h/2,z],[1,h,1],tint,0,tilt);
+  function mesh(){
+   const g=new T.BufferGeometry();
+   for(const [key,data] of [['position',vertices],['normal',normals],['color',colours]])g.setAttribute(key,new T.Float32BufferAttribute(data,3));
+   g.computeBoundingSphere();const m=new T.Mesh(g,matte);m.receiveShadow=true;m.raycast=()=>{};return m;
+  }
+  return {oval,stem,mesh};
+ }
+ function bloom(f){
+  const b=baker(),i=f.species,stemTone='#547b49',h=[15,21,18,13,17,22][i];
+  const flowers=i===3?[[-3.6,h-2,1],[3.2,h+1,-1.9],[.6,h+4,2.2]]:[[0,h,0]];
+  b.oval([0,.30,0],[3.2,.35,2.25],'#765b3c');
+  b.stem(0,h,0,.67,stemTone);
+  for(let j=0;j<(i===1?4:3);j++){
+   const a=i*.67+j*2.20,y=3+j*h*.17,c=Math.cos(a),s=Math.sin(a);
+   b.oval([c*2.3,y+.65,s*2.3],[3.7,.40,1.12],j%2?'#698d51':'#72965a',-a,.24);
+   b.oval([c*2.1,y+.94,s*2.1],[2.4,.12,.11],'#9cb779',-a,.21);
+  }
+  for(const [dx,y,dz] of flowers){
+   if(dx||dz)b.stem(dx*.66,y-.7,dz*.66,.28,stemTone,dx*.026);
+   const count=[10,8,5,5,12,6][i],petalLen=[2.4,2.7,2.5,1.45,2.1,3.2][i],radius=[3.4,3.2,2.9,1.65,2.8,3.0][i];
+   for(let k=0;k<count;k++){
+    const a=k*TAU/count+i*.33,c=Math.cos(a),s=Math.sin(a);
+    b.oval([dx+c*radius,y+.28+(k%2)*.16,dz+s*radius],
+     [petalLen,i===5?.58:.37,petalLen*(i===0?.42:.60)],k%4===3?f.shade:f.petal,-a,i===5?.33:.12);
+    if(i===4)b.oval([dx+c*radius*.74,y+.67,dz+s*radius*.74],[1.48,.31,.65],f.petal,-a,.23);
+   }
+   b.oval([dx,y+.55,dz],[radius*.48,.85,radius*.48],f.center);
+   for(let k=0;k<6;k++){
+    const a=k*TAU/6;b.oval([dx+Math.cos(a)*radius*.29,y+1.21,dz+Math.sin(a)*radius*.29],[.32,.26,.32],i===2?'#a98cbe':'#f9dc86');
+   }
+  }
+  return b.mesh();
+ }
+ function flier(kind){
+  const root=new T.Group(),body=baker(),bird=kind==='bird',bee=kind==='bee';
+  root.name='garden-visitor-'+kind;
+  if(bird){
+   body.oval([0,0,0],[2.35,1.8,3.0],'#9db1c0');
+   body.oval([0,-.53,1.48],[1.51,1.27,1.89],'#e2cdb7');
+   body.oval([0,1.05,2.10],[1.41,1.42,1.40],'#748eaa');
+   body.oval([0,.94,3.58],[.67,.43,1.1],'#c49c59');
+   body.oval([0,-.10,-3.05],[1.28,.43,2.11],'#627f95',0,0,.22);
+   for(const side of [-1,1])body.oval([side*1.10,1.38,2.76],[.25,.34,.29],'#313d43');
+  }else{
+   body.oval([0,0,.08],[bee?1.44:.60,bee?1.43:.58,bee?2.5:2.0],bee?'#e8ae49':'#745138');
+   if(bee)for(const z of [-1.15,.39])body.oval([0,0,z],[1.46,1.40,.34],'#664934');
+   body.oval([0,.13,bee?1.95:1.55],[bee?.98:.64,.83,.91],'#634935');
+   for(const side of [-1,1])body.oval([side*.48,.74,2.24],[.18,.12,.57],'#543d2e',side*.31);
+  }
+  root.add(body.mesh());
+  const wings=[];
+  for(const side of [-1,1]){
+   const b=baker(),pivot=new T.Group();pivot.position.x=side*(bird?1.5:bee?.85:.32);
+   if(bird){
+    for(let j=0;j<5;j++)b.oval([side*(1.04+j*.62),-.14-j*.045,-.8-j*.41],[1.43,.24,.79],
+     ['#87a0b1','#7191a7','#7b94a8'][j%3],side*-.28);
+    b.oval([side*1.76,.07,.28],[2.0,.32,1.31],'#a7b9c3',side*-.31);
+   }else if(bee){
+    for(const z of [-.65,.65])b.oval([side*1.53,.13,z],[1.87,.10,.77],'#e5eee4',side*z*.44);
+   }else{
+    b.oval([side*1.68,0,.68],[2.14,.14,1.93],'#bd8756',side*.38);
+    b.oval([side*1.73,.09,.76],[1.92,.10,1.73],'#f3c67e',side*.38);
+    b.oval([side*1.47,-.01,-1.49],[1.78,.13,1.29],'#dc986e',side*-.37);
+    b.oval([side*2.63,.17,.98],[.43,.075,.41],'#fff0ce');
+    b.oval([side*1.88,.15,-1.78],[.28,.075,.38],'#753f42');
+   }
+   pivot.add(b.mesh());root.add(pivot);wings.push({pivot,side});
+  }
+  group.add(root);
+  return {root,wings};
+ }
+ function sync(flowers,visitor,clock,weather,moving){
+  const seen=new Set();
+  for(const f of flowers){
+   if(!Number.isInteger(f.species)||f.species<0||f.species>5||seen.has(f.species))continue;
+   seen.add(f.species);
+   if(!plantCache.has(f.species)){
+    const plant=bloom(f);plant.name='earned-flower-'+f.species;group.add(plant);plantCache.set(f.species,plant);
+   }
+   const plant=plantCache.get(f.species);
+   plant.visible=true;plant.position.set(f.x-W/2,1.65,f.y-H/2);plant.rotation.y=f.species*.73;
+   plant.rotation.z=moving?Math.sin(clock*.002+f.species)* (weather==='breeze'?.087:.037):0;
+  }
+  for(const [i,plant] of plantCache)if(!seen.has(i))plant.visible=false;
+  for(const f of flyCache.values())f.root.visible=false;
+  if(!visitor||!['bird','bee','butterfly'].includes(visitor.kind))return;
+  if(!flyCache.has(visitor.kind))flyCache.set(visitor.kind,flier(visitor.kind));
+  const {root,wings}=flyCache.get(visitor.kind),wave=moving?(visitor.wing||0):0;
+  root.visible=true;root.position.set(visitor.x-W/2,29+wave*.42,visitor.y+25-H/2);
+  root.rotation.y=visitor.dir<0?-Math.PI/2:Math.PI/2;
+  for(const {side,pivot} of wings)pivot.rotation.z=side*(.21+wave*(visitor.kind==='bee'?.53:.75));
+ }
+ return {group,sync};
+}

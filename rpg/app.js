@@ -1,4 +1,4 @@
-import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=sharper-outdoors-060';
+import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=living-garden-061';
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=exp3';
@@ -357,7 +357,6 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
  resident('teacher',npc,1,{teacher:true,holdingUmbrella:holding(1)},loungePose.mode==='seated');
  const {cat,visitor}=petFrame.life;
  if(cat)sprite('cat',cat.x,cat.groundY+6,64,52,()=>drawGardenCat(g,cat));
- if(visitor)sprite('visitor',visitor.x,visitor.y+25,45,47,()=>drawGardenVisitor(g,visitor),27);
  // The dog owns a sprite even when resting. The bench cat can leave independently.
  const d=petFrame.dog;
  sprite('dog',d.x,d.y+5,68,49,()=>{
@@ -376,9 +375,7 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
   if(rearUmbrella(a,i,rainFrame))continue;
   sprite('umbrella'+i,a.x,a.y+10,105,111,()=>drawActorUmbrella(a,i,rainFrame,i===0?playerSeated:loungePose.mode==='seated'));
  }
- for(const f of gardenPlants(state)){
-  const {x,y}=townPlantPosition(f.species);sprite('bloom'+f.species,x,y+6,43,53,()=>gardenBloom(x,y,f),9);
- }
+ v.gardenLife(gardenPlants(state).map(f=>({...f,...townPlantPosition(f.species)})),visitor,t,key,!reduced);
  v.footmarks([{id:'player',x:player.x,z:player.y,active:!playerSeated},
   {id:'teacher',x:npc.x,z:npc.y,active:loungePose.mode!=='seated'}],t,key,!reduced);
  v.readingProp(loungeReadingSide(holding(1)),t,reduced);

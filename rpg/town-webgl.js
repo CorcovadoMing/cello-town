@@ -1,6 +1,6 @@
 import {GARDEN_SOIL,GARDEN_ROWS,ROW_SECTION,rowPoint} from './town-bed.js?v=1';
 import {makeGroundRain} from './town-ground-rain.js?v=1';
-import {makeVerge} from './town-verge.js?v=3';
+import {makeVerge,makeGardenLifeMesh} from './town-verge.js?v=living-garden-061';
 import {drawLoungeBook,loungePageTurn} from './lounge-art.js?v=reader-041';
 import {makeCountryside} from './town-countryside.js?v=margin-leaves-046';
 import {addShoreCraft,makeShoreStone,OPEN_POND_BANK,OPEN_POND_UV} from './town-shore.js?v=shore-stone-056';
@@ -692,6 +692,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  let camera=mapCamera;
 
  const verge=makeVerge(T,scene,W,H);
+ const livingGarden=makeGardenLifeMesh(T,scene,W,H);
 
  const sun=new T.DirectionalLight('#ffe7b0',2.05);
  sun.position.set(350,700,-310);sun.castShadow=true;
@@ -1505,7 +1506,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   renderer.dispose();onLoss?.();
  }
  output.addEventListener('webglcontextlost',e=>{e.preventDefault();discard();},{once:true});
- return Object.freeze({output,project,inverse,houseHit,drawSprite,footmarks,readingProp,
+ return Object.freeze({output,project,inverse,houseHit,drawSprite,footmarks,readingProp,gardenLife:livingGarden.sync,
   resizeRaster(scale){
    if((scale!==1&&scale!==1.25)||scale===rasterScale)return;
    rasterScale=scale;renderer.setPixelRatio(scale);
