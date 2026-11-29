@@ -1,15 +1,16 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {patioObjects,patioSeats,patioAt,patioFootAt,createPatioSeat} from '../target-patio.js';
 import {createTargetNavigation,targetObjects} from '../target-ground.js';
+import {cottageStep} from '../target-cottage-door.js';
 import {benchApproach} from '../target-bench.js';
 const nav=createTargetNavigation(),start={x:643,y:569};
 test('patio solids, both chair approaches, existing bench and cat lap launch are connected to main path',()=>{
  for(const o of patioObjects){const q=o.solid[0];assert.equal(nav.isWalkable(q[0],q[1]),false);}
- for(const target of [...patioSeats.map(o=>o.approach),benchApproach,{x:benchApproach.x-48,y:benchApproach.y+1},{x:1638,y:501}]){
+ for(const target of [...patioSeats.map(o=>o.approach),benchApproach,cottageStep,{x:benchApproach.x-48,y:benchApproach.y+1},{x:1638,y:501}]){
   assert.ok(nav.findPath(start,target),JSON.stringify(target));assert.ok(nav.findPath(target,start));
  }
  for(const o of patioSeats)assert.notEqual(patioAt(o.seat.x,o.seat.y)?.id,null);
- assert.equal(patioFootAt(1517,490),undefined);
+ assert.equal(patioFootAt(758,393),undefined);
 });
 test('chair seating keeps physical feet at approach and reverses an interrupted sit without a jump',()=>{
  const o=patioSeats[0],seq=createPatioSeat();
@@ -25,4 +26,19 @@ test('reduced motion without a physical furniture collision',()=>{
  assert.ok(seq.go(o,start,nav));assert.ok(seq.arrive(100,o.approach));
  assert.equal(seq.figure(100,o.approach,true).y,o.seat.y);
  seq.leave(100);assert.equal(seq.figure(101,o.approach,true),o.approach);
+});
+
+test('adult-size wood table sits in central lawn and both poses face inward',()=>{
+ const table=patioObjects.find(o=>o.kind==='patio-table');
+ assert.ok(Math.max(...table.solid.map(p=>p[0]))-Math.min(...table.solid.map(p=>p[0]))>=112);
+ assert.ok(table.hit.every(([x,y])=>x>650&&x<920&&y>340&&y<475));
+ assert.equal(patioAt(773,402).id,table.id);
+ for(const o of patioSeats){
+  const seq=createPatioSeat();assert.ok(seq.go(o,start,nav));assert.ok(seq.arrive(100,o.approach));
+  const seat=seq.figure(560,o.approach);
+  assert.equal(seat.heading,o.seat.x<773?2:6);
+  assert.equal(seat.drawDepth,o.seat.depth);
+  assert.ok(seat.drawDepth<table.depth);
+  assert.equal(seat.groundY,o.approach.y);
+ }
 });

@@ -39,3 +39,10 @@ test('the stronger canopy carries its signed bend to the pond reflection',async(
  assert.equal(calm.wind,0);assert.equal(calm.shift,0);
  assert.ok(reverse.wind<-.45&&reverse.shift<-.6);
 });
+
+test('idle air does not freeze in earlier long calm windows',()=>{
+ for(let start=1200;start<65000;start+=1300){
+  const values=Array.from({length:20},(_,i)=>woodyResponse(start+i*140));
+  assert.ok(Math.max(...values)-Math.min(...values)>.07,String(start));
+ }
+});

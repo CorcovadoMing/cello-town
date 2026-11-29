@@ -27,7 +27,7 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('#version').innerText(),/Next 094/);
+  assert.match(await page.locator('#version').innerText(),/Next 095/);
   assert.equal(await page.locator('header,a,main>button,select').count(),0);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
@@ -96,13 +96,13 @@ try{
   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'CANVAS');
   await wait(()=>__townMotion().doorFrame===0);
   assert.equal((await state()).door,'closed');
-  await tap(1490,501);
+  await tap(688,414);
   await wait(()=>__townMotion().patio==='seated');
   await page.waitForTimeout(425); // photograph the finished pose, not the transition
   await page.locator('canvas').screenshot({path:join(artifacts,'patio-'+width+'.png')});
   await page.keyboard.press('e');
   await wait(()=>__townMotion().patio===null);
-  await tap(1610,497);
+  await tap(855,412);
   await wait(()=>__townMotion().patio==='seated');
   await page.keyboard.press('e');
   await wait(()=>__townMotion().patio===null);
