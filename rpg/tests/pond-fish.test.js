@@ -7,10 +7,10 @@ test('both fish stay under real water, avoid the protected lily region and diffe
   const a=fishPose(t,0),b=fishPose(t,1);
   for(const o of [a,b]){
    assert.ok(inPond(o.x,o.y),`fish center left the water at ${t}: ${o.x}, ${o.y}`);
-   assert.ok(o.x-24>=pondFishPatch.x);
-   assert.ok(o.x+24<pondFishPatch.x+pondFishPatch.width);
-   assert.ok(o.y-12>=pondFishPatch.y);
-   assert.ok(o.y+12<pondFishPatch.y+pondFishPatch.height);
+   assert.ok(o.x-34>=pondFishPatch.x);
+   assert.ok(o.x+34<pondFishPatch.x+pondFishPatch.width);
+   assert.ok(o.y-16>=pondFishPatch.y);
+   assert.ok(o.y+16<pondFishPatch.y+pondFishPatch.height);
   }
   assert.notEqual(a.swim,b.swim);
  }
