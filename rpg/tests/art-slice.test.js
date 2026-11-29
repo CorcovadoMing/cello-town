@@ -18,11 +18,11 @@ test('whole foliage palettes and clustered layers vary by tree but bake determin
  }
  const before=JSON.stringify(a.calls);for(let i=0;i<20;i++)a.art.drawTree({drawImage(){}},45,99,1.5,i*100,1);assert.equal(JSON.stringify(a.calls),before);
 });
-test('main road rectangles and original small marks remain while the branch follows the door',()=>{
+test('main trail remains joined, with no old lane marks and the branch following the door',()=>{
  const contexts=[];createTownArt(()=>{const ops=[];contexts.push(ops);const c=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>k.startsWith('create')?gradients(ops,k,args):ops.push([k,o.fillStyle,...args])});return{width:0,height:0,getContext:()=>c}},[]);
  const ops=contexts[0],road=ops.findIndex(a=>a[0]==='fillRect'&&a[1]==='#d0c298');assert.ok(road>=0);
  assert.deepEqual(ops.slice(road,road+3),[['fillRect','#d0c298',170,298,620,72],['fillRect','#d0c298',428,300,72,260],['fillRect','#d0c298',MUSIC_ROOM_APPROACH.soil.x,MUSIC_ROOM_APPROACH.soil.y,MUSIC_ROOM_APPROACH.soil.w,MUSIC_ROOM_APPROACH.soil.h]]);
- assert.equal(ops.slice(road).filter(a=>a[0]==='fillRect'&&a[1]==='#beae83').length,27);
+ assert.ok(!ops.slice(road).some(a=>a[0]==='fillRect'&&a[1]==='#beae83'));
  const {centerX,landing}=MUSIC_ROOM_APPROACH;
  const wood=ops.filter(a=>['#b88958','#bc9060'].includes(a[1]));
  assert.deepEqual(wood.map(([, ,x,y,w,h])=>[x+w/2,y-landing.y,w,h]),[[centerX,0,48,4],[centerX,7,42,4],[centerX,15,38,4]]);
@@ -44,11 +44,15 @@ test('connected road mouths have continuous soil, with perimeter and texture pre
  for(let x=171;x<615;x++){let d=0;while(d<14&&rim.has(pixel(x,297-d)))d++;depth.add(d);}
  assert.ok(depth.size>=5,'meadow fade visibly varies along the road');
  assert.equal(pixel(310,283),null);
- assert.equal(paint.filter(a=>a[1]==='#beae83').length,27);
- const specks=paint.filter(a=>['#e3d5ae','#b4a57c'].includes(a[1]));
- const {x,y,w,h}=MUSIC_ROOM_APPROACH.soil;
- const expected=[];for(const [px,py,pw,ph]of [[170,298,620,72],[428,370,72,190],[x,y,w,h]])for(let i=0;i<Math.floor(pw*ph/750);i++)expected.push(['fillRect',i%2?'#e3d5ae':'#b4a57c',px+8+(i*47)%(pw-16),py+8+(i*31)%(ph-16),2+i%2,1]);
- assert.deepEqual(specks,expected);
+ assert.ok(!paint.some(a=>a[1]==='#beae83'));
+ const {x,y,w,h}=MUSIC_ROOM_APPROACH.soil,trail=[[170,298,620,72],[428,370,72,190],[x,y,w,Math.min(h,298-y)]];
+ assert.deepEqual(paint.filter(a=>a[0]==='rect').map(a=>a.slice(2)),trail);
+ assert.equal(paint.filter(a=>a[0]==='clip').length,1);
+ const stones=paint.filter(a=>a[0]==='ellipse');
+ assert.ok(stones.length>170);
+ assert.ok(stones.every(([, ,x0,y0])=>trail.some(([px,py,pw,ph])=>x0>=px&&x0<=px+pw&&y0>=py&&y0<=py+ph)));
+ assert.ok(new Set(stones.slice(0,80).map(a=>Math.round(a[3]))).size>35,'stones do not land on the same repetitive lane');
+ assert.equal(paint.filter(a=>a[0]==='createRadialGradient').length,9);
 });
 
 

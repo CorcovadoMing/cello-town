@@ -7,7 +7,7 @@ export function createTownArt(makeCanvas,trees){
  const rect=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
  const ground=make(960,560),g=ground.getContext('2d');
  rect(g,0,0,960,560,'#a3b783');
- // Low-contrast grouped colour with broken, stepped contours. No rectangular
+ // Low-contrast meadow washes and softly broken contours. No rectangular
  // light planes and no full-map speckle. All irregularity is baked just once.
  const patch=(cx,cy,rx,ry,color,phase=0)=>{
   g.save();g.translate(cx,cy);g.scale(rx,ry);
@@ -91,8 +91,9 @@ export function createTownArt(makeCanvas,trees){
  }
  poly(g,[[180,220],[324,220],[340,233],[330,245],[191,245],[176,234]],'#6f805449');
  poly(g,[[735,507],[907,507],[919,520],[911,527],[742,525]],'#6b765244');
- // Preserve the approved old road raster above all new ground decoration.
- rect(g,170,298,620,72,'#d0c298');rect(g,428,300,72,260,'#d0c298');rect(g,MUSIC_ROOM_APPROACH.soil.x,MUSIC_ROOM_APPROACH.soil.y,MUSIC_ROOM_APPROACH.soil.w,MUSIC_ROOM_APPROACH.soil.h,'#d0c298');for(let i=0;i<20;i++){const x=190+i*29;rect(g,x,326+(i%3)*9,12,3,'#beae83');}for(let i=0;i<7;i++)rect(g,449+(i%2)*18,390+i*22,14,3,'#beae83');
+ // Original walking and wet-soil core, painted without regular lane marks.
+ const {x:doorX,y:doorY,w:doorW,h:doorH}=MUSIC_ROOM_APPROACH.soil;
+ rect(g,170,298,620,72,'#d0c298');rect(g,428,300,72,260,'#d0c298');rect(g,doorX,doorY,doorW,doorH,'#d0c298');
 // Feather the original soil footprint into the meadow with little stepped
 // banks. The soil core and walking bounds stay put; outlying flecks are
 // stationary edge art, never sampled as newly wet terrain.
@@ -125,8 +126,30 @@ banks.forEach(([x0,y0,x1,y1,nx,ny],seed)=>{
   i+=w;
  }
 });
-// Surface detail follows existing path shapes, never modifies walkability.
-for(const [px,py,pw,ph] of [[170,298,620,72],[428,370,72,190],[branch.x,branch.y,branch.w,branch.h]]){for(let i=0;i<Math.floor(pw*ph/750);i++){const gx=px+8+(i*47)%(pw-16),gy=py+8+(i*31)%(ph-16);rect(g,gx,gy,2+i%2,1,i%2?'#e3d5ae':'#b4a57c');}}
+// Carry detail through the three joined walking surfaces, including the mouths.
+// No mask over the rest of the meadow or replacement of wet-soil geometry.
+const trail=[[170,298,620,72],[428,370,72,190],[doorX,doorY,doorW,Math.min(doorH,298-doorY)]];
+g.save();g.beginPath();for(const [x,y,w,h] of trail)g.rect(x,y,w,h);g.clip();
+const wash=(x,y,w,h,c)=>{g.save();g.translate(x,y);g.scale(w,h);
+ const dirt=g.createRadialGradient(-.17,-.19,0,0,0,1);
+ dirt.addColorStop(0,c);dirt.addColorStop(1,c.slice(0,7)+'00');
+ g.fillStyle=dirt;g.fillRect(-1,-1,2,2);g.restore();
+};
+for(const q of [[230,324,46,21,'#e4d3a7'],[353,341,58,22,'#b6966865'],[463,360,36,34,'#e8d8b066'],
+ [572,324,65,23,'#b89f756b'],[731,344,63,26,'#eee3b99a'],[679,280,26,42,'#a58f6552'],
+ [454,413,24,44,'#ba9f706b'],[473,510,29,41,'#b49b7366'],[444,548,24,27,'#e7d9a3b8']])wash(...q);
+let state=249813;
+const rnd=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+for(const [x,y,w,h] of trail){
+ for(let i=0,n=Math.floor(w*h/330);i<n;i++){
+  const px=x+3+rnd()*(w-6),py=y+3+rnd()*(h-6),q=rnd(),a=rnd()*Math.PI;
+  const rr=q>.92?2.9+rnd()*2:.37+rnd()*1.35;
+  const oval=(ox,oy,r,ry,c)=>{g.beginPath();g.ellipse(px+ox,py+oy,r,ry,a,0,2*Math.PI);g.fillStyle=c;g.fill();};
+  if(q>.92){oval(.5,1.1,rr,rr*.48,'#866e4e55');oval(0,-.2,rr*.91,rr*.48,'#b5a381');oval(-.55,-.5,rr*.6,rr*.22,'#dfd0a9');}
+  else oval(0,0,rr,.45+rr*.19,q<.49?'#bea88382':'#eadcba97');
+ }
+}
+g.restore();
 
 
  // Three separated cedar sleepers. The meadow shows between the planks;
