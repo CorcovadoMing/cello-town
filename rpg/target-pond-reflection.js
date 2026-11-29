@@ -58,7 +58,8 @@ export function makePondTreeReflection(source,buffer){
     const j=q+col,l=r0+col,v=base[j]+(base[j+4]-base[j])*a,z=base[l]+(base[l+4]-base[l])*a;
     out[k+col]=v+(z-v)*b;
    }
-   out[k+3]=Math.round(255*m*.86);
+   const shallow=smooth(204,271,x+p.x)*smooth(716,779,y+p.y);
+   out[k+3]=Math.round(255*m*.86*(1-.43*shallow));
   }
   ctx.putImageData(frame,0,0);
   visible=true;cost=performance.now()-t;maxCost=Math.max(maxCost,cost);frames++;
