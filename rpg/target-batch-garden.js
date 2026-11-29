@@ -5,9 +5,9 @@ const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72,lean=0)=>Object.
 export const gardenPatches=Object.freeze([
  patch('back-pink-ribbon','pink',846,737,213,80,.21,true,.55),
  patch('pink-white-transition','pink',943,727,106,59,1.78,false,.48),
- patch('white-west','daisy',1007,736,143,130,5.17,true,.64,-9),
- patch('white-center','daisy',1112,719,183,174,1.24,false,.70,14),
- patch('white-east','daisy',1243,687,168,132,3.19,true,.66,13),
+ patch('white-west','daisy',1012,720,159,137,5.17,true,.64,-9),
+ patch('white-center','daisy',1100,704,157,174,1.24,false,.70,14),
+ patch('white-east','daisy',1258,681,149,155,3.19,true,.66,13),
  patch('mid-bed-leaf-fill','leaf',1193,759,161,106,4.11,true,.55),
  patch('leaf-low-back','leaf',798,785,154,98,2.01,true,.64),
  patch('leaf-low-right','leaf',892,796,128,94,3.41,false,.65),
@@ -15,9 +15,9 @@ export const gardenPatches=Object.freeze([
  patch('gold-rear','gold',1002,789,152,83,1.05,false,.58),
  patch('gold-front','gold',997,830,147,90,5.23,true,.67),
  patch('gold-east','gold',1067,813,91,70,2.91,true,.60),
- patch('pink-high-right','pink',1430,784,303,167,1.31,false,.63),
- patch('pink-diagonal-main','pink',1263,839,331,161,3.47,false,.70),
- patch('pink-low-left-tail','pink',1143,836,152,85,4.81,true,.63),
+ patch('pink-high-right','pink',1395,779,281,126,1.31,false,.63),
+ patch('pink-diagonal-main','pink',1255,840,295,146,3.47,false,.70),
+ patch('pink-low-left-tail','pink',1140,832,140,72,4.81,true,.63),
 ]);
 // Small flowers in the distance should read as broken specks of color between
 // the leaf silhouettes, not a pasted full-size flowerbed or an even border.
