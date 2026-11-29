@@ -1772,6 +1772,49 @@
           }
         },
         {
+          "asset": "garden-flower-pink",
+          "part": "garden-pink-tail",
+          "path": "art/next/source/registered-outdoors-01/garden-pink-tail.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 50,
+            "partial": 210046,
+            "transparent": 1362534
+          },
+          "bytes": 580754,
+          "hasCutout": true,
+          "nativeHeight": 930,
+          "nativeWidth": 1691,
+          "sha256": "07b1d4d566db8b9b18ea9613b9783b50fcb1fd4dc65dca41648a6af6b866be9d",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-pink-tail.png",
+            "alphaPixels": {
+              "opaque": 391,
+              "partial": 27653,
+              "transparent": 197236
+            },
+            "bytes": 99531,
+            "hasCutout": true,
+            "nativeHeight": 352,
+            "nativeWidth": 640,
+            "sha256": "04ff1fac97135fd53644d1f830cd087b67bd2ccdb9026a8a9eedb06468c238c7"
+          },
+          "registration": {
+            "stageRootPx": [
+              1510,
+              726
+            ],
+            "drawBoxPx": [
+              132,
+              69
+            ],
+            "windAtlasBodyPx": [
+              276,
+              109
+            ]
+          }
+        },
+        {
           "asset": "garden-flower-gold",
           "part": "garden-gold",
           "path": "art/next/source/registered-outdoors-01/garden-gold.png",
