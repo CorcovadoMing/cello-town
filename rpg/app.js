@@ -1,4 +1,4 @@
-import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=silk-rain-062';
+import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=pet-stories-064';
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=exp3';
@@ -8,7 +8,7 @@ import {treeRainCanopies,umbrellaPose} from './rain-geometry.js?v=35';
 import {MUSIC_ROOM,MUSIC_ROOM_DOOR,musicRoomHouseHit,roomBlocks,drawMusicRoom,musicRoomRainCanopy} from './music-room-art.js?v=house-pick';
 import {createLounge} from './lounge-state.js?v=46';
 import {LOUNGE_LAYOUT,drawLoungeTable,drawLoungeChair,drawSeatedResident,drawRainUmbrella,drawUmbrellaResident} from './lounge-art.js?v=silk-rain-062';
-import {createWetSoil,drawWetSoil} from './wet-soil.js?v=silk-rain-062';
+import {createWetSoil,drawWetSoil} from './wet-soil.js?v=pet-stories-064';
 const RAIN_EXCLUSIONS=Object.freeze([{x:410,y:175,w:160,h:95}]);
 const wetSoil=createWetSoil({excludeRects:RAIN_EXCLUSIONS});
 import {createTownDepth} from './town-depth.js?v=diorama-002';
@@ -19,7 +19,7 @@ import {facingForMotion,drawPlayer} from './avatar.js?v=45';
 import {resumeFromTap,requestPlaybackSession,clockStalled} from './audio-start.js?v=23';
 import {demoEnvelope,applyDemoEnvelope,stopVoices} from './audio-envelope.js?v=23';
 import {installPullToRefreshGuard} from './scroll-guard.js?v=23';
-import {foliageWind,fishVariants,drawPondLife,drawGardenLife,drawGardenCat,drawGardenVisitor,drawTownWeather,drawBenchLife,drawRainFrame,createRainPets,createPetTrunkBlocker,drawRainDog,drawRainBenchCat,drawPetPondContact} from './ambience.js?v=silk-rain-062';
+import {foliageWind,fishVariants,drawPondLife,drawGardenLife,drawGardenCat,drawGardenVisitor,drawTownWeather,drawBenchLife,drawRainFrame,createRainPets,createPetTrunkBlocker,drawRainDog,drawRainBenchCat,drawPetPondContact} from './ambience.js?v=pet-stories-064';
 import {gardenScene,gardenPlants,townPlantPosition,drawPreparedSoil,weatherAt} from './garden.js?v=woodland-037';
 import {DEV_TOOLS} from './config.js?v=23';
 import {fresh,normalize,accept,complete,turnIn,again,NOTES,questView,resetRound,clearStoredRecords,FLOWERS,collection,bloomCount,addElapsed,formatElapsed,historyDuration,completeRoundForTest} from './model.js?v=23';
@@ -163,7 +163,13 @@ const rainCanopies=treeRainCanopies(TREE_LAYOUT);
 const petNavigation=createNavigation({trees:TREE_LAYOUT.map(([x,y,s])=>({x:x+.5*s,y:y+32*s})),blocked:(x,y)=>blocked(x,y,true)});
 const petTrunkBlocker=createPetTrunkBlocker(TREE_LAYOUT);
 const petRainNavigation=createNavigation({tileSize:15,blocked:(x,y)=>blocked(x,y,true)||petTrunkBlocker(x,y)});
-const rainPets=createRainPets({navigation:petNavigation,rainNavigation:petRainNavigation,canopies:rainCanopies,trees:TREE_LAYOUT});
+// A tab remembers short cooldowns across an indoor visit or reload; no story
+// data is written to the saved practice journal or sent over the network.
+const speciesScheduleKey=KEY+'-pet-stories';
+let speciesHistory={};try{speciesHistory=JSON.parse(sessionStorage.getItem(speciesScheduleKey)||'{}');}catch{}
+const rainPets=createRainPets({navigation:petNavigation,rainNavigation:petRainNavigation,canopies:rainCanopies,trees:TREE_LAYOUT,
+ storyOffset:Date.now()-performance.now(),storyHistory:speciesHistory,
+ saveStories:recent=>sessionStorage.setItem(speciesScheduleKey,JSON.stringify(recent))});
 const rainSystem=createRainSystem({canopies:[...rainCanopies,musicRoomRainCanopy(),{kind:'table',left:LOUNGE_LAYOUT.table.solid.x,columns:new Float32Array(LOUNGE_LAYOUT.table.solid.w).fill(202),groundMin:LOUNGE_LAYOUT.table.solid.y,groundMax:LOUNGE_LAYOUT.table.depth}],excludeRects:[...RAIN_EXCLUSIONS,{x:560,y:40,w:236,h:199}]});
 function walkTo(destination,kind=null){
  standUp();
@@ -400,7 +406,7 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
  }
  return true;
 }
-function draw(t){const rainFrame=rainSystem.sample(t,gameWeather.key,[player,npc],reducedMotion.matches);const petFrame=rainPets.update(t,{weather:gameWeather.key,player,playerUmbrella:umbrellaPose(player,rainFrame.actorOpen[0]),reduced:reducedMotion.matches});const moisture=wetSoil.update(t,gameWeather.key,reducedMotion.matches,rainFrame);if(webglTown){try{if(drawWebGLTown(t,rainFrame,petFrame,moisture))return 'webgl';}catch{}webglTown?.discard();setTownView(null);}townArt.drawGround(g);townDepth.drawGround(g,gameWeather.key);drawWetSoil(g,moisture,'road');
+function draw(t){const rainFrame=rainSystem.sample(t,gameWeather.key,[player,npc],reducedMotion.matches);const petFrame=rainPets.update(t,{weather:gameWeather.key,player,playerUmbrella:umbrellaPose(player,rainFrame.actorOpen[0]),reduced:reducedMotion.matches,socialNPC:npc,tableFree:loungePose.mode!=='seated'&&!playerSeated&&!dlg.open});const moisture=wetSoil.update(t,gameWeather.key,reducedMotion.matches,rainFrame);if(webglTown){try{if(drawWebGLTown(t,rainFrame,petFrame,moisture))return 'webgl';}catch{}webglTown?.discard();setTownView(null);}townArt.drawGround(g);townDepth.drawGround(g,gameWeather.key);drawWetSoil(g,moisture,'road');
 // water
 terrainArt.drawPond(g);
 // Sparse bank planting stays outside the fish/ripple water clip.

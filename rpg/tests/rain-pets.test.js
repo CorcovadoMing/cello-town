@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import{crea
 const trees=[[45,99,1.5],[115,105,1.3],[210,83,1.2],[325,87,1.4],[435,91,1.6],[870,103,1.8],[930,178,1.4],[65,250,1.8],[139,279,1.2],[848,281,1.4],[919,356,1.2],[340,476,1.2],[585,495,1.3],[690,500,1]];
 const blocked=(x,y)=>roomBlocks(x,y)||(x>=478&&x<=542&&y>=214&&y<=245)||(x>=450&&x<=470&&y>=225&&y<=237)||(x>=550&&x<=570&&y>=225&&y<=237)||x<30||x>930||y<130||y>542||(x<275&&y>380)||(x>174&&x<330&&y>170&&y<240);
 const navigation=createNavigation({trees:trees.map(([x,y,s])=>({x:x+.5*s,y:y+32*s})),blocked});const canopies=trees.map(([x,y,s])=>({left:x-29*s,columns:new Float32Array(Math.ceil(58*s)).fill(y-25*s)}));
-const factory=()=>createRainPets({navigation,canopies,trees});
+const factory=(options={})=>createRainPets({navigation,canopies,trees,...options});
 test('rain responses are staggered and reach reachable tree edges without teleport or blocked segments',()=>{const a=factory();let last=a.update(0,{weather:'rain'}),seenDog=false,seenCat=false;for(let t=50;t<=18000;t+=50){const r=a.update(t,{weather:'rain'});for(const name of['dog','cat']){const p=name==='dog'?r.dog:r.life.cat,q=name==='dog'?last.dog:last.life.cat;assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<=3.36);assert.ok(navigation.lineClear({x:q.x,y:q.groundY??q.y},{x:p.x,y:p.groundY??p.y}));}if(t===1000){assert.equal(r.dog.moving,true);assert.equal(r.life.cat.running,false);}seenDog||=r.covered.dog&&!r.dog.moving;seenCat||=r.covered.cat&&!r.life.cat.running;last=r;}assert.ok(seenDog);assert.ok(seenCat);});
 test('only nearby fully open player umbrella attracts cat and closing returns to shelter',()=>{const a=factory();let r;for(let t=0;t<=2000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:.5}});assert.notEqual(r.life.cat.phase,'follow');for(let t=2050;t<=5000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:1}});assert.equal(r.life.cat.phase,'follow');assert.ok(Math.abs(r.life.cat.x-840)+13<35);assert.ok(Math.hypot(r.life.cat.x-830,r.life.cat.y-520)>10);r=a.update(5050,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:0}});assert.equal(r.life.cat.phase,'shelter');});
 test('dry dog and bench calico have distinct finite visits and return without modifying caller inputs',()=>{const a=factory(),seen=new Set(),player={x:460,y:425},before=JSON.stringify(player);let r;for(let t=0;t<=100000;t+=50){r=a.update(t,{weather:'sun',player});seen.add(r.dog.mode);seen.add(r.benchCat.mode);if(r.dog.mode==='dryRest'&&r.benchCat.mode==='dryRest')assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(Number.isFinite(r.benchCat.x));if(!['home','stretch','jumpUp','jumpDown'].includes(r.benchCat.mode))assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));}for(const mode of['stretch','jumpDown','dryStroll','dryRest','jumpUp','dryStretch'])assert.ok(seen.has(mode),mode);assert.equal(r.benchCatActive,false);assert.equal(r.dogActive,false);assert.equal(JSON.stringify(player),before);});
@@ -14,7 +14,7 @@ test('resting pets reserve separate shelter spots instead of drawing on top of e
 test('rain-only small-body routes stay near real trunks and retain human three-by-three exclusions',async()=>{const{petTrunkBlocked,rainPetGesture}=await import('../ambience.js');const{treeRainCanopies,canopyCoversGround}=await import('../rain-geometry.js');const rainNav=createNavigation({tileSize:15,blocked:(x,y)=>blocked(x,y)||petTrunkBlocked(trees,x,y)}),real=treeRainCanopies(trees),a=createRainPets({navigation,rainNavigation:rainNav,canopies:real,trees});let r,gestureSeen=false;for(let t=0;t<=45000;t+=50){r=a.update(t,{weather:'rain'});for(const p of[r.dog,r.benchCat,{x:r.life.cat.x,y:r.life.cat.groundY,mode:r.life.cat.phase}])if(p.mode==='shelter'){assert.ok(rainNav.isWalkable(p.x,p.y));assert.ok(!petTrunkBlocked(trees,p.x,p.y));}gestureSeen ||= r.dog.shake!==0||r.benchCat.groom>0;}assert.ok(gestureSeen);for(const p of[r.dog,r.benchCat,{x:r.life.cat.x,y:r.life.cat.groundY}]){const nearest=trees.map(([x,y,s])=>Math.hypot(p.x-x,p.y-(y+46*s))).sort((a,b)=>a-b)[0];assert.ok(nearest<46);assert.ok(real.some(c=>canopyCoversGround(c,p.y)&&Number.isFinite(c.columns[Math.floor(p.x-c.left)])));}assert.equal(r.dog.rainAlert,true);assert.equal(r.benchCat.rainAlert,true);assert.equal(r.life.cat.lie,0);assert.deepEqual(rainPetGesture(2250,0,true),{shake:0,groom:0});const returned=[false,false,false];for(let t=45050;t<=100000;t+=50){r=a.update(t,{weather:'sun'});returned[0] ||= !r.dogActive;returned[1] ||= !r.benchCatActive;returned[2] ||= !r.catActive;}assert.deepEqual(returned,[true,true,true]);});
 test('rain navigation does not alter sunny routines or pond timing',async()=>{const{petTrunkBlocked}=await import('../ambience.js');const rainNav=createNavigation({tileSize:15,blocked:(x,y)=>blocked(x,y)||petTrunkBlocked(trees,x,y)}),a=factory(),b=createRainPets({navigation,rainNavigation:rainNav,canopies,trees});for(let t=0;t<=170000;t+=50)assert.deepEqual(b.update(t,{weather:'sun'}),a.update(t,{weather:'sun'}));});
 test('one recognizable dog keeps attached ears, muzzle, collar and connected leg strides in four views',async()=>{const{dogPosePixels}=await import('../ambience.js');for(const facing of['left','right','up','down'])for(const stride of[-2,0,2]){const {pixels}=dogPosePixels(facing,true,stride,false),colors=new Set(pixels.values());for(const c of['C','D','L','B'])assert.ok(colors.has(c));assert.equal(colors.has('N'),facing!=='up');const seen=new Set(),queue=[pixels.keys().next().value];while(queue.length){const id=queue.pop();if(seen.has(id))continue;seen.add(id);const[x,y]=id.split(',').map(Number);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const n=(x+dx)+','+(y+dy);if(pixels.has(n)&&!seen.has(n))queue.push(n);}}assert.equal(seen.size,pixels.size,`${facing} stride ${stride} has no disconnected parts`);}const a=dogPosePixels('down',true,-2),b=dogPosePixels('down',true,2);assert.notDeepEqual([...a.pixels],[...b.pixels]);});
-test('sheltered gestures vary per animal and episode without rerolling routes',async()=>{
+test('varied shelter gestures are not replayed on another rainy episode inside the quiet window',async()=>{
  const {petTrunkBlocked}=await import('../ambience.js'),{treeRainCanopies}=await import('../rain-geometry.js');
  const real=treeRainCanopies(trees),rainNavigation=createNavigation({tileSize:15,blocked:(x,y)=>blocked(x,y)||petTrunkBlocked(trees,x,y)});
  function simulate(gestureSeed,depart=false,extended=false){
@@ -47,9 +47,47 @@ test('sheltered gestures vary per animal and episode without rerolling routes',a
  assert.deepEqual(a,b);assert.deepEqual(a.locations,c.locations);assert.equal(a.rolls,c.rolls);
  assert.notDeepEqual(a.samples,c.samples);assert.ok(a.samples.every(x=>x.length));
  assert.ok(new Set(a.samples.map(x=>JSON.stringify(x))).size===3);
- assert.ok(again.samples.some(x=>x.some(([t])=>t>95050)));
+ assert.ok(again.samples.every(x=>x.every(([t])=>t<=95050)));
  const long=simulate(654321,false,true);
- assert.ok(long.samples.every(actions=>actions.some(([t])=>t>170000)));
+ assert.ok(long.samples.every(actions=>actions.every(([t])=>t<170000)));
  assert.ok(long.samples.flat().length<750,'long stretches are still quiet');
  for(const x of a.samples)assert.ok(x.length<116,'at most three short gestures, not a continuous loop');
+});
+
+test('rolling cooldown prevents same story crossing an arbitrary half-hour boundary',async()=>{
+ const {createPetStoryWindow}=await import('../ambience.js'),w=createPetStoryWindow();
+ assert.equal(w.take('playDog',1799990),true);
+ assert.equal(w.take('playDog',1800001),false);
+ assert.equal(w.take('greet',1800001),true);
+ let snapshot={};const origin=createPetStoryWindow(1800000,{},x=>{snapshot=x;});
+ assert.equal(origin.take('perch',100000),true);
+ const reloaded=createPetStoryWindow(1800000,snapshot);
+ assert.equal(reloaded.take('perch',102000),false);
+ assert.equal(reloaded.take('perch',1900000),true);
+ assert.equal(w.take('playDog',3599989),false);
+ assert.equal(w.take('playDog',3599990),true);
+});
+test('long shared world run: no discretionary replay, valid routes, and clear table / dog / greeting scenes',()=>{
+ const a=factory({gestureSeed:10}),first=new Map(),visible=new Set(),latest=new Set(),player={x:455,y:270},teacher={x:303,y:290};
+ for(let t=0;t<=3700000;t+=50){
+  const dry=t<190000||t>=215000;
+  const f=a.update(t,{weather:dry?'sun':'rain',player,socialNPC:teacher,tableFree:true});
+  const active=new Set([f.stories.social,...f.stories.gestures,f.dog.sniff>.02?'sniff':null,f.dog.listening?'listen':null,f.life.cat.phase==='chase'?'chase':null].filter(Boolean));
+  for(const k of active)if(!latest.has(k)){
+   const prev=first.get(k);
+   // Each pulse is part of one uninterrupted physical story, not another performance.
+   if(prev!==undefined&&t-prev>2500)assert.ok(t-prev>=1798000,`${k}: ${t-prev}`);
+   if(prev===undefined||t-prev>2500)first.set(k,t);
+   visible.add(k);
+  }
+  if(f.stories.social==='perch')assert.ok(navigation.isWalkable(f.life.cat.x,f.life.cat.navY));
+  if(f.stories.social==='playDog'){assert.equal(f.dog.playing,true);assert.ok(Math.hypot(f.dog.x-f.life.cat.x,f.dog.y-f.life.cat.navY)<56);}
+  latest.clear();for(const k of active)latest.add(k);
+ }
+ for(const k of ['perch','playDog','greet','groom','sniff','chase','listen'])assert.ok(visible.has(k),k);
+ const reduced=factory({gestureSeed:10});
+ for(let t=0;t<65000;t+=50){
+  const f=reduced.update(t,{weather:'sun',player,socialNPC:teacher,tableFree:true,reduced:true});
+  assert.equal(f.stories.social,null);assert.equal(f.dog.sniff,0);assert.equal(f.life.cat.pounce,false);
+ }
 });
