@@ -3,7 +3,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=087';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=088';
+import {createTargetRoom} from './target-room.js?v=089';
 import {createPondFish,pondFishPatch} from './target-pond-fish.js?v=088';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife,lilyBounds} from './target-surface-life.js?v=088';
@@ -11,10 +11,10 @@ import {makePondTreeReflection,pondReflectionPatch} from './target-pond-reflecti
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=080';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
-import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=085';
-import {createPlantLayer} from './target-plant-layer.js?v=087';
+import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=089';
+import {createPlantLayer} from './target-plant-layer.js?v=089';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=087';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=089';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const initial={x:643,y:569},catHome={x:737,y:555};
 const nav=createTargetNavigation();

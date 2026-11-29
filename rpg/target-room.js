@@ -1,4 +1,4 @@
-import {makeRoomOptics} from './target-room-optics.js?v=088';
+import {makeRoomOptics} from './target-room-optics.js?v=089';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=087';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
@@ -176,7 +176,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   actor.heading=headingFor(dx,dy,actor.heading);actor.walking=dist>0;
   return dist>=d;
  }
- function painter(layer,a){
+ function painter(layer,a,now){
   const moving=a.walking&&!media.matches;
   const p=moving?layer.steps[a.heading*2+walkingFrame(a.travel,layer.stride,2)]:layer.idle[a.heading];
   if(!p)return;
@@ -184,7 +184,8 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
   ctx.ellipse(a.x,a.y,Math.max(8,w*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
   ctx.save();ctx.translate(a.x,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);ctx.restore();
+  ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);
+  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches);ctx.restore();
  }
  function render(now=performance.now()){
   const bg=catAwake?scene.clean:scene.original;
@@ -195,7 +196,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
   scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
   for(const {a,l} of actors){
-   painter(l,a);
+   painter(l,a,now);
    for(const o of roomObjects){
     if(a.y>=o.depth)continue;
     let minX=Infinity,maxX=-Infinity;for(const q of o.hit){minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);}

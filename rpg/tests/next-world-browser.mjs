@@ -27,12 +27,13 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('header').innerText(),/Next 088/);
+  assert.match(await page.locator('header').innerText(),/Next 089/);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
   const box=await page.locator('canvas').boundingBox();
   const tap=(x,y)=> (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(box.x+box.width*x/1672,box.y+box.height*y/941);
   assert.equal((await state()).door,'closed');
+  await page.locator('canvas').screenshot({path:join(artifacts,`closed-${width}.png`)});
   await wait(()=>__townMotion().plants.paints>=3);assert.equal((await state()).plants.worker,true);
   assert.equal((await state()).fish.fish,2);assert.equal((await state()).lilies,18);
   await page.emulateMedia({reducedMotion:'reduce'});
