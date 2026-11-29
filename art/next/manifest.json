@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": {
+    "width": 1672,
+    "height": 941,
+    "camera": "approved-fixed-outdoor-reference"
+  },
+  "assets": [
+    {
+      "id": "outdoor-backplate",
+      "group": "outdoors",
+      "title": "高清純背景",
+      "pngMode": "opaque",
+      "status": "queued",
+      "path": "art/next/source/outdoors/outdoor-backplate.png",
+      "qa": "保持原鏡頭、石屋、柵欄、路面、池岸；前景植物、人、貓、可動影皆不烘在底圖",
+      "minNativeWidth": 1672
+    },
+    {
+      "id": "hosta-east",
+      "group": "vegetation",
+      "title": "右側大葉植物",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/hosta-east.png",
+      "qa": "先驗樣件，保留原圖葉形、葉色與葉柄錨點",
+      "anchor": {
+        "x": 1441,
+        "y": 654
+      },
+      "bounds": {
+        "x": 1290,
+        "y": 480,
+        "width": 310,
+        "height": 209
+      }
+    },
+    {
+      "id": "oak-west-trunk",
+      "group": "vegetation",
+      "title": "左側橡樹樹幹與根",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/oak-west-trunk.png",
+      "qa": "固定部分保留根部接地"
+    },
+    {
+      "id": "oak-west-canopy",
+      "group": "vegetation",
+      "title": "左側橡樹樹冠",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/oak-west-canopy.png",
+      "qa": "分枝／葉片，按原光向驗收"
+    },
+    {
+      "id": "oak-east-trunk",
+      "group": "vegetation",
+      "title": "右側橡樹樹幹與根",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/oak-east-trunk.png",
+      "qa": "沿右畫緣但不裁掉需動畫的完整枝段"
+    },
+    {
+      "id": "oak-east-canopy",
+      "group": "vegetation",
+      "title": "右側橡樹樹冠",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/oak-east-canopy.png",
+      "qa": "分枝／葉片；影子獨立"
+    },
+    {
+      "id": "woodland-back-canopy",
+      "group": "vegetation",
+      "title": "柵欄後樹冠",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/woodland-back-canopy.png",
+      "qa": "遠景擺幅、近遠遮擋分開"
+    },
+    {
+      "id": "cottage-climbing-vine",
+      "group": "vegetation",
+      "title": "石屋攀緣花葉",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/cottage-climbing-vine.png",
+      "qa": "保留實際長在牆上的接觸點"
+    },
+    {
+      "id": "cottage-hydrangea",
+      "group": "vegetation",
+      "title": "屋旁藍色繡球",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/cottage-hydrangea.png",
+      "qa": "不要帶牆、路或相鄰花"
+    },
+    {
+      "id": "cottage-border-white",
+      "group": "vegetation",
+      "title": "屋旁白色小花",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/cottage-border-white.png",
+      "qa": "花瓣與莖可獨立彎曲"
+    },
+    {
+      "id": "garden-daisy-white",
+      "group": "vegetation",
+      "title": "花圃白色雛菊",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/garden-daisy-white.png",
+      "qa": "和黃、粉花分開"
+    },
+    {
+      "id": "garden-flower-gold",
+      "group": "vegetation",
+      "title": "花圃黃色小花",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/garden-flower-gold.png",
+      "qa": "保留細葉、枝莖和花心"
+    },
+    {
+      "id": "garden-flower-pink",
+      "group": "vegetation",
+      "title": "花圃粉色花",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/vegetation/garden-flower-pink.png",
+      "qa": "保持低簇輪廓"
+    },
+    {
+      "id": "shore-reeds",
+      "group": "water-edge",
+      "title": "池邊蘆葦與草",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/water-edge/shore-reeds.png",
+      "qa": "根部跟岸線對位；不帶水面"
+    },
+    {
+      "id": "pond-lily-leaves",
+      "group": "water",
+      "title": "睡蓮浮葉",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/water/pond-lily-leaves.png",
+      "qa": "由單一可浮動葉型開始，不帶漣漪"
+    },
+    {
+      "id": "pond-lily-bloom",
+      "group": "water",
+      "title": "睡蓮花",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/water/pond-lily-bloom.png",
+      "qa": "不要與浮葉烘成一張"
+    },
+    {
+      "id": "pond-fish",
+      "group": "water",
+      "title": "池魚",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/water/pond-fish.png",
+      "qa": "先核對清水下姿態與轉向"
+    },
+    {
+      "id": "player-hero",
+      "group": "characters",
+      "title": "主角",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/player-hero.png",
+      "qa": "遵循已核准像素原貌；同一角色的方向表可獨立維護"
+    },
+    {
+      "id": "companion-cat",
+      "group": "characters",
+      "title": "跟隨主角的橘白貓",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/companion-cat.png",
+      "qa": "與舊實驗版各 NPC 貓是不同角色"
+    },
+    {
+      "id": "music-teacher",
+      "group": "characters",
+      "title": "音樂老師",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/music-teacher.png",
+      "qa": "延續舊實驗版辨識性；另驗走近對話"
+    },
+    {
+      "id": "garden-cat",
+      "group": "characters",
+      "title": "花圃貓",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/garden-cat.png",
+      "qa": "與長椅貓可以共享行為而不混用外觀"
+    },
+    {
+      "id": "bench-cat",
+      "group": "characters",
+      "title": "長椅貓",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/bench-cat.png",
+      "qa": "保留舊實驗版角色與可動部件"
+    },
+    {
+      "id": "town-dog",
+      "group": "characters",
+      "title": "小鎮狗",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/town-dog.png",
+      "qa": "保留舊實驗版角色與不同方向"
+    },
+    {
+      "id": "garden-visitor",
+      "group": "characters",
+      "title": "花圃來訪者",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/characters/garden-visitor.png",
+      "qa": "沿舊實驗版外觀與時段"
+    },
+    {
+      "id": "practice-stand",
+      "group": "prop",
+      "title": "戶外練習譜架",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/prop/practice-stand.png",
+      "qa": "不可把木架與地面烘成一張"
+    },
+    {
+      "id": "observer-backplate",
+      "group": "outdoors",
+      "title": "定點觀景高清純背景",
+      "pngMode": "opaque",
+      "status": "queued",
+      "path": "art/next/source/outdoors/observer-backplate.png",
+      "qa": "優先能看到湖面、動物與天氣變化；另做構圖驗收"
+    },
+    {
+      "id": "door-panel",
+      "group": "prop",
+      "title": "石屋門板",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/prop/door-panel.png",
+      "qa": "沿用石拱、只讓門扇開關，不把靜態門印留在背景"
+    },
+    {
+      "id": "wood-bench",
+      "group": "prop",
+      "title": "戶外木長椅",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/prop/wood-bench.png",
+      "qa": "層次分為前緣、椅面、椅腳並驗證坐姿與貓咪落腳"
+    },
+    {
+      "id": "patio-table",
+      "group": "prop",
+      "title": "中央木桌",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/prop/patio-table.png",
+      "qa": "成人比例；放在核准的空地，不截斷路"
+    },
+    {
+      "id": "patio-chair",
+      "group": "prop",
+      "title": "中央木椅",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/prop/patio-chair.png",
+      "qa": "人物能入座、遮擋正確"
+    },
+    {
+      "id": "room-backplate",
+      "group": "interior",
+      "title": "琴房高清純背景",
+      "pngMode": "opaque",
+      "status": "queued",
+      "path": "art/next/source/interior/room-backplate.png",
+      "qa": "核准的繼承琴房角度，無角色、家具、窗光或反射"
+    },
+    {
+      "id": "window-clear-landscape",
+      "group": "interior",
+      "title": "窗外遠景",
+      "pngMode": "opaque",
+      "status": "queued",
+      "path": "art/next/source/interior/window-clear-landscape.png",
+      "qa": "與小鎮具相同日照基準，晴雨動態另接"
+    },
+    {
+      "id": "room-curtain",
+      "group": "interior",
+      "title": "窗簾",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/room-curtain.png",
+      "qa": "獨立布面可隨氣流變換，不帶窗框和光影"
+    },
+    {
+      "id": "floor-mirror",
+      "group": "interior",
+      "title": "帶腳架全身鏡",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/floor-mirror.png",
+      "qa": "鏡框、腳架及可反射範圍分開；造型和衣櫃不誤觸"
+    },
+    {
+      "id": "wardrobe",
+      "group": "interior",
+      "title": "衣櫃",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/wardrobe.png",
+      "qa": "木材質及可互動門分開"
+    },
+    {
+      "id": "cello-and-bow",
+      "group": "interior",
+      "title": "琴房大提琴",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/cello-and-bow.png",
+      "qa": "琴體不附弓；弓另存，實際接觸琴弦"
+    },
+    {
+      "id": "cello-bow",
+      "group": "interior",
+      "title": "琴弓",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/cello-bow.png",
+      "qa": "琴弓獨立，與手部姿勢同步"
+    },
+    {
+      "id": "score-desk",
+      "group": "interior",
+      "title": "放舊譜的書桌",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/score-desk.png",
+      "qa": "驗證家具遮擋與可靠近範圍"
+    },
+    {
+      "id": "found-manuscript",
+      "group": "interior",
+      "title": "泛黃手寫舊譜",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/found-manuscript.png",
+      "qa": "不規則折痕、難辨音符與暈染字跡"
+    },
+    {
+      "id": "room-plant",
+      "group": "interior",
+      "title": "琴房盆栽",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/room-plant.png",
+      "qa": "盆、莖與葉片可分，不烘焙牆面"
+    },
+    {
+      "id": "performance-seat",
+      "group": "interior",
+      "title": "拉琴座椅",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/interior/performance-seat.png",
+      "qa": "拉琴坐姿支持接地"
+    },
+    {
+      "id": "outfit-top",
+      "group": "wardrobe",
+      "title": "上身衣物系列",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/wardrobe/outfit-top.png",
+      "qa": "依獨立衣物與配色變體管理"
+    },
+    {
+      "id": "outfit-bottom",
+      "group": "wardrobe",
+      "title": "下身衣物系列",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/wardrobe/outfit-bottom.png",
+      "qa": "依獨立衣物與配色變體管理"
+    },
+    {
+      "id": "outfit-shoes",
+      "group": "wardrobe",
+      "title": "鞋子系列",
+      "pngMode": "alpha",
+      "status": "queued",
+      "path": "art/next/source/wardrobe/outfit-shoes.png",
+      "qa": "左右腳支點與配色分開驗收"
+    }
+  ],
+  "scenes": {
+    "outdoor-play": "以核准的俯視圖為重建基準。",
+    "outdoor-observation": "定點觀景另做構圖，與俯視遊玩同一天氣與角色狀態。",
+    "cottage-room": "以核准的繼承琴房概念為準。",
+    "cottage-performance": "沿用正式版的演奏運鏡，不擅改相機。"
+  },
+  "runtimeLayers": [
+    "戶外相同風場、各枝葉不同受力",
+    "植物投影與池水倒影同姿態更新",
+    "晴、柔風及雨的共同時鐘與地表反應",
+    "人物、貓狗的步態、碰撞與互動時序",
+    "鏡面反射、室內窗光與灰塵",
+    "練習、手札、花圃獎勵及各版本存檔隔離"
+  ]
+}
