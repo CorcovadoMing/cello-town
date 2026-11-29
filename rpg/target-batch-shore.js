@@ -1,0 +1,101 @@
+// Root coordinates and crown extents were traced against the approved
+// 1672×941 frame. Individual patches sit on land beside existing bank rocks,
+// rather than placing decorative grass throughout the pond.
+const patch=(id,kind,x,y,width,height,phase,mirror=false)=>({id,kind,x,y,width,height,phase,mirror});
+export const batchShorePatches=Object.freeze([
+ patch('reed-west-behind-mossy-boulder','reed',96,547,154,119,.18),
+ patch('white-west-between-rocks','flowers',171,598,85,81,1.48),
+ patch('reed-bend-by-triangular-stone','reed',324,669,117,117,2.61,true),
+ patch('white-middle-inland-edge','flowers',422,719,96,94,3.66),
+ patch('white-front-behind-shore-stone','flowers',473,865,111,83,4.34,true),
+ patch('reed-front-behind-corner-boulder','reed',422,923,139,119,5.59),
+]);
+const clamp=(x,n,m)=>Math.max(n,Math.min(m,x));
+export function batchShoreWind(ms,patch,u,v){
+ if(!Number.isFinite(ms)||ms<=0)return {dx:0,dy:0};
+ const t=ms/1000,p=patch.phase,r=clamp(v,0,1),leaf=u<.39?0:u>.63?2:1;
+ const gust=.76*Math.sin(t*1.86-p*.21)+.24*Math.sin(t*3.13+.62);
+ // Left/right sides and center do not all sway together. The stronger
+ // shared flow folds stems; the faster offset gives independent tip flutter.
+ const local=Math.sin(t*(4.5+leaf*.6)+p+leaf*1.78);
+ const stiffness=patch.kind==='reed'?1:.76;
+ return {dx:stiffness*r*r*(4.2*gust+1.87*local*(.6+.4*r)),
+  dy:stiffness*r*r*r*(1.04*gust+.53*local)};
+}
+function crop(sprite,buffer){
+ const w=sprite?.naturalWidth||sprite?.width,h=sprite?.naturalHeight||sprite?.height;
+ if(!w||!h)throw Error('Missing decoded shore art');
+ const c=buffer(w,h),g=c.getContext('2d',{willReadFrequently:true});
+ g.drawImage(sprite,0,0);
+ const {data}=g.getImageData(0,0,w,h);
+ let x1=w,y1=h,x2=-1,y2=-1,opaque=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=101){
+  x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y);opaque++;
+ }
+ if(x2<=x1||y2<=y1||opaque>=w*h*.99)throw Error('Shore art needs a transparent cutout');
+ x1=Math.max(0,x1-2);y1=Math.max(0,y1-2);
+ const box=[x1,y1,Math.min(w,x2+3)-x1,Math.min(h,y2+3)-y1];
+ c.width=1;c.height=1;return box;
+}
+const pad=7;
+function prep(p,img,source,buffer){
+ const {width,height}=p,w=width+pad*2,h=height+pad*2;
+ const base=buffer(w,h),g=base.getContext('2d',{willReadFrequently:true});
+ g.imageSmoothingQuality='high';
+ if(p.mirror){g.translate(w,0);g.scale(-1,1);}
+ g.drawImage(img,...source,pad,pad,width,height);
+ const working=buffer(w,h),paint=working.getContext('2d');
+ const grid=g.getImageData(0,0,w,h).data,buf=paint.createImageData(w,h),live=new Uint16Array(w*h);
+ let n=0;
+ // Only pixels close to the stem/crown alpha need resampling. A coarse
+ // occupancy tile keeps the six little sprites inexpensive on mobile.
+ const tile=8,cols=Math.ceil(w/tile),rows=Math.ceil(h/tile);
+ const occupied=new Uint8Array(cols*rows);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[(y*w+x)*4+3]>5)occupied[(x/tile|0)+cols*(y/tile|0)]=1;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const a=x/tile|0,b=y/tile|0;
+  let seen=false;
+  for(let j=Math.max(0,b-1);j<=Math.min(rows-1,b+1)&&!seen;j++)
+   for(let i=Math.max(0,a-1);i<=Math.min(cols-1,a+1);i++)if(occupied[i+cols*j]){seen=true;break;}
+  if(seen)live[n++]=y*w+x;
+ }
+ return {p,base,working,paint,grid,buf,w,h,live,n,ms:NaN};
+}
+function render(o,ms){
+ const t=Math.round(ms/32)*32;
+ if(o.ms===t)return;
+ o.ms=t;
+ const {p,paint,w,h,grid,buf,live,n}=o,d=buf.data;
+ d.fill(0);
+ // Blend subgroups so their independent flutter is continuous between
+ // adjacent blades, without narrow holes at arbitrary crop boundaries.
+ const gust=[];
+ for(let i=0;i<3;i++)gust.push(batchShoreWind(t,p,i*.46+.04,1));
+ for(let i=0;i<n;i++){
+  const k=live[i],x=k%w,y=k/w|0,dst=k*4;
+  const u=clamp((x-pad)/p.width,0,1),r=clamp((h-pad-y)/p.height,0,1);
+  const j=u<.5?0:1,f=u<.5?u*2:u*2-1,m=f*f*(3-2*f);
+  const sx=x-(gust[j].dx*(1-m)+gust[j+1].dx*m)*r*r;
+  const sy=y-(gust[j].dy*(1-m)+gust[j+1].dy*m)*r*r*r;
+  if(sx<0||sy<0||sx>=w-1||sy>=h-1)continue;
+  const x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0;
+  const a=(y0*w+x0)*4,b=a+4,c=a+w*4,e=c+4;
+  const wa=grid[a+3]*(1-fx)*(1-fy),wb=grid[b+3]*fx*(1-fy),wc=grid[c+3]*(1-fx)*fy,we=grid[e+3]*fx*fy;
+  const alpha=wa+wb+wc+we;d[dst+3]=alpha;
+  if(alpha>.01)for(let q=0;q<3;q++)d[dst+q]=(grid[a+q]*wa+grid[b+q]*wb+grid[c+q]*wc+grid[e+q]*we)/alpha;
+ }
+ paint.putImageData(buf,0,0);
+}
+export function makeBatchShore({reed,flowers,buffer}){
+ const sprites={reed,flowers},sources={reed:crop(reed,buffer),flowers:crop(flowers,buffer)};
+ const layers=batchShorePatches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
+ return {count:layers.length,paint(ctx,ms){
+  const moving=Number.isFinite(ms)&&ms>0;
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  for(const layer of layers){
+   const {p}=layer;if(moving)render(layer,ms);
+   ctx.drawImage(moving?layer.working:layer.base,Math.round(p.x-p.width*.5)-pad,Math.round(p.y-p.height)-pad);
+  }
+  ctx.restore();
+ }};
+}

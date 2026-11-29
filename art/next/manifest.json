@@ -1581,6 +1581,70 @@
           "nativeHeight": 1024,
           "nativeWidth": 1536,
           "sha256": "872cb666b58a824b2c4ed6d0e5b99bba359b2411d2dc2bd95c8afad695485a63"
+        },
+        {
+          "asset": "pond-lily-bloom",
+          "part": "pink-lily",
+          "path": "art/next/source/shoreline-trial-01/pink-lily.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 70,
+            "partial": 296495,
+            "transparent": 1276003
+          },
+          "bytes": 635067,
+          "hasCutout": true,
+          "nativeHeight": 1054,
+          "nativeWidth": 1492,
+          "sha256": "e9189650bfdd843e9f90d52575e6ff91d2560eda4bc955a01c733c8bc83c4266"
+        },
+        {
+          "asset": "pond-lily-leaves",
+          "part": "round-pad",
+          "path": "art/next/source/shoreline-trial-01/round-pad.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 579154,
+            "transparent": 993710
+          },
+          "bytes": 1707792,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "b1343b3ade35c3cdd89250da607a169c2d2434bbc21933ec68ee1edde8b645e8"
+        },
+        {
+          "asset": "shore-reeds",
+          "part": "shore-reed",
+          "path": "art/next/source/shoreline-trial-01/shore-reed.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 922,
+            "partial": 393331,
+            "transparent": 1178479
+          },
+          "bytes": 947937,
+          "hasCutout": true,
+          "nativeHeight": 1106,
+          "nativeWidth": 1422,
+          "sha256": "9bb6ddea0ac3aac7d408d0aba2e491622c0d9804490e228193899ac6bf73df23"
+        },
+        {
+          "asset": "garden-daisy-white",
+          "part": "shore-daisies",
+          "path": "art/next/source/shoreline-trial-01/shore-daisies.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 151,
+            "partial": 269923,
+            "transparent": 1303126
+          },
+          "bytes": 682167,
+          "hasCutout": true,
+          "nativeHeight": 1140,
+          "nativeWidth": 1380,
+          "sha256": "3dfc3596f99ab7371655d1df07d16a74a644d6b68d1e89f9fe217678454bc8e6"
         }
       ],
       "variants": [

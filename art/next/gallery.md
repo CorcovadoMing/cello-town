@@ -36,3 +36,7 @@
 - 原始構圖校準後的橡樹： [木質主幹、根與分岔](source/wind-trial-02/oak-trunk-registered.png)、[左枝葉](source/wind-trial-02/oak-spray-left.png)、[右枝葉](source/wind-trial-02/oak-spray-right.png)、[獨立卵形葉片](source/wind-trial-02/oak-leaf-registered.png)。
 
 Next 107 在主樹分岔前加了較低的獨立葉簇，玉簪葉冠不縮放，根部及接地影隨植株向花圃內移 15 像素。
+
+### 池塘分件 · Next 108
+- [粉色睡蓮](source/shoreline-trial-01/pink-lily.png) 和 [橄欖綠浮葉](source/shoreline-trial-01/round-pad.png) 分開生成；花和承托的葉共用浮動，不在圖片中畫漣漪。
+- [岸石間長葉草](source/shoreline-trial-01/shore-reed.png) 和 [白色小花](source/shoreline-trial-01/shore-daisies.png) 按參考圖的位置重組，固定根點，葉尖分段擺動。

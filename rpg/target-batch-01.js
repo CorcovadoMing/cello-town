@@ -1,3 +1,5 @@
+import {makeBatchLilies} from './target-batch-lilies.js?v=108';
+import {makeBatchShore} from './target-batch-shore.js?v=108';
 import {makeBatchOak} from './target-batch-oak.js?v=107';
 import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=107';
 import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=107';
@@ -14,11 +16,16 @@ export async function loadArtBatch(image,variant="ref-pass"){
   import('./target-batch-01-oak-trunk-registered.js'),import('./target-batch-01-oak-spray-left.js'),
   import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source))));
+ const [bloom,pad,reed,flowers]=await Promise.all([
+  decode(import('./target-batch-01-pink-lily.js')),decode(import('./target-batch-01-round-pad.js')),
+  decode(import('./target-batch-01-shore-reed.js')),decode(import('./target-batch-01-shore-daisies.js'))
+ ]);
  const furniture=await Promise.all([
   import('./target-batch-01-table.js'),import('./target-batch-01-chair-west.js'),import('./target-batch-01-chair-east.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source)))).catch(e=>{console.warn('New patio unavailable',e);return null;});
  return {
   plantVariant:variant,
+  makePondPlants(buffer){return {lilies:makeBatchLilies({bloom,pad,buffer}),shore:makeBatchShore({reed,flowers,buffer})};},
   makeOak(buffer){const [trunk,spray,sprayRight,leaf]=oak;return makeBatchOak({trunk,spray,sprayRight,leaf,buffer});},
   hasFurniture:!!furniture,
   makeFurniture(buffer){

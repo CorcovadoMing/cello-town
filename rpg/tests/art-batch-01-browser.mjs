@@ -42,12 +42,17 @@ try{
   const region=()=>pixels([1300,505,295,178]);
   const canopy=()=>pixels([60,20,410,130]);
   const trunk=()=>pixels([248,300,40,55]);
+  const shore=()=>pixels([391,645,92,98]);
+  const lily=()=>pixels([31,760,128,84]);
+  const pond=(await read()).pondPlants;
+  assert.ok(pond.pads>=12&&pond.blossoms===1&&pond.shore>=6);
   const rig=(await read()).windRig;
   assert.ok(rig.oakLeaves>=48&&rig.oakSprays>=10&&rig.hostaLeaves>=12);
   const wait=(fn)=>page.waitForFunction(fn,null,{timeout:14000});
-  const first=await region(),firstTree=await canopy(),firstTrunk=await trunk();
+  const first=await region(),firstTree=await canopy(),firstTrunk=await trunk(),firstShore=await shore(),firstLily=await lily();
   await page.waitForTimeout(700);assert.notEqual(await region(),first);
   assert.notEqual(await canopy(),firstTree);assert.equal(await trunk(),firstTrunk);
+  assert.notEqual(await shore(),firstShore);assert.notEqual(await lily(),firstLily);
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
   const still=await region(),stillTree=await canopy();await page.waitForTimeout(450);
   assert.equal(await region(),still);assert.equal(await canopy(),stillTree);
