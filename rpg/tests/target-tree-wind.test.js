@@ -15,6 +15,7 @@ test('tree roots and patch seams stay still; airy leaves and dappled grass can m
  assert.ok(shadeWeight(275,355)<.02);
  assert.equal(crownWeight(0,80),0);
  assert.equal(crownWeight(280,273),0);
+ for(const x of [45,134,479,519])assert.equal(crownWeight(x,196),0);
  assert.equal(shadeWeight(420,522),0);
  assert.equal(shadeWeight(557,430),0);
  assert.equal(crownPatch.height,shadePatch.y);
