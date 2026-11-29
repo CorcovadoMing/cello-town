@@ -100,19 +100,55 @@ export function drawRainUmbrella(g,{x,y,facing='front',kind='player',bodyShift=0
  };
  const drawGrip=()=>{segment(shoulder,sy,elbow,ey);segment(elbow,ey,shaft,wrist);rect(g,shaft-1,wrist-2,4,4,skin);};
  if(stage==='prepare'||opening<=0){
-  rect(g,shaft,wrist-20,3,20,teacher?'#a5aaa6':'#647d73');
-  rect(g,shaft+1,wrist-21,1,4,teacher?'#f4f2e8':'#93aa96');
+  g.strokeStyle=teacher?'#a5aaa6':'#647d73';g.lineWidth=2.5;g.lineCap='round';g.beginPath();
+  g.moveTo(shaft+1,wrist-20);g.lineTo(shaft+1,wrist-1);g.stroke();
   drawGrip();g.restore();return;
  }
- const shape=umbrellaShape(kind),palette=teacher?['#b9bfba','#e6e7e0','#fffdf4']:['#5c786b','#78998a','#a6baa5'];
  const stem=teacher?'#858c86':'#766b54';
- rect(g,shaft,-73,1,73+wrist,stem);rect(g,shaft,wrist,4,2,stem);rect(g,shaft+3,wrist-3,1,3,stem);
+ g.strokeStyle=stem;g.lineWidth=1.25;g.lineCap='round';g.beginPath();
+ g.moveTo(shaft,-74);g.lineTo(shaft,wrist-1);g.quadraticCurveTo(shaft,wrist+3,shaft+3,wrist+1);
+ g.quadraticCurveTo(shaft+4,wrist,shaft+4,wrist-2);g.stroke();
  drawGrip();
- for(const[full,yy,h]of shape.bands){const w=full*opening;
-  rect(g,shaft-w/2,yy,w,h,palette[0]);if(w>=6)rect(g,shaft-w/2+2*opening,yy,w/2-2*opening,h,palette[1]);
-  const stripe=Math.min(4*opening,w);rect(g,shaft-stripe/2,yy,stripe,h,palette[2]);
-  if(teacher&&w>28*opening){for(const side of[-1,1])rect(g,shaft+side*w*.28-opening,yy,2*opening,h,'#e8eae3');}
+ g.translate(shaft,0);g.scale(opening,1);drawUmbrellaCloth(g,kind);g.restore();
+}
+// Canvas coordinates shared by both viewports. Only the gear is antialiased;
+// sleeves and hands remain on the resident's pixel grid.
+export function umbrellaClothProfile(kind='player'){
+ const {bands}=umbrellaShape(kind);
+ return [[0,bands[0][1]],...bands.map(([w,y,h],i)=>[w/2,i===bands.length-1?y+h:y+h/2])];
+}
+const clothProfiles={player:umbrellaClothProfile(),teacher:umbrellaClothProfile('teacher')};
+function drawUmbrellaCloth(g,kind){
+ const teacher=kind==='teacher',ridge=clothProfiles[teacher?'teacher':'player'];
+ const crown=ridge[0][1], [r,hem]=ridge.at(-1);
+ // Short quadratic joins preserve the existing canopy envelope as it opens.
+ g.beginPath();g.moveTo(-r,hem);
+ for(let i=ridge.length-2;i>0;i--){const [x,y]=ridge[i], [u,v]=ridge[i-1];g.quadraticCurveTo(-x,y,-(x+u)/2,(y+v)/2);}
+ g.quadraticCurveTo(0,crown,ridge[1][0]/2,(crown+ridge[1][1])/2);
+ for(let i=1;i<ridge.length-1;i++){const [x,y]=ridge[i], [u,v]=ridge[i+1];g.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2);}
+ g.lineTo(r,hem);
+ const seams=teacher?5:6;
+ for(let i=0;i<seams;i++){
+  const x=r-(2*r*i)/seams,n=r-(2*r*(i+1))/seams;
+  g.quadraticCurveTo((x+n)/2,hem+(teacher?5:2),n,hem);
  }
- for(const[dx,yy,w,h]of shape.hem){rect(g,shaft+dx*opening,yy,w*opening,h,teacher?'#d7dbd5':'#526f62');if(teacher&&h===3)rect(g,shaft+(dx+2)*opening,yy,(w-4)*opening,2,'#f5f3eb');}
- const[cx,cy,cw,ch]=shape.cap;rect(g,shaft+cx*opening,cy,cw*opening,ch,teacher?'#8e9690':'#637663');g.restore();
+ g.closePath();
+ const wash=g.createLinearGradient(-r*.55,crown,r*.72,hem+3);
+ for(const [at,c] of (teacher?[[0,'#fffdf4'],[.42,'#e8e5df'],[.75,'#c3cec8'],[1,'#98aea8']]:[[0,'#b9cabe'],[.36,'#8eb0a0'],[.7,'#6b9485'],[1,'#456b5e']]))wash.addColorStop(at,c);
+ g.fillStyle=wash;g.fill();
+ g.strokeStyle=teacher?'#80908a':'#45675b';g.lineWidth=.7;g.stroke();
+ g.save();g.clip();
+ for(let i=1;i<seams;i++){
+  const x=-r+2*r*i/seams;
+  g.beginPath();g.moveTo(0,crown);
+  g.bezierCurveTo(x*.51,crown+2,x*.78,hem-8,x,hem+1);
+  g.strokeStyle=teacher?'#657d7455':'#244d4055';g.lineWidth=.65;g.stroke();
+  g.beginPath();g.moveTo(1,crown);
+  g.bezierCurveTo(x*.51+1,crown+2,x*.78+1,hem-8,x+1,hem+1);
+  g.strokeStyle=teacher?'#fffdf3a0':'#dcf1de75';g.lineWidth=.55;g.stroke();
+ }
+ g.restore();
+ // Brushed metal tip sits on the crown used by the rain simulation.
+ g.beginPath();g.ellipse(0,crown-1.5,1.1,1.6,0,0,2*Math.PI);
+ g.fillStyle=teacher?'#82968d':'#4d665c';g.fill();
 }

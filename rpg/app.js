@@ -1,4 +1,4 @@
-import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=living-garden-061';
+import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=silk-rain-062';
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=exp3';
@@ -7,8 +7,8 @@ import {createRainSystem} from './rain-system.js?v=36';
 import {treeRainCanopies,umbrellaPose} from './rain-geometry.js?v=35';
 import {MUSIC_ROOM,MUSIC_ROOM_DOOR,musicRoomHouseHit,roomBlocks,drawMusicRoom,musicRoomRainCanopy} from './music-room-art.js?v=house-pick';
 import {createLounge} from './lounge-state.js?v=46';
-import {LOUNGE_LAYOUT,drawLoungeTable,drawLoungeChair,drawSeatedResident,drawRainUmbrella,drawUmbrellaResident} from './lounge-art.js?v=reader-041';
-import {createWetSoil,drawWetSoil} from './wet-soil.js?v=pond-fish-049';
+import {LOUNGE_LAYOUT,drawLoungeTable,drawLoungeChair,drawSeatedResident,drawRainUmbrella,drawUmbrellaResident} from './lounge-art.js?v=silk-rain-062';
+import {createWetSoil,drawWetSoil} from './wet-soil.js?v=silk-rain-062';
 const RAIN_EXCLUSIONS=Object.freeze([{x:410,y:175,w:160,h:95}]);
 const wetSoil=createWetSoil({excludeRects:RAIN_EXCLUSIONS});
 import {createTownDepth} from './town-depth.js?v=diorama-002';
@@ -19,7 +19,7 @@ import {facingForMotion,drawPlayer} from './avatar.js?v=45';
 import {resumeFromTap,requestPlaybackSession,clockStalled} from './audio-start.js?v=23';
 import {demoEnvelope,applyDemoEnvelope,stopVoices} from './audio-envelope.js?v=23';
 import {installPullToRefreshGuard} from './scroll-guard.js?v=23';
-import {foliageWind,fishVariants,drawPondLife,drawGardenLife,drawGardenCat,drawGardenVisitor,drawTownWeather,drawBenchLife,drawRainFrame,createRainPets,createPetTrunkBlocker,drawRainDog,drawRainBenchCat,drawPetPondContact} from './ambience.js?v=pond-fish-049';
+import {foliageWind,fishVariants,drawPondLife,drawGardenLife,drawGardenCat,drawGardenVisitor,drawTownWeather,drawBenchLife,drawRainFrame,createRainPets,createPetTrunkBlocker,drawRainDog,drawRainBenchCat,drawPetPondContact} from './ambience.js?v=silk-rain-062';
 import {gardenScene,gardenPlants,townPlantPosition,drawPreparedSoil,weatherAt} from './garden.js?v=woodland-037';
 import {DEV_TOOLS} from './config.js?v=23';
 import {fresh,normalize,accept,complete,turnIn,again,NOTES,questView,resetRound,clearStoredRecords,FLOWERS,collection,bloomCount,addElapsed,formatElapsed,historyDuration,completeRoundForTest} from './model.js?v=23';
@@ -249,34 +249,36 @@ function tick(){if(!mode||mode==='starting')return;const now=performance.now();i
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);}function tree(x,y,s=1,t=0,seed=1){townArt.drawTree(g,x,y,s,t,seed);}
 function flower(x,y,color='#e6bf62'){rect(x,y,2,8,'#4a7c45');rect(x-3,y-3,8,6,color);rect(x,y-4,2,8,color);rect(x,y,2,2,'#faf0ba');}
 function gardenBloom(x,y,f){
- // Each earned species keeps its original root anchor, but has its own silhouette.
- const species=f.species,stem='#4c704b',dark='#36563e',leaf='#79975e',light='#a7b57b';
- const p=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c);
- p(-11,9,24,3,'#454e3633');p(-7,7,16,3,'#766347');
- const height=[19,28,24,17,21,30][species],top=-height;
- p(0,top+3,2,height+6,dark);p(0,top+5,1,height+3,stem);
- const leaves=(yy,spread)=>{p(-spread,yy-3,spread,3,dark);p(-spread+1,yy-4,spread-1,2,leaf);p(2,yy+1,spread,3,stem);p(3,yy,spread-1,2,light);};
- if(species===1){for(const yy of[-15,-6]){p(-8,yy,9,1,stem);p(2,yy-3,8,1,stem);p(-7,yy-3,1,5,leaf);p(-4,yy-2,1,4,leaf);p(5,yy-5,1,5,light);}}
- else if(species===5){leaves(-15,9);leaves(-5,7);}
- else{leaves(-2,species===0?8:6);if(species===2)leaves(-10,5);}
- const bloom=(cx,cy,kind)=>{
-  const q=(dx,dy,w,h,c)=>p(cx+dx,cy+dy,w,h,c);
-  if(kind===3){q(-4,-2,8,5,f.shade);q(-2,-4,4,9,f.shade);q(-4,-1,8,3,f.petal);q(-1,-4,3,8,f.petal);q(-1,-1,2,2,f.center);q(-3,-2,2,1,'#d4edf0');return;}
-  if(kind===5){
-   q(-3,-2,6,7,f.shade);q(-11,-9,5,3,f.shade);q(-8,-7,5,5,f.petal);q(-5,-4,5,5,f.petal);
-   q(6,-9,5,3,f.shade);q(3,-7,6,5,f.petal);q(0,-4,5,5,f.petal);
-   q(-2,-13,5,9,f.shade);q(-1,-12,3,10,f.petal);q(-7,1,5,5,f.petal);q(3,1,5,5,f.petal);
-   q(-2,0,5,4,f.center);q(-6,-5,2,2,'#ad813d');q(5,-5,2,2,'#ad813d');q(0,-8,2,2,'#ad813d');q(-1,-11,1,5,'#fff9db');return;
-  }
-  const petals=kind===0?[[-3,-10,6,7],[-3,4,6,7],[-10,-3,7,6],[4,-3,7,6],[-8,-8,5,5],[4,-8,5,5],[-8,4,5,5],[4,4,5,5]]:
-   kind===1?[[-5,-10,9,7],[-9,-6,7,9],[3,-7,7,9],[-6,2,8,8],[1,2,7,8]]:
-   kind===2?[[-5,-9,10,7],[-10,-4,8,9],[3,-5,8,9],[-5,2,10,8]]:
-   [[-4,-10,8,8],[-10,-4,8,8],[3,-4,8,8],[-4,3,8,8],[-8,-8,5,5],[4,-8,5,5],[-8,4,5,5],[4,4,5,5]];
-  for(const [px,py,w,h]of petals){q(px,py,w,h,f.shade);q(px+1,py,w-2,h-2,f.petal);q(px+1,py,Math.max(1,w-3),1,kind===4?'#ffdfa1':'#fff2d3');}
-  q(-4,-3,8,7,f.shade);q(-3,-3,6,6,kind===2?'#51425e':f.center);q(-2,-2,2,2,kind===2?'#c5adc9':'#f8dfa0');q(1,1,2,2,kind===2?'#a891af':'#b88b44');
+ const n=f.species,h=[19,28,24,17,21,30][n],t=-h;
+ g.save();g.translate(x,y);
+ const oval=(x,y,rx,ry,a,color)=>{
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,a,0,2*Math.PI);g.fill();
  };
- if(species===3){p(-6,-15,7,1,stem);p(2,-21,6,1,stem);p(7,-21,1,9,stem);bloom(-6,-17,3);bloom(7,-23,3);bloom(1,-9,3);}
- else bloom(1,top,species);
+ const stem=(x,y)=>{g.strokeStyle='#54734d';g.lineWidth=1.5;g.beginPath();g.moveTo(0,8);g.quadraticCurveTo(-2,y*.66,x,y);g.stroke();};
+ oval(0,8,10,2,0,'#454e3644');stem(0,t);
+ const leaf=(y,x)=>{
+  g.beginPath();g.moveTo(0,y+2);g.quadraticCurveTo(x*.55,y-6,x,y-5);
+  g.quadraticCurveTo(x*.64,y+3,0,y+2);g.fillStyle=x<0?'#76976a':'#91ab70';g.fill();
+  g.beginPath();g.moveTo(0,y+2);g.quadraticCurveTo(x*.46,y-1,x*.86,y-4);
+  g.strokeStyle='#bccb8b';g.lineWidth=.45;g.stroke();
+ };
+ leaf(-3,-11);leaf(-6,8);
+ if(n===1||n===5){leaf(-13,-7);leaf(-17,7);}
+ const bloom=(cx,cy,form)=>{
+  const total=[9,5,5,5,10,6][form],size=[5.2,4.5,5.9,2.3,4.8,5.3][form];
+  for(let i=0;i<total;i++){
+   const a=i*2*Math.PI/total+(form===5?.56:.17),dx=Math.cos(a),dy=Math.sin(a);
+   const reach=size*(form===5?[1,1,.69,1,1,.69][i]:1);
+   oval(cx+dx*reach,cy+dy*reach,reach*.83,size*(form===2?.72:.52),a,f.shade);
+   oval(cx+dx*(reach+.35)-.25,cy+dy*reach-.52,reach*.7,size*(form===2?.59:.41),a,f.petal);
+   oval(cx+dx*(reach+.8)-.5,cy+dy*(reach+.65)-.7,Math.max(.55,reach*.33),.62,a,form===4?'#fff1a9':'#fff3dc');
+  }
+  oval(cx,cy,Math.max(1.2,size*.51),Math.max(1.1,size*.45),0,f.center);
+  oval(cx-.5,cy-.5,.7,.58,0,'#fff3ca');
+ };
+ if(n===3){stem(-6,-17);stem(7,-22);bloom(-6,-17,3);bloom(7,-22,3);bloom(1,-9,3);}
+ else bloom(0,t,n);
+ g.restore();
 }
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function loungeReadingSide(holding=false){
@@ -341,16 +343,16 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
  if(compactTown.matches&&!compactPacer.paint(t))return true;
  const key=gameWeather.key,reduced=reducedMotion.matches;
  v.hideSprites();
- const sprite=(id,x,y,w,h,paint,alt=0)=>v.drawSprite(id,x,y,w,h,c=>{
+ const sprite=(id,x,y,w,h,paint,alt=0,pixelScale=1)=>v.drawSprite(id,x,y,w,h,c=>{
   const before=g;g=c;
   try{paint();}finally{g=before;}
- },alt);
+ },alt,pixelScale);
  const holding=i=>rainFrame.actorStage[i]!=='closed';
  const resident=(id,a,i,pose,seated)=>{
   const paint=()=>person(a.x,a.y,t,pose);
   const body=()=>seated?drawGroundedSeated(g,a.x,a.y,paint):paint();
   if(rearUmbrella(a,i,rainFrame)){
-   sprite(id+'-rear-umbrella',a.x,a.y+4,106,111,()=>drawUmbrellaResident(a.facing,body,()=>drawActorUmbrella(a,i,rainFrame,seated)));
+   sprite(id+'-rear-umbrella',a.x,a.y+4,106,111,()=>drawUmbrellaResident(a.facing,body,()=>drawActorUmbrella(a,i,rainFrame,seated)),0,2);
   }else sprite(id,a.x,a.y+4,56,80,body);
  };
  resident('player',player,0,{...player,holdingUmbrella:holding(0)},playerSeated);
@@ -373,7 +375,7 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
  for(let i=0;i<2;i++)if(rainFrame.actorStage[i]!=='closed'){
   const a=i===0?player:npc;
   if(rearUmbrella(a,i,rainFrame))continue;
-  sprite('umbrella'+i,a.x,a.y+10,105,111,()=>drawActorUmbrella(a,i,rainFrame,i===0?playerSeated:loungePose.mode==='seated'));
+  sprite('umbrella'+i,a.x,a.y+10,105,111,()=>drawActorUmbrella(a,i,rainFrame,i===0?playerSeated:loungePose.mode==='seated'),0,2);
  }
  v.gardenLife(gardenPlants(state).map(f=>({...f,...townPlantPosition(f.species)})),visitor,t,key,!reduced);
  v.footmarks([{id:'player',x:player.x,z:player.y,active:!playerSeated},
@@ -409,7 +411,7 @@ drawPondLife(g,t,reducedMotion.matches,townFish);drawPetPondContact(g,petFrame.p
 [[592,234],[712,237],[583,269],[728,269]].forEach(([x,y],i)=>flower(x,y,i%2?'#efdaa1':'#e9a9a6'));
 // bench and garden
 rect(180,176,145,9,'#a78c62');rect(180,192,145,9,'#a78c62');rect(187,174,6,47,'#776748');rect(309,174,6,47,'#776748');rect(176,208,153,12,'#b69b6c');rect(190,218,6,20,'#776748');rect(307,218,6,20,'#776748');townArt.drawBench(g);
-terrainArt.drawBed(g);drawPreparedSoil(g,state);drawWetSoil(g,moisture,'bed');for(const f of gardenPlants(state)){const {x,y}=townPlantPosition(f.species);rect(x-8,y+5,19,5,'#6f704b');gardenBloom(x,y,f);}label('你的花園',820,391);
+terrainArt.drawBed(g);drawPreparedSoil(g,state);drawWetSoil(g,moisture,'bed');for(const f of gardenPlants(state)){const {x,y}=townPlantPosition(f.species);gardenBloom(x,y,f);}label('你的花園',820,391);
 // fences and foliage
 drawBackFence(g);
 for(let i=0;i<18;i++){const x=370+(i*71)%400,y=395+(i*37)%110;

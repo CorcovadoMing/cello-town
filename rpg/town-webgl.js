@@ -1,7 +1,7 @@
 import {GARDEN_SOIL,GARDEN_ROWS,ROW_SECTION,rowPoint} from './town-bed.js?v=1';
 import {makeGroundRain} from './town-ground-rain.js?v=1';
 import {makeVerge,makeGardenLifeMesh} from './town-verge.js?v=living-garden-061';
-import {drawLoungeBook,loungePageTurn} from './lounge-art.js?v=reader-041';
+import {drawLoungeBook,loungePageTurn} from './lounge-art.js?v=silk-rain-062';
 import {makeCountryside} from './town-countryside.js?v=margin-leaves-046';
 import {addShoreCraft,makeShoreStone,OPEN_POND_BANK,OPEN_POND_UV} from './town-shore.js?v=shore-stone-056';
 import {breezeAt,TOWN_WIND,windLeafAt,windLeafFloatAt,makeLivingGrass,makePondHorizon,POND_SHOT,LAWN_DRIFTS,lawnAnchor} from './town-breeze.js?v=wind-040';
@@ -9,7 +9,7 @@ import {addOrchardTree,makeOrchardLeaf,makeOrchardBark,townSunVector} from './to
 /* Optional live 3D view of the existing gameplay map. All world (x, y) positions
    still belong to the town controller. This renderer owns only world-to-screen
    projection, GPU resources and the scenery meshes. */
-import {drawWetSoil} from './wet-soil.js?v=pond-fish-049';
+import {drawWetSoil} from './wet-soil.js?v=silk-rain-062';
 
 // Keep phase on high-refresh displays without repeatedly rounding from the
 // last paint. Allow jitter on a 60 Hz display; never queue a catch-up paint.
@@ -1442,9 +1442,9 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   if(stamp!==shadowStep){shadowStep=stamp;renderer.shadowMap.needsUpdate=true;}
  }
  const sprites=new Map();
- const spriteSheet=(id,w,h)=>{
+ const spriteSheet=(id,w,h,pixelScale)=>{
   if(sprites.has(id))return sprites.get(id);
-  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const canvas=document.createElement('canvas');canvas.width=w*pixelScale;canvas.height=h*pixelScale;
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.magFilter=T.NearestFilter;texture.minFilter=T.NearestFilter;texture.generateMipmaps=false;
   // True depth-tested billboards, with geometry chosen so the pixel
   // silhouettes stay vertical even under the oblique view.
@@ -1456,11 +1456,11 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   const sprite=new T.Mesh(quad,mat);
   const res={canvas,ctx:canvas.getContext('2d'),texture,sprite};scene.add(sprite);sprites.set(id,res);return res;
  };
- function drawSprite(id,x,y,w,h,paint,lift=0){
-  const sheet=spriteSheet(id,w,h);
+ function drawSprite(id,x,y,w,h,paint,lift=0,pixelScale=1){
+  const sheet=spriteSheet(id,w,h,pixelScale);
   sheet.sprite.visible=true;sheet.sprite.position.set(x-W/2,lift,y-H/2);
-  const c=sheet.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
-  c.translate(w/2-x,h-1-y);paint(c);sheet.texture.needsUpdate=true;
+  const c=sheet.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,sheet.canvas.width,sheet.canvas.height);
+  c.scale(pixelScale,pixelScale);c.translate(w/2-x,h-1-y);paint(c);sheet.texture.needsUpdate=true;
  }
  const v=new T.Vector3(),ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0),ndc=new T.Vector2();
  const project=(x,z,h=0)=>{

@@ -57,7 +57,7 @@ test('umbrella preparation raises a hand before the canopy starts to open',async
  assert.equal(rain.sample(1420,'rain',actors).actorGrip[1],.9);
  assert.ok(umbrellaWrist(0,0)>umbrellaWrist(0,1));
  assert.ok(umbrellaWrist(0,1)>umbrellaWrist(1,1));
- const rects=[],ctx={save(){},restore(){},translate(){},scale(){},fillRect(x,y,w,h){rects.push([x,y,w,h,this.fillStyle]);}};
+ const rects=[],ctx={save(){},restore(){},translate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},ellipse(){},closePath(){},clip(){},stroke(){},fill(){},createLinearGradient(){return {addColorStop(){}}},fillRect(x,y,w,h){rects.push([x,y,w,h,this.fillStyle]);}};
  drawRainUmbrella(ctx,{x:0,y:0,facing:'front'},0,'opening',1);
  assert.ok(rects.some(d=>d[0]===9&&d[1]===-23&&d[4]==='#f4c998'));
  rects.length=0;

@@ -234,8 +234,8 @@ export function drawPondLife(g,time,reduced,variants=defaultFish){
 // No spawn, trajectory, timing, direction or attention-state changes here.
 export function drawGardenVisitor(g,v){
  if(!v)return;g.save();g.translate(v.x,v.y);g.scale(v.dir,1);
- const dot=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
  const oval=(x,y,rx,ry,angle,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();};
+ const dot=(x,y,w,h,c)=>oval(x+w/2,y+h/2,w/2,h/2,.1,c);
  const beat=Math.abs(v.wing);
  if(v.kind==='butterfly'){
   for(const side of[-1,1]){const x=side*4.2,w=2.4+beat*2;
