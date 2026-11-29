@@ -1,17 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {farCrownShift,farSkyOpacity,farTreeCount} from '../target-batch-far.js';
-test('individual distance-scaled breezes have stationary roots and different crowns',()=>{
+import {farBoughPose,farSkyOpacity,farTreeCount,farCanopyWeights,farPoseFrame} from '../target-batch-far.js';
+test('local bough transport is small, periodic and has different direction by branch',()=>{
  assert.ok(farTreeCount>12);
- for(let i=0;i<farTreeCount;i++){
-  assert.equal(farCrownShift(0,i,1),0);
-  assert.equal(farCrownShift(876,i,0),0);
-  assert.ok(Math.abs(farCrownShift(876,i,1))<=2.58);
+ for(let shape=0;shape<2;shape++)for(let i=0;i<12;i++){
+  const a=farBoughPose(7,shape,i),b=farBoughPose(23,shape,i);
+  assert.ok(Math.abs(a[0])<=1.02&&Math.abs(a[1])<=.47);
+  assert.ok(a.every((v,c)=>Math.abs(v-b[c])<1e-10));
  }
- assert.notEqual(farCrownShift(876,2,1),farCrownShift(876,5,1));
+ assert.notDeepEqual(farBoughPose(7,0,2),farBoughPose(7,0,5));
 });
 test('sky matte leaves warmer timber, roof and vegetation in front',()=>{
  assert.ok(farSkyOpacity(165,188,200)>.9);
  assert.ok(farSkyOpacity(154,168,158)>.8);
  for(const rgb of [[170,130,84],[209,131,53],[101,135,30],[68,100,81]])assert.ok(farSkyOpacity(...rgb)<.05);
+});
+
+test('motion is localized to tapered crown islands and excludes woody lower trees',()=>{
+ for(const shape of [0,1]){
+  assert.deepEqual(farCanopyWeights(shape,.50,.88),[]);
+  assert.deepEqual(farCanopyWeights(shape,.515,.63).filter(([,w])=>w>0),[]);
+  assert.deepEqual(farCanopyWeights(shape,.03,.06),[]);
+ }
+ const left=farCanopyWeights(0,.128,.246);
+ const right=farCanopyWeights(0,.84,.223);
+ assert.ok(left[0][1]>.95&&right[0][1]>.95);
+ assert.notEqual(left[0][0],right[0][0]);
+ assert.ok(farCanopyWeights(0,.18,.246)[0][1]<left[0][1]);
+});
+test('cached sprite phase scheduling still varies by tree and freezes at rest',()=>{
+ const phases=Array.from({length:farTreeCount},(_,i)=>farPoseFrame(2345,i));
+ assert.ok(phases.every(n=>n>=0&&n<16));
+ assert.ok(new Set(phases).size>=12);
+ assert.notDeepEqual(phases,phases.map((_,i)=>farPoseFrame(3456,i)));
+ assert.equal(farPoseFrame(0,11),-1);
 });

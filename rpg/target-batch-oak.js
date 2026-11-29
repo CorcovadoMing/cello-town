@@ -44,8 +44,7 @@ const referenceBranches=[
  // Smaller foreground sprays attach to the two strong forks. They drop
  // over the wood at different heights; no change to the upper silhouette,
  // open area beneath the right limb, or bark/root contact below.
- [253,207,94,-.30,0],[255,230,67,-.41,0],
- [262,208,102,.36,1],[276,229,88,.39,1],[300,200,83,.43,1]
+ [253,206,65,-.30,0],[278,215,67,.43,1]
 ];
 const hash=(a,b)=>{const n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);};
 export function oakSprayPose(ms,index){
@@ -79,6 +78,22 @@ function cropRGBA(img,buffer){
  x0=Math.max(0,x0-border);y0=Math.max(0,y0-border);
  return {img,sx:x0,sy:y0,sw:Math.min(w,x1+1+border)-x0,sh:Math.min(h,y1+1+border)-y0};
 }
+const ease=(a,b,t)=>{const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v);};
+export function oakWoodWidthAt(y){
+ // Leave all canopy branch ends intact. Slenderize the lower timber,
+ // then allow its real root extensions to flare out as they meet grass.
+ return 1-.22*ease(192,330,y)+.075*ease(350,430,y);
+}
+function shapeWood(sprite,buffer,x,y,width,height){
+ const out=buffer(Math.ceil(width),Math.ceil(height)),p=out.getContext('2d');
+ const pin=oakRoot.x-x;
+ p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';
+ for(let dy=0;dy<out.height;dy++){
+  const w=oakWoodWidthAt(y+dy+.5),sy=sprite.sy+sprite.sh*dy/out.height,sh=sprite.sh/out.height;
+  p.drawImage(sprite.img,sprite.sx,sy,sprite.sw,sh,pin*(1-w),dy,width*w,1);
+ }
+ return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
+}
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
  const wood=cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
@@ -86,6 +101,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
  const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(faithful?406:419);
  const woodX=trunkPlacement?.x??oakRoot.x-(faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
  const woodShear=trunkPlacement?.shearY??(faithful?.16:0);
+ const shapedWood=faithful?shapeWood(wood,buffer,woodX,woodY,trunkWidth,trunkHeight):wood;
  const normalized=(s,raw,pivot)=>raw?[(raw[0]-s.sx)/s.sw,(raw[1]-s.sy)/s.sh]:pivot;
  const leftJoint=normalized(leaves,sprayLeftAnchor,faithful?[.84,.97]:[.98,.97]);
  const rightJoint=normalized(right,sprayRightAnchor,[.165,.87]);
@@ -130,6 +146,16 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
   });
   return {jointX,jointY,points,i:paintList.length+i};
  });
+ // Rasterize the fixed wood at its final, integer-aligned stage bounds.
+ // A single native blit is then enough for ground, depth and sun passes.
+ const trunkX=Math.floor(woodX),leftRise=woodShear*(woodX-oakRoot.x),rightRise=woodShear*(woodX+trunkWidth-oakRoot.x);
+ const trunkY=Math.floor(woodY+Math.min(leftRise,rightRise));
+ const trunkRight=Math.ceil(woodX+trunkWidth),trunkBottom=Math.ceil(woodY+trunkHeight+Math.max(leftRise,rightRise));
+ const trunkCache=buffer(trunkRight-trunkX,trunkBottom-trunkY),trunkCtx=trunkCache.getContext('2d');
+ trunkCtx.imageSmoothingEnabled=true;trunkCtx.imageSmoothingQuality='high';
+ trunkCtx.translate(-trunkX,-trunkY);
+ if(woodShear)trunkCtx.transform(1,woodShear,0,1,0,-oakRoot.x*woodShear);
+ blit(trunkCtx,shapedWood,woodX,woodY,trunkWidth,trunkHeight);
  let paintedAt=null;
  function sample(ms){
   if(ms===paintedAt)return;
@@ -166,13 +192,13 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
   g.globalCompositeOperation='source-over';
  }
  function paintTrunk(ctx){
-  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  // Register the new long lateral fork without shifting the ground root.
-  if(woodShear)ctx.transform(1,woodShear,0,1,0,-oakRoot.x*woodShear);
-  blit(ctx,wood,woodX,woodY,trunkWidth,trunkHeight);ctx.restore();
+  ctx.drawImage(trunkCache,trunkX,trunkY);
+ }
+ function paintCanopy(ctx,ms=0){
+  sample(ms);ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(canopy,-edge,-155);ctx.restore();
  }
  return {
-  paintTrunk,
+  paintTrunk,paintCanopy,
   bounds:{x:0,y:0,width:680,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
   paintShadow(ctx,ms=0){
    sample(ms);
@@ -187,8 +213,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
    ctx.fillStyle=contact;ctx.fillRect(-116,-116,232,232);ctx.restore();
   },
   paint(ctx,ms=0){
-   sample(ms);paintTrunk(ctx);
-   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(canopy,-edge,-155);ctx.restore();
+   paintTrunk(ctx);paintCanopy(ctx,ms);
   }
  };
 }

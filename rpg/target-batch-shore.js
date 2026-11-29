@@ -92,11 +92,12 @@ export function makeBatchShore({reed,flowers,buffer}){
  const casters=layers.map(layer=>{
   const {p}=layer,x=Math.round(p.x-p.width*.5)-pad,y=Math.round(p.y-p.height)-pad;
   let stamped=-1;
-  return {x,y,w:layer.base.width,h:layer.base.height,depth:p.y,paint(ctx,ms){
+  function raster(ms){
    const moving=Number.isFinite(ms)&&ms>0;
    if(moving&&stamped!==ms){stamped=ms;render(layer,ms);}
-   ctx.drawImage(moving?layer.working:layer.base,x,y);
-  }};
+   return moving?layer.working:layer.base;
+  }
+  return {x,y,w:layer.base.width,h:layer.base.height,depth:p.y,raster,paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
  });
  return {count:layers.length,casters,paint(ctx,ms){
   ctx.save();ctx.imageSmoothingEnabled=true;

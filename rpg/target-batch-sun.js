@@ -4,7 +4,7 @@ import {BATCH_SUN,groundShadowTransform,waterReflectionTransform,sunVisibility,t
 // captured here are the exact posed art used in the layer pass. No shadow
 // sprites, background pixels or independently timed reflection are used.
 const W=1672,H=941;
-const WATER_W=500;
+const WATER_W=430, WATER_TOP=555, WATER_H=H-WATER_TOP;
 const depthProjection=.8;
 const skyDistance=1e7;
 const sunPosition=Object.freeze(Object.fromEntries(Object.entries(BATCH_SUN).map(([axis,unit])=>[axis,unit*skyDistance])));
@@ -20,19 +20,29 @@ const dots=Array.from({length:31},(_,i)=>({
  phase:seed(i,4)*Math.PI*2,d:1.7+seed(i,5)*2.3
 }));
 export function makeBatchSun({buffer,casters,waterClip}){
- const land=new Path2D();land.rect(0,0,W,H);land.addPath(waterClip);
  const images=casters.map(spec=>{
-  const surface=buffer(spec.w,spec.h),g=surface.getContext('2d',{willReadFrequently:true});
-  return {...spec,surface,g,shadow:groundShadowTransform(spec.depth),echo:waterReflectionTransform(spec.depth)};
+  const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
+  const g=spec.raster?null:surface.getContext('2d');
+  const cell=spec.w>900?6:4;
+  const alpha=buffer(Math.max(1,Math.ceil(spec.w/cell)),Math.max(1,Math.ceil(spec.h/cell)));
+  return {...spec,surface,g,alpha,cell,alphaContext:alpha.getContext('2d',{willReadFrequently:true}),
+   shadow:groundShadowTransform(spec.depth),echo:waterReflectionTransform(spec.depth)};
  });
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
- const reflected=buffer(WATER_W,H),r=reflected.getContext('2d');
+ const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
+ const reflected=buffer(WATER_W,WATER_H),r=reflected.getContext('2d');
+ const distorted=buffer(WATER_W,WATER_H),d=distorted.getContext('2d');
+ const sprite=buffer(32,32),dotContext=sprite.getContext('2d');
+ const glint=dotContext.createRadialGradient(16,16,0,16,16,16);
+ glint.addColorStop(0,'rgb(251,228,168)');glint.addColorStop(.46,'rgba(248,219,155,.50)');glint.addColorStop(1,'rgba(244,213,148,0)');
+ dotContext.fillStyle=glint;dotContext.fillRect(0,0,32,32);
  let last=-1;
  let readback={samples:0,casters:images.length};
  function sample(ms) {
   if(last===ms)return;
   last=ms;
   for(const c of images){
+   if(c.raster){c.surface=c.raster(ms);continue;}
    const {g}=c;
    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.w,c.h);
    g.translate(-c.x,-c.y); c.paint(g,ms);
@@ -46,13 +56,29 @@ export function makeBatchSun({buffer,casters,waterClip}){
   s.globalCompositeOperation='source-in';s.fillStyle='#354022';s.fillRect(0,0,shadow.width,shadow.height);
   s.globalCompositeOperation='source-over';
 
-  r.clearRect(0,0,WATER_W,H);
+  b.clearRect(0,0,blur.width,blur.height);b.filter='blur(2px)';
+  b.drawImage(shadow,0,0);b.filter='none';
+  b.save();b.scale(.5,.5);b.globalCompositeOperation='destination-out';b.fill(waterClip);b.restore();
+
+  r.clearRect(0,0,WATER_W,WATER_H);
   for(const c of images){
-   if(c.x>=WATER_W+35||c.depth*2<555)continue;
-   r.save();r.transform(...c.echo);r.drawImage(c.surface,c.x,c.y);r.restore();
+   if(c.x>=WATER_W+35||c.depth*2<WATER_TOP)continue;
+   r.save();r.translate(0,-WATER_TOP);r.transform(...c.echo);r.drawImage(c.surface,c.x,c.y);r.restore();
   }
-  r.globalCompositeOperation='source-atop';r.fillStyle='rgba(21,53,51,.54)';r.fillRect(0,0,WATER_W,H);
+  r.globalCompositeOperation='source-atop';r.fillStyle='rgba(21,53,51,.54)';r.fillRect(0,0,WATER_W,WATER_H);
   r.globalCompositeOperation='source-over';
+  d.clearRect(0,0,WATER_W,WATER_H);
+  const t=ms/1000;
+  for(let y=WATER_TOP;y<H;y+=6){
+   const h=Math.min(H-y,6);
+   const normal=ms?{x:.0038*Math.sin(y*.057-t*2.4),y:.0022*Math.sin(y*.109+t*1.6),z:1}:undefined;
+   const hit=traceWaterReflection({x:190,y,z:0},mainDepth,undefined,undefined,normal);
+   const bend=hit?190-hit.screen.x:0;
+   const srcY=Math.max(WATER_TOP,Math.min(H-h,hit?mainDepth*2-hit.screen.y:y));
+   d.globalAlpha=.17+(Math.sin(y*.026-t*.7)+1)*.045;
+   d.drawImage(reflected,0,srcY-WATER_TOP,WATER_W,h,bend,y-WATER_TOP,WATER_W,h);
+  }
+  d.globalAlpha=1;
   readback.samples++;
  }
  function opticalVisibility(point,direction){
@@ -61,8 +87,16 @@ export function makeBatchSun({buffer,casters,waterClip}){
    const distance=(c.depth-point.y)/direction.y;
    if(distance<=0)continue;
    const projected=projectBatchWorld({x:point.x+distance*direction.x,y:c.depth,z:point.z+distance*direction.z});
-   const x=Math.floor(projected.x-c.x),y=Math.floor(projected.y-c.y);
-   if(x>=0&&y>=0&&x<c.w&&y<c.h)visible*=1-(c.shadowAlpha??1)*c.g.getImageData(x,y,1,1).data[3]/255;
+   const sx=projected.x-c.x,sy=projected.y-c.y;
+   if(sx<0||sy<0||sx>=c.w||sy>=c.h)continue;
+   const stamp=c.revision?.()??last;
+   if(c.alphaStamp!==stamp){
+    const a=c.alphaContext,{width:w,height:h}=c.alpha;
+    a.clearRect(0,0,w,h);a.drawImage(c.surface,0,0,w,h);
+    c.alphaMask=a.getImageData(0,0,w,h).data;c.alphaStamp=stamp;
+   }
+   const x=Math.min(c.alpha.width-1,Math.floor(sx/c.cell)),y=Math.min(c.alpha.height-1,Math.floor(sy/c.cell));
+   visible*=1-(c.shadowAlpha??1)*c.alphaMask[(y*c.alpha.width+x)*4+3]/255;
   }
   return visible;
  }
@@ -71,28 +105,13 @@ export function makeBatchSun({buffer,casters,waterClip}){
   stats(){return {...readback};},
   paintGround(ctx,ms){
    sample(ms);
-   ctx.save();
-   ctx.clip(land,'evenodd');
-   ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.31;
-   ctx.filter='blur(4px)';ctx.imageSmoothingEnabled=true;
-   ctx.drawImage(shadow,0,0,W,H);ctx.restore();
+   ctx.save();ctx.globalAlpha=.25;ctx.imageSmoothingEnabled=true;
+   ctx.drawImage(blur,0,0,W,H);ctx.restore();
   },
   paintWater(ctx,ms){
    sample(ms);
-   const t=ms/1000;
    ctx.save();ctx.clip(waterClip);ctx.imageSmoothingEnabled=true;
-   for(let y=555;y<H;y+=5){
-    const h=Math.min(H-y,5);
-    // Small, coherent normal deviations in the water plane. Keep clear
-    // water and avoid drawing glitter or hard outlines over the fish.
-    const normal=ms?{x:.0038*Math.sin(y*.057-t*2.4),y:.0022*Math.sin(y*.109+t*1.6),z:1}:undefined;
-    const hit=traceWaterReflection({x:190,y,z:0},mainDepth,undefined,undefined,normal);
-    const bend=hit?190-hit.screen.x:0;
-    const srcY=Math.max(0,Math.min(H-h,hit?mainDepth*2-hit.screen.y:y));
-    ctx.globalAlpha=.17+(Math.sin(y*.026-t*.7)+1)*.045;
-    ctx.drawImage(reflected,0,srcY,WATER_W,h,bend,y,WATER_W,h);
-   }
-   ctx.restore();
+   ctx.drawImage(distorted,0,WATER_TOP);ctx.restore();
   },
   paintDust(ctx,ms){
    if(!ms)return;
@@ -111,12 +130,9 @@ export function makeBatchSun({buffer,casters,waterClip}){
     const sparkle=(Math.sin(t*.9+p.phase)+1)*.5;
     const alpha=lane*(.04+.31*sparkle)*prior;
     if(alpha<.035)continue;
-    const sy=y-z*depthProjection,rr=.65+p.d*.31;
-    const glow=ctx.createRadialGradient(x,sy,0,x,sy,rr*2.6);
-    glow.addColorStop(0,'rgba(251,228,168,'+Math.min(.46,alpha)+')');
-    glow.addColorStop(.46,'rgba(248,219,155,'+alpha*.50+')');
-    glow.addColorStop(1,'rgba(244,213,148,0)');
-    ctx.fillStyle=glow;ctx.fillRect(x-rr*2.6,sy-rr*2.6,rr*5.2,rr*5.2);
+    const sy=y-z*depthProjection,rr=(.65+p.d*.31)*2.6;
+    ctx.globalAlpha=alpha;
+    ctx.drawImage(sprite,x-rr,sy-rr,rr*2,rr*2);
     visible++;
    }
    ctx.restore();readback.particles=visible;

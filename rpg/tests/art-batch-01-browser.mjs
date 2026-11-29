@@ -57,10 +57,14 @@ try{
   await page.waitForTimeout(700);assert.notEqual(await region(),first);
   assert.notEqual(await canopy(),firstTree);assert.equal(await trunk(),firstTrunk);
   assert.notEqual(await shore(),firstShore);assert.notEqual(await lily(),firstLily);
+  assert.equal((await read()).waves.frames,0,'preview must not paint decorative floating strokes');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
   const still=await region(),stillTree=await canopy();await page.waitForTimeout(450);
   assert.equal(await region(),still);assert.equal(await canopy(),stillTree);
   await canvas.screenshot({path:join(out,'outdoors-'+width+'.png')});
+  await tap(328,325);
+  await wait(()=>{const {x,y}=window.__townMotion().player;return Math.hypot(328-x,325-y)<8;});
+  await canvas.screenshot({path:join(out,'behind-oak-'+width+'.png')});
   await tap(427,477);await wait(()=>window.__townMotion().player.x<455);
   await wait(()=>window.__townMotion().cat.x<510);
   await tap(177,755);assert.equal((await read()).ripples,0);

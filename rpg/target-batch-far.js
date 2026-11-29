@@ -22,18 +22,40 @@ const layout=[
  [1665,256,218,200,0,.96,.69],[1730,249,221,178,1,.96,.64],
 ];
 export const farTreeCount=layout.length;
-export function farCrownShift(ms,i,reach){
- if(!(ms>0))return 0;
- const t=ms/1000,r=Math.max(0,Math.min(1,reach));
- return r===0?0:r*r*(1.8*Math.sin(t*1.42-(i%9)*.49)+.78*Math.sin(t*(2.4+(i%4)*.14)+i*.88));
-}
 const smooth=(a,b,v)=>{const s=Math.min(1,Math.max(0,(v-a)/(b-a)));return s*s*(3-2*s);};
 export function farSkyOpacity(r,g,b){
  // Haze from the clean source is cool/light; brown rail pixels and dark
  // foliage/near grass are excluded. Feather only fractional mattes.
  return smooth(2,7,g-r)*smooth(-19,-7,b-r)*(1-smooth(23,41,g-b))*smooth(90,113,r);
 }
-function cropTree(img,buffer){
+// Elliptical falloff patches mark the free ends of recognizable boughs.
+// They do not describe rows: both x and y vanish smoothly at every edge.
+// The persistent central wood and trunks never inherit a nearby bough pose.
+const crowns=[
+ [[.40,.065,.14,.061],[.30,.122,.135,.067],[.215,.18,.14,.057],[.128,.246,.123,.062],
+  [.54,.137,.12,.069],[.72,.18,.136,.069],[.84,.223,.134,.063],[.73,.276,.151,.070],
+  [.16,.359,.148,.077],[.28,.343,.134,.073],[.46,.245,.105,.067],[.84,.390,.135,.076],
+  [.78,.493,.176,.064],[.235,.525,.149,.066],[.365,.578,.111,.056],[.639,.594,.128,.064],
+  [.427,.678,.091,.050],[.649,.681,.105,.044]],
+ [[.49,.070,.144,.062],[.35,.123,.141,.067],[.264,.189,.127,.075],[.58,.157,.127,.075],
+  [.67,.248,.136,.066],[.82,.291,.133,.074],[.77,.348,.165,.075],[.165,.331,.154,.076],
+  [.257,.365,.141,.069],[.365,.405,.126,.061],[.652,.448,.172,.076],[.802,.463,.140,.089],
+  [.264,.519,.147,.072],[.192,.558,.106,.061],[.425,.596,.085,.064],[.651,.656,.170,.064]],
+];
+const sourceW=236,sourceH=332;
+export function farCanopyWeights(shape,u,v){
+ if(!(v>=0&&v<.748&&u>=0&&u<=1))return [];
+ // Through the visible scaffold there is no motion, even on brighter wood.
+ const trunk=(1-smooth(.032,.078,Math.abs(u-.515)))*smooth(.32,.56,v);
+ const original=(1-trunk)*(1-smooth(.645,.748,v));
+ const blend=[];
+ for(const [i,[x,y,rx,ry]] of crowns[shape%2].entries()){
+  const d=((u-x)/rx)**2+((v-y)/ry)**2;
+  if(d<1)blend.push([i,(1-d)**2*original]);
+ }
+ return blend.sort((a,b)=>b[1]-a[1]).slice(0,2);
+}
+function cropTree(img,buffer,shape){
  const w=img.naturalWidth,h=img.naturalHeight;
  const check=buffer(w,h),g=check.getContext('2d',{willReadFrequently:true});
  g.drawImage(img,0,0);
@@ -43,10 +65,84 @@ function cropTree(img,buffer){
   l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
  }
  if(r<l)throw Error('Distant tree lacks a silhouette');
- const src=buffer(375,525),p=src.getContext('2d');p.imageSmoothingQuality='high';
- p.drawImage(img,l,t,r-l+1,b-t+1,0,0,src.width,src.height);
+ const src=buffer(sourceW,sourceH),p=src.getContext('2d',{willReadFrequently:true});p.imageSmoothingQuality='high';
+ const margin=3;
+ p.drawImage(img,l,t,r-l+1,b-t+1,margin,margin,src.width-margin*2,src.height-margin*2);
  check.width=check.height=1;
- return src;
+ const original=p.getImageData(0,0,sourceW,sourceH),pixels=original.data;
+ const foliage=(x,y)=>{
+  const k=(y*sourceW+x)*4,R=pixels[k],G=pixels[k+1],B=pixels[k+2],A=pixels[k+3];
+  // Both art variants use warmer brown pigments for the branches and
+  // green/blue-green leaves. Wood is sampled exactly, not blurred in motion.
+  if(A<28)return 0;
+  return smooth(-1,10,G-R*.94)*smooth(13,45,G)*smooth(-23,6,G-B);
+ };
+ const active=[];
+ for(let y=1;y<sourceH-1;y++)for(let x=1;x<sourceW-1;x++){
+  const base=(y*sourceW+x)*4,A=pixels[base+3];
+  let leaf=foliage(x,y);
+  // Allow the motion field to reach one already-transparent pixel around
+  // the canopy profile, but never use this rule on opaque woody pixels.
+  if(A<28)leaf=Math.max(leaf,foliage(x-1,y),foliage(x+1,y),foliage(x,y-1),foliage(x,y+1))*.78;
+  if(leaf<.04)continue;
+  const weights=farCanopyWeights(shape,(x-margin)/(sourceW-margin*2),(y-margin)/(sourceH-margin*2));
+  if(!weights.length)continue;
+  const [one,two=[-1,0]]=weights,a=one[1],b=two[1],scale=leaf/Math.max(1,a+b);
+  active.push({x,y,x0:base,a:a*scale,b:b*scale,i:one[0],j:two[0]});
+ }
+ return {source:src,original,active,margin};
+}
+const phaseCount=16,tau=Math.PI*2,zero=[0,0];
+export function farPoseFrame(ms,tree){
+ if(!(ms>0))return -1;
+ // Phase, cadence and exposure vary per tree, even when they share an art
+ // template. Hidden layers and adjacent tree crowns do not march in sync.
+ const slow=.156+(tree%5)*.016,phase=(tree*.38196601125)%1;
+ return Math.floor(((ms/1000*slow+phase)%1)*phaseCount);
+}
+export function farBoughPose(phase,shape,branch){
+ const t=phase/phaseCount*tau,p=branch*1.491+shape*.772;
+ return [.74*Math.sin(t+p)+.28*Math.sin(2*t-p*.73),.32*Math.sin(t+p*.85)+.15*Math.sin(3*t-p*.63)];
+}
+function makePoseAtlas(sprite,shape,buffer){
+ const {source:s,original:{data:rgb},active}=sprite;
+ const stamps=new Array(phaseCount);
+ let queuedAt=0;
+ function get(phase){
+  if(phase<0)return s;
+  if(stamps[phase])return stamps[phase];
+  // During lazy warmup, growing with nearby cached states avoids freezing
+  // and snapping in one uninitialized tree. Buffer use is bounded.
+  for(let d=1;d<=phaseCount/2;d++){
+   const a=(phase+d)%phaseCount,b=(phase+phaseCount-d)%phaseCount;
+   if(stamps[a]||stamps[b])return stamps[a]??stamps[b];
+  }
+  return s;
+ }
+ function prepare(){
+  if(queuedAt>=phaseCount)return;
+  // Every second pass bisect intervals until all 16 evenly spaced
+  // frames are filled; this is one small ROI update per forest redraw.
+  const ticket=queuedAt++;
+  const phase=((ticket&1)<<3)|((ticket&2)<<1)|((ticket&4)>>1)|((ticket&8)>>3);
+  const motion=buffer(s.width,s.height),g=motion.getContext('2d'),out=g.createImageData(s.width,s.height);
+  const dst=out.data,sw=s.width;
+  dst.set(rgb);
+  const gust=crowns[shape].map((_,i)=>farBoughPose(phase,shape,i));
+  for(const {x,y,x0,a,b,i,j} of active){
+   const v=gust[i],u=gust[j]??zero;
+   const sx=x-(a*v[0]+b*u[0])*.79,sy=y-(a*v[1]+b*u[1])*.79;
+   const i0=sx|0,j0=sy|0,fx=sx-i0,fy=sy-j0;
+   const q0=(j0*sw+i0)*4,q1=q0+4,q2=q0+sw*4,q3=q2+4;
+   const a0=rgb[q0+3]*(1-fx)*(1-fy),a1=rgb[q1+3]*fx*(1-fy),a2=rgb[q2+3]*(1-fx)*fy,a3=rgb[q3+3]*fx*fy;
+   const A=a0+a1+a2+a3;
+   dst[x0+3]=A;
+   if(A>.001)for(let z=0;z<3;z++)dst[x0+z]=(rgb[q0+z]*a0+rgb[q1+z]*a1+rgb[q2+z]*a2+rgb[q3+z]*a3)/A;
+   else dst[x0]=dst[x0+1]=dst[x0+2]=0;
+  }
+  g.putImageData(out,0,0);stamps[phase]=motion;
+ }
+ return {get,prepare,ready:()=>queuedAt>=phaseCount};
 }
 export function makeFarBackground({previous,clean,treeA,treeB,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
@@ -73,29 +169,36 @@ export function makeFarBackground({previous,clean,treeA,treeB,buffer,show=true})
   alpha[i]=alpha[i+1]=alpha[i+2]=0;
  }
  a.putImageData(data,0,0);
- const forest=buffer(W,h),f=forest.getContext('2d');
- const trees=[cropTree(treeA,buffer),cropTree(treeB,buffer)];
+ const local=show?makeFarRaster({stencil,treeA,treeB,buffer}):null;
+ const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.24,
+  raster:local.raster,revision:local.revision,paint(ctx,ms){ctx.drawImage(local.raster(ms),0,0);}}:null;
+ return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0};},paint(ctx,ms){
+  ctx.drawImage(scene,0,0);
+  if(show)ctx.drawImage(local.raster(ms),0,0);
+ }};
+}
+
+export function makeFarRaster({stencil,treeA,treeB,buffer}){
+ const h=stencil.height,forest=buffer(W,h),f=forest.getContext('2d');
+ const trees=[cropTree(treeA,buffer,0),cropTree(treeB,buffer,1)];
+ const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
  let stamp=-1;
  function update(ms){
-  const next=ms?Math.floor(ms/45):0;if(next===stamp)return;
+  const next=ms?Math.floor(ms/58):0;if(next===stamp)return;
   stamp=next;f.clearRect(0,0,W,h);
   f.save();f.imageSmoothingEnabled=true;
+  if(next){
+   const i=next%2;
+   (atlases[i].ready()?atlases[1-i]:atlases[i]).prepare();
+  }
   for(const [i,[x,y,w,hh,shape,alpha,crop=1]] of layout.entries()){
-   const sprite=trees[shape],n=12;
+   if(x+w/2<0||x-w/2>W)continue;
+   const {source,margin}=trees[shape],sw=source.width-margin*2,sh=(source.height-margin*2)*crop;
+   const img=atlases[shape].get(next?farPoseFrame(next*58,i):-1);
    f.globalAlpha=alpha;
-   for(let j=0;j<n;j++){
-    const yt=Math.round(hh*j/n),yb=Math.round(hh*(j+1)/n);
-    const top=y-hh+yt;
-    if(top+(yb-yt)<0||top>h)continue;
-    const dy=farCrownShift(next*45,i,1-(j+.5)/n);
-    f.drawImage(sprite,0,sprite.height*crop*j/n,sprite.width,sprite.height*crop/n,x-w/2+dy,top,w,yb-yt);
-   }
+   f.drawImage(img,margin,margin,sw,sh,x-w/2,y-hh,w,hh);
   }
   f.globalAlpha=1;f.globalCompositeOperation='destination-in';f.drawImage(stencil,0,0);f.restore();
  }
- const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.24,paint(ctx,ms){update(ms);ctx.drawImage(forest,0,0);}}:null;
- return {count:layout.length,visible:show,caster,paint(ctx,ms){
-  ctx.drawImage(scene,0,0);
-  if(show){update(ms);ctx.drawImage(forest,0,0);}
- }};
+ return {raster(ms){update(ms);return forest;},revision(){return stamp;}};
 }

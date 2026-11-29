@@ -1,9 +1,9 @@
-import {makeBatchSun} from './target-batch-sun.js?v=110';
-import {makeFarBackground} from './target-batch-far.js?v=110';
+import {makeBatchSun} from './target-batch-sun.js?v=111';
+import {makeFarBackground} from './target-batch-far.js?v=111';
 import {makeBatchLilies} from './target-batch-lilies.js?v=108';
-import {makeBatchShore} from './target-batch-shore.js?v=110';
-import {makeBatchOak} from './target-batch-oak.js?v=107';
-import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=110';
+import {makeBatchShore} from './target-batch-shore.js?v=111';
+import {makeBatchOak} from './target-batch-oak.js?v=111';
+import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=111';
 import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=107';
 import {bindPatioArtwork,generatedPatioParts} from './target-patio.js?v=104';
 // This experiment uses two independent source images. It never snips the
@@ -49,7 +49,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   },
   makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeA,treeB,buffer,show:showWoodland});},
   makeSun(buffer,waterClip,oak,plant,shore,plate){
-   const plantCaster=variant==='low'?[]:[{x:1280,y:521,w:351,h:175,depth:refHostaRoot.y,paint(ctx,ms){plant.paint(ctx,ms,false);}}];
+   const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,casters:[
     {x:0,y:0,w:675,h:450,depth:oak.root.y,paint(ctx,ms){oak.paint(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
@@ -58,7 +58,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   makePlant(buffer,box){
    if(variant==='low')return makeBatchPlant(plantImage,buffer,box);
    const layer=makeBatchHostaRig({reference:plantImage,buffer,box:refHostaBox,root:refHostaRoot});
-   return variant==='still'?{paint(ctx,_ms,ground=true){layer.paint(ctx,0,ground);}}:layer;
+   return variant==='still'?{caster:{...layer.caster,raster(){return layer.caster.raster(0);}},paint(ctx,_ms,ground=true){layer.paint(ctx,0,ground);}}:layer;
   }
  };
 }

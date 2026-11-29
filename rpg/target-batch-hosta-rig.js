@@ -229,7 +229,9 @@ export function makeRefHostaRig({reference,buffer,box,root}){
   s.clearRect(0,0,w,h);s.globalCompositeOperation='source-over';s.drawImage(warped,0,0);
   s.globalCompositeOperation='source-in';s.fillStyle='#29301b';s.fillRect(0,0,w,h);
  }
- return {count:fields.length,paint(ctx,ms,ground=true){
+ const caster={x:box.x-pad,y:box.y-pad,w,h,depth:root?.y??box.y+box.height,
+  raster(ms){if(ms>0){deform(ms);return warped;}return still;}};
+ return {count:fields.length,caster,paint(ctx,ms,ground=true){
   const moving=Number.isFinite(ms)&&ms>0;
   if(moving){
    deform(ms);
