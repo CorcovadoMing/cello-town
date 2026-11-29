@@ -100,13 +100,13 @@ try{
   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'CANVAS');
   await wait(()=>__townMotion().doorFrame===0);
   assert.equal((await state()).door,'closed');
-  await tap(688,414);
+  await tap(690,454);
   await wait(()=>__townMotion().patio==='seated');
   await page.waitForTimeout(425); // photograph the finished pose, not the transition
   await page.locator('canvas').screenshot({path:join(artifacts,'patio-'+width+'.png')});
   await page.keyboard.press('e');
   await wait(()=>__townMotion().patio===null);
-  await tap(855,412);
+  await tap(950,454);
   await wait(()=>__townMotion().patio==='seated');
   await page.keyboard.press('e');
   await wait(()=>__townMotion().patio===null);

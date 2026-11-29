@@ -8,13 +8,13 @@ import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './t
 import {createTargetRoom} from './target-room.js?v=094';
 import {createPondFish} from './target-pond-fish.js?v=090';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=094';
-import {makeClearPondPlate} from './target-pond-clarity.js?v=096';
+import {makeClearPondPlate} from './target-pond-clarity.js?v=098';
 import {pondStoneArt} from './target-pond-stones-art.js?v=094';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=097';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=096';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=098';
 import {patioArt} from './target-patio-art.js?v=096';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=096';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
