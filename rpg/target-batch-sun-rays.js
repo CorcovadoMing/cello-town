@@ -16,7 +16,7 @@ const norm=a=>{
 const up=v(0,0,1);
 // A distant sun toward upper-left and behind the frame. x,y,z is the
 // direction *toward* the sun. Arrival rays travel opposite this vector.
-export const BATCH_SUN=Object.freeze(norm(v(-.58,-.22,1)));
+export const BATCH_SUN=Object.freeze(norm(v(-.58,-.27,1)));
 export const BATCH_CAMERA_RAY=Object.freeze(norm(v(0,BATCH_ELEVATION_SCALE,1)));
 export const BATCH_OFFSCREEN_SUN=Object.freeze({position:Object.freeze(v(-540,180,1550))});
 export function projectBatchWorld(point){
