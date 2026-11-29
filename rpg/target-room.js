@@ -1,5 +1,5 @@
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
-import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=093';
+import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=100';
 import {makeRoomOptics} from './target-room-optics.js?v=093';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=087';

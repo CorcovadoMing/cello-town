@@ -25,7 +25,7 @@ export function oldRoadShade(r,g,b){
  const l=.2126*r+.7152*g+.0722*b;
  return 1-smooth(102,172,l);
 }
-export function makeRoadDapple(plate,buffer){
+export function makeRoadDapple(plate,buffer,shadowFactory=makeLeafShadowField){
  const {x,y,width:w,height:h}=roadDappleBounds;
  const c=buffer(w,h),g=c.getContext('2d',{willReadFrequently:true});
  g.drawImage(plate,x,y,w,h,0,0,w,h);
@@ -38,7 +38,7 @@ export function makeRoadDapple(plate,buffer){
   edge[n]=a;shade[n]=oldRoadShade(r,green,b);active.push(n);
  }
  // Thin individual silhouettes, not a displaced copy of old dark pixels.
- const shadows=makeLeafShadowField(w,h,buffer,[[105,49,91,30],[241,77,102,47],[405,119,112,54]],901,118);
+ const shadows=shadowFactory(w,h,buffer,[[105,49,91,30],[241,77,102,47],[405,119,112,54]],901,118);
  let motion=null,clock=null;
  function render(ms,bends){
   if(ms===clock&&motion===bends)return;

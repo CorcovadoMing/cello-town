@@ -18,7 +18,7 @@ test('branch pose changes road luminance without shifting the road mask',()=>{
    pixels.set([130+shift,99+shift,67+shift,255],k);
   }return {data:pixels};},createImageData:()=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(p){output=p.data.slice();}
  })});
- const p=makeRoadDapple({},canvas);
+ let drift=0;const p=makeRoadDapple({},canvas,()=>({draw(t,branches){drift=branches[0][0];},alpha(x,y){return .5+.4*Math.sin((x-drift)*.23+y*.12);}}));
  assert.ok(p.active>1000);
  p.render(0,null);const a=output;
  const pose=x=>({left:[x,2],middle:[x*1.2,4],right:[-x,1]});

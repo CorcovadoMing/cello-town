@@ -157,7 +157,7 @@ export function makeTreePose(rig){
  return {limbs,foliage,sums,weights,advance};
 }
 
-export function makeTreeWind(source,createCanvas){
+export function makeTreeWind(source,createCanvas,shadowFactory=makeLeafShadowField){
  function read(patch,weight){
   const {x,y,width:w,height:h}=patch,c=createCanvas(w,h),g=c.getContext('2d',{willReadFrequently:true});
   g.drawImage(source,x,y,w,h,0,0,w,h);
@@ -197,7 +197,7 @@ export function makeTreeWind(source,createCanvas){
   let b=0;for(let dy=-4;dy<=4;dy++)b+=temp[clamp(y+dy,0,sh-1)*sw+x];
   lum[y*sw+x]=b/9;
  }
- const projected=makeLeafShadowField(sw,sh,createCanvas,[[85,70,75,42],[256,70,104,55],[150,177,92,42],[319,156,100,55]],971,218);
+ const projected=shadowFactory(sw,sh,createCanvas,[[85,70,75,42],[256,70,104,55],[150,177,92,42],[319,156,100,55]],971,218);
  const shadeLimbs=[3,9,4,11], shadeDx=new Float64Array(4),shadeDy=new Float64Array(4);
  function advance(ms){
   const f=treeBreeze(ms);

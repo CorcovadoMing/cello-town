@@ -27,8 +27,8 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('#version').innerText(),/Next 099/);
-  assert.match(await page.locator('#version').getAttribute('aria-label'),/099/);
+  assert.match(await page.locator('#version').innerText(),/Next 100/);
+  assert.match(await page.locator('#version').getAttribute('aria-label'),/100/);
   assert.equal(await page.locator('header,a,main>button,select').count(),0);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
@@ -57,6 +57,7 @@ try{
   // and the two non-overlapping, ground-only shadow patches.
   assert.ok(leafContrast.every((v,i)=>v>(i>=3?.09:.16)),JSON.stringify(leafContrast));
   assert.ok((await state()).plants.depthPatches>=8);
+  assert.equal((await state()).authoredHosta,21);
   const beforeTap=await state(),statusBefore=await page.locator('#status').textContent();
   await tap(180,756);await page.waitForTimeout(110);
   assert.equal((await state()).ripples,0);

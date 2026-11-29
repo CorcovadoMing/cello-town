@@ -44,7 +44,7 @@ test('tree wind writes only its masked rectangles and restores source pixels at 
   const c={getContext(){return g;}};surfaces.push({initial,pixels,writes,w,h});
   return c;
  }
- const wind=makeTreeWind({},canvas);
+ const wind=makeTreeWind({},canvas,()=>({draw(){},alpha:()=>.12}));
  wind.advance(2123);
  for(const {initial,pixels,writes,w,h} of surfaces){
   assert.equal(writes.length,1);assert.ok(writes[0].ww*writes[0].hh<w*h);
