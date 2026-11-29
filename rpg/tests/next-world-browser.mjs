@@ -27,7 +27,7 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('header').innerText(),/Next 090/);
+  assert.match(await page.locator('header').innerText(),/Next 091/);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
   const box=await page.locator('canvas').boundingBox();
@@ -71,6 +71,16 @@ try{
   assert.deepEqual([Math.round((await state()).player.x),Math.round((await state()).player.y)],[1262,438]);
   await wait(()=>__townMotion().doorFrame===0);
   assert.equal((await state()).door,'closed');
+  await tap(1490,501);
+  await wait(()=>__townMotion().patio==='seated');
+  await page.waitForTimeout(425); // photograph the finished pose, not the transition
+  await page.locator('canvas').screenshot({path:join(artifacts,'patio-'+width+'.png')});
+  await page.keyboard.press('e');
+  await wait(()=>__townMotion().patio===null);
+  await tap(1610,497);
+  await wait(()=>__townMotion().patio==='seated');
+  await page.keyboard.press('e');
+  await wait(()=>__townMotion().patio===null);
   await page.getByRole('button',{name:'回到原圖位置'}).click();
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({width,plants:resting.plants.stems,lap:true,grounding:true,room:true,manuscript:true,doorRestored:true}));

@@ -1,3 +1,4 @@
+import {gardenPressure,woodyResponse,localFlutter} from './target-garden-breeze.js?v=091';
 // The original 2D painting has a local skeleton and separate leaf pieces.
 // No replaced artwork, perspective changes, or detached trunk.
 export const crownPatch={x:0,y:0,width:690,height:274};
@@ -21,14 +22,9 @@ export function shadeWeight(x,y){
  const lobes=Math.max(ellipse(x,y,199,345,172,69),ellipse(x,y,418,344,184,88),ellipse(x,y,416,432,174,78),ellipse(x,y,259,479,143,57));
  return lobes*trunk(x,y)*smooth(274,296,y)*(1-smooth(505,522,y))*smooth(112,137,x)*(1-smooth(532,557,x));
 }
-const motionGain=1.25;
 export function treeBreeze(ms){
- if(!(ms>0))return {bough:0,tip:0,shade:0};
- const t=ms*.001, rise=smooth(0,1.65,t);
- // Wind strength changes slowly, so leaf flicker doesn't restart on a timer.
- const air=.66+.25*Math.sin(t*.34+.7)+.09*Math.sin(t*.67);
- const bough=(Math.sin(1.77*t)+.25*Math.sin(3.02*t+.4))*air*rise*motionGain;
- return {bough,tip:(.66*bough+.24*Math.sin(t*4.4+.5)*rise*motionGain),shade:bough};
+ const bough=woodyResponse(ms,30);
+ return {bough,tip:.63*gardenPressure(ms-40)+.25*bough,shade:bough};
 }
 
 // A 2D articulation graph traced on the reference. Each node holds a visible
@@ -135,21 +131,21 @@ export function makeTreePose(rig){
  const foliage=rig.leaves.map(()=>({x:0,y:0,swivel:0}));
  const sums=new Float64Array(limbs.length),weights=new Uint16Array(limbs.length);
  function advance(ms,f){
-  const t=Math.max(0,ms)*.001,rise=smooth(0,1.65,t);
+
   for(let i=0;i<limbs.length;i++){
    const l=treeLimbs[i],o=limbs[i],parent=limbs[l.parent],q=l.at;
    o.x=parent?parent.x+parent.dx*q*q:0;o.y=parent?parent.y+parent.dy*q*q:0;
-   const p=phase(i),b=(.49*f.bough+.64*Math.sin(t*(1.13+.086*i)+p)*rise*motionGain);
-   o.dx=l.bend*b;o.dy=l.bend*(.24*b+.18*Math.sin(t*(1.55+.13*i)+p*.79)*rise*motionGain);
+   const lag=40+(i%5)*37,pos=woodyResponse(ms,lag),compliance=.72+(i%4)*.08;
+   const b=(.52*f.bough+.48*pos)*compliance;
+   o.dx=l.bend*b;o.dy=l.bend*(.13*b+.12*(pos-woodyResponse(ms,lag+230)));
    sums[i]=0;weights[i]=0;
   }
   for(let i=0;i<foliage.length;i++){
-   const l=rig.leaves[i],o=foliage[i],body=limbs[l.branch],at=l.bond*l.bond,p=l.phase;
-   const flick=(.62*Math.sin(t*(3.65+(i%7)*.31)+p)+.38*Math.sin(t*(5.8+(i%5)*.24)+p*.41))*rise;
-   const twist=(.68*Math.sin(t*(4.35+(i%9)*.19)+p)+.32*Math.sin(t*6.8+p*1.17))*rise;
-   o.x=body.x+body.dx*at+1.64*flick*motionGain;
-   o.y=body.y+body.dy*at+1.12*twist*motionGain;
-   o.swivel=.205*twist;
+   const l=rig.leaves[i],o=foliage[i],body=limbs[l.branch],at=l.bond*l.bond;
+   const lag=15+(i%13)*14, flick=localFlutter(ms,i*11+19,lag),twist=localFlutter(ms,i*13+277,lag+75);
+   o.x=body.x+body.dx*at+1.11*flick;
+   o.y=body.y+body.dy*at+.84*twist;
+   o.swivel=.16*twist;
    sums[l.branch]+=flick;weights[l.branch]++;
   }
  }

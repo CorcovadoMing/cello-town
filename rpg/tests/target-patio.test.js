@@ -1,0 +1,28 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {patioObjects,patioSeats,patioAt,patioFootAt,createPatioSeat} from '../target-patio.js';
+import {createTargetNavigation,targetObjects} from '../target-ground.js';
+import {benchApproach} from '../target-bench.js';
+const nav=createTargetNavigation(),start={x:643,y:569};
+test('patio solids, both chair approaches, existing bench and cat lap launch are connected to main path',()=>{
+ for(const o of patioObjects){const q=o.solid[0];assert.equal(nav.isWalkable(q[0],q[1]),false);}
+ for(const target of [...patioSeats.map(o=>o.approach),benchApproach,{x:benchApproach.x-48,y:benchApproach.y+1},{x:1638,y:501}]){
+  assert.ok(nav.findPath(start,target),JSON.stringify(target));assert.ok(nav.findPath(target,start));
+ }
+ for(const o of patioSeats)assert.notEqual(patioAt(o.seat.x,o.seat.y)?.id,null);
+ assert.equal(patioFootAt(1517,490),undefined);
+});
+test('chair seating keeps physical feet at approach and reverses an interrupted sit without a jump',()=>{
+ const o=patioSeats[0],seq=createPatioSeat();
+ assert.ok(seq.go(o,start,nav));assert.equal(seq.arrive(0,start),false);
+ assert.ok(seq.arrive(100,o.approach));
+ const b=seq.figure(210,o.approach);assert.ok(b.seatId===o.id&&b.y>o.approach.y);
+ assert.ok(seq.leave(210));assert.equal(seq.figure(210,o.approach).y,b.y);
+ assert.equal(seq.figure(450,o.approach),o.approach);
+ assert.equal(seq.phase(),null);
+});
+test('reduced motion without a physical furniture collision',()=>{
+ const o=patioSeats[1],seq=createPatioSeat();
+ assert.ok(seq.go(o,start,nav));assert.ok(seq.arrive(100,o.approach));
+ assert.equal(seq.figure(100,o.approach,true).y,o.seat.y);
+ seq.leave(100);assert.equal(seq.figure(101,o.approach,true),o.approach);
+});

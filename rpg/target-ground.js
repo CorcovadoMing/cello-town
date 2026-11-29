@@ -2,6 +2,7 @@
 // the reference plate's space. In a mesh renderer, these come from each model
 // instance's ground projection; the collision/navigation interface stays the same.
 import {createNavigation} from './navigation.js?v=51';
+import {patioObjects} from './target-patio.js?v=091';
 import {townBench} from './target-bench.js?v=080';
 
 export const targetSize = {width:1672,height:941};
@@ -34,7 +35,7 @@ function polygon(points){
   return inside;
  };
 }
-const colliders=targetObjects.slice().reverse().map(o=>({...o,contains:polygon(o.solid)}));
+const colliders=[...targetObjects,...patioObjects].reverse().map(o=>({...o,contains:polygon(o.solid)}));
 export const objectAt=(x,y)=>colliders.find(o=>o.contains(x,y));
 export const inPond=polygon(targetObjects.find(o=>o.id==='pond').water);
 export function createTargetNavigation(radius=13){

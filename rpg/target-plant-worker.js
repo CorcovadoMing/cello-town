@@ -1,6 +1,6 @@
 // Prepare the source masks off the render thread. One shelf atlas is
 // transferred per breeze sample; no separate image upload per plant.
-import {makePlantWind} from './target-plant-wind.js?v=089';
+import {makePlantWind} from './target-plant-wind.js?v=091';
 let rig,atlas,context,slices;
 self.onmessage=({data:{source,elapsed,bough,epoch}})=>{
  if(source){

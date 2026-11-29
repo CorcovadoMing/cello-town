@@ -1,0 +1,38 @@
+// Closed-form response: stable if a browser skips visual ticks, and shared
+// between the main thread and the independently scheduled plant worker.
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+function unit(i){
+ i=Math.imul(i^0x68c4f20b,0x27d4eb2d);i=Math.imul(i^(i>>>15),0x165667b1);
+ return ((i^(i>>>13))>>>0)/4294967296;
+}
+const region=7200;
+export function breezePulse(u,attack,sustain,recovery){
+ if(u<=0||u>=attack+sustain+recovery)return 0;
+ if(u<attack)return smooth(u/attack);
+ if(u<attack+sustain)return 1-.16*smooth((u-attack)/sustain);
+ return .84*(1-smooth((u-attack-sustain)/recovery))**1.65;
+}
+export function gardenPressure(ms){
+ if(!(ms>0))return 0;
+ const epoch=Math.floor(ms/region);let air=0;
+ for(let i=Math.max(0,epoch-1);i<=epoch;i++){
+  const at=i*region+540+unit(13*i+2)*1350;
+  const attack=390+unit(13*i+3)*560,sustain=430+unit(13*i+4)*880;
+  const recovery=1130+unit(13*i+5)*1900;
+  const direction=i%5===3?-1:1;
+  air+=direction*(.60+unit(13*i+9)*.36)*breezePulse(ms-at,attack,sustain,recovery);
+ }
+ return air;
+}
+export function woodyResponse(ms,lag=0){
+ const t=ms-lag;
+ return .27*gardenPressure(t-110)+.5*gardenPressure(t-360)+.23*gardenPressure(t-680);
+}
+export function localFlutter(ms,id,lag=0){
+ const t=ms-lag;
+ const flow=gardenPressure(t),speed=flow-gardenPressure(t-180);
+ const carrier=Math.sin(t*(.0066+unit(id+231)*.0063)+unit(id+881)*6.28318);
+ // A rippling leaf is liberated by local changes in pressure rather than
+ // driven by a continuous independent sine during the calm between gusts.
+ return carrier*Math.min(.64,Math.abs(flow)*.36+Math.abs(speed)*1.52);
+}

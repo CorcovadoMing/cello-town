@@ -1,3 +1,4 @@
+import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {patch as plateSource} from './target-motion-assets.js?v=077';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
@@ -11,13 +12,15 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife,lilyBounds} from './target-surface-life.js?v=088';
 import {makePondTreeReflection,pondReflectionPatch} from './target-pond-reflection.js?v=090';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=080';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=091';
+import {patioArt} from './target-patio-art.js?v=091';
+import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=091';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
-import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=089';
-import {makeRightTreeWind,rightCrownPatch} from './target-right-tree-wind.js?v=090';
-import {createPlantLayer} from './target-plant-layer.js?v=089';
+import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=091';
+import {makeRightTreeWind,rightCrownPatch} from './target-right-tree-wind.js?v=091';
+import {createPlantLayer} from './target-plant-layer.js?v=091';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=089';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=091';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const initial={x:643,y:569},catHome={x:737,y:555};
 const nav=createTargetNavigation();
@@ -30,12 +33,23 @@ const original=await image(reference);
 const buffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const shorePlate=makeClearPondPlate(original,await image(pondBedArt),buffer);
 const fish=createPondFish(await image(pondFishArt),buffer);
-const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer);
+const patio=bindPatioArtwork(await image(patioArt),{artParts:generatedPatioParts});
+const patioSeat=createPatioSeat();
+const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
+furniture.drawImage(shorePlate,0,0);
+for(const [x,y,rx,ry] of [[1497,531,17,4.2],[1558,534,23,5.0],[1613,532,17,4.2]]){
+ const shade=furniture.createRadialGradient(x-3,y+1,0,x-3,y+1,rx);
+ shade.addColorStop(0,'rgba(57,40,20,.37)');shade.addColorStop(.6,'rgba(57,40,20,.17)');shade.addColorStop(1,'rgba(57,40,20,0)');
+ furniture.save();furniture.translate(x-3,y+1);furniture.scale(1,ry/rx);furniture.translate(3-x,-y-1);
+ furniture.fillStyle=shade;furniture.beginPath();furniture.ellipse(x-3,y+1,rx,rx,0,0,Math.PI*2);furniture.fill();furniture.restore();
+}
+patio.paint(furniture);
+const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,await image(cottageRetouchArtSrc));
 let lastDoor=0;
-cx.drawImage(shorePlate,0,0);fish.reset();fish.paint(cx);doorArt.paint(cx,0);
+cx.drawImage(furnished,0,0);fish.reset();fish.paint(cx);doorArt.paint(cx,0);
 const cleanPatch=await image(plateSource);
 const backdrop=buffer(W,H), bg=backdrop.getContext('2d',{alpha:false});
-bg.drawImage(shorePlate,0,0);
+bg.drawImage(furnished,0,0);
 // The inpainted replacement is restricted to the tiny area hidden by the
 // two actors. Every other original reference pixel remains byte-identical.
 const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);
@@ -72,9 +86,9 @@ const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
 function reset(){
  if(room.active())room.exit();
- roomEpoch++;roomIntent=null;heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
+ roomEpoch++;roomIntent=null;patioSeat.reset();heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind.clear();air.clear();lilies.clear();
- player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';ripples=[];treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(shorePlate,0,0);fish.reset();fish.paint(cx);doorArt.paint(cx,0);
+ player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';ripples=[];treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(furnished,0,0);fish.reset();fish.paint(cx);doorArt.paint(cx,0);
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
 reset();
@@ -127,7 +141,21 @@ function tryStretch(now){
  if(!nav.lineClear(p,{x:p.x+direction*26,y:p.y}))return false;
  stretch={at:now,direction};status.textContent='橘白貓伸了個懶腰。';return true;
 }
+function leavePatio(now){
+ if(patioSeat.leave(now)){status.textContent='你從木椅站起來。';return true;}
+ return false;
+}
+function usePatio(object,now){
+ if(patioSeat.phase()==='seated'){leavePatio(now);return true;}
+ const route=patioSeat.go(object,player,nav);
+ if(!route)return false;
+ cancelRoom();stopBench(now);keys.clear();path=route;wake=true;
+ if(!path.length&&patioSeat.arrive(now,player))status.textContent='你在庭院木椅上坐了一會。';
+ else status.textContent='你走向庭院木椅。';
+ return true;
+}
 function useBench(now){
+ leavePatio(now);
  if(bench?.state==='seated'){
   stopBench(now);return true;
  }
@@ -168,7 +196,7 @@ function arriveCottage(now){
 function useCottage(now){
  const next=nav.findPath(player,cottageStep);
  if(!next)return false;
- stopBench(now);keys.clear();path=next;door.approach();
+ leavePatio(now);stopBench(now);keys.clear();path=next;door.approach();
  if(!path.length)arriveCottage(now);
  else status.textContent='走到石屋門前。';
  return true;
@@ -179,7 +207,8 @@ function loop(t){
  const dt=last==null?0:Math.min(.05,(t-last)*.001);last=t;
  player.walking=false;
  if(bench?.state==='standing'&&(still.matches||t-bench.at>=benchSitDuration))bench=null;
- if(bench?.state==='seated'||bench?.state==='standing'){
+ patioSeat.figure(t,player,still.matches);
+ if(bench?.state==='seated'||bench?.state==='standing'||['seated','standing'].includes(patioSeat.phase())){
   // Ground pose stays at the reachable spot; the actor visually settles on
   // the seat without violating the collider or moving the companion anchor.
  }else if(keys.size){
@@ -191,6 +220,7 @@ function loop(t){
  }else if(path.length&&move(path[0],185*dt)){
   path.shift();
   if(!path.length&&door.state()==='approach')arriveCottage(t);
+  if(!path.length&&patioSeat.arrive(t,player)){player.walking=false;status.textContent='你在庭院木椅上坐了一會。';}
   if(!path.length&&bench?.state==='approach'){
    bench={state:'seated',at:t};player.walking=false;player.heading=1;
    status.textContent='坐一下，橘白貓在旁邊陪你。';
@@ -210,10 +240,10 @@ function loop(t){
  c.body??=catIdleMotion.sample(t,wake&&!c.walking&&!stretch&&!lap&&!still.matches);
  if(stretch&&(c.walking||player.walking||stretchFrame(t-stretch.at,petStretch.length)<0))stretch=null;
  const stretchPose=stretch?stretchFrame(t-stretch.at,petStretch.length):-1;
- const figure=benchFigure(t);
+ const figure=patioSeat.figure(t,benchFigure(t),still.matches);
  const heroBody=heroIdleMotion.sample(t,wake&&!player.walking&&figure.seat==null&&!still.matches);
  const heroDraw={...figure,body:heroBody};
- const key=[player.x,figure.y,figure.seat,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),c.x,c.y,c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches,c.placeAboveBench,c.body?.key??'0',heroBody?.key??'0'].join('|');
+ const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),c.x,c.y,c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches,c.placeAboveBench,c.body?.key??'0',heroBody?.key??'0'].join('|');
  // Rejoining after reduced motion begins from the original pixels, not
  // a stale gust phase accumulated while the animation was invisible.
  if(still.matches!==treeMotionReduced){
@@ -247,12 +277,12 @@ function loop(t){
  const touchesWind=a=>[crownPatch,shadePatch,rightCrownPatch,...plantWind.dirty,...atmosphereBounds].some(p=>a.x+115>=p.x&&a.x-115<=p.x+p.width&&
    a.y+10>=p.y&&a.y-165<=p.y+p.height);
  if(!doorChanged&&treeChanged&&treeVisible&&!rippleWasActive&&(!wake||(key===lastDraw&&!touchesWind(figure)&&!touchesWind(c)))){
-  const ground=wake?backdrop:shorePlate;
+  const ground=wake?backdrop:furnished;
   for(const {x,y,width:w,height:h} of atmosphereBounds)cx.drawImage(ground,x,y,w,h,x,y,w,h);
   pondReflection.paint(cx);fish.paint(cx);lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx); // Only restore and repaint owned regions.
  }else if((wake&&key!==lastDraw)||rippleWasActive||treeChanged||doorChanged){
   lastDraw=key;
-  cx.drawImage(wake?backdrop:shorePlate,0,0);doorArt.paint(cx,doorFrame);
+  cx.drawImage(wake?backdrop:furnished,0,0);doorArt.paint(cx,doorFrame);
   if(treeVisible)pondReflection.paint(cx);
   fish.paint(cx);
   if(treeVisible){lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx);}
@@ -273,7 +303,7 @@ function loop(t){
    Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
    (a.actor.groundY??a.actor.y)-(b.actor.groundY??b.actor.y));
   for(const v of order){
-   paint(v.layer,v.actor,t);
+   paint(v.layer,v.actor,t);patio.occlude(cx,v.actor);
    // Reveal only the object in front of this actor. The same silhouette is
    // independent of the walkable ground and does not restrict the canopy.
    for(const o of silhouettes)if(!((v.actor.seat!=null||v.actor.placeAboveBench)&&o.id===townBench.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
@@ -292,16 +322,19 @@ canvas.addEventListener('pointerdown',e=>{
   if(!still.matches)ripples=[...ripples.slice(-3),{...p,at:performance.now()}];
   status.textContent='水面漾開了一圈。池塘不能走進去。';return;
  }
+ const furnitureHit=patioAt(p.x,p.y);
+ if(furnitureHit?.action==='patio-sit'&&usePatio(furnitureHit,performance.now()))return;
+ if(furnitureHit?.kind==='patio-table'){status.textContent='木桌下的草，有一點午後陽光。';return;}
  const object=objectAt(p.x,p.y);
  if(object?.id===townBench.id&&useBench(performance.now())){cancelRoom();return;}
  if((cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y))&&useCottage(performance.now()))return;
  const next=nav.findPath(player,p);
  if(!next){status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
- cancelRoom();stopBench(performance.now());path=next;status.textContent='橘白貓會跟著你，也會繞過場景物件。';
+ cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=next;status.textContent='橘白貓會跟著你，也會繞過場景物件。';
 });
-canvas.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();stopBench(performance.now());path=[];keys.add(e.key);});
+canvas.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&bench?.state!=='seated'&&(patioSeat.phase()==='seated'||nearestPatioSeat(player))&&usePatio(nearestPatioSeat(player),performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=[];keys.add(e.key);});
 window.addEventListener('keyup',e=>keys.delete(e.key));
 canvas.addEventListener('blur',()=>keys.clear());
 document.querySelector('#reset').addEventListener('click',reset);
-window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,treeVisible,treePaints,treeCost,rightTreeFrames,reflection:pondReflection.stats(),fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,reflection:pondReflection.stats(),fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);

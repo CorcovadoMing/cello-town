@@ -1,3 +1,4 @@
+import {gardenPressure,woodyResponse,localFlutter} from './target-garden-breeze.js?v=091';
 // Articulate the *existing* web illustration. Coordinates below were traced
 // from its 1050px review view and are mapped once to the native 1672px plate.
 // A stem has its own grounded anchor, two or more leaf/flower sockets, and
@@ -66,8 +67,7 @@ function atlasCanvases(source,createCanvas,w,h){
  return g.getImageData(0,0,w,h).data;
 }
 export function plantGust(ms,bough=0){
- const t=Math.max(0,ms)*.001,r=smooth(0,1.6,t);
- return {t,r,wind:r*(.58*Math.sin(t*1.77)+.19*Math.sin(t*2.88+.41)+.23*Math.sin(t*.53-.27))+.55*bough};
+ return {t:Math.max(0,ms)*.001,r:Math.min(1,Math.abs(gardenPressure(ms))*1.8),wind:.79*gardenPressure(ms)+.21*bough};
 }
 export function makePlantWind(source,createCanvas){
  const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
@@ -130,15 +130,17 @@ export function makePlantWind(source,createCanvas){
  const row=w*4;
  let visible=false;
  function advance(elapsed,bough=0){
-  const {t,r,wind}=plantGust(elapsed,bough);
   visible=elapsed>0;
   if(!visible)return;
   for(let i=0;i<plantStems.length;i++){
-   const s=plantStems[i],ph=i*2.39996,k=i*3;
-   const fine=(.72*Math.sin(t*(2.35+i%7*.17)+ph)+.28*Math.sin(t*(4.9+i%9*.092)-ph*.7))*r;
-   const strength=s.kind==='flowers'?3.95:3.47;
-   poses[k]=strength*(wind+.42*fine);poses[k+1]=.83*wind+.87*fine;
-   poses[k+2]=1.11*(.72*Math.sin(t*4.21+ph)+.28*Math.sin(t*6.4-ph))*r;
+   const s=plantStems[i],k=i*3,flower=s.kind==='flowers',height=Math.hypot(s.x-s.tx,s.y-s.ty);
+   const lag=s.x*.11+(flower?25:96)+i%5*19;
+   const bend=(flower?1.65:1.05)+Math.min(1.22,height*.014);
+   const airflow=.82*gardenPressure(elapsed-lag)+.18*woodyResponse(elapsed,s.x*.11);
+   const loose=localFlutter(elapsed,i*31+4,lag),roll=localFlutter(elapsed,i*19+31,lag+45);
+   poses[k]=bend*airflow+(flower?.58:.35)*loose;
+   poses[k+1]=.49*airflow+.39*loose;
+   poses[k+2]=(flower?.83:.54)*roll;
   }
   for(const p of patches){
    const o=p.frame.data,ids=p.ids,basis=p.basis;
