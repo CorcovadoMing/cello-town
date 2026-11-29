@@ -3,20 +3,20 @@
 // module owns the mixed flower bed only; the right-side hosta is separate.
 const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72)=>Object.freeze({id,kind,x,y,w,h,phase,mirror,shadowAlpha});
 export const gardenPatches=Object.freeze([
- patch('back-pink-ribbon','pink',850,734,236,88,.21,true,.55),
- patch('pink-white-transition','pink',958,727,94,64,1.78,false,.48),
- patch('white-west','daisy',1036,725,171,130,5.17,true,.64),
- patch('white-center','daisy',1134,716,219,174,1.24,false,.70),
- patch('white-east','daisy',1250,700,187,156,3.19,true,.66),
- patch('mid-bed-leaf-fill','leaf',1167,750,153,95,4.11,true,.55),
+ patch('back-pink-ribbon','pink',846,737,213,80,.21,true,.55),
+ patch('pink-white-transition','pink',943,727,106,59,1.78,false,.48),
+ patch('white-west','daisy',1022,736,147,130,5.17,true,.64),
+ patch('white-center','daisy',1134,722,198,174,1.24,false,.70),
+ patch('white-east','daisy',1240,716,167,139,3.19,true,.66),
+ patch('mid-bed-leaf-fill','leaf',1193,759,161,106,4.11,true,.55),
  patch('leaf-low-back','leaf',798,785,154,98,2.01,true,.64),
  patch('leaf-low-right','leaf',892,796,128,94,3.41,false,.65),
  patch('leaf-low-front','leaf',838,811,152,95,4.93,false,.69),
  patch('gold-rear','gold',1002,789,152,83,1.05,false,.58),
  patch('gold-front','gold',997,830,147,90,5.23,true,.67),
  patch('gold-east','gold',1067,813,91,70,2.91,true,.60),
- patch('pink-high-right','pink',1419,787,335,162,1.31,false,.63),
- patch('pink-diagonal-main','pink',1252,839,350,157,3.47,false,.70),
+ patch('pink-high-right','pink',1430,784,303,167,1.31,false,.63),
+ patch('pink-diagonal-main','pink',1263,839,331,161,3.47,false,.70),
  patch('pink-low-left-tail','pink',1143,836,152,85,4.81,true,.63),
 ]);
 // Small flowers in the distance should read as broken specks of color between
@@ -28,7 +28,7 @@ export const peripheralFlowerPatches=Object.freeze([
  patch('fence-white-east','daisy',972,182,91,59,2.66,false,0),
  patch('fence-low-white','daisy',742,267,41,28,5.79,false,.27),
  patch('left-rock-white','daisy',103,451,54,36,1.21,true,.36),
- patch('oak-root-lupin-color','pink',159,425,64,43,4.14,true,.27),
+ patch('oak-root-low-leaves','leaf',154,416,57,32,4.14,true,.23),
  patch('right-verge-white','daisy',1591,616,66,38,.11,false,.29),
 ]);
 const pad=6,N=14,TAU=Math.PI*2;
@@ -122,33 +122,40 @@ export function makeBatchGarden({gardenPink,gardenGold,gardenDaisy,gardenLeaf,bu
    if(!prepared.ready()){prepared.prepare();break;}
   }
  }
- const mirrored=new WeakMap();
- function flip(art){
-  let image=mirrored.get(art);
-  if(!image){
-   image=buffer(art.width,art.height);
-   const g=image.getContext('2d');
-   g.translate(art.width,0);g.scale(-1,1);g.drawImage(art,0,0);
-   mirrored.set(art,image);
-  }
-  return image;
- }
  const layers=[...gardenPatches,...peripheralFlowerPatches].sort((a,b)=>a.y-b.y).map(p=>{
   const sprite=atlasByKind[p.kind],[sw,sh]=profiles[p.kind],sx=p.w/sw,sy=p.h/sh;
-  const x=Math.round(p.x-p.w/2)-pad*sx,y=p.y-p.h-pad*sy,w=p.w+2*pad*sx,h=p.h+2*pad*sy;
-  let last,revision=0;
+  const x=Math.round(p.x-p.w/2)-pad,y=p.y-p.h-pad,w=p.w+2*pad,h=p.h+2*pad;
+  const surface=buffer(w,h),g=surface.getContext('2d');let last,art,revision=0;
+  g.imageSmoothingQuality='high';
+  if(p.mirror){g.translate(w,0);g.scale(-1,1);}
+  const cache=new WeakMap();
   function raster(ms){
-   warm(ms);
-   const pose=sprite.get(gardenPoseIndex(ms,p)),art=p.mirror?flip(pose):pose;
-   if(last!==art){last=art;revision++;}
+   const pose=sprite.get(gardenPoseIndex(ms,p));
+   if(last===pose)return art;
+   last=pose;revision++;
+   let stamp=cache.get(pose);
+   if(!stamp){
+    g.clearRect(0,0,w,h);
+    g.drawImage(pose,pad-pad*sx,pad-pad*sy,pose.width*sx,pose.height*sy);
+    // Cache frames as immutable bitmap snapshots once available:
+    // resizing each pin on every stage frame is expensive in Canvas 2D.
+    stamp={active:true,bitmap:null};cache.set(pose,stamp);
+    if(typeof createImageBitmap==='function')createImageBitmap(surface).then(img=>{
+     stamp.bitmap=img;if(last===pose){art=img;revision++;}
+    }).catch(()=>{stamp.active=false;});
+   }else if(!stamp.bitmap){
+    g.clearRect(0,0,w,h);
+    g.drawImage(pose,pad-pad*sx,pad-pad*sy,pose.width*sx,pose.height*sy);
+   }
+   art=stamp.bitmap??surface;
    return art;
   }
   return {id:p.id,x,y,w,h,depth:p.y,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
-   paint(ctx,ms){ctx.drawImage(raster(ms),x,y,w,h);}};
+   paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
  });
  return {
   casters:layers.filter(c=>c.shadowAlpha>0),count:layers.length,
   stats:()=>({patches:gardenPatches.length,peripheral:peripheralFlowerPatches.length,kinds:staging.length,warm:staging.every(k=>atlasByKind[k].ready())}),
-  paint(ctx,ms){for(const c of layers)c.paint(ctx,ms);},
+  paint(ctx,ms){warm(ms);for(const c of layers)c.paint(ctx,ms);},
  };
 }

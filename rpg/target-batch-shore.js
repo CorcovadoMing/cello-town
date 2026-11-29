@@ -4,10 +4,10 @@
 const patch=(id,kind,x,y,width,height,phase,mirror=false)=>({id,kind,x,y,width,height,phase,mirror});
 export const batchShorePatches=Object.freeze([
  patch('reed-west-behind-mossy-boulder','reed',96,547,154,119,.18),
- patch('white-west-between-rocks','flowers',171,598,85,81,1.48),
+ patch('white-west-between-rocks','flowers',171,598,68,62,1.48),
  patch('reed-bend-by-triangular-stone','reed',324,669,117,117,2.61,true),
- patch('white-middle-inland-edge','flowers',422,719,96,94,3.66),
- patch('white-front-behind-shore-stone','flowers',473,865,111,83,4.34,true),
+ patch('white-middle-inland-edge','flowers',422,719,76,70,3.66),
+ patch('white-front-behind-shore-stone','flowers',473,865,88,64,4.34,true),
  patch('reed-front-behind-corner-boulder','reed',422,923,139,119,5.59),
 ]);
 const clamp=(x,n,m)=>Math.max(n,Math.min(m,x));
