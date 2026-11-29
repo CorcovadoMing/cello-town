@@ -185,7 +185,9 @@ export function makeFarBackground({previous,clean,treeAtlases,buffer,show=true})
  }
  a.putImageData(data,0,0);
  const local=show?makeFarRaster({stencil,treeAtlases,buffer}):null;
- const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.24,
+ // The dense row blocks more direct light on the narrow ground band
+ // under the fence. The existing canopy alpha still supplies its pattern.
+ const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.65,
   raster:local.raster,revision:local.revision,paint(ctx,ms){ctx.drawImage(local.raster(ms),0,0);}}:null;
  return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
   ctx.drawImage(scene,0,0);
