@@ -1,11 +1,9 @@
 import {patch as plateSource,cat as catWalk,hero as heroWalk} from './target-motion-assets.js?v=077';
 import {createCompanion} from './target-companion.js?v=077';
-import {createNavigation} from './navigation.js?v=51';
-const W=1672,H=941, canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
+import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=078';
+const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const initial={x:643,y:569},catHome={x:737,y:555};
-const routePoly=[[167,511],[260,491],[430,513],[536,526],[679,533],[830,533],[1054,504],[1145,484],[1180,433],[1330,416],[1322,458],[1249,503],[1128,548],[1098,554],[906,576],[795,603],[667,668],[630,710],[644,818],[697,907],[678,929],[565,925],[511,825],[473,698],[509,646],[486,617],[395,595],[300,555],[234,532],[184,540]];
-function inside(x,y){let yes=false;for(let i=0,j=routePoly.length-1;i<routePoly.length;j=i++){const[a,b]=routePoly[i],[c,d]=routePoly[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes;}return yes;}
-const nav=createNavigation({width:W,height:H,tileSize:16,blocked:(x,y)=>!inside(x,y)});
+const nav=createTargetNavigation();
 const image=async src=>{const i=new Image();i.src=src;await i.decode();return i;};
 // One published copy of the exact reference, shared by the still and motion previews.
 const html=await fetch('visual-target.html?v=076').then(r=>{if(!r.ok)throw Error('參考圖無法載入');return r.text();});
@@ -67,11 +65,14 @@ function walkingAtlas(sheet, desiredHeight){
 const petFrames=walkingAtlas(await image(catWalk),53);
 const heroFrames=walkingAtlas(await image(heroWalk),154);
 const hero=sprite(masks.hero),pet=sprite(masks.cat); let companion,player,path=[],last,wake=false;
-let keys=new Set(), ready=true, lastDraw='';
+let keys=new Set(), ready=true, lastDraw='', ripples=[];
+const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
+const waterClip=clipPoints(targetObjects.find(o=>o.id==='pond').water);
+const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({depth:o.depth,clip:clipPoints(o.silhouette),minX:Math.min(...o.silhouette.map(p=>p[0])),maxX:Math.max(...o.silhouette.map(p=>p[0]))}));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 function reset(){
- player={...initial,walking:false,facing:1,travel:0};companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;lastDraw='';cx.drawImage(original,0,0);
- status.textContent='原圖構圖已鎖定。點小徑或按方向鍵試走。';
+ player={...initial,walking:false,facing:1,travel:0};companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;lastDraw='';ripples=[];cx.drawImage(original,0,0);
+ status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
 reset();
 function marker(x,y,scale){cx.fillStyle='rgba(74,50,30,.24)';cx.beginPath();cx.ellipse(x,y+1,18*scale,5*scale,0,0,Math.PI*2);cx.fill();}
@@ -102,27 +103,57 @@ function loop(t){
  player.walking=false;
  if(keys.size){
   let dx=0,dy=0;for(const k of keys){dx+=arrows[k][0];dy+=arrows[k][1];}
-  const l=Math.hypot(dx,dy);if(l)move({x:player.x+dx*22/l,y:player.y+dy*22/l},185*dt);
+  const l=Math.hypot(dx,dy);if(l){
+   const x=player.x,y=player.y;move({x:x+dx*22/l,y:y+dy*22/l},185*dt);
+   if(dx&&dy&&player.x===x&&player.y===y){move({x:x+dx*22/l,y},185*dt);if(player.x===x)move({x,y:y+dy*22/l},185*dt);}
+  }
  }else if(path.length&&move(path[0],185*dt))path.shift();
  const c=wake?companion.follow(player,dt):companion.view();
  const key=[Math.round(player.x),Math.round(player.y),player.facing,player.walking,Math.round(c.x),Math.round(c.y),c.facing,c.walking,still.matches].join('|');
- if(wake&&key!==lastDraw){
+ const rippleWasActive=ripples.length>0;
+ ripples=ripples.filter(v=>t-v.at<1600);
+ if((wake&&key!==lastDraw)||rippleWasActive){
   lastDraw=key;
-  cx.drawImage(backdrop,0,0);
+  cx.drawImage(wake?backdrop:original,0,0);
+  if(ripples.length&&!still.matches){
+   cx.save();cx.clip(waterClip);
+   for(const v of ripples){
+    const life=(t-v.at)/1600;
+    for(let j=0;j<3;j++){
+     const q=life-j*.13;if(q<0)continue;
+     cx.strokeStyle='rgba(219,242,223,'+(.43*(1-life)*(1-j*.19))+')';cx.lineWidth=1.4;
+     cx.beginPath();cx.ellipse(v.x,v.y,3+q*46,2+q*22,0,0,Math.PI*2);cx.stroke();
+    }
+   }
+   cx.restore();
+  }
+  if(wake){
   const order=[{actor:player,layer:hero,dir:player.facing},{actor:c,layer:pet,dir:c.facing==='left'?-1:1}].sort((a,b)=>a.actor.y-b.actor.y);
-  for(const v of order)paint(v.layer,v.actor,v.dir);
+  for(const v of order){
+   paint(v.layer,v.actor,v.dir);
+   // Reveal only the object in front of this actor. The same silhouette is
+   // independent of the walkable ground and does not restrict the canopy.
+   for(const o of silhouettes)if(v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
+    cx.save();cx.clip(o.clip);cx.drawImage(backdrop,0,0);cx.restore();
+   }
+  }
+  }
  }
  requestAnimationFrame(loop);
 }
 canvas.addEventListener('pointerdown',e=>{
  canvas.focus({preventScroll:true});const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
- const next=inside(p.x,p.y)?nav.findPath(player,p):null;
- if(!next){status.textContent='試作先開放小徑。請點小屋前或池邊的道路。';return;}
- path=next;status.textContent='你走過小徑時，橘白貓會跟上。';
+ if(inPond(p.x,p.y)){
+  if(!still.matches)ripples=[...ripples.slice(-3),{...p,at:performance.now()}];
+  status.textContent='水面漾開了一圈。池塘不能走進去。';return;
+ }
+ const next=nav.findPath(player,p);
+ if(!next){status.textContent=(objectAt(p.x,p.y)?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
+ path=next;status.textContent='橘白貓會跟著你，也會繞過場景物件。';
 });
 canvas.addEventListener('keydown',e=>{if(!arrows[e.key])return;e.preventDefault();path=[];keys.add(e.key);});
 window.addEventListener('keyup',e=>keys.delete(e.key));
 canvas.addEventListener('blur',()=>keys.clear());
 document.querySelector('#reset').addEventListener('click',reset);
-window.__townMotion=()=>({ready,wake,player:{...player},cat:companion.view(),path:path.length,petFrames:petFrames.length,heroFrames:heroFrames.length});
+window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:companion.view(),path:path.length,petFrames:petFrames.length,heroFrames:heroFrames.length});
 requestAnimationFrame(loop);
