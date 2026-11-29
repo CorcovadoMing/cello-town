@@ -1,4 +1,4 @@
-import {MUSIC_ROOM_APPROACH} from './music-room-art.js?v=clay-roof-067';
+import {MUSIC_ROOM_APPROACH} from './music-room-art.js?v=joinery-071';
 // Private art-direction study. Original vector pixels, no image assets or filters.
 // These caches affect drawing only: world anchors and gameplay stay in app.js.
 export function createTownArt(makeCanvas,trees){

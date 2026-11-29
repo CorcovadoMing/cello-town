@@ -37,10 +37,29 @@ export function musicRoomRainCanopy(){
 export function roomBlocks(x,y){return x>=580&&x<=776&&y>=126&&y<=239;}
 const r=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
 function wallWindow(g,x,y,light){
- r(g,x-2,y-2,27,35,'#694f37');r(g,x,y,23,30,'#dfba7e');
- r(g,x+3,y+3,17,23,light?'#9bbd9c':'#789991');r(g,x+4,y+4,8,7,'#c9dcc0');
- r(g,x+10,y+3,3,23,'#ebd3a2');r(g,x+3,y+14,17,2,'#ebd3a2');
- r(g,x-4,y+26,31,4,'#ecc089');r(g,x-2,y+30,27,3,'#a48252');
+ const glass=g.createLinearGradient(x+3,y+3,x+18,y+25);
+ glass.addColorStop(0,light?'#b4c8a2':'#a8b9a8');glass.addColorStop(.52,light?'#809c8d':'#708e87');
+ glass.addColorStop(1,light?'#54766e':'#52716d');
+ r(g,x-2,y-2,27,35,'#68543d');r(g,x,y,23,30,'#b88d59');r(g,x+1,y+.75,21,2,'#e1bd82');
+ r(g,x+3,y+3,17,23,glass);r(g,x+3,y+3,2.5,23,'#53695250');
+ face(g,[[x+5,y+5],[x+9,y+5],[x+18,y+20],[x+16,y+24]],'#eaf5db45');
+ face(g,[[x+7,y+4],[x+8,y+4],[x+19,y+22],[x+18,y+23]],'#eaf5db55');
+ r(g,x+10,y+3,2.5,23,'#d7b889');r(g,x+3,y+14,17,1.7,'#d7b889');
+ r(g,x+10,y+3,.65,23,'#f0d3a2');r(g,x+3,y+14,17,.55,'#f0d3a2');
+ r(g,x-3,y+28,29,4,'#a47b4e');
+ face(g,[[x-4,y+27],[x+27,y+27],[x+25,y+29],[x-3,y+29]],'#e0b77e');
+ r(g,x-2,y+32,27,1,'#634d3870');
+}
+function atticWindow(g,light){
+ const x=676,y=142;
+ const ring=(rx,ry,tone)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=tone;g.fill();};
+ ring(10.3,10.4,'#755d42');
+ ring(8.7,8.6,light?'#d4b480':'#b5996d');
+ const glass=g.createLinearGradient(x-5,y-6,x+6,y+6);
+ glass.addColorStop(0,light?'#bed2ac':'#9bb8a9');glass.addColorStop(1,light?'#547467':'#57776e');
+ ring(6.9,6.9,glass);
+ face(g,[[x-4,y-4],[x-2,y-5],[x+4,y+3],[x+2,y+5]],'#dbebd260');
+ r(g,x-.65,y-6.6,1.3,13.2,'#e0c598');r(g,x-6.5,y-.65,13,1.3,'#e0c598');
 }
 // Continuous clay relief is painted only when the weather atlas changes.
 const clayTone={
@@ -115,9 +134,18 @@ export function drawMusicRoom(g,key='sun'){
  for(let y=0;y<65;y+=13){
   F(g,[[70,y,13],[70,y+.9,13],[70,y+.9,81],[70,y,81]],'#817050');
  }
+ // Plaster wears unevenly under the eaves and above the plinth, not in uniform bands.
+ const plaster=g.createLinearGradient(604,151,604,226);
+ plaster.addColorStop(0,sun?'#daba83':'#b5a386');plaster.addColorStop(.49,sun?'#ead29c':'#cec09f');
+ plaster.addColorStop(1,sun?'#d8bb8a':'#bcab88');
+ F(g,wallFaces[2],plaster);
+ for(let i=0;i<49;i++){
+  const x=-67+(i*89)%130,z=14+(i*47)%57,length=2+((i*17)%6)*.66;
+  F(g,[[x,0,z],[Math.min(69,x+length),0,z+.43],[Math.min(69,x+length*.85),0,z+1.15],[x,0,z+.72]],
+    i%3===0?'#fff3ce39':'#967f6040');
+ }
  for(let z=16;z<=81;z+=8){
-  F(g,[[-70,0,z],[70,0,z],[70,0,z+1],[-70,0,z+1]],'#b095665e');
-  F(g,[[70,0,z],[70,68,z],[70,68,z+1],[70,0,z+1]],'#695b423f');
+  F(g,[[70,0,z],[70,68,z],[70,68,z+.7],[70,0,z+.7]],'#695b4234');
  }
  // Timber lintel and braces belong to the same façade plane as the gable.
  F(g,[[-65,0,73],[65,0,73],[65,0,79],[-65,0,79]],'#86694d');
@@ -154,10 +182,8 @@ export function drawMusicRoom(g,key='sun'){
  r(g,d.x+7,d.y+7,d.w-14,d.h-7,'#526d57');
  for (const y of [181,204]){r(g,663,y,26,17,'#395445');r(g,665,y+2,22,12,'#668369');}
  r(g,686,203,4,3,'#e8be67');r(g,d.x-3,d.y+d.h,d.w+6,4,'#c6b38a');r(g,d.x,d.y+d.h,d.w,1,'#f0d6a3');
- // A round, pixel-stepped attic window under the gable peak.
- face(g,[[670,132],[682,132],[686,138],[686,148],[681,153],[670,153],[665,148],[665,138]],'#755e42');
- face(g,[[671,136],[680,136],[682,139],[682,147],[679,150],[672,150],[669,147],[669,139]],'#91ab90');
- r(g,674,137,2,12,'#e4cf9d');r(g,669,142,13,2,'#e4cf9d');
+ // A recessed circular frame instead of the old stepped silhouette.
+ atticWindow(g,sun);
  // Sloped eaves have visible thickness at the front and along the right.
  tiles(g,-79,0,key,false);tiles(g,0,79,key,true);
  F(g,eaveFaces[0],'#5b533d');

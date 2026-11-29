@@ -1,4 +1,4 @@
-import {MUSIC_ROOM_APPROACH} from './music-room-art.js?v=clay-roof-067';
+import {MUSIC_ROOM_APPROACH} from './music-room-art.js?v=joinery-071';
 // Visual moisture only. No garden/reward/store dependency; dry means no overlay.
 import {rainLandings} from './ambience.js?v=pet-visits-070';
 // Exact existing dry-road rectangles, followed by the exposed bed interior.

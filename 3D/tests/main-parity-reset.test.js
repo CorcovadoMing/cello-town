@@ -15,9 +15,9 @@ function normalized(s){
 // Preserve the main parity fixture: allow only the exact tested experimental
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
- 'rpg/art-slice.js':'8ddf26d85167f5d63661b440983860c83931aa91c71b79180bcbf5a5c4e8ef63',
+ 'rpg/art-slice.js':'e6c5fcf8c7322e47450866e6033d83f0aaa888512bf5cce030f5d6d10d392102',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
- '3D/index.html':'017731ab22b42bc308b61a659d70c913e78afb33844e3be3961ab387e82d7f2c',
+ '3D/index.html':'cbdfffaa60e2746ca7fb2380c04761a04f18607673c14dfaa2b49a07478c2a0e',
  '3D/window-landscape.js':'fa6ac99b13edca08a0ff6f8121e7a12f7b9eda27d3bfb877e345bf4d2bbe1a43',
  'rpg/garden.js':'76dd6cd336f756937afc76d96244f7aa7a53c6e55c8827e3397987b96ba56a74',
  'rpg/terrain-art.js':'cb888c07b122a91a6bbd969c0dfe159a5e13e21928d30bf6bb417c7033608716',
@@ -29,11 +29,11 @@ const reviewedExperimentalHashes={
  'rpg/town-shore.js':'3f5ff1ffabea1acb2ac985d8bf36d11c9c1c71125a1dccbb6e8d3725f80952a2',
  'rpg/town-breeze.js':'5ee13d0757bf03906ace68a9398b1807cb38f3937b0073b3dc60eae6a5f69fe3',
  'rpg/style.css':'ba64ee132a71933d470ad80f58f3f3efda156dc2f1beb9c10367e14824177005',
- 'rpg/app.js':'9de391f5c1b8a0509e03ac3d60ee9ebb392d32c9fed1dc2e7f45056f4e757638',
- 'rpg/index.html':'44d0a97685815f9b53513fe78879e1c4ed4c7b562b1f7cf48803bddea784d4cc',
+ 'rpg/app.js':'936bc1dd484dad75c1badebe739908bdf638eccaed81efe7658f51ce2b644eff',
+ 'rpg/index.html':'7dd5088bf6679161b0f838143dc560e69026fdd0b5b2e79cd65765f6984f3cfd',
  'rpg/town-depth.js':'3b082ca07119d517e0b747dd8ba8433c3aed0aa14bd18d07b2df6451c8efc7af',
- 'rpg/music-room-art.js':'7db1316feec98dd4209e6a09ff520ef1f5a488b704d362bad9299f43c9e2a150',
- 'rpg/town-webgl.js':'6914a74013052653e5b43445d922634d8aa1ee14f58db3e06b167759c10eb364',
+ 'rpg/music-room-art.js':'4ea5058b2437d11d22b2e444b8733210f029cb68b31f3e2d121ca92ecdb170eb',
+ 'rpg/town-webgl.js':'182b467704bf159a3399dfc17bcf3d6d78054d76e0e2d10ba0db265a61a4bb33',
  'rpg/town-orchard.js':'5de8e9e6658b5f345b83060222c214dd27f294eed90b8a0c6ec058bad346f868',
  'rpg/town-craft.js':'68d1f1cfc80eb714f275ab2236c4cc990271ea5b1d8e09caf258862b7fb033ab',
  'rpg/rain-system.js':'7c06e4903209151f74401f093f22bd7e830435d1c434e20fd23ed655e49e6e4a',
