@@ -1,6 +1,7 @@
+import {makeRoomOptics} from './target-room-optics.js?v=088';
 import {createNavigation} from './navigation.js?v=51';
-import {createCompanion} from './target-companion.js?v=080';
-import {headingFor,walkingFrame} from './target-directions.js?v=079';
+import {createCompanion} from './target-companion.js?v=087';
+import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
 export const roomSize={width:1672,height:941};
 const S=roomSize.width/1080;
@@ -105,21 +106,21 @@ function overlay(canvas){
 export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
-  pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,exitButton=null,keyboardHelp=null;
+  pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,exitButton=null,keyboardHelp=null,lightStart=0,reflectionVisible=false;
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const setStatus=t=>{if(status)status.textContent=t;};
  const preload=()=>promise??=(async()=>{
   const original=await image(art);if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
-  scene={original,clean:cleanCat(original)};
+  scene={original,clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects)};
   return scene;
  })();
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0};
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:235});
-  catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;
+  catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -161,6 +162,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  function interact(o){
   lastTarget=o.id;
   if(o.id==='exit'){exit();return;}
+  if(o.id==='mirror')actor.heading=headingFor(568-actor.x,490-actor.y,actor.heading);
   setStatus(o.label+'。');
   root.show(o.dialog,o.id==='manuscript');
  }
@@ -184,18 +186,23 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   ctx.save();ctx.translate(a.x,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);ctx.restore();
  }
- function render(){
+ function render(now=performance.now()){
   const bg=catAwake?scene.clean:scene.original;
   ctx.drawImage(bg,0,0);
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
   actors.sort((u,v)=>u.a.y-v.a.y);
+  const reflected=actors.map(({a,l})=>({actor:media.matches?{...a,walking:false}:a,layer:l}));
+  reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
+  scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
   for(const {a,l} of actors){
    painter(l,a);
    for(const o of roomObjects){
     if(a.y>=o.depth)continue;
     let minX=Infinity,maxX=-Infinity;for(const q of o.hit){minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);}
     if(a.x+85<minX||a.x-85>maxX)continue;
-    ctx.save();trace(ctx,o.hit);ctx.clip();ctx.drawImage(bg,0,0);ctx.restore();
+    ctx.save();trace(ctx,o.hit);ctx.clip();ctx.drawImage(bg,0,0);
+    if(o.id==='mirror'&&reflectionVisible)scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
+    ctx.restore();
    }
   }
  }
@@ -217,8 +224,8 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
    cat=companion.follow(actor,dt);cat.heading=cat.walking?headingFor(cat.x-oldCat.x,cat.y-oldCat.y,oldCat.heading):oldCat.heading;
    oldCat=cat;
   }
-  const key=[actor.x,actor.y,actor.heading,actor.walking,cat.x,cat.y,cat.walking,cat.heading,catAwake,media.matches].join(':');
-  if(key!==lastKey){lastKey=key;render();}
+  const key=[actor.x,actor.y,actor.heading,actor.walking,cat.x,cat.y,cat.walking,cat.heading,catAwake,media.matches,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  if(key!==lastKey){lastKey=key;render(t);}
   raf=requestAnimationFrame(loop);
  }
  function click(e){
