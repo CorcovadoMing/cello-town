@@ -1,13 +1,13 @@
 // Authored to the approved outdoor 1672×941 plate. Coordinates describe
 // where roots/stems meet the dirt (not a repeated decorative grid). This
 // module owns the mixed flower bed only; the right-side hosta is separate.
-const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72)=>Object.freeze({id,kind,x,y,w,h,phase,mirror,shadowAlpha});
+const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72,lean=0)=>Object.freeze({id,kind,x,y,w,h,phase,mirror,shadowAlpha,lean});
 export const gardenPatches=Object.freeze([
  patch('back-pink-ribbon','pink',846,737,213,80,.21,true,.55),
  patch('pink-white-transition','pink',943,727,106,59,1.78,false,.48),
- patch('white-west','daisy',1022,736,147,130,5.17,true,.64),
- patch('white-center','daisy',1134,722,198,174,1.24,false,.70),
- patch('white-east','daisy',1240,716,167,139,3.19,true,.66),
+ patch('white-west','daisy',1007,736,143,130,5.17,true,.64,-9),
+ patch('white-center','daisy',1112,719,183,174,1.24,false,.70,14),
+ patch('white-east','daisy',1243,687,168,132,3.19,true,.66,13),
  patch('mid-bed-leaf-fill','leaf',1193,759,161,106,4.11,true,.55),
  patch('leaf-low-back','leaf',798,785,154,98,2.01,true,.64),
  patch('leaf-low-right','leaf',892,796,128,94,3.41,false,.65),
@@ -124,10 +124,16 @@ export function makeBatchGarden({gardenPink,gardenGold,gardenDaisy,gardenLeaf,bu
  }
  const layers=[...gardenPatches,...peripheralFlowerPatches].sort((a,b)=>a.y-b.y).map(p=>{
   const sprite=atlasByKind[p.kind],[sw,sh]=profiles[p.kind],sx=p.w/sw,sy=p.h/sh;
-  const x=Math.round(p.x-p.w/2)-pad,y=p.y-p.h-pad,w=p.w+2*pad,h=p.h+2*pad;
+  const inset=pad+Math.abs(p.lean),x=Math.round(p.x-p.w/2)-inset,y=p.y-p.h-pad,w=p.w+2*inset,h=p.h+2*pad;
   const surface=buffer(w,h),g=surface.getContext('2d');let last,art,revision=0;
   g.imageSmoothingQuality='high';
-  if(p.mirror){g.translate(w,0);g.scale(-1,1);}
+  function paintPose(pose){
+   g.clearRect(0,0,w,h);g.save();
+   if(p.lean)g.transform(1,0,-p.lean/p.h,1,p.lean*(p.h+pad)/p.h,0);
+   if(p.mirror){g.translate(w,0);g.scale(-1,1);}
+   g.drawImage(pose,inset-pad*sx,pad-pad*sy,pose.width*sx,pose.height*sy);
+   g.restore();
+  }
   const cache=new WeakMap();
   function raster(ms){
    const pose=sprite.get(gardenPoseIndex(ms,p));
@@ -135,17 +141,15 @@ export function makeBatchGarden({gardenPink,gardenGold,gardenDaisy,gardenLeaf,bu
    last=pose;revision++;
    let stamp=cache.get(pose);
    if(!stamp){
-    g.clearRect(0,0,w,h);
-    g.drawImage(pose,pad-pad*sx,pad-pad*sy,pose.width*sx,pose.height*sy);
+    paintPose(pose);
     // Cache frames as immutable bitmap snapshots once available:
     // resizing each pin on every stage frame is expensive in Canvas 2D.
-    stamp={active:true,bitmap:null};cache.set(pose,stamp);
+    stamp={bitmap:null};cache.set(pose,stamp);
     if(typeof createImageBitmap==='function')createImageBitmap(surface).then(img=>{
      stamp.bitmap=img;if(last===pose){art=img;revision++;}
-    }).catch(()=>{stamp.active=false;});
+    }).catch(()=>{});
    }else if(!stamp.bitmap){
-    g.clearRect(0,0,w,h);
-    g.drawImage(pose,pad-pad*sx,pad-pad*sy,pose.width*sx,pose.height*sy);
+    paintPose(pose);
    }
    art=stamp.bitmap??surface;
    return art;
