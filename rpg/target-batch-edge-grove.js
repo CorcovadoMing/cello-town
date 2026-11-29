@@ -1,3 +1,5 @@
+import {deformEdge} from "./target-edge-deformation.js?v=113";
+export {edgeGroveWind} from "./target-edge-deformation.js?v=113";
 // Independent generated cutouts, registered to the original 1672×941 view.
 // Keep the tall right root in the camera crop, its leaves higher and farther
 // left, and the two low shade pockets distinct from the reeds and flower bed.
@@ -43,13 +45,6 @@ function polygonWeight(points,x,y){
  }
  return hit?ease(0,11,d):0;
 }
-export function edgeGroveWind(ms,index,reach,bough=0){
- if(!(ms>0)||!(reach>0))return {x:0,y:0};
- const s=ms*.001,ph=index*2.3999632,g=Number.isFinite(bough)?Math.max(-1.6,Math.min(1.6,bough)):0;
- const r=ease(0,660,ms)*reach;
- return {x:r*(1.38*g+2.2*Math.sin(s*(1.72+index%4*.11)+ph)+.71*Math.sin(s*3.3+ph*.49)),
-  y:r*(.62*Math.sin(s*2.71+ph*.72)+.38*g)};
-}
 function alphaCrop(img,buffer,fraction=[0,1]){
  const fullW=img?.naturalWidth||img?.width,fullH=img?.naturalHeight||img?.height;
  if(!fullW||!fullH)throw TypeError('Each edge-grove image must be a decoded art asset');
@@ -80,7 +75,37 @@ function sourceSlice(img,buffer,j,box){
  const bounds=Array.isArray(img)?alphaCrop(source,buffer):alphaCrop(source,buffer,fraction);
  return {img:source,bounds,outline,box};
 }
-function rasterFor({buffer,key,img,bounds,box,outline,dynamic}){
+
+function createEdgePrefetch(){
+ if(typeof Worker!=='function'||typeof document==='undefined')return null;
+ let worker;
+ try{worker=new Worker(new URL('./target-edge-render-worker.js?v=113',import.meta.url),{type:'module'});}catch{return null;}
+ const records=new Map();
+ worker.onmessage=({data:{key,tick,gust,data}})=>{
+  const r=records.get(key);if(!r||r.pending!==tick||r.gust!==gust)return;
+  r.pending=null;r.ready={tick,gust,data:new Uint8ClampedArray(data)};metrics.completed++;
+ };
+ worker.onerror=()=>{worker.terminate();worker=null;records.clear();};
+ const metrics={completed:0,hit:0,miss:0};
+ return {
+  metrics,
+  register(key,m){if(!worker)return;records.set(key,{pending:null,ready:null});
+   worker.postMessage({type:'init',key,...m});
+  },
+  use(key,tick,gust,next,frame){
+   const r=records.get(key);if(!r||!worker)return false;
+   const hit=r.ready?.tick===tick&&r.ready.gust===gust;
+   if(hit){frame.data.set(r.ready.data);r.ready=null;metrics.hit++;}
+   else metrics.miss++;
+   if(r.pending===null&&r.ready?.tick!==next){
+    r.pending=next;r.gust=gust;worker.postMessage({key,tick:next,gust});
+   }
+   return hit;
+  },
+ };
+}
+
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
  if(key==='canopy'){
@@ -143,6 +168,8 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic}){
   if(reach<.026)continue;
   active.push(k);weight[k]=Math.round(reach*255);zone[k]=z;
  }
+ const deformation={ink,w,h,active,zone,neighbor,weight,blend};
+ prefetch?.register(key,deformation);
  let stamp=NaN,wind=NaN;
  function get(ms=0,bough=0){
   if(!(ms>0))return s;
@@ -153,29 +180,23 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic}){
   const gust=Math.round(bough*10)/10;
   if(stamp===tick&&wind===gust)return c;
   stamp=tick;wind=gust;
-  frame.data.set(ink);
-  const o=frame.data,poses=Array.from({length:54},(_,i)=>edgeGroveWind(tick,i,1,gust));
-  for(const k of active){
-   const p=poses[zone[k]],other=poses[neighbor[k]],r=weight[k]/255,m=blend[k]/255;
-   const dx=p.x+(other.x-p.x)*m,dy=p.y+(other.y-p.y)*m;
-   const row=k/w|0,col=k%w;
-   const xx=Math.max(0,Math.min(w-1.001,col-r*dx)),yy=Math.max(0,Math.min(h-1.001,row-r*dy));
-   const x0=xx|0,y0=yy|0,u=xx-x0,v=yy-y0,j=(y0*w+x0)*4,j1=j+4,j2=j+w*4,j3=j2+4,out=k*4;
-   const z0=(1-u)*(1-v)*ink[j+3],z1=u*(1-v)*ink[j1+3],z2=(1-u)*v*ink[j2+3],z3=u*v*ink[j3+3],alpha=z0+z1+z2+z3;
-   o[out+3]=alpha;
-   for(let n=0;n<3;n++)o[out+n]=alpha<.5?0:(z0*ink[j+n]+z1*ink[j1+n]+z2*ink[j2+n]+z3*ink[j3+n])/alpha;
-  }
+  // Only use finished data for the exact requested tick and wind; otherwise
+  // take the original synchronous path, never show a stale pose.
+  const next=(Math.floor((ms+offset)/72)+1)*72-offset;
+  if(prefetch?.use(key,tick,gust,next,frame)){g.putImageData(frame,0,0);return c;}
+  deformEdge(deformation,frame.data,tick,gust);
   g.putImageData(frame,0,0);return c;
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
 export function makeEdgeGrove({rightTrunk,rightLeaves,edgePlant,buffer,placement=edgeGrovePlacement}){
+ const prefetch=createEdgePrefetch();
  const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:placement.trunk,dynamic:false});
- const canopy=rasterFor({buffer,key:'canopy',img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true});
+ const canopy=rasterFor({buffer,key:'canopy',img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch});
  const plantSources=Array.isArray(edgePlant)?edgePlant.map(o=>[o]):[edgePlant,edgePlant];
  const [left,right]=components.map((n,i)=>{
   const key=i?'right':'left';
-  return rasterFor({buffer,key,dynamic:true,...sourceSlice(plantSources[i],buffer,n,placement[key])});
+  return rasterFor({buffer,key,dynamic:true,prefetch,...sourceSlice(plantSources[i],buffer,n,placement[key])});
  });
  let selectedMs=0,selectedWind=0;
  function draw(ctx,entry,ms,bough){ctx.drawImage(entry.get(ms,bough),entry.box.x,entry.box.y);}
@@ -213,6 +234,6 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,edgePlant,buffer,placement
   sample(ms=0,bough=0){use(ms,bough);},
   roots:edgeGroveRoots,casters,
   stats:()=>({trunk:trunk.paintedPixels,canopy:canopy.paintedPixels,left:left.paintedPixels,right:right.paintedPixels,
-   active:[canopy,left,right].reduce((n,p)=>n+p.active,0),casters:casters.length,pose:canopy.last()}),
+   active:[canopy,left,right].reduce((n,p)=>n+p.active,0),casters:casters.length,pose:canopy.last(),prefetch:prefetch?.metrics??null}),
  };
 }

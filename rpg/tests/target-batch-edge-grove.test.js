@@ -27,3 +27,18 @@ test('empty or undecoded cutouts fail clearly, rather than displaying placeholde
  assert.throws(()=>makeEdgeGrove({buffer}),/decoded art asset/);
  assert.throws(()=>makeEdgeGrove({buffer,rightTrunk:{width:4,height:4}}),/no usable alpha silhouette/);
 });
+
+test('leaf deformation preserves parked pixels and uses the shared alpha-aware sample on a partly covered edge',async()=>{
+ const {deformEdge}=await import('../target-edge-deformation.js');
+ const w=4,h=4,ink=new Uint8ClampedArray(w*h*4),map=()=>new Uint8Array(w*h);
+ const zone=map(),neighbor=map(),weight=map(),blend=map();
+ for(let i=0;i<w*h;i++)ink.set([40+i*8,150-i*5,30+i*3,i%3?255:128],i*4);
+ zone[6]=2;neighbor[6]=5;weight[6]=201;blend[6]=90;
+ const spec={ink,w,h,active:[6],zone,neighbor,weight,blend};
+ const output=new Uint8ClampedArray(ink.length);
+ assert.equal(deformEdge(spec,output,1440,.3),output);
+ assert.deepEqual([...output.slice(24,28)],[65,134,39,209]);
+ assert.deepEqual(output.slice(0,24),ink.slice(0,24));
+ assert.deepEqual(output.slice(28),ink.slice(28));
+ assert.deepEqual(deformEdge(spec,output,0,.3),ink);
+});
