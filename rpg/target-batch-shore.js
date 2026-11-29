@@ -89,13 +89,18 @@ function render(o,ms){
 export function makeBatchShore({reed,flowers,buffer}){
  const sprites={reed,flowers},sources={reed:crop(reed,buffer),flowers:crop(flowers,buffer)};
  const layers=batchShorePatches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
- return {count:layers.length,paint(ctx,ms){
-  const moving=Number.isFinite(ms)&&ms>0;
+ const casters=layers.map(layer=>{
+  const {p}=layer,x=Math.round(p.x-p.width*.5)-pad,y=Math.round(p.y-p.height)-pad;
+  let stamped=-1;
+  return {x,y,w:layer.base.width,h:layer.base.height,depth:p.y,paint(ctx,ms){
+   const moving=Number.isFinite(ms)&&ms>0;
+   if(moving&&stamped!==ms){stamped=ms;render(layer,ms);}
+   ctx.drawImage(moving?layer.working:layer.base,x,y);
+  }};
+ });
+ return {count:layers.length,casters,paint(ctx,ms){
   ctx.save();ctx.imageSmoothingEnabled=true;
-  for(const layer of layers){
-   const {p}=layer;if(moving)render(layer,ms);
-   ctx.drawImage(moving?layer.working:layer.base,Math.round(p.x-p.width*.5)-pad,Math.round(p.y-p.height)-pad);
-  }
+  for(const c of casters)c.paint(ctx,ms);
   ctx.restore();
  }};
 }

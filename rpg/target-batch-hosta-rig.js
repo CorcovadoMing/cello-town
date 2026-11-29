@@ -229,15 +229,15 @@ export function makeRefHostaRig({reference,buffer,box,root}){
   s.clearRect(0,0,w,h);s.globalCompositeOperation='source-over';s.drawImage(warped,0,0);
   s.globalCompositeOperation='source-in';s.fillStyle='#29301b';s.fillRect(0,0,w,h);
  }
- return {count:fields.length,paint(ctx,ms){
+ return {count:fields.length,paint(ctx,ms,ground=true){
   const moving=Number.isFinite(ms)&&ms>0;
   if(moving){
    deform(ms);
-   ctx.save();ctx.globalAlpha=.13;
-   ctx.drawImage(shade,box.x+7,box.y+box.height*.85,box.width,box.height*.20);
-   ctx.restore();
+   if(ground){ctx.save();ctx.globalAlpha=.13;
+    ctx.drawImage(shade,box.x+7,box.y+box.height*.85,box.width,box.height*.20);
+    ctx.restore();}
   }
-  if(root){
+  if(root&&ground){
    ctx.save();ctx.translate(root.x,root.y+2);ctx.scale(1,.21);
    const shadow=ctx.createRadialGradient(0,0,0,0,0,65);
    shadow.addColorStop(0,'rgba(39,34,19,.31)');shadow.addColorStop(1,'rgba(39,34,19,0)');

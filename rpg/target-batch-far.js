@@ -93,7 +93,8 @@ export function makeFarBackground({previous,clean,treeA,treeB,buffer,show=true})
   }
   f.globalAlpha=1;f.globalCompositeOperation='destination-in';f.drawImage(stencil,0,0);f.restore();
  }
- return {count:layout.length,visible:show,paint(ctx,ms){
+ const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.24,paint(ctx,ms){update(ms);ctx.drawImage(forest,0,0);}}:null;
+ return {count:layout.length,visible:show,caster,paint(ctx,ms){
   ctx.drawImage(scene,0,0);
   if(show){update(ms);ctx.drawImage(forest,0,0);}
  }};
