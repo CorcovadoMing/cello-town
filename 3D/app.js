@@ -8,7 +8,7 @@ const HAIR_ACCESSORY={bow:'#c88f83',beret:'#718f83',tie:'#d9b77d'};
 const labels={faceShape:'臉型',face:'神情',hair:'髮型',skin:'膚色',hairColor:'髮色',outfit:'衣服',upper:'上身',lower:'下身',shoes:'鞋子',shoeColor:'鞋子顏色',lowerColor:'下身顏色',color:'上身顏色',hat:'頭飾',accessory:'小配件'},colorNames={skin:['奶油蜜桃','溫暖杏色','焦糖棕','可可棕'],hairColor:['栗子棕','蜂蜜金','午夜黑','紅茶棕'],color:['森林綠','珊瑚粉','丁香紫','暖陽黃'],lowerColor:['森林綠','珊瑚粉','丁香紫','暖陽黃','鼠尾草灰','燕麥棕','暖石灰','奶油米'],shoeColor:['款式原色','栗棕','墨黑','奶油米','暖粉','苔綠','深靛','赭紅']};
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));status.textContent='穿搭已自動保存在這個瀏覽器。';}catch{status.textContent='這次穿搭尚未儲存；瀏覽器不允許本機儲存。';}}
 const categories=[['faceShape','skin'],['face'],['hair','hairColor'],['upper','color'],['lower','lowerColor'],['shoes','shoeColor'],['hat'],['accessory']];
-let celloPerformance=null,rayMirrorFrame=null,mirrorCollider=null,prepareRoomMirror=null;
+let celloPerformance=null,rayMirrorFrame=null,mirrorCollider=null,prepareRoomMirror=null,roomMirrorReady=false;
 const mirrorSetting=new URLSearchParams(location.search).get('raymirror');
 const mirrorRoom=/\/experimental(?:\/|$)/.test(location.pathname)||mirrorSetting==='1';
 // Use the same center for the mirror and its square-on standing point.
@@ -1750,6 +1750,9 @@ let doorArrival=null;
 // BEGIN ARRIVAL CONTRACT
 // World-space contract for the existing south doorway, not a second stage.
 const arrivalView={position:[4.1,5.2,7.0],target:[0,.9,1.65],zoom:1.55};
+// The door-closing shot brings the real reflected sightline into frame.
+// It does not move the avatar, tilt the glass, or change the normal play camera.
+const arrivalMirrorView={position:[2.0,3.20,7.30],target:[.35,1.1,.40],zoom:1.44};
 const arrivalEase=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
 function doorArrivalState(ms){
  const approach=arrivalEase(ms/300),opening=arrivalEase((ms-300)/550);
@@ -1761,12 +1764,17 @@ function doorArrivalState(ms){
  moving:ms<300||(ms>950&&ms<2050),view,done:ms>=4200};
 }
 // END ARRIVAL CONTRACT
+const arrivalMirrorBlend=ms=>arrivalEase((ms-2000)/480);
 function startDoorArrival(){
  if(!cameFromTown||reduced.matches)return;
  const home={position:camera.position.clone(),quaternion:camera.quaternion.clone(),zoom:camera.zoom};
  camera.position.set(...arrivalView.position);camera.lookAt(...arrivalView.target);camera.zoom=arrivalView.zoom;camera.updateProjectionMatrix();
  pos={x:.10,z:2.98};heading=Math.PI;avatar.position.set(pos.x,standY(pos),pos.z);avatar.rotation.y=heading;exitLeaf.rotation.y=0;
- doorArrival={home,start:null,last:null,elapsed:0,from:camera.position.clone(),fromQuaternion:camera.quaternion.clone(),fromZoom:camera.zoom};destination=null;
+ const mirrorView=mirrorRoom&&!software&&mirrorSetting!=='0'?{
+  position:new T.Vector3(...arrivalMirrorView.position)
+ }:null;
+ if(mirrorView){const shot=camera.clone();shot.position.copy(mirrorView.position);shot.lookAt(...arrivalMirrorView.target);mirrorView.quaternion=shot.quaternion;}
+ doorArrival={home,mirrorView,start:null,last:null,elapsed:0,from:camera.position.clone(),fromQuaternion:camera.quaternion.clone(),fromZoom:camera.zoom};destination=null;
 }
 function cancelDoorArrival(){
  if(!doorArrival)return;
@@ -1780,7 +1788,15 @@ function tickDoorArrival(t){
  const a=doorArrival;a.elapsed+=a.last===null?0:Math.min(50,Math.max(0,t-a.last));a.last=t;
  const state=doorArrivalState(a.elapsed);
  pos={x:state.x,z:state.z};heading=state.heading;avatar.rotation.y=heading;exitLeaf.rotation.y=state.angle;
- camera.position.lerpVectors(a.from,a.home.position,state.view);camera.quaternion.slerpQuaternions(a.fromQuaternion,a.home.quaternion,state.view);camera.zoom=a.fromZoom+(a.home.zoom-a.fromZoom)*state.view;camera.updateProjectionMatrix();
+ camera.position.copy(a.from);camera.quaternion.copy(a.fromQuaternion);camera.zoom=a.fromZoom;
+ if(a.mirrorView&&roomMirrorReady){
+  const blend=arrivalMirrorBlend(a.elapsed);
+  camera.position.lerp(a.mirrorView.position,blend);
+  camera.quaternion.slerp(a.mirrorView.quaternion,blend);
+  camera.zoom+=(arrivalMirrorView.zoom-camera.zoom)*blend;
+ }
+ camera.position.lerp(a.home.position,state.view);camera.quaternion.slerp(a.home.quaternion,state.view);
+ camera.zoom+=(a.home.zoom-camera.zoom)*state.view;camera.updateProjectionMatrix();
  if(state.done){heading=Math.PI;doorArrival=null;}
 }
 function poseDoorArrival(t){
@@ -1903,7 +1919,7 @@ if(mirrorRoom){
    renderer.debug.onShaderError=(...args)=>{shaderRejected=true;prior?.(...args);};
    try{renderer.compile(reflected.mesh,camera,scene);renderer.properties.get(reflected.mesh.material).currentProgram?.getUniforms();}finally{renderer.debug.onShaderError=prior;}
    if(shaderRejected)throw new Error('mirror shader unavailable');
-   surface.visible=false;
+   surface.visible=false;roomMirrorReady=true;
   }catch{if(reflected){reflected.mesh.removeFromParent();reflected.dispose();}surface.visible=true;}
  };
 }
