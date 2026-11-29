@@ -45,7 +45,7 @@
       "group": "vegetation",
       "title": "右側大葉植物",
       "pngMode": "alpha",
-      "status": "queued",
+      "status": "generated",
       "path": "art/next/source/vegetation/hosta-east.png",
       "qa": "先驗樣件，保留原圖葉形、葉色與葉柄錨點",
       "sceneId": "outdoor-play",
@@ -68,7 +68,20 @@
         "width": 620,
         "height": 418,
         "basis": "per-image"
-      }
+      },
+      "sourceImage": {
+        "width": 1527,
+        "height": 1030,
+        "bytes": 1625646,
+        "sha256": "0c7f0ccb19ca910def07bbd6eb3ab0d2b866a9c6cda568ec52077397e3a570fe",
+        "alphaPixels": {
+          "transparent": 833936,
+          "partial": 738507,
+          "opaque": 367
+        },
+        "origin": "ChatGPT Images shared conversation download"
+      },
+      "review": "已驗證實際原檔與透明 Alpha。輪廓、色溫、分葉動作及場景錨點未驗收；尚未輸出正式 620 × 418 遊戲檔。"
     },
     {
       "id": "oak-west-trunk",
