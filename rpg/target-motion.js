@@ -20,7 +20,7 @@ import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} fro
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
 import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=100';
-import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=100';
+import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
