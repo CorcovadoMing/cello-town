@@ -9,7 +9,7 @@ import {addOrchardTree,makeOrchardLeaf,makeOrchardBark,townSunVector} from './to
 /* Optional live 3D view of the existing gameplay map. All world (x, y) positions
    still belong to the town controller. This renderer owns only world-to-screen
    projection, GPU resources and the scenery meshes. */
-import {drawWetSoil} from './wet-soil.js?v=cat-visits-072';
+import {drawWetSoil} from './wet-soil.js?v=shared-pond-073';
 
 // Keep phase on high-refresh displays without repeatedly rounding from the
 // last paint. Allow jitter on a 60 Hz display; never queue a catch-up paint.
@@ -78,6 +78,7 @@ const PET_GROUND_TOP=1.4, PET_CONTACT_OFFSET=.8;
 // exactly once so the bench can occlude correctly without hiding the cat.
 export function benchCatLift({mode,y,jump=0}){
  if(mode==='home'||mode==='stretch')return BENCH_SEAT_TOP+PET_CONTACT_OFFSET;
+ if(mode==='pondStartle')return PET_GROUND_TOP+Math.max(0,jump)/VIEW_Z;
  if(mode!=='jumpUp'&&mode!=='jumpDown')return PET_GROUND_TOP;
  const u=Math.max(0,Math.min(1,(y-BENCH_HOME_Z)/(BENCH_LANDING_Z-BENCH_HOME_Z)));
  return (BENCH_SEAT_TOP+PET_CONTACT_OFFSET)*(1-u)+PET_GROUND_TOP*u+Math.max(0,jump)/VIEW_Z;
@@ -1037,11 +1038,12 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   }
   for(const m of pawPieces)m.visible=!!reach;
   if(!reach)return;
-  const {from,tip}=reach;
+  const {from,tip,colors}=reach;
   pawFrom.set(from.x-W/2,from.height,from.z-H/2);
   pawTip.set(tip.x-W/2,tip.height,tip.z-H/2);
   pawPrev.copy(pawFrom);
   for(const [i,m] of pawPieces.entries()){
+   if(colors)m.material.color.set(colors[i]);
    const u=[.44,.87,1][i];
    pawNext.lerpVectors(pawFrom,pawTip,u);
    pawNext.y+=Math.sin(u*Math.PI)*1.4;
