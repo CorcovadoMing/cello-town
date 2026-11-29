@@ -28,6 +28,16 @@ export function makeBatchSun({buffer,casters,waterClip}){
   return {...spec,surface,g,alpha,cell,alphaContext:alpha.getContext('2d',{willReadFrequently:true}),
    shadow:groundShadowTransform(spec.depth),echo:waterReflectionTransform(spec.depth)};
  });
+ const crownCaster=images.find(c=>c.ambientCrown);
+ const foliar=crownCaster?buffer(322,94):null, fg=foliar?.getContext('2d');
+ const penumbra=crownCaster?buffer(322,94):null,pg=penumbra?.getContext('2d');
+ if(pg){
+  pg.save();pg.setTransform(1,0,0,.318,0,47);
+  const g=pg.createRadialGradient(158,0,9,158,0,145);
+  g.addColorStop(0,'rgba(18,41,27,.87)');g.addColorStop(.56,'rgba(18,41,27,.75)');
+  g.addColorStop(.81,'rgba(18,41,27,.31)');g.addColorStop(1,'rgba(18,41,27,0)');
+  pg.fillStyle=g;pg.fillRect(0,-148,322,296);pg.restore();
+ }
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
  const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
  const reflected=buffer(WATER_W,WATER_H),r=reflected.getContext('2d');
@@ -36,7 +46,7 @@ export function makeBatchSun({buffer,casters,waterClip}){
  const glint=dotContext.createRadialGradient(16,16,0,16,16,16);
  glint.addColorStop(0,'rgb(251,228,168)');glint.addColorStop(.46,'rgba(248,219,155,.50)');glint.addColorStop(1,'rgba(244,213,148,0)');
  dotContext.fillStyle=glint;dotContext.fillRect(0,0,32,32);
- let last=-1;
+ let last=-1,foliarStamp=-1;
  let readback={samples:0,casters:images.length};
  function sample(ms) {
   if(last===ms)return;
@@ -79,6 +89,21 @@ export function makeBatchSun({buffer,casters,waterClip}){
    d.drawImage(reflected,0,srcY-WATER_TOP,WATER_W,h,bend,y-WATER_TOP,WATER_W,h);
   }
   d.globalAlpha=1;
+  // Cache just the soft sky term. Solid foliage, direct sun shadows
+  // and water remain on the original frame path and resolution.
+  const shadeTime=ms>0?Math.floor(ms/(1000/15))+1:0;
+  if(fg&&foliarStamp!==shadeTime){
+   foliarStamp=shadeTime;
+   fg.clearRect(0,0,322,94);fg.drawImage(penumbra,0,0);
+   const crown=crownCaster.surface;
+   // Sunflecks vary with the same moving leaf gaps; no reference ground
+   // pixels or static shadow stamp are used as foreground.
+   fg.globalCompositeOperation='destination-out';fg.globalAlpha=.45;
+   fg.drawImage(crown,68,27,482,224,1,0,321,93);
+   fg.globalAlpha=.49;
+   fg.drawImage(crown,71,30,482,222,3,3,316,90);
+   fg.globalCompositeOperation='source-over';fg.globalAlpha=1;
+  }
   readback.samples++;
  }
  function opticalVisibility(point,direction){
@@ -106,7 +131,10 @@ export function makeBatchSun({buffer,casters,waterClip}){
   paintGround(ctx,ms){
    sample(ms);
    ctx.save();ctx.globalAlpha=.25;ctx.imageSmoothingEnabled=true;
-   ctx.drawImage(blur,0,0,W,H);ctx.restore();
+   ctx.drawImage(blur,0,0,W,H);
+   // A soft, local sky-visibility term, not a second direct solar shadow.
+   if(foliar){ctx.globalAlpha=.74;ctx.drawImage(foliar,171,275,493,184);}
+   ctx.restore();
   },
   paintWater(ctx,ms){
    sample(ms);

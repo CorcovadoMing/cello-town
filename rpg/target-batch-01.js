@@ -75,7 +75,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,casters:[
-    {x:0,y:0,w:675,h:450,depth:oak.root.y,paint(ctx,ms){oak.paint(ctx,ms);}},
+    {x:0,y:0,w:675,h:450,depth:oak.root.y,ambientCrown:true,paint(ctx,ms){oak.paint(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
     ...plants.garden.casters,...plants.cottage.casters.map(c=>({...c,revision:c.frames,shadowAlpha:.72})),...plants.edge.casters,
    ]});
