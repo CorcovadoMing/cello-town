@@ -91,3 +91,26 @@ test('long shared world run: no discretionary replay, valid routes, and clear ta
   assert.equal(f.stories.social,null);assert.equal(f.dog.sniff,0);assert.equal(f.life.cat.pounce,false);
  }
 });
+
+test('windblown-leaf discovery and later dog visits remain possible across a long session',()=>{
+ const booked={}, trace={}, player={x:455,y:270};
+ const a=factory({gestureSeed:10,random:()=>.42,saveStories(history){
+  for(const [kind,at] of Object.entries(history))if(booked[kind]!==at){booked[kind]=at;(trace[kind]??=[]).push(at);}
+ }});
+ let previous=a.update(0,{weather:'sun',player});
+ let seen=0,interrupted=false;
+ for(let t=50;t<=3700000;t+=50){
+  const weather=(t>=186000&&t<215000)||(t>=2254000&&t<2280000)?'rain':
+    (t>=182000&&t<220000)||(t>=2250000&&t<2300000)?'breeze':'sun';
+  const f=a.update(t,{weather,player,socialNPC:{x:303,y:290},tableFree:true});
+  assert.ok(Math.hypot(f.dog.x-previous.dog.x,f.dog.y-previous.dog.y)<=3.36);
+  if(f.dogLeaf){seen++;assert.equal(f.dog.leafTracking,true);assert.equal(f.dog.listening,false);assert.equal(weather,'breeze');assert.ok(navigation.isWalkable(f.dogLeaf.x,f.dogLeaf.groundY));assert.ok(navigation.lineClear({x:f.dog.x,y:f.dog.y},{x:f.dogLeaf.x,y:f.dogLeaf.groundY}));}
+  if(previous.dogLeaf&&weather==='rain'){interrupted=true;assert.equal(f.dog.mode,'notice');assert.equal(f.dogLeaf,null);}
+  previous=f;
+ }
+ assert.ok(seen>20);assert.equal(interrupted,true);
+ for(const k of ['trackLeaf','stretch','sniff','listen','pondWatch']){
+  assert.ok(trace[k]?.some(t=>t>1800000),JSON.stringify(trace));
+  assert.ok(trace[k]?.every((t,i,a)=>!i||t-a[i-1]>=1800000),k);
+ }
+});
