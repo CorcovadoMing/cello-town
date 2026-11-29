@@ -1,3 +1,4 @@
+import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
 import {doorSection,projectDoorEdge,doorLeafOpacity} from './target-door-projection.js?v=089';
 import {recoverCottageLeaf} from './target-door-texture.js?v=089';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
@@ -21,7 +22,7 @@ export function createCottageDoor(){
  };
 }
 
-export function createCottageDoorArt(original,buffer,approvedClosedTexture=null){
+export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,retouch=null){
  const leaf=recoverCottageLeaf(original,buffer,approvedClosedTexture);
  const aperture=new Path2D();
  aperture.moveTo(1198.5,394);aperture.lineTo(1198.5,276);
@@ -30,6 +31,7 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null)
  aperture.closePath();
  const pieces=44;
  return {paint(cx,progress){
+  paintCottageRetouch(cx,retouch);
   if(progress>=1)return;
   cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);
   if(progress===0){
