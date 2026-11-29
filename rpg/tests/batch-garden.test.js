@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {gardenPatches,peripheralFlowerPatches,gardenBend,gardenPoseIndex} from '../target-batch-garden.js';
 
 test('garden has four independently placed families and no clump over the hosta crown',()=>{
- const kinds=Object.groupBy(gardenPatches,p=>p.kind);
+ const kinds=Object.groupBy(gardenPatches,p=>p.kind==='goldWest'?'gold':p.kind);
  assert.equal(Object.keys(kinds).length,4);
+ assert.equal(kinds.gold.filter(p=>p.kind==='goldWest').length,1);
  // Test coverage of the visible clusters, not the root x of a single sprite.
  assert.ok(kinds.pink.some(p=>p.x+p.w/2<1000)&&kinds.pink.some(p=>p.x+p.w/2>1500));
  assert.ok(kinds.gold.every(p=>p.h<100&&p.y>770));

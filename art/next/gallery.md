@@ -58,6 +58,7 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 
 ### 戶外花草分件 · Next 113 候選素材（未發布到試玩頁）
 - 花圃原始素材：[粉花](source/registered-outdoors-01/garden-pink.png)、[黃花](source/registered-outdoors-01/garden-gold.png)、[白雛菊](source/registered-outdoors-01/garden-daisy.png)、[低矮闊葉](source/registered-outdoors-01/garden-leaf.png)。依原圖的高低、顏色分布和花叢相互遮擋重組；柵欄外的白花與粉花、樹根旁和路緣的小花各自定位。
+- 花圃前緣：[低矮西側黃花原稿](source/registered-outdoors-01/garden-gold-west.png)與[網頁用縮檔](export/registered-outdoors-01/garden-gold-west.png)保留為獨立分件，與後排黃花使用不同畫稿和擺動。
 - 石屋：[藍繡球](source/registered-outdoors-01/blue-hydrangea.png)、[紫花穗](source/registered-outdoors-01/lupin.png)、[窗邊粉花盆](source/registered-outdoors-01/window-flower.png)，保留原來的木桶、門與窗台；各組的柔擺不會帶動容器。
 - 庭院邊緣：[右樹幹](source/registered-outdoors-01/right-trunk.png)、[右樹枝葉](source/registered-outdoors-01/right-leaves.png)、[前景邊緣闊葉](source/registered-outdoors-01/edge-plant.png)。樹幹與枝葉分件，以枝葉當下的姿態投影。
 - [素材清單](manifest.json) 記錄原始與遊戲用檔案的實際尺寸及校驗碼。PNG 原稿與網頁用縮檔分開保留。這是可玩場景的重組，並非與原圖逐像素相同。

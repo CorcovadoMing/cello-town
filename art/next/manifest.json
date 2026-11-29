@@ -1801,6 +1801,49 @@
           }
         },
         {
+          "asset": "garden-flower-gold",
+          "part": "garden-gold-west",
+          "path": "art/next/source/registered-outdoors-01/garden-gold-west.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 135,
+            "partial": 568740,
+            "transparent": 1003409
+          },
+          "bytes": 1272801,
+          "hasCutout": true,
+          "nativeHeight": 932,
+          "nativeWidth": 1687,
+          "sha256": "b23bb5901c4e38a0950d659dcb9c93acbaa0239fc97c7320e7021ae46453ab21",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-gold-west.png",
+            "alphaPixels": {
+              "opaque": 277,
+              "partial": 79668,
+              "transparent": 145975
+            },
+            "bytes": 226276,
+            "hasCutout": true,
+            "nativeHeight": 353,
+            "nativeWidth": 640,
+            "sha256": "910de7b605af2612e490177fb98953ee1a0893160b291494c542f1fd644b1d66"
+          },
+          "registration": {
+            "stageRootPx": [
+              953,
+              839
+            ],
+            "drawBoxPx": [
+              141,
+              87
+            ],
+            "windAtlasBodyPx": [
+              155,
+              94
+            ]
+          }
+        },
+        {
           "asset": "garden-daisy-white",
           "part": "garden-daisy",
           "path": "art/next/source/registered-outdoors-01/garden-daisy.png",
