@@ -70,49 +70,22 @@ export function rippleEnvelope(age,duration){
  if(age<=0||age>=duration)return 0;
  return smooth(age/155)*(1-smooth((age-duration*.28)/(duration*.72)));
 }
-const anchored=[
- [47,758,1670,5260,1.15],[93,843,1870,6410,1.26],[144,800,1410,5820,1],
- [10,852,1500,7100,.85],[211,680,1680,8150,1.08],
-];
 function safe(x,y){
  return !underPad(x,y,1.5)&&inPond(x,y)&&inPond(x+2,y)&&inPond(x,y-2);
-}
-function ripple(g,x,y,age,duration,speed,amount,index){
- const a=rippleEnvelope(age,duration)*amount;if(a<.005)return;
- const radius=pondRippleRadius(age,speed),axis=.43+.042*Math.sin(index*2.04);
- for(let ring=0;ring<2;ring++){
-  const rr=radius-ring*7.2;if(rr<3)continue;
-  g.lineWidth=ring?.61:1.06;g.strokeStyle=ring?`rgba(7,53,61,${a*.32})`:`rgba(197,232,218,${a})`;
-  const off=index*2.39+age*.00053;
-  g.beginPath();let prev=false;
-  for(let i=0;i<=60;i++){
-   const t=i/60*Math.PI*2,k=rr+Math.sin(t*3+off)*(1.14+.2*ring);
-   const wx=x+k*Math.cos(t),wy=y+k*axis*Math.sin(t)+ring*.62;
-   const lit=Math.cos(t*2-off)>.03||Math.sin(t+off)>.59;
-   const draw=lit&&safe(wx,wy);
-   if(draw){if(prev)g.lineTo(wx,wy);else g.moveTo(wx,wy);}prev=draw;
-  }
-  g.stroke();
- }
 }
 export function createPondWaves(){
  let cost=0,maxCost=0,frames=0;
  return {
-  paint(g,{elapsed=0,now=0,wind=0,taps=[],clip,ambient=true}={}){
+  paint(g,{elapsed=0,wind=0,clip,ambient=true}={}){
    const t=performance.now();
    g.save();if(clip)g.clip(clip);
    if(ambient&&elapsed>0){
-    for(let i=0;i<anchored.length;i++){
-     const [x,y,dur,period,strength]=anchored[i],offset=440+i*1510;
-     const age=(elapsed+offset)%period;
-     ripple(g,x+wind*1.7,y,age,dur,.028,.25*strength,i);
-    }
     // A small family of unclosed crests runs with the illuminated surface,
     // never just an opacity pulse over stationary ring outlines.
     for(let i=0;i<16;i++){
      const life=2650+(i%5)*290,age=(elapsed+i*631)%life,envelope=rippleEnvelope(age,life);
      const x=7+(i*69)%282+age*.011+wind*6,y=582+(i*47)%239+age*.004;
-     if(envelope<.08)continue;
+     if(envelope<.08||(x<201&&y>710))continue;
      g.strokeStyle=`rgba(188,232,219,${envelope*.12})`;g.lineWidth=.95+(i%4)*.14;
      g.beginPath();let active=false;
      for(let j=0;j<9;j++){
@@ -123,7 +96,7 @@ export function createPondWaves(){
      g.stroke();
     }
    }
-   for(let i=0;i<taps.length;i++)ripple(g,taps[i].x,taps[i].y,now-taps[i].at,1690,.068,.56,i+8);
+
    g.restore();frames++;cost=performance.now()-t;maxCost=Math.max(cost,maxCost);
   },
   stats:()=>({frames,cost,maxCost}),

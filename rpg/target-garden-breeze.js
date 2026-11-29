@@ -16,7 +16,7 @@ export function breezePulse(u,attack,sustain,recovery){
  if(u<attack+sustain)return 1-.16*smooth((u-attack)/sustain);
  return .84*(1-smooth((u-attack-sustain)/recovery))**1.65;
 }
-export function gardenPressure(ms){
+export function gustPressure(ms){
  if(!(ms>0))return 0;
  const t=pacedTime(ms),epoch=Math.floor(t/region);let air=0;
  for(let i=Math.max(0,epoch-1);i<=epoch;i++){
@@ -27,6 +27,14 @@ export function gardenPressure(ms){
   air+=direction*(.60+unit(13*i+9)*.36)*breezePulse(t-at,attack,sustain,recovery);
  }
  return air*strength;
+}
+export function gardenPressure(ms){
+ if(!(ms>0))return 0;
+ // The clearing has a light prevailing draft even between the slow gusts.
+ // Two different long periods avoid a still gap or a repeated sway loop.
+ const gust=gustPressure(ms);
+ const steady=smooth(ms/720)*(.78+.52*Math.sin(ms*.00145)+.15*Math.sin(ms*.0021+.8));
+ return gust+steady*(1-.46*smooth(Math.abs(gust)/1.65));
 }
 export function woodyResponse(ms,lag=0){
  const t=ms-lag;

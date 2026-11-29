@@ -26,3 +26,9 @@ test('a diagonal through the foreground music chair routes around it',()=>{
  assert.equal(n.lineClear(a,b),false);
  const q=n.findPath(a,b);assert.ok(q&&q.length>1);
 });
+
+test('foreground desk chair receives its own visible hit without stealing the manuscript',()=>{
+ const native=(x,y)=>[x*1672/1080,y*1672/1080];
+ assert.equal(roomAt(...native(596,296))?.id,'desk-chair');
+ assert.equal(roomAt(...native(632,251))?.id,'manuscript');
+});

@@ -1,3 +1,4 @@
+import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=093';
 import {makeRoomOptics} from './target-room-optics.js?v=093';
 import {createNavigation} from './navigation.js?v=51';
@@ -35,7 +36,13 @@ function contains(list,x,y){
  }
  return hit;
 }
-export function roomAt(x,y){return roomObjects.find(o=>contains(o.hit,x,y));}
+// The writing chair sits in front of the desk. The desk silhouette is
+// intentionally broad for actor occlusion, but cannot own visible chair hits.
+const chairInFront=roomObjects.find(o=>o.id==='desk-chair');
+export function roomAt(x,y){
+ if(contains(chairInFront.hit,x,y))return chairInFront;
+ return roomObjects.find(o=>contains(o.hit,x,y));
+}
 export function createRoomNavigation(radius=10){
  const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
  const dots=[[0,0],[radius,0],[0,radius],[-radius,0],[0,-radius],[radius*.71,radius*.71],[-radius*.71,radius*.71],[radius*.71,-radius*.71],[-radius*.71,-radius*.71]];
@@ -108,15 +115,19 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  const paintHumanStride=makeHumanWalkPainter(buffer);
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
-  pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,exitButton=null,keyboardHelp=null,lightStart=0,reflectionVisible=false;
+  pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const setStatus=t=>{if(status)status.textContent=t;};
  const preload=()=>promise??=(async()=>{
   const original=await image(art);if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
-  scene={original,clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects)};
+  scene={original,clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
- })();
+ })().catch(error=>{
+  // Preloading is opportunistic. A dropped first response must not poison
+  // the door for every later entry attempt in this page.
+  promise=null;throw error;
+ });
  function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0};
@@ -129,19 +140,6 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   await preload();if(inside||!valid())return;
   if(!root)root=overlay(canvas);
   init();inside=true;
-  if(!exitButton){
-   exitButton=document.createElement('button');exitButton.type='button';exitButton.textContent='走回門口';
-   exitButton.addEventListener('click',()=>goToObject('exit'));status?.insertAdjacentElement('afterend',exitButton);
-   const label=document.createElement('label');label.style.cssText='display:inline-flex;gap:.45rem;align-items:center;margin-inline:.55rem;';
-   const sr=document.createElement('span');sr.textContent='查看房間';label.append(sr);
-   const select=document.createElement('select');select.setAttribute('aria-label','走近屋內物件');
-   select.style.cssText='min-height:44px;color:#f4eedf;background:#222921;font:inherit;max-width:100%;';
-   const blank=document.createElement('option');blank.value='';blank.textContent='選擇物件';select.append(blank);
-   for(const o of roomObjects.filter(p=>p.id!=='exit')){const item=document.createElement('option');item.value=o.id;item.textContent=o.label;select.append(item);}
-   select.addEventListener('change',()=>{if(select.value)goToObject(select.value);select.value='';});
-   label.append(select);exitButton.insertAdjacentElement('afterend',label);keyboardHelp=label;
-  }
-  exitButton.hidden=false;keyboardHelp.hidden=false;keyboardHelp.style.display='inline-flex';
   setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
   canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(loop);
  }
@@ -149,9 +147,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   if(!inside)return false;
   inside=false;cancelAnimationFrame(raf);keys.clear();pending=null;
   if(root?.d.open)root.d.close();
-  if(exitButton)exitButton.hidden=true;
-  if(keyboardHelp){keyboardHelp.hidden=true;keyboardHelp.style.display='none';}
-  onExit();return true;
+  onExit();canvas.focus({preventScroll:true});return true;
  }
  function goToObject(id){
   if(!inside||root?.d.open)return false;
@@ -198,7 +194,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  }
  function render(now=performance.now()){
   const bg=catAwake?scene.clean:scene.original;
-  ctx.drawImage(bg,0,0);
+  ctx.drawImage(bg,0,0);scene.curtains.paint(ctx,now-lightStart,media.matches);
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
   actors.sort((u,v)=>u.a.y-v.a.y);
   const reflected=actors.map(({a,l})=>({
@@ -267,6 +263,6 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);bind(canvas,'blur',()=>keys.clear());
- function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();exitButton?.remove();keyboardHelp?.remove();}
+ function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();}
  return {enter,exit,active:()=>inside,view,destroy,preload,goToObject};
 }
