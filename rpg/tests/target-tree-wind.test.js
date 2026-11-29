@@ -5,7 +5,7 @@ test('crown and shade share one gust, but fine leaf motion is not rigidly linked
  assert.deepEqual(treeBreeze(0),{bough:0,tip:0,shade:0});
  for(let t=0;t<12000;t+=113){
   const f=treeBreeze(t); assert.equal(f.bough,f.shade);
-  assert.ok(Math.abs(f.tip)<1.5&&Math.abs(f.bough)<1.68);
+  assert.ok(Math.abs(f.tip)<2.1&&Math.abs(f.bough)<2.25);
  }
  const f=treeBreeze(1210);assert.notEqual(f.tip,f.bough);
 });

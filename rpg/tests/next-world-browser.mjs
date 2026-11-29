@@ -27,7 +27,7 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('header').innerText(),/Next 091/);
+  assert.match(await page.locator('header').innerText(),/Next 092/);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
   const box=await page.locator('canvas').boundingBox();
@@ -36,6 +36,13 @@ try{
   await page.locator('canvas').screenshot({path:join(artifacts,`closed-${width}.png`)});
   await wait(()=>__townMotion().plants.paints>=3);assert.equal((await state()).plants.worker,true);
   assert.ok((await state()).rightTreeFrames>=2);
+  const openWater=()=>page.evaluate(()=>{const c=document.querySelector('canvas').getContext('2d');return Array.from(c.getImageData(174,702,50,35).data).join(',');});
+  const flowCount=(await state()).flow.frames,waterBefore=await openWater();
+  await page.waitForTimeout(260);
+  assert.ok((await state()).flow.frames>flowCount);
+  assert.notEqual(await openWater(),waterBefore);
+  await tap(180,756);await wait(()=>__townMotion().ripples>0);
+  await wait(()=>__townMotion().ripples===0);
   assert.equal((await state()).fish.fish,2);assert.equal((await state()).lilies,18);
   await page.emulateMedia({reducedMotion:'reduce'});
   await wait(()=>__townMotion().treeVisible===false);
