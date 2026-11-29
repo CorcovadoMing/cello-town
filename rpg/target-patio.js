@@ -1,24 +1,26 @@
 // Placement and collision only. There is no fallback drawing: render
 // exclusively the approved/generated transparent furniture pixels.
-export const patioArtBox={x:660,y:364,width:230,height:98};
+// The lawn is seen in perspective: bring the setting forward from the
+// rear edge, and size it against the actual protagonist's standing frame.
+export const patioArtBox={x:647,y:399,width:351,height:133};
 export const generatedPatioParts={
- 'patio-chair-west':{src:{x:2,y:15,width:118,height:166},dest:{x:668,y:388,width:51,height:64}},
- 'patio-table':{src:{x:127,y:9,width:323,height:179},dest:{x:708,y:371,width:126,height:78}},
- 'patio-chair-east':{src:{x:454,y:15,width:122,height:166},dest:{x:828,y:386,width:51,height:64}},
+ 'patio-chair-west':{src:{x:2,y:15,width:118,height:166},dest:{x:659,y:427,width:72,height:99}},
+ 'patio-table':{src:{x:127,y:9,width:323,height:179},dest:{x:729,y:406,width:193,height:116}},
+ 'patio-chair-east':{src:{x:454,y:15,width:122,height:166},dest:{x:919,y:427,width:72,height:99}},
 };
 const chair=(id,label,solid,depth,hit,approach,seat)=>({id,label,solid,depth,hit,approach,seat,action:'patio-sit',kind:'patio-chair'});
 export const patioObjects=[
  chair('patio-chair-west','庭院左側木椅',
-  [[674,435],[703,434],[715,440],[708,450],[675,450],[667,443]],450,
-  [[668,388],[708,387],[719,419],[717,453],[666,454],[664,415]],
-  {x:644,y:427},{x:696,y:446,heading:2,depth:443}),
- {id:'patio-table',label:'庭院木桌',kind:'patio-table',depth:451,
-  solid:[[712,421],[829,421],[836,437],[827,450],[713,452],[705,440]],
-  hit:[[710,370],[828,370],[835,390],[835,448],[708,452],[706,394]]},
+  [[673,497],[709,495],[727,505],[714,525],[674,525],[662,512]],525,
+  [[661,429],[709,427],[728,467],[730,523],[660,526],[658,472]],
+  {x:632,y:469},{x:698,y:515,heading:2,depth:509}),
+ {id:'patio-table',label:'庭院木桌',kind:'patio-table',depth:524,
+  solid:[[745,485],[905,485],[921,500],[911,523],[743,524],[730,509]],
+  hit:[[732,407],[907,406],[923,428],[922,517],[731,523],[727,434]]},
  chair('patio-chair-east','庭院右側木椅',
-  [[833,434],[868,433],[878,441],[871,449],[838,449],[829,443]],449,
-  [[830,386],[874,386],[882,413],[879,453],[830,451],[823,423]],
-  {x:895,y:469},{x:850,y:444,heading:6,depth:441}),
+  [[929,498],[970,496],[987,510],[977,525],[931,525],[921,513]],525,
+  [[921,427],[969,427],[989,473],[990,524],[917,526],[916,477]],
+  {x:981,y:549},{x:955,y:515,heading:6,depth:509}),
 ];
 const q=p=>p.hit??p.solid;
 function inside(list,x,y){
