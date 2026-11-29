@@ -1,0 +1,164 @@
+// Articulate the *existing* web illustration. Coordinates below were traced
+// from its 1050px review view and are mapped once to the native 1672px plate.
+// A stem has its own grounded anchor, two or more leaf/flower sockets, and
+// optionally several independent sprigs. No part redraws a rectangular crop
+// of a plant unmasked, and no generated pixels replace the source painting.
+const S=1672/1050;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+const groups=[
+ // The western picture edge only: no overlap with the tree/shade patches.
+ ['west-shrub',[[0,276,0,207,31],[22,284,12,244,23],[39,278,36,238,20],[9,240,24,193,11],[45,261,57,228,13]],'leaves'],
+ ['west-lupine',[[15,229,20,193,7],[30,224,42,175,7]],'flowers'],
+ ['shore-iris',[[53,324,27,283,8],[62,332,52,272,9],[67,327,72,284,9],[72,324,94,286,8],[52,333,28,310,7],[74,337,99,312,8]],'leaves'],
+ ['shore-daisies',[[106,359,107,339,8],[116,365,121,334,10],[99,366,94,345,7]],'flowers'],
+ ['shore-sedge',[[178,391,165,360,7],[190,396,178,346,8],[197,404,193,362,9],[207,412,222,368,8],[202,408,211,375,7],[204,411,184,377,8]],'leaves'],
+ ['shore-aster',[[239,418,243,405,8],[250,421,259,403,9],[253,430,272,409,8]],'flowers'],
+ ['shore-tuft',[[280,465,274,438,7],[290,471,294,443,8],[285,467,300,450,6]],'leaves'],
+ ['shore-oxeye',[[293,541,278,514,9],[296,542,290,503,9],[307,549,310,514,8],[311,546,321,521,7]],'flowers'],
+ ['shore-rush',[[260,588,239,538,8],[267,588,260,531,9],[273,588,283,546,9],[279,589,302,557,8],[245,589,228,562,8]],'leaves'],
+ // Freestanding plants left of the house, never its window boxes, stonework
+ // or flowering vines. At least an 8px gap to the left wall or foundation.
+ ['lupine-bed',[[535,253,525,226,7],[540,251,535,202,8],[547,252,546,192,9],[552,252,561,202,8],[557,253,571,220,8]],'flowers'],
+ ['back-shrub',[[594,231,576,197,12],[603,224,589,175,13],[615,224,607,173,13],[619,221,626,164,12],[632,218,650,168,11],[632,226,646,186,12]],'leaves'],
+ ['cottage-white',[[580,260,571,245,7],[589,263,584,236,9],[599,262,599,230,10],[606,265,611,238,8],[613,263,623,247,8]],'flowers'],
+ ['cottage-blue',[[634,261,625,218,13],[644,266,642,205,15],[660,269,661,219,12],[674,267,674,200,14],[684,263,691,217,12],[681,265,683,237,11],[700,263,705,222,9]],'flowers'],
+ ['cottage-pink',[[677,280,687,267,7],[689,284,698,262,8],[702,282,714,270,8]],'flowers'],
+ // Main planted island: leaves and petals are on independent stems, not
+ // ripples applied to the soil. Some isolated blossoms use a small socket.
+ ['bed-thrift',[[470,461,470,444,8],[482,456,490,424,9],[498,455,505,424,9],[510,455,518,416,10],[524,456,531,426,8],[537,455,545,412,8],[551,455,558,428,9],[566,451,578,424,8]],'flowers'],
+ ['bed-hosta-low',[[511,484,486,466,13],[519,484,506,452,13],[526,488,523,457,15],[530,490,551,467,17],[550,494,574,469,15],[547,498,565,484,12],[516,480,495,477,12]],'leaves'],
+ ['bed-daisies',[[622,433,612,390,9],[637,444,627,380,10],[655,444,641,366,10],[658,433,669,367,10],[671,432,675,353,11],[683,434,691,364,10],[690,441,697,382,11],[708,438,716,349,11],[719,429,734,373,10],[731,429,746,362,10],[747,421,759,347,10],[750,419,772,373,10],[771,415,781,354,10],[783,418,791,373,10],[794,420,807,349,11],[805,426,819,366,10],[808,415,815,334,9],[637,443,651,405,9]],'flowers'],
+ ['bed-hosta-high',[[869,399,832,365,17],[881,397,852,345,18],[894,409,875,346,18],[912,405,902,340,17],[924,409,941,349,18],[925,418,950,369,18],[941,416,972,387,17],[882,407,859,390,15],[908,425,903,393,15],[928,421,947,400,16],[949,418,982,408,14]],'leaves'],
+ ['bed-gold',[[594,509,595,481,8],[608,514,612,475,9],[622,513,627,463,8],[636,518,636,476,7],[649,514,658,465,9],[656,516,669,488,8],[671,514,684,482,8],[678,521,689,497,8]],'flowers'],
+ ['bed-phlox',[[716,514,709,493,8],[728,519,721,483,8],[747,513,741,482,9],[762,516,752,471,9],[776,514,766,464,11],[794,510,790,465,11],[810,505,807,454,11],[820,507,829,449,11],[839,503,842,442,10],[859,497,857,437,11],[880,492,869,424,11],[895,484,888,415,10],[914,473,907,404,9],[932,463,930,411,10],[942,458,951,419,10],[957,459,970,432,9],[960,468,979,443,8],[789,515,782,488,10],[820,511,816,483,9],[855,502,859,470,11],[893,491,903,453,11]],'flowers'],
+ ['near-right-shrub',[[982,590,974,555,13],[998,591,993,541,16],[1011,590,1016,555,17],[1033,589,1039,528,14],[1040,588,1044,560,15]],'leaves'],
+];
+export const plantStems=groups.flatMap(([name,lines,kind])=>lines.map(([x,y,tx,ty,r],i)=>({
+ name,kind,x:x*S,y:y*S,tx:tx*S,ty:ty*S,r:r*S,i
+})));
+const exclusion=(x,y)=>{
+ if(x<1045&&y<269)return true; // All fence pixels, including low rail, are immutable.
+ if((x<690&&y<274)||(x>=111&&x<558&&y>=274&&y<523))return true; // The shipped oak and its entire shade patch own these pixels.
+
+
+ // Two pieces of protective segmentation: the stone at the bottom of the
+ // hydrangeas and the overlapping rocks in the planted island. Source hues
+ // mask the other stone/soil edges; these zones also protect mottled moss.
+ x/=S;y/=S;
+ const guards=[[636,270,14,9],[663,275,12,7],[501,493,14,10],[487,487,9,8],
+ [21,329,33,21],[63,350,22,11],[142,377,21,10],[223,435,19,14],[254,463,18,13],[278,491,24,16],[217,565,26,22]];
+ return guards.some(([a,b,w,h])=>((x-a)/w)**2+((y-b)/h)**2<1);
+};
+function family(r,g,b,kind){
+ const foliage=smooth(2,19,g-r)*smooth(12,44,g-b)*smooth(36,78,g);
+ const leafyGold=smooth(-23,0,g-r)*smooth(15,43,g-b)*smooth(57,110,g);
+ if(kind==='leaves')return Math.max(foliage,leafyGold*.80);
+ const red=smooth(3,25,r-g)*smooth(7,33,b-g)*smooth(68,134,r);
+ const blue=smooth(4,24,b-g)*smooth(61,105,b);
+ const white=smooth(141,204,Math.min(r,g,b))*(1-smooth(40,62,Math.max(r,g,b)-Math.min(r,g,b)));
+ const yellow=smooth(20,60,g-b)*smooth(114,179,r)*smooth(84,127,g);
+ return Math.max(foliage,leafyGold*.68,red,blue,white,yellow);
+}
+function atlasCanvases(source,createCanvas,w,h){
+ const src=createCanvas(w,h),g=src.getContext('2d',{willReadFrequently:true});
+ g.drawImage(source,0,0);
+ return g.getImageData(0,0,w,h).data;
+}
+export function plantGust(ms,bough=0){
+ const t=Math.max(0,ms)*.001,r=smooth(0,1.6,t);
+ return {t,r,wind:r*(.58*Math.sin(t*1.77)+.19*Math.sin(t*2.88+.41)+.23*Math.sin(t*.53-.27))+.55*bough};
+}
+export function makePlantWind(source,createCanvas){
+ const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+ if(w!==1672||h!==941)throw RangeError('Plant wind requires the original 1672×941 reference.');
+ const pixels=atlasCanvases(source,createCanvas,w,h);
+ const stemIndices=new Map(plantStems.map((s,i)=>[s,i*3]));
+ const patches=groups.map(([name])=>{
+  const stems=plantStems.filter(s=>s.name===name);
+  let l=w,t=h,r=0,b=0;
+  for(const s of stems){
+   l=Math.min(l,s.x-s.r,s.tx-s.r);r=Math.max(r,s.x+s.r,s.tx+s.r);
+   t=Math.min(t,s.ty-s.r);b=Math.max(b,s.y);
+  }
+  l=Math.max(0,Math.floor(l));t=Math.max(0,Math.floor(t));r=Math.min(w,Math.ceil(r));b=Math.min(h,Math.ceil(b));
+  const c=createCanvas(r-l,b-t),g=c.getContext('2d'),frame=g.createImageData(r-l,b-t);
+  const active=[];
+  for(let y=t;y<b;y++)for(let x=l;x<r;x++){
+   if(exclusion(x,y))continue;
+   const j=(y*w+x)*4,cr=pixels[j],cg=pixels[j+1],cb=pixels[j+2];
+   let best=.037,win,along;
+   for(const s of stems){
+    // Protect planted roots and clamp end influence around the tip. The
+    // foliage selection can never pass the "at ground" anchor.
+    if(y>=s.y-3)continue;
+    const vx=s.tx-s.x,vy=s.ty-s.y,len=vx*vx+vy*vy;
+    const q=clamp(((x-s.x)*vx+(y-s.y)*vy)/len,0,1);
+    const d=Math.hypot(x-s.x-q*vx,y-s.y-q*vy);
+    const spread=s.r*(.39+.61*q);
+    if(d>=spread)continue;
+    const color=family(cr,cg,cb,s.kind);
+    const support=(1-smooth(.43,1,d/spread))*smooth(4,13,s.y-y)*color;
+    if(support>best){
+     best=support;win=s;along=q;
+    }
+   }
+   if(win)active.push({x,y,k:((y-t)*(r-l)+x-l)*4,j,win,along,weight:Math.min(1,best*1.18)});
+  }
+  return {name,c,g,frame,active,x:l,y:t,width:r-l,height:b-t};
+ });
+ // Patches may overlap spatially, but assign each pixel to exactly one
+ // composed piece so the second patch cannot erase the first or make a halo.
+ const ownership=new Map();
+ for(const p of patches)for(const v of p.active){
+  const prior=ownership.get(v.j);
+  if(!prior||prior.weight<v.weight)ownership.set(v.j,v);
+ }
+ let all=0;
+ for(const p of patches){
+  const active=p.active.filter(v=>ownership.get(v.j)===v); all+=active.length;
+  // Joint geometry is fixed. Resolve the stem and its basis once, not once per frame.
+  p.ids=new Int32Array(active.length*5); p.basis=new Float64Array(active.length*4);
+  active.forEach(({x,y,j,k,win,along:q,weight},i)=>{
+   const n=i*5,b=i*4,lamina=smooth(.38,.98,q);
+   p.ids.set([x,y,j,k,stemIndices.get(win)],n);
+   p.basis.set([q*q,.95*lamina*(y-win.ty)/win.r,.65*lamina*(x-win.tx)/win.r,weight],b);
+  });
+  delete p.active;
+ }
+ const poses=new Float64Array(plantStems.length*3);
+ const row=w*4;
+ let visible=false;
+ function advance(elapsed,bough=0){
+  const {t,r,wind}=plantGust(elapsed,bough);
+  visible=elapsed>0;
+  if(!visible)return;
+  for(let i=0;i<plantStems.length;i++){
+   const s=plantStems[i],ph=i*2.39996,k=i*3;
+   const fine=(.72*Math.sin(t*(2.35+i%7*.17)+ph)+.28*Math.sin(t*(4.9+i%9*.092)-ph*.7))*r;
+   const strength=s.kind==='flowers'?3.2:2.8;
+   poses[k]=strength*(wind+.42*fine);poses[k+1]=.69*wind+.74*fine;
+   poses[k+2]=(.72*Math.sin(t*4.21+ph)+.28*Math.sin(t*6.4-ph))*r;
+  }
+  for(const p of patches){
+   const o=p.frame.data,ids=p.ids,basis=p.basis;
+   for(let n=0,b=0;n<ids.length;n+=5,b+=4){
+    const k=ids[n+3],j=ids[n+2],i=ids[n+4],q=basis[b],weight=basis[b+3],leaf=poses[i+2];
+    const xx=clamp(ids[n]-(poses[i]*q+basis[b+1]*leaf)*weight,0,w-1.001);
+    const yy=clamp(ids[n+1]-(poses[i+1]*q+basis[b+2]*leaf)*weight,0,h-1.001);
+    const x0=xx|0,y0=yy|0,a=xx-x0,f=yy-y0,j0=y0*row+x0*4;
+    const am=1-a,fm=1-f;
+    for(let c=0;c<3;c++){
+     const b0=pixels[j0+c]*am+pixels[j0+4+c]*a;
+     const b1=pixels[j0+row+c]*am+pixels[j0+row+4+c]*a;
+     o[k+c]=pixels[j+c]+(b0*fm+b1*f-pixels[j+c])*weight;
+    }
+    o[k+3]=255;
+   }
+   p.g.putImageData(p.frame,0,0);
+  }
+ }
+ function paint(ctx){if(visible)for(const p of patches)ctx.drawImage(p.c,p.x,p.y);}
+ const dirty=patches.map(({x,y,width,height,name})=>({x,y,width,height,name}));
+ return {advance,paint,dirty,activePixels:all};
+}

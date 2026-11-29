@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {roomObjects,roomAt,roomSize,roomSpawn,catSpawn,createRoomNavigation} from '../target-room.js';
+const n=createRoomNavigation();
+const p=(x,y)=>({x:x*roomSize.width/1080,y:y*roomSize.width/1080});
+test('every interactive prop has a reachable floor approach',()=>{
+ for(const o of roomObjects){
+  const path=n.findPath(roomSpawn,o.approach);
+  assert.ok(path,o.id);
+  let prev=roomSpawn;
+  for(const q of path){assert.ok(n.lineClear(prev,q),o.id);prev=q;}
+ }
+ assert.ok(n.isWalkable(catSpawn.x,catSpawn.y));
+});
+test('props are depth separated and their footprint is solid while rug is walkable',()=>{
+ for(const q of [p(765,438),p(846,423),p(935,448),p(970,557),p(699,335)])assert.equal(n.isWalkable(q.x,q.y),false);
+ for(const q of [p(580,529),p(855,522)])assert.ok(n.isWalkable(q.x,q.y));
+ assert.equal(roomAt(p(624,252).x,p(624,252).y).id,'manuscript');
+ assert.equal(roomAt(p(927,383).x,p(927,383).y).id,'cello');
+ assert.equal(roomAt(p(62,480).x,p(62,480).y).id,'exit');
+ const manuscript=roomObjects.find(o=>o.id==='manuscript');
+ assert.equal(manuscript.dialog[0],'When the Question Fades');
+});
+test('a diagonal through the foreground music chair routes around it',()=>{
+ const a=p(675,435),b=p(852,462);
+ assert.equal(n.lineClear(a,b),false);
+ const q=n.findPath(a,b);assert.ok(q&&q.length>1);
+});

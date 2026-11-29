@@ -1,0 +1,253 @@
+import {createNavigation} from './navigation.js?v=51';
+import {createCompanion} from './target-companion.js?v=080';
+import {headingFor,walkingFrame} from './target-directions.js?v=079';
+
+export const roomSize={width:1672,height:941};
+const S=roomSize.width/1080;
+const pt=([x,y])=>({x:x*S,y:y*S}),world=a=>a.map(pt);
+const shape=(points)=>world(points);
+const floor=shape([[31,460],[95,414],[268,381],[338,349],[433,329],[565,339],[716,339],
+ [793,355],[919,367],[1032,422],[1080,458],[1080,608],[27,608],[31,538]]);
+const prop=(id,label,approach,hit,foot,depth,dialog)=>({id,label,approach:pt(approach),hit:shape(hit),foot:shape(foot??[]),depth:depth*S,dialog});
+export const roomObjects=[
+ prop('exit','回到小鎮',[67,564],[[24,219],[79,166],[141,217],[143,512],[98,573],[35,565]],[[75,259],[139,230],[143,456],[125,538],[103,562],[77,564],[75,529]],562),
+ prop('wardrobe','衣櫃',[327,408],[[179,114],[319,93],[331,392],[268,443],[204,448],[194,388]],[[188,383],[302,359],[326,394],[270,448],[202,461],[188,424]],445,['衣櫃','柚木把手摸起來微微發亮。旁邊的全身鏡，還留著午後的光。']),
+ prop('mirror','全身鏡',[390,388],[[325,188],[368,153],[408,359],[347,373],[329,334]],[[326,329],[395,319],[412,357],[365,376],[329,361]],368,['全身鏡','鏡面映著窗格和一角地毯。木框上有幾道手工雕出的花紋。']),
+ prop('shelf','書架',[451,360],[[376,103],[561,108],[564,329],[444,349],[403,336]],[[408,313],[550,316],[541,340],[406,345]],345,['書架','書脊上有些字都磨掉了。最常抽出的那幾本，比旁邊薄了一圈。']),
+ prop('manuscript','書桌上的舊譜',[657,386],[[483,218],[777,218],[780,334],[645,345],[539,342],[479,330]],[[488,317],[545,319],[552,347],[492,353],[480,340],[483,328]],346,['When the Question Fades','她把那一頁攤開。小節被反覆劃掉，有人把最後兩個音改了好幾次。','「他是在改曲子，還是在試著留住誰？」']),
+ prop('desk-chair','書桌椅',[525,378],[[558,256],[593,247],[629,278],[633,352],[560,370],[556,336]],[[561,332],[629,330],[635,363],[559,374]],370,['書桌椅','椅面上有一道被坐久了的凹痕。窗光照過來時，在這裡寫字剛剛好。']),
+ prop('music-chair','琴椅',[688,464],[[704,296],[734,290],[766,321],[819,371],[820,458],[737,469],[704,438]],[[706,412],[763,405],[817,431],[824,461],[721,478],[705,449]],470,['琴椅','椅墊上還有淡淡的松香味。她拉開一點距離，給右手留出運弓的位置。']),
+ prop('stand','譜架',[853,458],[[807,281],[875,286],[884,327],[867,425],[837,444],[802,431]],[[815,406],[864,405],[877,425],[842,446],[807,431]],440,['譜架','攤開的是一頁練習曲，其中兩小節用鉛筆圈了起來。和書桌上的舊譜不是同一首。']),
+ prop('cello','大提琴',[898,500],[[978,232],[1009,239],[1004,330],[1017,388],[977,449],[878,470],[882,374],[924,292]],[[887,416],[960,408],[990,442],[975,472],[904,484],[880,453]],468,['大提琴','她伸手輕碰琴緣，沒有拿起琴弓。尾針下的小墊子還留在地板上。']),
+ prop('chest','窗邊木箱',[899,532],[[919,493],[1003,477],[1079,465],[1080,608],[917,608]],[[920,527],[1080,493],[1080,608],[920,608]],608,['窗邊木箱','一疊書壓著花布，抽屜裡傳來乾木和紙張的氣味。']),
+ prop('door-flowers','門邊花盆',[282,466],[[171,344],[230,341],[258,384],[249,448],[195,463],[178,427]],[[182,420],[224,410],[254,432],[246,452],[206,466],[181,447]],462,['門邊花盆','午後的光落在繡球上，背光的花瓣看起來有點紫。']),
+];
+export const roomSpawn=pt([248,506]);
+export const catSpawn=pt([177,502]);
+const rightDesk=shape([[663,319],[758,318],[767,333],[757,353],[669,351]]);
+function contains(list,x,y){
+ let hit=false;
+ for(let i=0,j=list.length-1;i<list.length;j=i++){
+  const a=list[i],b=list[j];
+  if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;
+ }
+ return hit;
+}
+export function roomAt(x,y){return roomObjects.find(o=>contains(o.hit,x,y));}
+export function createRoomNavigation(radius=10){
+ const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
+ const dots=[[0,0],[radius,0],[0,radius],[-radius,0],[0,-radius],[radius*.71,radius*.71],[-radius*.71,radius*.71],[radius*.71,-radius*.71],[-radius*.71,-radius*.71]];
+ const solid=new Uint8Array(cols*rows);
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const x=(i+.5)*stride,y=(j+.5)*stride;
+  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||contains(rightDesk,x+a,y+b)||roomObjects.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
+ }
+ return createNavigation({width,height,tileSize:30,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
+}
+const trace=(g,list)=>{g.beginPath();list.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();};
+const image=(src)=>{const i=new Image();i.src=src;return i.decode().then(()=>i);};
+const buffer=(width,height)=>Object.assign(document.createElement('canvas'),{width,height});
+
+// Protect the approved plate in full. Only after the live cat starts moving
+// do we fill its old 80×77 silhouette with the immediate adjacent rug/floor.
+// The three donor polygons follow the original stone, board and rug edges.
+const catTrace=[[43,67],[52,62],[63,64],[67,74],[76,63],[80,53],[80,31],[88,21],[97,22],[112,28],
+ [125,20],[133,28],[135,52],[130,72],[130,106],[117,112],[86,112],[61,108],[51,105],[43,94],[40,78]];
+const restoreXs=182,restoreYs=675;
+function cleanCat(source){
+ const c=buffer(roomSize.width,roomSize.height),g=c.getContext('2d',{alpha:false,willReadFrequently:true});
+ g.drawImage(source,0,0);
+ const pw=211,ph=137,shot=g.getImageData(restoreXs,restoreYs,pw,ph),a=shot.data,pixels=new Uint8ClampedArray(a);
+ const trace=catTrace.map(pt=>({x:pt[0],y:pt[1]}));
+ const weight=(v,l,h)=>{const d=Math.max(0,Math.min(1,(v-l)/(h-l)));return d*d*(3-2*d);};
+ const limb=(x,y)=>{
+  let d=Infinity;
+  for(let i=0,j=trace.length-1;i<trace.length;j=i++){
+   const u=trace[j],v=trace[i],dx=v.x-u.x,dy=v.y-u.y;
+   const t=Math.max(0,Math.min(1,((x-u.x)*dx+(y-u.y)*dy)/(dx*dx+dy*dy)));
+   d=Math.min(d,Math.hypot(x-u.x-t*dx,y-u.y-t*dy));
+  }
+  return contains(trace,x,y)?1:1-weight(d,0,2.4);
+ };
+ for(let y=17;y<116;y++)for(let x=37;x<140;x++){
+  const mix=limb(x,y);if(mix===0)continue;
+  const dr=(y*pw+x)*4;
+  const startRug=(88-x)*.22+70;
+  const rug=weight(y,startRug-4,startRug+6);
+  const stone=1-weight(x,76,85);
+  const board=(Math.max(3,y-4)*pw+Math.min(pw-1,x+68))*4;
+  const weave=(Math.min(ph-1,y+8)*pw+Math.min(pw-1,x+61))*4;
+  const jamb=(Math.max(3,y-37)*pw+Math.max(31,x-16))*4;
+  for(let z=0;z<3;z++){
+   const wall=pixels[board+z]*(1-stone)+pixels[jamb+z]*stone;
+   const newValue=wall*(1-rug)+pixels[weave+z]*rug;
+   a[dr+z]+=mix*(newValue-a[dr+z]);
+  }
+ }
+ g.putImageData(shot,restoreXs,restoreYs);
+ return c;
+}
+const controls={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+function overlay(canvas){
+ const d=document.createElement('dialog');d.setAttribute('aria-labelledby','target-room-dialog-title');
+ d.style.cssText='border:1px solid #987d55;background:#272015;color:#fff0d2;border-radius:16px;padding:clamp(18px,4vw,36px);max-width:min(480px,86vw);line-height:1.65;box-shadow:0 15px 80px #0d0805a0';
+ const head=document.createElement('h2');head.id='target-room-dialog-title';head.style.cssText='margin:0 40px 10px 0;font-weight:650;color:#f6d89e';
+ const copy=document.createElement('div');
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','關閉');close.style.cssText='position:absolute;right:10px;top:10px;min-width:44px;min-height:44px;padding:0;';
+ close.addEventListener('click',()=>d.close());d.append(head,copy,close);canvas.insertAdjacentElement('afterend',d);
+ d.addEventListener('close',()=>canvas.focus({preventScroll:true}));
+ return {d,show(lines,manuscript){
+  head.textContent=lines[0];copy.replaceChildren();head.style.fontFamily=manuscript?'Georgia, serif':'inherit';
+  for(const t of lines.slice(1)){const p=document.createElement('p');p.textContent=t;copy.append(p);}
+  d.showModal();
+ }};
+}
+export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
+ const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
+ let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
+  pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,exitButton=null,keyboardHelp=null;
+ let pointerEvents=[];
+ const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
+ const setStatus=t=>{if(status)status.textContent=t;};
+ const preload=()=>promise??=(async()=>{
+  const original=await image(art);if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
+  scene={original,clean:cleanCat(original)};
+  return scene;
+ })();
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false};}
+ function init(){
+  actor={...roomSpawn,heading:1,walking:false,travel:0};
+  navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
+  companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:235});
+  catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;
+ }
+ async function enter({valid=()=>true}={}){
+  if(inside)return;
+  await preload();if(inside||!valid())return;
+  if(!root)root=overlay(canvas);
+  init();inside=true;
+  if(!exitButton){
+   exitButton=document.createElement('button');exitButton.type='button';exitButton.textContent='走回門口';
+   exitButton.addEventListener('click',()=>goToObject('exit'));status?.insertAdjacentElement('afterend',exitButton);
+   const label=document.createElement('label');label.style.cssText='display:inline-flex;gap:.45rem;align-items:center;margin-inline:.55rem;';
+   const sr=document.createElement('span');sr.textContent='查看房間';label.append(sr);
+   const select=document.createElement('select');select.setAttribute('aria-label','走近屋內物件');
+   select.style.cssText='min-height:44px;color:#f4eedf;background:#222921;font:inherit;max-width:100%;';
+   const blank=document.createElement('option');blank.value='';blank.textContent='選擇物件';select.append(blank);
+   for(const o of roomObjects.filter(p=>p.id!=='exit')){const item=document.createElement('option');item.value=o.id;item.textContent=o.label;select.append(item);}
+   select.addEventListener('change',()=>{if(select.value)goToObject(select.value);select.value='';});
+   label.append(select);exitButton.insertAdjacentElement('afterend',label);keyboardHelp=label;
+  }
+  exitButton.hidden=false;keyboardHelp.hidden=false;keyboardHelp.style.display='inline-flex';
+  setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
+  canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(loop);
+ }
+ function exit(){
+  if(!inside)return false;
+  inside=false;cancelAnimationFrame(raf);keys.clear();pending=null;
+  if(root?.d.open)root.d.close();
+  if(exitButton)exitButton.hidden=true;
+  if(keyboardHelp){keyboardHelp.hidden=true;keyboardHelp.style.display='none';}
+  onExit();return true;
+ }
+ function goToObject(id){
+  if(!inside||root?.d.open)return false;
+  const item=roomObjects.find(o=>o.id===id);
+  if(!item)return false;
+  const next=navigation.findPath(actor,item.approach);
+  if(!next){setStatus('這裡被擋住了，請換個方向。');return false;}
+  route=next;pending=item;keys.clear();setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
+ }
+ function interact(o){
+  lastTarget=o.id;
+  if(o.id==='exit'){exit();return;}
+  setStatus(o.label+'。');
+  root.show(o.dialog,o.id==='manuscript');
+ }
+ function motion(aim,budget){
+  const dx=aim.x-actor.x,dy=aim.y-actor.y,d=Math.hypot(dx,dy);
+  if(d<.001)return true;
+  const dist=Math.min(d,budget),q=dist/d;
+  const dest={x:actor.x+dx*q,y:actor.y+dy*q};
+  if(!navigation.lineClear(actor,dest))return false;
+  Object.assign(actor,dest);actor.travel+=dist;
+  actor.heading=headingFor(dx,dy,actor.heading);actor.walking=dist>0;
+  return dist>=d;
+ }
+ function painter(layer,a){
+  const moving=a.walking&&!media.matches;
+  const p=moving?layer.steps[a.heading*2+walkingFrame(a.travel,layer.stride,2)]:layer.idle[a.heading];
+  if(!p)return;
+  const [,,w,h]=p.rect,z=cameraScale(a.y);
+  ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
+  ctx.ellipse(a.x,a.y,Math.max(8,w*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
+  ctx.save();ctx.translate(a.x,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);ctx.restore();
+ }
+ function render(){
+  const bg=catAwake?scene.clean:scene.original;
+  ctx.drawImage(bg,0,0);
+  const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
+  actors.sort((u,v)=>u.a.y-v.a.y);
+  for(const {a,l} of actors){
+   painter(l,a);
+   for(const o of roomObjects){
+    if(a.y>=o.depth)continue;
+    let minX=Infinity,maxX=-Infinity;for(const q of o.hit){minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);}
+    if(a.x+85<minX||a.x-85>maxX)continue;
+    ctx.save();trace(ctx,o.hit);ctx.clip();ctx.drawImage(bg,0,0);ctx.restore();
+   }
+  }
+ }
+ function loop(t){
+  if(!inside)return;
+  const dt=last?Math.min(.04,(t-last)*.001):0;last=t;
+  actor.walking=false;
+  if(!root?.d.open&&dt>0){
+   if(keys.size){
+    let x=0,y=0;for(const k of keys){x+=controls[k][0];y+=controls[k][1];}
+    const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},219*dt);
+   }else if(route.length&&motion(route[0],219*dt)){
+    route.shift();if(!route.length&&pending){let o=pending;pending=null;interact(o);}
+   }
+  }
+  if(!inside)return;
+  if(actor.walking)catAwake=true;
+  if(catAwake){
+   cat=companion.follow(actor,dt);cat.heading=cat.walking?headingFor(cat.x-oldCat.x,cat.y-oldCat.y,oldCat.heading):oldCat.heading;
+   oldCat=cat;
+  }
+  const key=[actor.x,actor.y,actor.heading,actor.walking,cat.x,cat.y,cat.walking,cat.heading,catAwake,media.matches].join(':');
+  if(key!==lastKey){lastKey=key;render();}
+  raf=requestAnimationFrame(loop);
+ }
+ function click(e){
+  if(!inside||root?.d.open)return;
+  e.stopImmediatePropagation();
+  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
+  canvas.focus({preventScroll:true});
+  const hit=roomAt(p.x,p.y);
+  if(hit&&goToObject(hit.id))return;
+  const next=navigation.findPath(actor,p);
+  if(next){route=next;pending=null;setStatus('琴房裡只聽見木地板的腳步。');}
+  else setStatus('這裡走不到。試試點空地板。');
+ }
+ function keydown(e){
+  if(!inside||root?.d.open||e.target!==canvas)return;
+  const k=e.key;
+  if(k.toLowerCase()==='e'){
+   let nearest=null,best=150;
+   for(const o of roomObjects){const d=Math.hypot(actor.x-o.approach.x,actor.y-o.approach.y);if(d<best){best=d;nearest=o;}}
+   if(nearest)goToObject(nearest.id);
+   e.preventDefault();e.stopImmediatePropagation();return;
+  }
+  if(k==='Escape'){goToObject('exit');e.preventDefault();e.stopImmediatePropagation();return;}
+  if(!(k in controls))return;
+  route=[];pending=null;keys.add(k);e.preventDefault();e.stopImmediatePropagation();
+ }
+ function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);e.stopImmediatePropagation();}}
+ const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
+ bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);bind(canvas,'blur',()=>keys.clear());
+ function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();exitButton?.remove();keyboardHelp?.remove();}
+ return {enter,exit,active:()=>inside,view,destroy,preload,goToObject};
+}

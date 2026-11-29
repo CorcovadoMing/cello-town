@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createActorIdle,catLoaf,idleDisplacement,neutralIdle,createCatLap} from '../target-actor-idle.js';
+test('idle begins at rest; interruptions and reduced-motion eligibility release to exact original pixels',()=>{
+ const h=createActorIdle('hero',45),c=createActorIdle('cat',74);
+ assert.equal(h.sample(0,true),neutralIdle);
+ assert.equal(h.sample(630,true),neutralIdle);
+ assert.notEqual(h.sample(1200,true),neutralIdle);
+ assert.equal(h.sample(1230,false),neutralIdle);
+ assert.equal(h.sample(1231,true),neutralIdle);
+ assert.equal(c.sample(1231,false),neutralIdle);
+});
+test('independently seeded cat idles actually perform face wash, lick and rest',()=>{
+ const c=createActorIdle('cat',74),d=createActorIdle('cat',290),actions=new Set;
+ let independent=0;
+ for(let t=0;t<120000;t+=33){
+  const v=c.sample(t,true),w=d.sample(t,true);
+  if(v.action)actions.add(v.action);
+  if(v.key!==w.key)independent++;
+ }
+ for(const key of ['wash','lick','rest'])assert.ok(actions.has(key),key);
+ assert.ok(independent>100);
+});
+test('hero boots are anchored; cat face, ears and body move for different actions',()=>{
+ const h={...neutralIdle,key:'h',x:1.7,y:-.9};
+ assert.deepEqual(idleDisplacement('hero',1,54,150,80,151,h),[0,0]);
+ assert.notDeepEqual(idleDisplacement('hero',1,54,18,80,151,h),[0,0]);
+ const wash={...neutralIdle,key:'wash',action:'wash',groom:1};
+ const lick={...wash,key:'lick',action:'lick'};
+ assert.notDeepEqual(idleDisplacement('cat',2,39,16,55,49,wash),idleDisplacement('cat',2,39,16,55,49,lick));
+ assert.deepEqual(idleDisplacement('cat',1,22,50,44,50,catLoaf(1)),[0,0]);
+ assert.equal(idleDisplacement('cat',1,22,8,44,50,catLoaf(1))[1]>9,true);
+});
+const launch={x:90,y:110},lap={x:106,y:62},cat={x:35,y:110,travel:11};
+test('lap sequence is route-checked, arcs, dwells, and lets the heroine stand only after confirmed ground contact',()=>{
+ const nav={findPath:()=>[{x:55,y:115},launch],isWalkable:()=>true,lineClear:()=>true};
+ const r=createCatLap({navigation:nav}),phases=new Set();let prior=null,release=null,upAt=null;
+ for(let t=0;t<17000;t+=20){
+  const r0=r.sample(t,{cat,benchSeated:true,exitRequested:t>9000,launch,lap});
+  if(!r0)continue;
+  phases.add(r0.phase);
+  if(r0.release){release=r0;break;}
+  if(prior)assert.ok(Math.hypot(r0.x-prior.x,r0.y-prior.y)<8,'no teleport');
+  if(r0.phase==='hop-up'&&upAt==null)upAt=t;
+  if(t>upAt+90&&r0.phase==='hop-up')assert.ok(r0.y<launch.y);
+  prior=r0;
+  assert.equal(r0.canStand,false);
+ }
+ for(const p of ['approach','anticipate','hop-up','settle','lap','prep-down','hop-down','land','release'])assert.ok(phases.has(p),p);
+ assert.deepEqual(release.release,launch);
+ assert.equal(release.canStand,true);
+});
+test('blocked/disabled lap routes never create an airborne cat',()=>{
+ const r=createCatLap({navigation:{findPath:()=>null,isWalkable:()=>true,lineClear:()=>true}});
+ for(let t=0;t<22000;t+=200)assert.equal(r.sample(t,{cat,benchSeated:true,launch,lap,reduced:t<5000}),null);
+});
+test('exit requested in flight completes a continuous return; reduced motion never starts a visit',()=>{
+ const nav={findPath:()=>[launch],isWalkable:()=>true,lineClear:()=>true};
+ const r=createCatLap({navigation:nav});
+ let requested=false,previous=null,phaseAtExit,ended=null;
+ for(let t=0;t<18000;t+=16){
+  const q=r.sample(t,{cat,benchSeated:true,exitRequested:requested,launch,lap});
+  if(!q)continue;
+  if(q.release){ended=q;break;}
+  if(q.phase==='hop-up'&&q.y<launch.y-4){requested=true;phaseAtExit=q.phase;}
+  if(previous)assert.ok(Math.hypot(q.x-previous.x,q.y-previous.y)<8);
+  previous=q;
+ }
+ assert.equal(phaseAtExit,'hop-up');
+ assert.deepEqual(ended.release,launch);
+ r.reset();
+ for(let t=0;t<20000;t+=250)assert.equal(r.sample(t,{cat,benchSeated:true,reduced:true,launch,lap}),null);
+});

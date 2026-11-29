@@ -45,3 +45,11 @@ node --test rpg/tests/*.test.js
 ## 著作權
 
 © 2026 CorcovadoMing。對本專案中權利人持有著作權的原創內容保留所有權利。公開原始碼供閱覽，不另授予使用、修改、散布或商用的權利。法律和 GitHub 平台條款既有的權利不受影響。第三方元件各依其原授權；3D 頁面的 Three.js 依 MIT 授權，部署包附其授權文字。
+
+### Branches and published editions
+
+- `main`: current public edition and shared deployment. Do not promote a preview here automatically.
+- `experimental`: existing experimental edition at `/cello-town/experimental/`.
+- `next`: new playable scene and its ongoing development at `/cello-town/next/`. The URL is permanent; increase the visible release number and cache key when publishing an update.
+
+Use a temporary working branch or worktree for a change. Verify the intended edition, merge to its permanent branch without rewriting history, confirm the deployed bytes, and then remove the temporary branch. A concept for a new scene or a major visual redesign is separate from its implementation; wait for approval of that artwork. Small improvements to the approved design can continue normally.
