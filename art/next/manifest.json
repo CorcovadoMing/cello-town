@@ -1645,6 +1645,54 @@
           "nativeHeight": 1140,
           "nativeWidth": 1380,
           "sha256": "3dfc3596f99ab7371655d1df07d16a74a644d6b68d1e89f9fe217678454bc8e6"
+        },
+        {
+          "asset": "outdoor-backplate",
+          "part": "outdoor-no-far-trees",
+          "path": "art/next/source/far-woodland-01/outdoor-no-far-trees.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 1573352,
+            "partial": 0,
+            "transparent": 0
+          },
+          "bytes": 2809799,
+          "hasCutout": false,
+          "nativeHeight": 941,
+          "nativeWidth": 1672,
+          "sha256": "26b68256c8873c89b390ed844968085de36b2ac284c3e1f93f58deb8156d687c"
+        },
+        {
+          "asset": "far-trees",
+          "part": "far-tree-a",
+          "path": "art/next/source/far-woodland-01/far-tree-a.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 778888,
+            "transparent": 793976
+          },
+          "bytes": 2155789,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "be029d8d29f8dc411968059260447b9c28b0d6fffab42ed8a8bf20ee7e59d1aa"
+        },
+        {
+          "asset": "far-trees",
+          "part": "far-tree-b",
+          "path": "art/next/source/far-woodland-01/far-tree-b.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 138,
+            "partial": 552431,
+            "transparent": 1020631
+          },
+          "bytes": 1214411,
+          "hasCutout": true,
+          "nativeHeight": 1520,
+          "nativeWidth": 1035,
+          "sha256": "33e4ecb86f2da5682e993c3ef42c1154fc51bffafd10ae12305d8c515257e223"
         }
       ],
       "variants": [
@@ -1668,6 +1716,11 @@
           "height": 143
         },
         "animation": "21 independently profiled faces from the reference art; still pose retains the exact source appearance"
+      },
+      "farWoodland": {
+        "toggle": "?woods=off",
+        "bakedTrees": false,
+        "independentObjects": 38
       }
     }
   ]

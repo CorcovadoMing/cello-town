@@ -78,6 +78,15 @@ try{
   await page.waitForTimeout(280);
   assert.equal(await region(),still,'the reference tab must not animate the hosta');
   await canvas.screenshot({path:join(out,'ref-pass-'+width+'.png')});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForTimeout(140);
+  const farRegion=()=>pixels([626,15,340,132]),foreground=()=>pixels([530,663,80,45]),roof=()=>pixels([1219,74,72,65]);
+  const forestOn=await farRegion(),groundOn=await foreground(),roofOn=await roof();
+  assert.ok((await read()).farArt.count>=18&&(await read()).farArt.visible);
+  await page.getByRole('link',{name:'關閉遠樹'}).click();await ready();
+  assert.equal((await read()).farArt.visible,false);
+  assert.notEqual(await farRegion(),forestOn);assert.equal(await foreground(),groundOn);assert.equal(await roof(),roofOn);
+  await canvas.screenshot({path:join(out,'tree-layer-off-'+width+'.png')});
   await page.getByRole('link',{name:'回現行版'}).click();await ready();
   assert.equal((await read()).artBatch,null);
   assert.deepEqual(errors,[]);

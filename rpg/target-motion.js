@@ -34,20 +34,26 @@ const reference=html.match(/id="target"[^>]*src="(data:image\/png;base64,[^"]+)"
 if(!reference)throw Error('找不到原圖');
 const original=await image(reference);
 const wantsBatch=document.body.dataset.townArt==='batch-01';
-const requestedVariant=new URLSearchParams(location.search).get('plant');
+const previewQuery=new URLSearchParams(location.search);
+const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batch=wantsBatch?await import('./target-batch-01.js?v=108').then(m=>m.loadArtBatch(image,variant)).catch(e=>{
+const batch=wantsBatch?await import('./target-batch-01.js?v=109').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  console.warn('First art batch unavailable',e);
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;
 }):null;
 if(batch){
  document.querySelector('#art-current').textContent=({still:'Ref pass 原稿',low:'低矮版','ref-pass':'Ref pass 分葉'})[variant];
+ const farToggle=document.querySelector('#far-toggle');
+ const params=new URLSearchParams(location.search);params.delete('v');
+ if(showWoodland)params.set('woods','off');else params.delete('woods');
+ farToggle.href=params.size?'?'+params.toString():'visual-batch-01.html';
+ farToggle.textContent=showWoodland?'關閉遠樹':'開啟遠樹';
 }
 const excludedBatchFootprints=batch?new Set(['right-tree','hydrangeas',...(!batch.hasFurniture?['patio-chair-west','patio-table','patio-chair-east']:[])]):undefined;
 const nav=createTargetNavigation(13,excludedBatchFootprints);
 const buffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
-const batchPlant=batch?.makePlant(buffer,hostaBounds),batchFurniture=batch?.makeFurniture(buffer),batchOak=batch?.makeOak(buffer),batchPondPlants=batch?.makePondPlants(buffer);
+const batchPlant=batch?.makePlant(buffer,hostaBounds),batchFurniture=batch?.makeFurniture(buffer),batchOak=batch?.makeOak(buffer),batchPondPlants=batch?.makePondPlants(buffer),batchPlate=batch?.makePlate(buffer);
 const hosta=makeAuthoredHosta(original,buffer);hosta.advance(0);
 const shorePlate=makeClearPondPlate(original,await image(pondStoneArt),buffer);
 const lilies=createSurfaceLife(original,buffer);
@@ -103,7 +109,7 @@ const cottageSilhouette=silhouettes.find(o=>o.id==='cottage').clip;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
 function paintBatchGround(ms=0,doorFrame=0){
- batch.plate(cx,W,H);
+ batchPlate.paint(cx,ms);
  batchOak.paintShadow(cx,ms);
  doorArt.paint(cx,doorFrame,false);
  batchFurniture?.paint(cx);
@@ -294,7 +300,7 @@ function loop(t){
     paint(v.layer,v.actor,t);batchFurniture?.occlude(cx,v.actor);
     if(v.actor.y<409&&v.actor.x<415&&v.actor.x>110)batchOak.paintTrunk(cx);
     for(const o of silhouettes)if(['cottage','planter',townBench.id].includes(o.id)&&!((v.actor.seat!=null||v.actor.placeAboveBench)&&o.id===townBench.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
-     cx.save();cx.clip(o.clip);batch.plate(cx,W,H);if(o.id==='cottage')doorArt.paint(cx,doorFrame,false);cx.restore();
+     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage')doorArt.paint(cx,doorFrame,false);cx.restore();
     }
    }
   }
@@ -383,5 +389,5 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();reset();return;}if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(!batch||batchFurniture)&&bench?.state!=='seated'&&(patioSeat.phase()==='seated'||nearestPatioSeat(player))&&usePatio(nearestPatioSeat(player),performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=[];keys.add(e.key);});
 window.addEventListener('keyup',e=>keys.delete(e.key));
 canvas.addEventListener('blur',()=>keys.clear());
-window.__townMotion=()=>({ready,wake,artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta.count,reflection:pondPixels.stats().reflection,waves:pondWaves.stats(),flow:pondPixels.stats().flow,pondWorker:pondPixels.stats().worker,fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta.count,reflection:pondPixels.stats().reflection,waves:pondWaves.stats(),flow:pondPixels.stats().flow,pondWorker:pondPixels.stats().worker,fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);

@@ -40,3 +40,7 @@ Next 107 在主樹分岔前加了較低的獨立葉簇，玉簪葉冠不縮放�
 ### 池塘分件 · Next 108
 - [粉色睡蓮](source/shoreline-trial-01/pink-lily.png) 和 [橄欖綠浮葉](source/shoreline-trial-01/round-pad.png) 分開生成；花和承托的葉共用浮動，不在圖片中畫漣漪。
 - [岸石間長葉草](source/shoreline-trial-01/shore-reed.png) 和 [白色小花](source/shoreline-trial-01/shore-daisies.png) 按參考圖的位置重組，固定根點，葉尖分段擺動。
+
+### 遠樹分層 · Next 109
+- [無遠樹純背景候選](source/far-woodland-01/outdoor-no-far-trees.png) 只接入上方和院外區域，保留舊版前景。
+- [遠樹 A](source/far-woodland-01/far-tree-a.png) 和 [遠樹 B](source/far-woodland-01/far-tree-b.png) 分件生成，在柵欄後各自移動；試玩頁可關閉遠樹層對照。
