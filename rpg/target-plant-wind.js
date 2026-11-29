@@ -1,4 +1,4 @@
-import {gardenPressure,woodyResponse,localFlutter} from './target-garden-breeze.js?v=094';
+import {gardenPressure,woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
 // Articulate the *existing* web illustration. Coordinates below were traced
 // from its 1050px review view and are mapped once to the native 1672px plate.
 // A stem has its own grounded anchor, two or more leaf/flower sockets, and
@@ -136,11 +136,13 @@ export function makePlantWind(source,createCanvas){
    const s=plantStems[i],k=i*3,flower=s.kind==='flowers',height=Math.hypot(s.x-s.tx,s.y-s.ty);
    const lag=s.x*.11+(flower?25:96)+i%5*19;
    const bend=(flower?1.65:1.05)+Math.min(1.22,height*.014);
-   const airflow=.82*gardenPressure(elapsed-lag)+.18*woodyResponse(elapsed,s.x*.11);
+   const pocket=(s.x/110|0)+17*(s.y/64|0);
+   const airflow=.45*gardenPressure(elapsed-lag)+.09*woodyResponse(elapsed,s.x*.11)
+     +.79*localBend(elapsed,pocket+502,lag)+.59*localBend(elapsed,i*13+211,lag);
    const loose=localFlutter(elapsed,i*31+4,lag),roll=localFlutter(elapsed,i*19+31,lag+45);
-   poses[k]=bend*airflow+(flower?.58:.35)*loose;
-   poses[k+1]=.49*airflow+.39*loose;
-   poses[k+2]=(flower?.83:.54)*roll;
+   poses[k]=1.83*bend*airflow+(flower?.79:.48)*loose;
+   poses[k+1]=.41*airflow+.56*loose+1.05*localBend(elapsed,i*17+732,lag+39);
+   poses[k+2]=(flower?1.27:.84)*roll;
   }
   for(const p of patches){
    const o=p.frame.data,ids=p.ids,basis=p.basis;

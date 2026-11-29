@@ -8,7 +8,7 @@ function unit(i){
 const region=7200;
 // Stretch a gust rather than shaking a leaf faster. Anchor the new clock
 // near the first coast-in so entering the scene doesn't imply a long wait.
-const stretch=2.5, strength=2.15, anchor=870;
+const stretch=1.7, strength=1.8, anchor=870;
 const pacedTime=ms=>anchor+(ms-anchor)/stretch;
 export function breezePulse(u,attack,sustain,recovery){
  if(u<=0||u>=attack+sustain+recovery)return 0;
@@ -47,4 +47,16 @@ export function localFlutter(ms,id,lag=0){
  // A rippling leaf is liberated by local changes in pressure rather than
  // driven by a continuous independent sine during the calm between gusts.
  return carrier*Math.min(.64,Math.abs(flow)*.16+Math.abs(speed)*1.12);
+}
+
+// Each pocket of air has its own arrival and direction. Only part of the
+// force is shared at long range, while elasticity supplies secondary motion.
+const TAU=Math.PI*2;
+export function localBend(ms,id,lag=0){
+ if(!(ms>0))return 0;
+ const t=ms-lag;
+ const turn=unit(id*29+131)*TAU, rate=.00115+unit(id*19+297)*.00125;
+ const eddy=Math.sin(t*rate+turn)+.38*Math.sin(t*(rate*.61)+turn*1.7);
+ const stretch=Math.sin(t*(.00078+.00024*unit(id+380))+turn*.51);
+ return smooth(ms/430)*(eddy*.81+stretch*.42);
 }

@@ -27,7 +27,7 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('#version').innerText(),/Next 095/);
+  assert.match(await page.locator('#version').innerText(),/Next 096/);
   assert.equal(await page.locator('header,a,main>button,select').count(),0);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
@@ -108,7 +108,7 @@ try{
   await wait(()=>__townMotion().patio===null);
   await page.keyboard.press('Home');
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,plants:resting.plants.stems,lap:true,grounding:true,room:true,manuscript:true,doorRestored:true}));
+  console.log(JSON.stringify({width,leafContrast,plants:resting.plants.stems,lap:true,grounding:true,room:true,manuscript:true,doorRestored:true}));
   await page.close();
  }
 }finally{await browser?.close();server.close();}

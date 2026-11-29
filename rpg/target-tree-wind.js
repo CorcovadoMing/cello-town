@@ -1,4 +1,4 @@
-import {gardenPressure,woodyResponse,localFlutter} from './target-garden-breeze.js?v=094';
+import {gardenPressure,woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
 // The original 2D painting has a local skeleton and separate leaf pieces.
 // No replaced artwork, perspective changes, or detached trunk.
 export const crownPatch={x:0,y:0,width:690,height:274};
@@ -23,8 +23,8 @@ export function shadeWeight(x,y){
  return lobes*trunk(x,y)*smooth(274,296,y)*(1-smooth(505,522,y))*smooth(112,137,x)*(1-smooth(532,557,x));
 }
 export function treeBreeze(ms){
- const bough=woodyResponse(ms,30);
- return {bough,tip:.63*gardenPressure(ms-40)+.25*bough,shade:bough};
+ const bough=.77*woodyResponse(ms,30)+.72*localBend(ms,9,100);
+ return {bough,tip:.52*gardenPressure(ms-40)+.25*bough+.62*localBend(ms,69,40),shade:bough};
 }
 
 // A 2D articulation graph traced on the reference. Each node holds a visible
@@ -136,16 +136,19 @@ export function makeTreePose(rig){
    const l=treeLimbs[i],o=limbs[i],parent=limbs[l.parent],q=l.at;
    o.x=parent?parent.x+parent.dx*q*q:0;o.y=parent?parent.y+parent.dy*q*q:0;
    const lag=40+(i%5)*37,pos=woodyResponse(ms,lag),compliance=.72+(i%4)*.08;
-   const b=(.52*f.bough+.48*pos)*compliance;
-   o.dx=l.bend*b;o.dy=l.bend*(.13*b+.12*(pos-woodyResponse(ms,lag+230)));
+   const flex=localBend(ms,91+i*17,lag), lift=localBend(ms,195+i*23,lag+60);
+   const b=(.45*f.bough+.16*pos+.84*flex)*compliance;
+   o.dx=l.bend*b*2.25;
+   o.dy=l.bend*(lift*.84+(i%3-1)*b*.32+.15*(pos-woodyResponse(ms,lag+230)));
    sums[i]=0;weights[i]=0;
   }
   for(let i=0;i<foliage.length;i++){
    const l=rig.leaves[i],o=foliage[i],body=limbs[l.branch],at=l.bond*l.bond;
    const lag=15+(i%13)*14, flick=localFlutter(ms,i*11+19,lag),twist=localFlutter(ms,i*13+277,lag+75);
-   o.x=body.x+body.dx*at+1.11*flick;
-   o.y=body.y+body.dy*at+.84*twist;
-   o.swivel=.16*twist;
+   const curl=localBend(ms,111+i*23,lag);
+   o.x=body.x+body.dx*at+1.74*flick+1.40*curl;
+   o.y=body.y+body.dy*at+1.37*twist+1.12*localBend(ms,410+i*17,lag+21);
+   o.swivel=.19*twist+.09*curl;
    sums[l.branch]+=flick;weights[l.branch]++;
   }
  }
@@ -227,8 +230,8 @@ export function makeTreeWind(source,createCanvas){
   for(let i=0;i<4;i++){
    const limb=shadeLimbs[i],b=pose.limbs[limb];
    const flutter=pose.sums[limb]/Math.max(1,pose.weights[limb]);
-   shadeDx[i]=2.34*(b.x+b.dx)+.44*flutter;
-   shadeDy[i]=2.10*(b.y+b.dy)+.23*flutter;
+   shadeDx[i]=1.64*(b.x+b.dx)+.44*flutter;
+   shadeDy[i]=1.59*(b.y+b.dy)+.23*flutter;
   }
   for(const n of shadow.active){
    const x=n%sw,y=(n/sw)|0,m=shadow.mask[n],u=sxWeight[n],v=syWeight[n];
