@@ -136,9 +136,9 @@ export function makePlantWind(source,createCanvas){
   for(let i=0;i<plantStems.length;i++){
    const s=plantStems[i],ph=i*2.39996,k=i*3;
    const fine=(.72*Math.sin(t*(2.35+i%7*.17)+ph)+.28*Math.sin(t*(4.9+i%9*.092)-ph*.7))*r;
-   const strength=s.kind==='flowers'?3.2:2.8;
-   poses[k]=strength*(wind+.42*fine);poses[k+1]=.69*wind+.74*fine;
-   poses[k+2]=(.72*Math.sin(t*4.21+ph)+.28*Math.sin(t*6.4-ph))*r;
+   const strength=s.kind==='flowers'?3.95:3.47;
+   poses[k]=strength*(wind+.42*fine);poses[k+1]=.83*wind+.87*fine;
+   poses[k+2]=1.11*(.72*Math.sin(t*4.21+ph)+.28*Math.sin(t*6.4-ph))*r;
   }
   for(const p of patches){
    const o=p.frame.data,ids=p.ids,basis=p.basis;

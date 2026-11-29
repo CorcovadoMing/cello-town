@@ -124,6 +124,32 @@ export function makeRoomOptics(buffer,roomObjects){
   if(!hit.length)continue;trace(g,hit);g.fill();
  }
  g.restore();
+ // Sample the actual already-occluded light mask. Keep the glyph/Sprite
+ // silhouettes, then paint only a small physically located warm response.
+ const lightMask=g.getImageData(0,0,w,h).data;
+ const warmth=new WeakMap();
+ function amountAt(x,y){
+  const u=Math.floor(x-x0),v=Math.floor(y-y0);
+  return u<0||v<0||u>=w||v>=h?0:lightMask[(v*w+u)*4+3]/255;
+ }
+ function tintSprite(ctx,pose,actor,z,elapsed,reduced){
+  const [sx,sy,wide,high]=pose.rect;
+  const l=actor.x+(wide*.5-pose.foot)*z,v=actor.y-high*z*.52;
+  const level=(amountAt(l,v)*2+amountAt(l+13*z,v-10*z)+amountAt(l-13*z,v+10*z))*.25;
+  const factor=reduced?.84:smooth(0,1700,elapsed)*(.84+.08*Math.sin(elapsed*.00048));
+  const alpha=smooth(.012,.25,level)*factor*.25;
+  if(alpha<.007)return;
+  let local=warmth.get(pose);
+  if(!local){
+   local=buffer(wide,high);
+   const paint=local.getContext('2d');
+   paint.drawImage(pose.sheet,sx,sy,wide,high,0,0,wide,high);
+   paint.globalCompositeOperation='source-atop';
+   paint.fillStyle='#ffe8b1';paint.globalAlpha=.82;paint.fillRect(0,0,wide,high);
+   warmth.set(pose,local);
+  }
+  ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(local,-pose.foot,-high,wide,high);ctx.restore();
+ }
  function drawLight(ctx,ms,reduced){
   if(reduced)return;
   const t=ms*.001, opening=smooth(0,1700,ms);
@@ -171,7 +197,7 @@ export function makeRoomOptics(buffer,roomObjects){
   ctx.globalAlpha=.17;ctx.drawImage(original,0,0);ctx.restore();
   return true;
  }
- return {drawLight,drawMirror};
+ return {drawLight,drawMirror,tintSprite,amountAt};
 }
 function inside(list,x,y){
  let r=false;
