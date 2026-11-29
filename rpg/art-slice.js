@@ -32,57 +32,60 @@ export function createTownArt(makeCanvas,trees){
  // The old practice clearing stays at its exact station, now a soft irregular
  // material edge instead of three overlapping selection-like rectangles.
  patch(652,268,76,39,'#afbc89',3);patch(636,260,58,28,'#b6c190',5);patch(690,282,31,17,'#aebc88',1);
- // Low, broken grass clusters leave clear resting space between groups. These
- // are surface pixels only, baked once; no objects, collision or random shimmer.
+ // Low, leafy ground cover; painted at full map resolution once.
+ const blade=(x,y,dx,h,w,c)=>{
+  g.fillStyle=c;g.beginPath();g.moveTo(x-w*.5,y);
+  g.quadraticCurveTo(x+dx*.39-w*.55,y-h*.59,x+dx,y-h);
+  g.quadraticCurveTo(x+dx*.70+w*.57,y-h*.48,x+w*.5,y);
+  g.closePath();g.fill();
+ };
  const grassGroups=[[80,184],[133,217],[178,159],[253,153],[360,204],[429,214],[511,176],[549,220],[773,184],[817,236],[882,252],[78,333],[112,360],[217,271],[268,257],[390,269],[471,267],[551,284],[760,273],[817,376],[873,374],[301,395],[357,432],[391,490],[526,412],[561,451],[634,412],[671,448],[726,378],[698,534]];
  grassGroups.forEach(([cx,cy],seed)=>{
-  const count=3+seed%3;
-  for(let i=0;i<count;i++){
+  for(let i=0;i<3+seed%3;i++){
    const x=cx+(i*17+seed*7)%43-21,y=cy+(i*11+seed*3)%25-12;
-   const dark=seed%3===0?'#8ca572':'#91aa75',light=seed%2?'#b1c18d':'#adc08a';
-   rect(g,x,y,2,3,dark);rect(g,x-2,y-2-i%2,2,2+i%2,dark);
-   if((seed+i)%3!==0)rect(g,x+3,y-3,1,3,dark);
-   rect(g,x+(i%2?1:-2),y-3-i%2,1,2,light);
+   const h=2.2+(i+seed)%4*.45, f=((i+seed)%3)-1;
+   blade(x,y,-2.4+f,h,1.15,'#8ba270bc');blade(x+.35,y,1.6+f,h*1.3,1.12,'#99af75be');
+   blade(x-.8,y,.2+f,h*1.42,1.22,'#aec18a90');
   }
  });
- // Original pixel meadow margins inspired by the owner's pastoral moodboard,
- // not copied assets. Irregular pockets frame water and clearings; the centre
- // remains restful. All flowers here are scenery, outside the earned garden.
- const meadow=[ [291,409,23,11],[303,451,20,14],[290,497,15,12],
+ const meadow=[[291,409,23,11],[303,451,20,14],[290,497,15,12],
   [99,551,31,7],[190,553,34,6],[370,239,28,13],[499,190,24,11],
-  [532,250,25,12],[800,219,23,12],[825,385,25,9],
-  [540,466,27,12],[632,442,26,11],[389,519,18,9] ];
+  [532,250,25,12],[800,219,23,12],[825,385,25,9],[540,466,27,12],
+  [632,442,26,11],[389,519,18,9]];
  meadow.forEach(([cx,cy,rx,ry],seed)=>{
   patch(cx,cy,rx,ry,seed%2?'#95ad72':'#8fa96c',seed+2);
-  const count=9+seed%5;
+  for(let i=0;i<9+seed%5;i++){
+   const angle=i*2.399+seed*.7,r=.33+.64*((i*7+seed)%13)/13;
+   const x=cx+Math.cos(angle)*rx*r,y=cy+Math.sin(angle)*ry*r,h=2.8+(seed+i)%7*.53;
+   blade(x,y,-3.4,h*.72,1.8,'#748f61');blade(x+.18,y,1.1,h*1.27,1.12,'#a0b579');
+   blade(x,y,2.8,h*.86,1.6,'#8fa769');blade(x-.56,y,-.75,h,1.35,'#819d66');
+  }
+ });
+ // Readable flowers are clustered, with stem, leaf, petal, and warm center.
+ const petal=(x,y,rx,ry,a,ink)=>{
+  g.beginPath();g.ellipse(x,y,rx,ry,a,0,Math.PI*2);g.fillStyle=ink;g.fill();
+ };
+ const bouquet=(cx,cy,seed,count=6,spread=29)=>{
+  const colors=[['#f2eccf','#d2af65'],['#e7bdc0','#af7f67'],['#ece2a8','#ca9956']][seed%3];
   for(let i=0;i<count;i++){
-   const angle=i*2.399+seed*.7,r=.35+.65*((i*7+seed)%13)/13;
-   const x=Math.round(cx+Math.cos(angle)*rx*r),y=Math.round(cy+Math.sin(angle)*ry*r);
-   const h=3+(i+seed)%7,dark=['#658a56','#719451','#6c8c63'][seed%3];
-   rect(g,x,y-h,1+(i%2),h,dark);
-   if((i+seed)%3===0){rect(g,x-3,y-h+3,3,2,dark);rect(g,x+1,y-3,4,2,'#87a569');}
-   else rect(g,x-2,y-h+1,2,Math.max(2,h-2),dark);
-   if(i%3!==0)rect(g,x+3,y-h-1,2,h-1,'#93b468');
-   rect(g,x,y-h,1,2,i%2?'#b2ca7b':'#bdce87');
+   const x=cx+((i*13+seed*5)%29-14)*spread/29,y=cy+(i*7)%13-6,h=4.8+(i+seed)%5*.84;
+   const top=y-h, curve=(i%3-1)*.73;
+   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+curve*.4,y-h*.6,x+curve,top);
+   g.lineWidth=.80;g.strokeStyle='#6f8b58';g.stroke();
+   blade(x,y-1.1,i%2?-2.7:2.5,h*.25,1.28,'#86a165');
+   const n=i%3===1?6:5, size=.76+(i%4)*.1;
+   for(let k=0;k<n;k++){
+    const t=curve+k*Math.PI*2/n;
+    petal(x+curve+Math.cos(t)*1.47*size,top+Math.sin(t)*1.2*size,1.25*size,.74*size,t,colors[0]);
+   }
+   petal(x+curve,top,.65*size,.60*size,0,colors[1]);
   }
- });
- // Small bouquets keep coherent local palettes, with buds, daisies and bells
- // at different stem heights. Same meadow pockets, never the earned garden.
- [[302,443],[374,232],[638,438]].forEach(([cx,cy],seed)=>{
-  const petals=['#f2edd3','#dfbbc2','#d9dcb9'][seed],centres=['#d8bc76','#b38d93','#bcb579'][seed];
-  for(let i=0;i<6;i++){
-   const x=cx+(i*13+seed*5)%29-14,y=cy+(i*7)%13-6,h=5+(i+seed)%5;
-   rect(g,x,y-h,1,h,'#658a56');rect(g,x+(i%2?-2:1),y-3,2,1,'#87a36c');
-   const top=y-h;
-   if(i%3===0){rect(g,x-1,top-2,3,3,petals);rect(g,x,top-3,1,1,centres);}
-   else if(i%3===1){rect(g,x-2,top-1,5,2,petals);rect(g,x-1,top-3,3,5,petals);rect(g,x,top-1,1,1,centres);}
-   else {rect(g,x-2,top-2,4,2,petals);rect(g,x-1,top,2,1,centres);}
-  }
- });
- // Small planted edges are clustered by objects, never sprinkled as map noise.
- const tuft=(x,y,s=1)=>{poly(g,[[x-7*s,y],[x-6*s,y-6*s],[x-2*s,y-3*s],[x,y-10*s],[x+3*s,y-5*s],[x+6*s,y-7*s],[x+7*s,y]],'#7d9665');rect(g,x-2*s,y-6*s,2*s,5*s,'#bac38a');};
- [[172,245,1],[332,242,.9],[343,258,.7],[182,284,.6],[353,285,.7],[539,385,.9],[559,391,.6],[726,392,1],[721,421,.7],[912,461,.7],[711,487,.8],[347,413,.8],[404,432,.6]].forEach(a=>tuft(...a));
- for(const [x,y]of[[181,264],[330,260],[550,392],[716,396]]){rect(g,x,y,2,7,'#7e9461');rect(g,x-2,y-2,6,3,'#eee0b5');rect(g,x,y-3,2,5,'#edcf8a');}
+ };
+ [[302,443],[374,232],[638,438]].forEach(([x,y],s)=>bouquet(x,y,s));
+ for(const [x,y,s] of [[172,245,1],[332,242,.9],[343,258,.7],[182,284,.6],[353,285,.7],[539,385,.9],[559,391,.6],[726,392,1],[721,421,.7],[912,461,.7],[711,487,.8],[347,413,.8],[404,432,.6]]){
+  for(let i=0;i<5;i++)blade(x+(i-2)*1.14*s,y,(i-2)*1.81*s,(4.1+(i%3)*1.43)*s,1.55*s,['#7f9a67','#b0bf86','#89a06a'][i%3]);
+ }
+ for(const [x,y]of[[181,264],[330,260],[550,392],[716,396]])bouquet(x,y+6,2,2,6);
  // Layered, flat-edged ground shadows. No blur, opacity filter or reflective floor.
  for(const[x,y,s]of trees){
   const bx=x+.5*s,by=y+46*s;
@@ -94,9 +97,8 @@ export function createTownArt(makeCanvas,trees){
  // Original walking and wet-soil core, painted without regular lane marks.
  const {x:doorX,y:doorY,w:doorW,h:doorH}=MUSIC_ROOM_APPROACH.soil;
  rect(g,170,298,620,72,'#d0c298');rect(g,428,300,72,260,'#d0c298');rect(g,doorX,doorY,doorW,doorH,'#d0c298');
-// Feather the original soil footprint into the meadow with little stepped
-// banks. The soil core and walking bounds stay put; outlying flecks are
-// stationary edge art, never sampled as newly wet terrain.
+// Paint narrow soft banks outside the walkable soil. Build every band on
+// the same wavy profile, so one joined edge reads as earth fading into turf.
 const branch=MUSIC_ROOM_APPROACH.soil;
 const banks=[
  [170,298,branch.x,298,0,-1],[branch.x+branch.w,298,790,298,0,-1],
@@ -106,24 +108,36 @@ const banks=[
  [branch.x,branch.y,branch.x+branch.w,branch.y,0,-1],[428,370,428,560,-1,0],[500,370,500,560,1,0],
 ];
 banks.forEach(([x0,y0,x1,y1,nx,ny],seed)=>{
- const horiz=ny!==0,span=horiz?x1-x0:y1-y0;
- for(let i=0,k=0;i<span;k++){
-  const hash=(seed*19+k*47+k*k*5)%97,w=Math.min(4+hash%8,span-i);
-  const x=x0+(horiz?i:0),y=y0+(horiz?0:i);
-  const depth=1+Math.floor((1+Math.sin(i*.105+seed*1.7))*2)+(hash%7===0?3:0);
-  const strip=(from,to,col)=>{
-   if(horiz)rect(g,x,y+(ny>0?from:-to),w,to-from,col);
-   else rect(g,x+(nx>0?from:-to),y,to-from,w,col);
-  };
-  strip(0,depth,hash%3===0?'#cbbe93':'#cec095');
-  if(hash%4!==0)strip(depth,depth+1+hash%3,hash%3===1?'#b6b58a':'#bdba8e');
-  if(hash%5===0){
-   const xx=horiz?x+Math.floor(w*.5):x+nx*(depth+3);
-   const yy=horiz?y+ny*(depth+3):y+Math.floor(w*.5);
-   rect(g,xx,yy,3,1,'#c5b98c');
-   if(hash%2===0){rect(g,xx+3,yy-3,1,3,'#819b67');rect(g,xx+4,yy-2,2,2,'#97ad74');}
+ const alongX=ny!==0,length=alongX?x1-x0:y1-y0;
+ const at=(along,d)=>[x0+(alongX?along:0)+nx*d,y0+(alongX?0:along)+ny*d];
+ const steps=Math.ceil(length/7),w=[];
+ for(let j=0;j<=steps;j++){
+  const a=length*j/steps;
+  const shape=6.5+1.9*Math.sin(a*.087+seed*1.72)+1.10*Math.cos(a*.201-seed*.83)+.72*Math.sin(a*.34+seed);
+  // Keep junctions and corners free of overpaint. The continuous soil core
+  // below never moves, and the wet-soil layer can still use the same mask.
+  const taper=Math.min(1,a/11,(length-a)/11);
+  w.push([a,shape*taper+.28]);
+ }
+ for(const [portion,ink] of [[1,'#ceb78e20'],[.81,'#c8b88c3b'],[.63,'#cdbb9253'],[.43,'#d0c29885'],[.24,'#d0c298b2'],[.09,'#d0c298d3']]){
+  g.beginPath();g.moveTo(...at(0,0));g.lineTo(...at(length,0));g.lineTo(...at(length,w[steps][1]*portion));
+  for(let j=steps-1;j>=0;j--){
+   const [a,d]=w[j],[b,e]=w[j+1];
+   g.quadraticCurveTo(...at(b,e*portion),...at((a+b)*.5,(d+e)*portion*.5));
   }
-  i+=w;
+  g.lineTo(...at(0,w[0][1]*portion));g.closePath();g.fillStyle=ink;g.fill();
+ }
+ // Little leaf pairs grow only in loose groups, behind the edge rather
+ // than out onto the path. Keep the outer margin quiet between clusters.
+ for(let k=0;k<length/35;k++){
+  const a=17+k*35+5*Math.sin(seed*6+k*2.14);
+  if(a>length-14||Math.cos(seed*1.11+k*1.87)<.08)continue;
+  for(let j=0;j<3;j++){
+   const [x,y]=at(a+(j-1)*3.3,8.4+j*.74);
+   const dir=(seed+j)%2?1:-1,l=2.65+j*.56;
+   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+dir*l,y-l*.88,x+dir*l*1.40,y-l*.48);
+   g.quadraticCurveTo(x+dir*l*.94,y+.52,x,y);g.fillStyle=j===1?'#9cae78':'#839a65';g.fill();
+  }
  }
 });
 // Carry detail through the three joined walking surfaces, including the mouths.

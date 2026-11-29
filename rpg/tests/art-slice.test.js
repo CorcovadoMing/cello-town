@@ -39,10 +39,17 @@ test('connected road mouths have continuous soil, with perimeter and texture pre
  for(const [x,y,w]of [[428,367,72],[638,295,76]])for(let dy=0;dy<6;dy++)for(let dx=0;dx<w;dx++)assert.equal(pixel(x+dx,y+dy),'#d0c298');
  // Core width agrees with playable soil; irregular margins blend outside it.
  for(const [x,y] of [[170,298],[619,300],[695,298],[789,300],[427,369],[500,367],[428,557],[638,263],[638,238]])assert.equal(pixel(x,y),'#d0c298');
- const rim=new Set(['#cbbe93','#cec095','#b6b58a','#bdba8e']);
- const depth=new Set();
- for(let x=171;x<615;x++){let d=0;while(d<14&&rim.has(pixel(x,297-d)))d++;depth.add(d);}
- assert.ok(depth.size>=5,'meadow fade visibly varies along the road');
+ // First stroke follows the outer verge with curves and changing depth,
+ // tapering down at each end. The remaining five strokes grade to soil.
+ const edge=paint.findIndex(a=>a[0]==='moveTo'&&a[2]===170&&a[3]===298);
+ const fade=paint.findIndex(a=>a[0]==='fill'&&a[1]==='#ceb78e20');
+ assert.ok(edge>=0&&fade>edge);
+ const curve=paint.slice(edge,fade).filter(a=>a[0]==='quadraticCurveTo');
+ assert.ok(curve.length>45,'the whole north verge is continuously painted');
+ assert.ok(new Set(curve.map(a=>Math.round(a[5]))).size>=5,'transition width changes');
+ assert.ok(curve.every(([, ,x,y,x2,y2])=>x>=170&&x<=638&&x2>=170&&x2<=638&&y<298&&y>287&&y2<298&&y2>287));
+ const bands=['#ceb78e20','#c8b88c3b','#cdbb9253','#d0c29885','#d0c298b2','#d0c298d3'];
+ for(const ink of bands)assert.equal(paint.filter(a=>a[0]==='fill'&&a[1]===ink).length,11);
  assert.equal(pixel(310,283),null);
  assert.ok(!paint.some(a=>a[1]==='#beae83'));
  const {x,y,w,h}=MUSIC_ROOM_APPROACH.soil,trail=[[170,298,620,72],[428,370,72,190],[x,y,w,Math.min(h,298-y)]];
