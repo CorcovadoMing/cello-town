@@ -62,5 +62,11 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192}
   }
   return {...cat};
  }
- return {follow,view:()=>({...cat})};
+ function rebase(ground,travel=cat.travel){
+  if(!valid(ground)||!navigation.isWalkable(ground.x,ground.y))return false;
+  Object.assign(cat,point(ground),{walking:false,travel});
+  trail=[];route=[];lastGoal=queued=leaderLast=null;rejoining=false;
+  return true;
+ }
+ return {follow,rebase,view:()=>({...cat})};
 }

@@ -1,13 +1,13 @@
 name: Verify experimental branch
 on:
   push:
-    branches: [experimental]
+    branches: [experimental, next]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/experimental'
+    if: github.ref == 'refs/heads/experimental' || github.ref == 'refs/heads/next'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
