@@ -2,6 +2,7 @@ import {woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=
 // Source coordinate traces for the edge-cropped tree of the exact reference.
 // All evergreen movement is an articulated remap of existing foliage pixels.
 // The lower brown trunk, wall, shutter, window pot and bench never animate.
+export const rightShadePatch=Object.freeze({x:1491,y:505,width:181,height:182});
 export const rightCrownPatch={x:1507,y:174,width:165,height:263};
 const OX=1396,OY=100,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -44,9 +45,44 @@ export function rightTreeGust(ms,bough=0,index=0){
  const body=.33*woodyResponse(ms,lag)+.08*bough+1.14*localBend(ms,732,lag)+.92*localBend(ms,61+index*27,lag);
  const tip=localFlutter(ms,index*37+105,lag);
  const roll=localFlutter(ms,index*41+85,lag+62);
- return {x:5.55*body+1.45*tip,y:.43*body+2.10*localBend(ms,633+index*11,lag+71)+.83*tip,roll:1.35*roll};
+ return {x:6.55*body+1.68*tip,y:.43*body+2.48*localBend(ms,633+index*11,lag+71)+.83*tip,roll:1.35*roll};
+}
+// Distal branches cast the nearby grass dapple. Only lightness moves:
+ // posts, leaves and the rooted contact shadow don't slide with the pattern.
+function makeRightDapple(source,buffer){
+ const {x,y,width:w,height:h}=rightShadePatch;
+ const c=buffer(w,h),g=c.getContext('2d',{willReadFrequently:true});
+ g.drawImage(source,x,y,w,h,0,0,w,h);
+ const frame=g.getImageData(0,0,w,h),base=frame.data.slice();
+ const l=new Float32Array(w*h),m=new Float32Array(w*h),active=[];
+ for(let n=0;n<w*h;n++){const k=n*4;l[n]=.2126*base[k]+.7152*base[k+1]+.0722*base[k+2];}
+ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
+  const n=j*w+i,k=n*4,r=base[k],green=base[k+1],b=base[k+2];
+  const patch=1-ease(.15,1,((i-107)/98)**2+((j-88)/95)**2);
+  const trunk=1-.98*(1-ease(.24,1,((i-176)/35)**2+((j-156)/49)**2));
+  const turf=ease(-10,12,green-r)*ease(19,38,green-b);
+  const a=m[n]=patch*trunk*turf;
+  if(a>.011)active.push(n);
+ }
+ function advance(poses){
+  const o=frame.data,a=poses[3],b=poses[10],c=poses[16];
+  for(const n of active){
+   const i=n%w,j=n/w|0,weight=m[n],f=ease(25,156,i),r=ease(16,140,j);
+   const mix=(a,b,k)=>a+(b-a)*k;
+   const dx=mix(mix(a.x,b.x,f),c.x,r*.57)*1.4;
+   const dy=mix(mix(a.y,b.y,f),c.y,r*.57)*1.5;
+   const xx=clamp(i-dx,1,w-2),yy=clamp(j-dy,1,h-2);
+   const ix=xx|0,iy=yy|0,p=iy*w+ix,s=xx-ix,t=yy-iy;
+   const next=mix(mix(l[p],l[p+1],s),mix(l[p+w],l[p+w+1],s),t);
+   const gain=1+clamp((next-l[n])*.83,-23,19)*weight/Math.max(53,l[n]),k=n*4;
+   for(let z=0;z<3;z++)o[k+z]=base[k+z]*gain;
+  }
+  g.putImageData(frame,0,0);
+ }
+ return {advance,paint(target){target.drawImage(c,x,y);}};
 }
 export function makeRightTreeWind(source,buffer){
+ const dapple=makeRightDapple(source,buffer);
  const {x,y,width:w,height:h}=rightCrownPatch;
  const c=buffer(w,h),g=c.getContext('2d',{willReadFrequently:true});
  g.drawImage(source,x,y,w,h,0,0,w,h);
@@ -78,6 +114,7 @@ export function makeRightTreeWind(source,buffer){
  function advance(ms,bough=0){
   visible=ms>0;if(!visible)return;
   const poses=rightSprigs.map((_,i)=>rightTreeGust(ms,bough,i)),o=out.data;
+  dapple.advance(poses);
   for(let m=0;m<active.length;m++){
    const j=active[m],k=j*4,px=j%w,py=j/w|0,i=part[j],v=along[j],q=mask[j],a=poses[i];
    const [,,,ey,r]=rightSprigs[i],depth=v*v;
@@ -98,6 +135,6 @@ export function makeRightTreeWind(source,buffer){
   }
   g.putImageData(out,0,0);
  }
- function paint(ctx){if(visible)ctx.drawImage(c,x,y);}
+ function paint(ctx){if(visible){ctx.drawImage(c,x,y);dapple.paint(ctx);}}
  return {advance,paint,activePixels:active.length,parts:part,mask};
 }

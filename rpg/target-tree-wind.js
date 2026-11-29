@@ -138,8 +138,8 @@ export function makeTreePose(rig){
    const lag=40+(i%5)*37,pos=woodyResponse(ms,lag),compliance=.72+(i%4)*.08;
    const flex=localBend(ms,91+i*17,lag), lift=localBend(ms,195+i*23,lag+60);
    const b=(.45*f.bough+.16*pos+.84*flex)*compliance;
-   o.dx=l.bend*b*2.25;
-   o.dy=l.bend*(lift*.84+(i%3-1)*b*.32+.15*(pos-woodyResponse(ms,lag+230)));
+   o.dx=l.bend*b*2.72;
+   o.dy=l.bend*(lift*1.04+(i%3-1)*b*.32+.15*(pos-woodyResponse(ms,lag+230)));
    sums[i]=0;weights[i]=0;
   }
   for(let i=0;i<foliage.length;i++){
@@ -230,15 +230,15 @@ export function makeTreeWind(source,createCanvas){
   for(let i=0;i<4;i++){
    const limb=shadeLimbs[i],b=pose.limbs[limb];
    const flutter=pose.sums[limb]/Math.max(1,pose.weights[limb]);
-   shadeDx[i]=1.64*(b.x+b.dx)+.44*flutter;
-   shadeDy[i]=1.59*(b.y+b.dy)+.23*flutter;
+   shadeDx[i]=2.55*(b.x+b.dx)+.44*flutter;
+   shadeDy[i]=2.12*(b.y+b.dy)+.23*flutter;
   }
   for(const n of shadow.active){
    const x=n%sw,y=(n/sw)|0,m=shadow.mask[n],u=sxWeight[n],v=syWeight[n];
    const dx=m*((shadeDx[0]+(shadeDx[1]-shadeDx[0])*u)*(1-v)+(shadeDx[2]+(shadeDx[3]-shadeDx[2])*u)*v);
    const dy=m*((shadeDy[0]+(shadeDy[1]-shadeDy[0])*u)*(1-v)+(shadeDy[2]+(shadeDy[3]-shadeDy[2])*u)*v);
    const moved=mix(lum,sw,sh,x-dx,y-dy,0,1);
-   const adjust=clamp((moved-lum[n])*.70,-18,18)*m,k=n*4;
+   const adjust=clamp((moved-lum[n])*.92,-25,25)*m,k=n*4;
    const gain=1+adjust/Math.max(57,lum[n]);
    for(let c=0;c<3;c++)shadow.o.data[k+c]=input[k+c]*gain;
   }

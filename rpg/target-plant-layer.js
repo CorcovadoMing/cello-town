@@ -1,4 +1,4 @@
-import {makePlantWind,plantStems} from './target-plant-wind.js?v=096';
+import {makePlantWind,plantStems} from './target-plant-wind.js?v=097';
 
 export function createPlantLayer(source,buffer){
  let worker=null,sync=null,slices=[],current=null,pending=false,enabled=false,epoch=0,newFrame=false;
@@ -7,7 +7,7 @@ export function createPlantLayer(source,buffer){
  function fallback(){worker?.terminate();worker=null;pending=false;enabled=true;clear();}
  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
   try{
-   worker=new Worker(new URL('./target-plant-worker.js?v=096',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./target-plant-worker.js?v=097',import.meta.url),{type:'module'});
    worker.onerror=fallback;
    worker.onmessage=({data})=>{
     if(data.ready){slices=data.slices;enabled=true;return;}
@@ -39,6 +39,6 @@ export function createPlantLayer(source,buffer){
    else if(!worker)sync?.paint(ctx);
   },
   get dirty(){return worker?(current?slices:[]):sync?.dirty??[];},
-  stats(){return {paints:count,cost:costly,stems:count?plantStems.length:0,worker:!!worker};}
+  stats(){return {paints:count,cost:costly,stems:count?plantStems.length:0,depthPatches:(worker?slices:sync?.dirty??[]).filter(p=>p.depthLayer).length,worker:!!worker};}
  };
 }

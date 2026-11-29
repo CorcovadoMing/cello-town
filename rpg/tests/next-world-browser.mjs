@@ -27,7 +27,7 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('#version').innerText(),/Next 096/);
+  assert.match(await page.locator('#version').innerText(),/Next 097/);
   assert.equal(await page.locator('header,a,main>button,select').count(),0);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
@@ -41,7 +41,7 @@ try{
   assert.equal((await state()).pondWorker,true);
   const foliage=()=>page.evaluate(()=>{
    const source=document.querySelector('canvas'),ratio=source.clientWidth/source.width;
-   return [[86,28,300,145],[1557,199,103,172],[840,631,320,139]].map(([x,y,w,h])=>{
+   return [[86,28,300,145],[1557,199,103,172],[840,631,320,139],[652,23,350,131],[1535,854,130,83],[179,343,300,122],[1517,528,144,119]].map(([x,y,w,h])=>{
     const c=document.createElement('canvas');c.width=Math.ceil(w*ratio);c.height=Math.ceil(h*ratio);
     const g=c.getContext('2d');g.drawImage(source,x,y,w,h,0,0,c.width,c.height);
     return Array.from(g.getImageData(0,0,c.width,c.height).data);
@@ -52,7 +52,10 @@ try{
   assert.ok((await state()).flow.frames>flowCount);
   assert.notEqual(await openWater(),waterBefore);assert.equal((await state()).wake,false);
   const leafContrast=(await foliage()).map((a,j)=>a.reduce((n,v,i)=>n+Math.abs(v-foliageBefore[j][i]),0)/a.length);
-  assert.ok(leafContrast.every(v=>v>.16),JSON.stringify(leafContrast));
+  // First three existing close groups, distant woods, near-corner leaves,
+  // and the two non-overlapping, ground-only shadow patches.
+  assert.ok(leafContrast.every((v,i)=>v>(i>=3?.09:.16)),JSON.stringify(leafContrast));
+  assert.ok((await state()).plants.depthPatches>=8);
   const beforeTap=await state(),statusBefore=await page.locator('#status').textContent();
   await tap(180,756);await page.waitForTimeout(110);
   assert.equal((await state()).ripples,0);

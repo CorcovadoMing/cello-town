@@ -12,15 +12,15 @@ import {makeClearPondPlate} from './target-pond-clarity.js?v=096';
 import {pondStoneArt} from './target-pond-stones-art.js?v=094';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
-import {createPondPixelLayer} from './target-pond-layer.js?v=094';
+import {createPondPixelLayer} from './target-pond-layer.js?v=097';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=096';
 import {patioArt} from './target-patio-art.js?v=096';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=096';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
-import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=096';
-import {makeRightTreeWind,rightCrownPatch} from './target-right-tree-wind.js?v=096';
-import {createPlantLayer} from './target-plant-layer.js?v=096';
+import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=097';
+import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=097';
+import {createPlantLayer} from './target-plant-layer.js?v=097';
 import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=091';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
@@ -272,11 +272,11 @@ function loop(t){
   room.enter({valid:()=>ticket===roomEpoch}).catch(()=>{if(ticket===roomEpoch)status.textContent='暫時無法開啟琴房。你可以再點一次屋門。';});
  }
  const waves=()=>pondWaves.paint(cx,{elapsed:Math.max(0,treeFrameAt-treeStart),wind:pondWind,clip:waterClip,ambient:treeVisible});
- const touchesWind=a=>[crownPatch,shadePatch,rightCrownPatch,...plantWind.dirty,...atmosphereBounds].some(p=>a.x+115>=p.x&&a.x-115<=p.x+p.width&&
+ const touchesWind=a=>[crownPatch,shadePatch,rightCrownPatch,rightShadePatch,...plantWind.dirty,...atmosphereBounds].some(p=>a.x+115>=p.x&&a.x-115<=p.x+p.width&&
    a.y+10>=p.y&&a.y-165<=p.y+p.height);
  if(!doorChanged&&treeChanged&&treeVisible&&(!wake||(key===lastDraw&&!touchesWind(figure)&&!touchesWind(c)))){
   const ground=wake?backdrop:furnished;
-  for(const {x,y,width:w,height:h} of atmosphereBounds)cx.drawImage(ground,x,y,w,h,x,y,w,h);
+  for(const {x,y,width:w,height:h} of [...atmosphereBounds,...plantWind.dirty.filter(p=>p.depthLayer)])cx.drawImage(ground,x,y,w,h,x,y,w,h);
   pondPixels.paint(cx);fish.paint(cx);waves();lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);patio.paintProps(cx);air.paint(cx); // Only restore and repaint owned regions.
  }else if((wake&&key!==lastDraw)||treeChanged||doorChanged){
   lastDraw=key;
