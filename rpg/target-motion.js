@@ -1,7 +1,7 @@
 import {patch as plateSource} from './target-motion-assets.js?v=077';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
-import {headingFor,stretchFrame,walkingFrame} from './target-directions.js?v=079';
-import {createCompanion} from './target-companion.js?v=080';
+import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
+import {createCompanion} from './target-companion.js?v=086';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=080';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
 import {makeTreeWind,crownPatch,shadePatch} from './target-tree-wind.js?v=085';
@@ -31,7 +31,7 @@ const [heroPoses,petPoses,heroMotion,petMotion,petStretch,seatFrames]=await Prom
 );
 const hero={idle:heroPoses,steps:heroMotion,stride:23},pet={idle:petPoses,steps:petMotion,stride:15};
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null;
-let keys=new Set(),ready=true,lastDraw='',ripples=[];
+let keys=new Set(),ready=true,lastDraw='',ripples=[],heroGait=null,petGait=null;
 let treeWind=null,treeStart=null,treeFrameAt=-Infinity,treeVisible=false,treePaints=0,treeCost=0;
 const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
 const waterClip=clipPoints(targetObjects.find(o=>o.id==='pond').water);
@@ -39,7 +39,7 @@ const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({id:o.id,depth:o
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
 function reset(){
- player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;lastDraw='';ripples=[];treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(original,0,0);
+ player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';ripples=[];treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(original,0,0);
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
 reset();
@@ -48,19 +48,40 @@ function paint(layer,actor,now){
  const stride=layer.stride,span=actor.heading??1,isPet=layer===pet;
  const step=isPet&&stretch?stretchFrame(now-stretch.at,petStretch.length):-1;
  const seat=actor.seat;
- const pose=seat!=null?seatFrames[seat]:step>=0?petStretch[step]:actor.walking&&!still.matches
-   ? layer.steps[span*2+walkingFrame(actor.travel,stride,2)]
+ const gait=seat==null&&step<0&&actor.walking&&!still.matches?walkingGait(actor.travel,stride,span,isPet):null;
+ if(isPet)petGait=gait;else heroGait=gait;
+ const pose=seat!=null?seatFrames[seat]:step>=0?petStretch[step]:gait
+   ? layer.steps[span*2+gait.pose]
    : layer.idle[span];
  if(!pose)return;
  // Slight perspective scaling along the ground under the fixed 2.5D camera.
  const zoom=Math.max(.82,Math.min(1.17,1+((actor.groundY??actor.y)-569)*.00065));
  marker(actor.x,actor.y,zoom*(isPet?.48:1));
- cx.save();cx.translate(Math.round(actor.x),Math.round(actor.y));cx.scale(zoom,zoom);
+ cx.save();cx.translate(actor.x,actor.y);cx.scale(zoom,zoom);
  if(step>=0&&stretch.direction<0)cx.scale(-1,1);
  cx.imageSmoothingEnabled=false;
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;
- cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h,w,h);
+ if(gait)paintStride(cx,pose,gait,isPet,span);
+ else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h,w,h);
  cx.restore();
+}
+function paintStride(g,pose,cycle,isPet,heading){
+ const [sx,sy,w,h]=pose.rect;
+ const cutY=Math.round(h*(isPet?.76:.82)),lo=h-cutY;
+ const split=Math.max(2,Math.min(w-2,pose.foot));
+ const planted=(cycle.pose+(heading>=5?1:0))%2;
+ g.drawImage(pose.sheet,sx,sy,w,cutY,-pose.foot,-h+cycle.bob,w,cutY);
+ // Two independent foot regions; the affine joint is attached at its top
+ // edge. A support foot resists forward movement while the other rises.
+ for(const side of [1-planted,planted]){
+  const start=side?split:0,wide=side?w-split:split,support=side===planted;
+  const distance=support?cycle.support:cycle.swing;
+  const x=cycle.dx*distance,y=cycle.dy*distance+(support?0:cycle.swingLift);
+  g.save();g.translate(start-pose.foot,-lo+cycle.bob);
+  g.transform(1,0,x/lo,1+(y-cycle.bob)/lo,0,0);
+  g.drawImage(pose.sheet,sx+start,sy+cutY,wide,lo,0,0,wide,lo);
+  g.restore();
+ }
 }
 function tryStretch(now){
  const p=companion.view(),left=catHeading>=5,direction=left?-1:1;
@@ -123,7 +144,7 @@ function loop(t){
  if(stretch&&(c.walking||player.walking||stretchFrame(t-stretch.at,petStretch.length)<0))stretch=null;
  const stretchPose=stretch?stretchFrame(t-stretch.at,petStretch.length):-1;
  const figure=benchFigure(t);
- const key=[Math.round(player.x),Math.round(figure.y),figure.seat,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),Math.round(c.x),Math.round(c.y),c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches].join('|');
+ const key=[player.x,figure.y,figure.seat,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),c.x,c.y,c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches].join('|');
  // Rejoining after reduced motion begins from the original pixels, not
  // a stale gust phase accumulated while the animation was invisible.
  if(still.matches!==treeMotionReduced){
@@ -194,5 +215,5 @@ canvas.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&tryStretch(p
 window.addEventListener('keyup',e=>keys.delete(e.key));
 canvas.addEventListener('blur',()=>keys.clear());
 document.querySelector('#reset').addEventListener('click',reset);
-window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:companion.view(),path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,treeVisible,treePaints,treeCost,petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:companion.view(),path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,treeVisible,treePaints,treeCost,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);

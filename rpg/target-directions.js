@@ -14,3 +14,18 @@ export function stretchFrame(ms,count=4){
  if(ms<0||ms>=2050||count!==4)return -1;
  return ms<235?0:ms<585?1:ms<1435?2:3;
 }
+
+// Each half-step is driven by distance rather than frame count or wall time.
+// Between the two authored contacts, the support boot/paw moves backward
+// as the body moves forward; the swing foot lifts between contacts.
+const walkAxis=[[0,1],[Math.SQRT1_2,Math.SQRT1_2],[1,0],[Math.SQRT1_2,-Math.SQRT1_2],
+ [0,-1],[-Math.SQRT1_2,-Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,Math.SQRT1_2]];
+export function walkingGait(travel,stride,heading=1,quadruped=false){
+ const valid=Number.isFinite(travel)&&Number.isFinite(stride)&&stride>0, steps=valid?Math.max(0,travel)/stride:0;
+ const i=Math.floor(steps),progress=steps-i;
+ const [dx,dy]=walkAxis[heading]??walkAxis[1];
+ const arc=Math.sin(Math.PI*progress);
+ return {pose:i%2,progress,dx,dy,bob:-(quadruped?.85:1.5)*arc,
+  support:(valid?stride:0)*(.5-progress)*.72,swing:(valid?stride:0)*(progress-.5)*.42,
+  swingLift:-(quadruped?3.1:4.6)*arc};
+}

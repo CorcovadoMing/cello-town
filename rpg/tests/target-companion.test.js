@@ -54,3 +54,17 @@ test('the companion goes round the actual bench rather than settling nearby on i
  assert.ok(dist(cat.view(),player)<62);
  assert.equal(cat.follow(player,.02).walking,false);
 });
+test('companion matches a steadily walking leader without alternating stop ticks',async()=>{
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const nav=createTargetNavigation(),cat=createCompanion({navigation:nav,initial:{x:737,y:555},gap:62,pace:230,catchUp:315});
+ const trail=[];
+ for(let i=1;i<=92;i++)trail.push(cat.follow({x:643-185*i/60,y:569,walking:true},1/60));
+ const steady=trail.slice(24,75);
+ assert.ok(steady.every(p=>p.walking&&nav.isWalkable(p.x,p.y)));
+ for(const [i,p] of steady.slice(1).entries()){
+  assert.ok(p.travel>steady[i].travel);
+  assert.ok(nav.lineClear(steady[i],p));
+ }
+ for(let i=0;i<120;i++)cat.follow({x:359,y:569,walking:false},1/60);
+ assert.equal(cat.view().walking,false);
+});
