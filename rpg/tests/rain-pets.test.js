@@ -7,20 +7,29 @@ test('rain responses are staggered and reach reachable tree edges without telepo
 test('only nearby fully open player umbrella attracts cat and closing returns to shelter',()=>{const a=factory();let r;for(let t=0;t<=2000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:.5}});assert.notEqual(r.life.cat.phase,'follow');for(let t=2050;t<=5000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:1}});assert.equal(r.life.cat.phase,'follow');assert.ok(Math.abs(r.life.cat.x-840)+13<35);assert.ok(Math.hypot(r.life.cat.x-830,r.life.cat.y-520)>10);r=a.update(5050,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:0}});assert.equal(r.life.cat.phase,'shelter');});
 test('dry dog and bench calico have distinct finite visits and return without modifying caller inputs',()=>{const a=factory({storyHistory:{perch:0,playDog:0,greet:0,groom:0}}),seen=new Set(),player={x:460,y:425},before=JSON.stringify(player);let r;for(let t=0;t<=100000;t+=50){r=a.update(t,{weather:'sun',player});seen.add(r.dog.mode);seen.add(r.benchCat.mode);if(r.dog.mode==='dryRest'&&r.benchCat.mode==='dryRest')assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(Number.isFinite(r.benchCat.x));if(!['home','stretch','jumpUp','jumpDown'].includes(r.benchCat.mode))assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));}for(const mode of['stretch','jumpDown','dryStroll','dryRest','jumpUp','dryStretch'])assert.ok(seen.has(mode),mode);assert.equal(r.benchCatActive,false);assert.equal(r.dogActive,false);assert.equal(JSON.stringify(player),before);});
 test('reduced motion avoids decorative pet relocations',()=>{const a=factory();const start=a.update(0,{weather:'rain',reduced:true});let r;for(let t=50;t<30000;t+=50)r=a.update(t,{weather:'rain',reduced:true});assert.equal(r.dog.x,start.dog.x);assert.equal(r.life.cat.x,start.life.cat.x);assert.equal(r.benchCat.mode,'home');});
-test('a cat waits at the pond, reaches three times, and only the wet paw starts a ripple',async()=>{
+const pondGoal=({x,y})=>x===282&&y===481;
+const pondRoutes=(allow)=>({...navigation,findPath(from,to){
+ return pondGoal(to)&&!allow(from)?null:navigation.findPath(from,to);
+}});
+test('each cat waits at the pond, reaches three times, and only the wet paw starts a ripple',async()=>{
  const {OPEN_POND_BANK}=await import('../town-shore.js');
  const inside=(x,y)=>{let odd=false;for(let i=0,j=OPEN_POND_BANK.length-1;i<OPEN_POND_BANK.length;j=i++){
   const [a,b]=OPEN_POND_BANK[i],[c,d]=OPEN_POND_BANK[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)odd=!odd;
  }return odd;};
- for(const seed of [0,10,31]){
-  const a=factory({gestureSeed:seed}),starts=[];let r,last=null,arrival=0,leave=0,returned=false;
+ for(const who of ['garden','bench'])for(const seed of [0,10,31]){
+  const show=f=>who==='garden'?{...f.life.cat,y:f.life.cat.navY,mode:f.life.cat.phase}:f.benchCat;
+  const a=factory({navigation:pondRoutes(p=>(p.x>620)===(who==='garden')),gestureSeed:seed}),starts=[];let r,last=null,arrival=0,leave=0,returned=false;
   for(let t=0;t<=200000;t+=50){
-   r=a.update(t,{weather:'sun'});const c=r.life.cat;
-   if(c.phase==='pondWatch'&&last?.life.cat.phase!=='pondWatch')arrival=t;
-   if(last?.life.cat.phase==='pondWatch'&&c.phase!=='pondWatch')leave=t;
-   if(c.phase.startsWith('pond')){
-    assert.ok(navigation.isWalkable(c.x,c.navY)&&!inside(c.x,c.navY));
-    if(last?.life.cat.phase.startsWith('pond'))assert.ok(Math.hypot(c.x-last.life.cat.x,c.navY-last.life.cat.navY)<2.36);
+   r=a.update(t,{weather:'sun'});const c=show(r),previous=last&&show(last);
+   if(c.mode==='pondWatch'&&previous?.mode!=='pondWatch')arrival=t;
+   if(previous?.mode==='pondWatch'&&c.mode!=='pondWatch')leave=t;
+   if(c.mode.startsWith('pond')){
+    assert.equal(r.pondActor,who);
+    assert.ok(navigation.isWalkable(c.x,c.y)&&!inside(c.x,c.y));
+    if(previous?.mode.startsWith('pond')){
+     assert.ok(Math.hypot(c.x-previous.x,c.y-previous.y)<2.36);
+     assert.ok(navigation.lineClear(previous,c));
+    }
    }
    if(r.pondContact&&!last?.pondContact){
     const {x,y}=r.pondContact,{tip}=r.pondReach;starts.push(t);
@@ -30,7 +39,7 @@ test('a cat waits at the pond, reaches three times, and only the wet paw starts 
     const marks=[];drawPetPondReach({fillRect:(x,y)=>marks.push([x,y])},r.pondReach);
     assert.deepEqual(marks.at(-1),[x,y]);
    }
-   if(leave&&!r.catActive)returned=true;
+   if(leave&&!(who==='garden'?r.catActive:r.benchCatActive))returned=true;
    last=r;
   }
   assert.equal(starts.length,3);
@@ -38,7 +47,7 @@ test('a cat waits at the pond, reaches three times, and only the wet paw starts 
   assert.ok(starts.slice(1).every((t,i)=>t-starts[i]>=4000));
  }
 });
-test('rain preempts a pond trip at its current position, not the old flowerbed',()=>{const a=factory();let r;for(let t=0;t<=117000;t+=50)r=a.update(t,{weather:'sun'});const before={x:r.life.cat.x,y:r.life.cat.groundY};assert.equal(r.life.cat.phase,'pondTravel');r=a.update(117050,{weather:'rain'});assert.ok(Math.hypot(r.life.cat.x-before.x,r.life.cat.groundY-before.y)<.01);assert.equal(r.life.cat.phase,'notice');assert.equal(r.pondContact,null);});
+test('rain preempts a pond trip at its current position, not the old flowerbed',()=>{const a=factory({navigation:pondRoutes(p=>p.x>620)});let r;for(let t=0;t<=117000;t+=50)r=a.update(t,{weather:'sun'});const before={x:r.life.cat.x,y:r.life.cat.groundY};assert.equal(r.life.cat.phase,'pondTravel');r=a.update(117050,{weather:'rain'});assert.ok(Math.hypot(r.life.cat.x-before.x,r.life.cat.groundY-before.y)<.01);assert.equal(r.life.cat.phase,'notice');assert.equal(r.pondContact,null);});
 test('switching reduced motion on midroute freezes every decorative stride',()=>{const a=factory();let r;for(let t=0;t<=2500;t+=50)r=a.update(t,{weather:'rain'});assert.ok(r.dog.moving||r.life.cat.running);const before=a.positions;r=a.update(2550,{weather:'rain',reduced:true});assert.deepEqual(a.positions,before);assert.equal(r.dog.moving,false);assert.equal(r.dog.stride,0);assert.equal(r.benchCat.moving,false);assert.equal(r.benchCat.stride,0);assert.equal(r.life.cat.running,false);assert.equal(r.life.cat.stride,0);});
 test('resting pets reserve separate shelter spots instead of drawing on top of each other',()=>{const a=factory();let r;for(let t=0;t<=30000;t+=50)r=a.update(t,{weather:'rain'});assert.equal(r.dog.mode,'shelter');assert.equal(r.benchCat.mode,'shelter');assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));});
 test('rain-only small-body routes stay near real trunks and retain human three-by-three exclusions',async()=>{const{petTrunkBlocked,rainPetGesture}=await import('../ambience.js');const{treeRainCanopies,canopyCoversGround}=await import('../rain-geometry.js');const rainNav=createNavigation({tileSize:15,blocked:(x,y)=>blocked(x,y)||petTrunkBlocked(trees,x,y)}),real=treeRainCanopies(trees),a=createRainPets({navigation,rainNavigation:rainNav,canopies:real,trees});let r,gestureSeen=false;for(let t=0;t<=45000;t+=50){r=a.update(t,{weather:'rain'});for(const p of[r.dog,r.benchCat,{x:r.life.cat.x,y:r.life.cat.groundY,mode:r.life.cat.phase}])if(p.mode==='shelter'){assert.ok(rainNav.isWalkable(p.x,p.y));assert.ok(!petTrunkBlocked(trees,p.x,p.y));}gestureSeen ||= r.dog.shake!==0||r.benchCat.groom>0;}assert.ok(gestureSeen);for(const p of[r.dog,r.benchCat,{x:r.life.cat.x,y:r.life.cat.groundY}]){const nearest=trees.map(([x,y,s])=>Math.hypot(p.x-x,p.y-(y+46*s))).sort((a,b)=>a-b)[0];assert.ok(nearest<46);assert.ok(real.some(c=>canopyCoversGround(c,p.y)&&Number.isFinite(c.columns[Math.floor(p.x-c.left)])));}assert.equal(r.dog.rainAlert,true);assert.equal(r.benchCat.rainAlert,true);assert.equal(r.life.cat.lie,0);assert.deepEqual(rainPetGesture(2250,0,true),{shake:0,groom:0});const returned=[false,false,false];for(let t=45050;t<=100000;t+=50){r=a.update(t,{weather:'sun'});returned[0] ||= !r.dogActive;returned[1] ||= !r.benchCatActive;returned[2] ||= !r.catActive;}assert.deepEqual(returned,[true,true,true]);});
@@ -223,5 +232,90 @@ test('both actual cats can greet while the other keeps its ordinary state; actor
    }
   }
   assert.ok(last-first>=7900,who);
+ }
+});
+test('bench cat may visit the pond when the garden route is temporarily inaccessible',()=>{
+ const target={x:282,y:481}; const seen=[];
+ const nav={...navigation,findPath(from,to){
+  if(to.x===target.x&&to.y===target.y){
+   seen.push([from.x,from.y]);
+   if(from.x>620)return null;
+  }
+  return navigation.findPath(from,to);
+ }};
+ assert.ok(navigation.findPath({x:238,y:247},target)?.length,'bench landing has a real walkable route');
+ assert.ok(navigation.findPath({x:388,y:270},target)?.length,'bench cat dry rest has a real walkable route');
+ const a=factory({navigation:nav,gestureSeed:10,random:()=>.42,storyHistory:{perch:0,playDog:0,greet:0,groom:0}});
+ let reach=null;
+ for(let t=0;t<=180000;t+=50){
+  const f=a.update(t,{weather:'sun'});if(f.benchCat.mode==='pondWatch'&&f.pondContact){reach={a:f.benchCat,ripple:f.pondContact,tip:f.pondReach?.tip};break;}
+ }
+ assert.ok(reach,'reachable bench cat is never considered: '+JSON.stringify({calls:seen.length,from:seen.slice(0,4)}));
+ assert.deepEqual([reach.tip.x,reach.tip.z,reach.tip.height],[244,481,2.4]);
+});
+
+test('one reservation and one shared quiet window allow both cats a turn on the unmodified map',()=>{
+ const bookings=[],owners=[];
+ const a=factory({gestureSeed:10,random:()=>.42,
+  storyHistory:{perch:1950000,playDog:1950000,greet:1950000,groom:1950000},saveStories(h){
+  if(h.pondWatch!==undefined&&h.pondWatch!==bookings.at(-1))bookings.push(h.pondWatch);
+ }});
+ let owner=null;
+ for(let t=0;t<=1950000;t+=50){
+  const f=a.update(t,{weather:'sun'});
+  assert.ok(!(f.life.cat.phase.startsWith('pond')&&f.benchCat.mode.startsWith('pond')));
+  if(f.pondActor&&f.pondActor!==owner)owners.push(f.pondActor);
+  owner=f.pondActor;
+ }
+ assert.deepEqual(owners,['bench','garden']);
+ assert.equal(bookings.length,2);
+ assert.ok(bookings[1]-bookings[0]>=1800000);
+});
+
+test('an unreachable bank gets bounded retries without spending the shared story',()=>{
+ let attempts=0,booked=false;
+ const a=factory({navigation:pondRoutes(p=>{attempts++;return false;}),gestureSeed:10,
+  saveStories(h){booked||=h.pondWatch!==undefined;}});
+ for(let t=0;t<=125000;t+=50)assert.equal(a.update(t).pondActor,null);
+ assert.ok(attempts>=2&&attempts<=14,attempts);
+ assert.equal(booked,false);
+});
+
+test('rain clears either cat’s contact and routes it from the bank; sun returns it home',()=>{
+ for(const who of ['bench','garden']){
+  const a=factory({navigation:pondRoutes(p=>(p.x>620)===(who==='garden')),gestureSeed:10,random:()=>.42});
+  const show=f=>who==='bench'?f.benchCat:{x:f.life.cat.x,y:f.life.cat.navY,mode:f.life.cat.phase};
+  let t=0,f;
+  for(;t<=175000;t+=50){f=a.update(t);if(f.pondContact)break;}
+  assert.equal(f.pondActor,who);assert.ok(f.pondContact);
+  const before=show(f);let previous=before,seenShelter=false;
+  for(let n=0;n<700;n++){
+   f=a.update(t+=50,{weather:'rain'});const p=show(f);
+   assert.equal(f.pondActor,null);assert.equal(f.pondReach,null);assert.equal(f.pondContact,null);
+   assert.ok(Math.hypot(p.x-previous.x,p.y-previous.y)<2.91);
+   seenShelter||=p.mode==='shelter';previous=p;
+  }
+  assert.ok(seenShelter);
+  for(let n=0;n<1300;n++){
+   f=a.update(t+=50);assert.equal(f.pondContact,null);
+   if(!(who==='bench'?f.benchCatActive:f.catActive))break;
+  }
+  assert.equal(who==='bench'?f.benchCatActive:f.catActive,false);
+ }
+});
+
+test('reducing motion at pond contact holds position and never replays that ripple',()=>{
+ for(const who of ['bench','garden']){
+  const a=factory({navigation:pondRoutes(p=>(p.x>620)===(who==='garden')),gestureSeed:10});
+  let t=0,f;
+  for(;t<=175000;t+=50){f=a.update(t);if(f.pondContact)break;}
+  assert.equal(f.pondActor,who);assert.ok(f.pondContact);
+  const before=a.positions[who==='bench'?'benchCat':'cat'];
+  for(let n=0;n<100;n++){
+   f=a.update(t+=50,{reduced:true});
+   assert.deepEqual(a.positions[who==='bench'?'benchCat':'cat'],before);
+   assert.equal(f.pondReach,null);assert.equal(f.pondContact,null);
+  }
+  f=a.update(t+=50);assert.equal(f.pondContact,null);
  }
 });
