@@ -248,7 +248,10 @@ export function makeTreeWind(source,createCanvas){
    const gain=1+adjust/Math.max(57,lum[n]);
    for(let c=0;c<3;c++)shadow.o.data[k+c]=input[k+c]*gain;
   }
-  if(leaf.dirty)leaf.g.putImageData(leaf.o,0,0);
+  if(leaf.dirty){
+   const [x,y,w,h]=leaf.dirty,pad=10,left=Math.max(0,x-pad),top=Math.max(0,y-pad);
+   leaf.g.putImageData(leaf.o,0,0,left,top,Math.min(lw,x+w+pad)-left,Math.min(lh,y+h+pad)-top);
+  }
   if(shadow.dirty)shadow.g.putImageData(shadow.o,0,0,...shadow.dirty);
   return {...f,roadCast:{
    left:[shadeDx[0]*1.45,shadeDy[0]*1.29],
