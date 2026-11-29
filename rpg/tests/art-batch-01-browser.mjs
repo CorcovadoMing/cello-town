@@ -39,7 +39,8 @@ try{
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
   const pixels=(box)=>page.evaluate(b=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(...b).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0),box);
-  const region=()=>pixels([1430,559,102,63]);
+  // Compare the hosta crown only. The independent pink bed begins at y=617.
+  const region=()=>pixels([1430,553,102,50]);
   const canopy=()=>pixels([60,20,410,130]);
   const trunk=()=>pixels([263,319,7,29]);
   const shore=()=>pixels([391,645,92,98]);
