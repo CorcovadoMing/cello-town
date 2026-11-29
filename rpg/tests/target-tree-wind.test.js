@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {crownWeight,shadeWeight,treeBreeze,crownPatch,shadePatch,makeTreeWind} from '../target-tree-wind.js';
+import {crownWeight,shadeWeight,treeBreeze,crownPatch,shadePatch,makeTreeWind,treeLimbs,buildTreeArticulation,makeTreePose} from '../target-tree-wind.js';
 test('crown and shade share one gust, but fine leaf motion is not rigidly linked to the trunk',()=>{
  assert.deepEqual(treeBreeze(0),{bough:0,tip:0,shade:0});
  for(let t=0;t<12000;t+=113){
@@ -54,4 +54,31 @@ test('tree wind writes only its masked rectangles and restores source pixels at 
  for(const {initial,pixels,writes} of surfaces){
   assert.deepEqual(writes[1],writes[0]);assert.deepEqual(pixels,initial);
  }
+});
+test('traced limbs stay attached and neighboring visible leaves have independent hinges',()=>{
+ const {width:w,height:h}=crownPatch,rgba=new Uint8ClampedArray(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;
+  rgba[i]=75+x%13;rgba[i+1]=102+y%11;rgba[i+2]=47;rgba[i+3]=255;
+ }
+ const rig=buildTreeArticulation(rgba,w,h);
+ assert.ok(treeLimbs.length>=10&&rig.leaves.length>=100);
+ assert.ok(rig.active.length<w*h*.6);
+ const unique=new Set(Array.from(rig.active,n=>rig.parts[n]));
+ assert.ok(unique.size>=100);
+ assert.equal(rig.parts[210*w+455],-1);
+ const pose=makeTreePose(rig);
+ pose.advance(0,treeBreeze(0));
+ assert.ok(pose.limbs.every(p=>p.x===0&&p.y===0&&p.dx===0&&p.dy===0));
+ assert.ok(pose.foliage.every(p=>p.x===0&&p.y===0&&p.swivel===0));
+ pose.advance(3105,treeBreeze(3105));
+ for(let i=0;i<treeLimbs.length;i++){
+  const {parent,at}=treeLimbs[i],m=pose.limbs[i];
+  if(parent<0){assert.equal(m.x,0);assert.equal(m.y,0);}
+  else{const p=pose.limbs[parent];assert.equal(m.x,p.x+p.dx*at*at);assert.equal(m.y,p.y+p.dy*at*at);}
+ }
+ const pair=rig.leaves.flatMap((a,i)=>rig.leaves.slice(i+1,i+6)
+  .map((b,j)=>({a,b,i,j:i+j+1}))).find(({a,b})=>a.branch===b.branch&&Math.hypot(a.x-b.x,a.y-b.y)<19);
+ assert.ok(pair,'neighboring leaves in the same branch exist');
+ assert.notEqual(pose.foliage[pair.i].swivel,pose.foliage[pair.j].swivel);
 });
