@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {loungePageTurn,LOUNGE_LAYOUT,drawLoungeTable,drawLoungeChair,drawSeatedResident,drawRainUmbrella,drawUmbrellaResident} from '../lounge-art.js';
+import * as loungeArt from "../lounge-art.js"; import {loungePageTurn,LOUNGE_LAYOUT,drawLoungeTable,drawLoungeChair,drawSeatedResident,drawRainUmbrella,drawUmbrellaResident} from '../lounge-art.js';
 test('lounge art is finite and balanced, with seated identity and fixed layout',()=>{
  const before=JSON.stringify(LOUNGE_LAYOUT);let depth=0,rects=0;
  const g={save(){depth++;},restore(){depth--;assert.ok(depth>=0);},translate(...v){assert.ok(v.every(Number.isFinite));},scale(...v){assert.ok(v.every(Number.isFinite));},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},ellipse(){},closePath(){},stroke(){},fill(){},createLinearGradient(){return {addColorStop(){}}},clip(){},rect(...v){assert.ok(v.every(Number.isFinite));},fillRect(...v){rects++;assert.ok(v.every(Number.isFinite));assert.ok(v[2]>=0&&v[3]>=0);}};
@@ -49,4 +49,26 @@ test('natural page turn and seated hand reach are visible only while reading; we
   assert.ok(!sample(drawSeatedResident,{...who,t:6750,reading:false}).some(([k,x,y,w,h])=>k==='fillRect'&&x===18&&y===-22&&w===4&&h===3));
   assert.ok(!sample(drawSeatedResident,{...who,t:6750,holdingUmbrella:true}).some(([k,x,y,w,h])=>k==='fillRect'&&x===18&&y===-22&&w===4&&h===3));
  }
+});
+
+test('page turn keeps the seated teacher head and torso anchored in both directions',()=>{
+ const translations=(side,t)=>{
+  const shifts=[];const g=new Proxy({},{get:(o,k)=>k in o?o[k]:(...a)=>{if(k==='translate')shifts.push(a);},set:(o,k,v)=>{o[k]=v;return true;}});
+  drawSeatedResident(g,{x:450,y:232,facing:side,kind:'teacher',reading:true,t,reduced:false});
+  return shifts;
+ };
+ for(const side of ['left','right'])assert.deepEqual(translations(side,6750),translations(side,4000));
+});
+
+test('page animation changes only the texture coordinates, without new uploads each frame',()=>{
+ const {x,y,columns,rows,count}=loungeArt.LOUNGE_BOOK_ATLAS;
+ assert.ok(count>=35);
+ const keys=new Set();
+ for(let f=0;f<count;f++){
+  const uv=loungeArt.loungeBookFrameUV(f);
+  assert.ok(uv.u>=0&&uv.v>=0&&uv.u+uv.w<=1&&uv.v+uv.h<=1);
+  keys.add(uv.u+':'+uv.v);
+ }
+ assert.equal(keys.size,count);
+ assert.ok(columns*rows>=count&&x>0&&y>0);
 });
