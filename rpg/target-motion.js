@@ -37,6 +37,7 @@ const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.l
 const waterClip=clipPoints(targetObjects.find(o=>o.id==='pond').water);
 const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({id:o.id,depth:o.depth,clip:clipPoints(o.silhouette),minX:Math.min(...o.silhouette.map(p=>p[0])),maxX:Math.max(...o.silhouette.map(p=>p[0]))}));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
+let treeMotionReduced=still.matches;
 function reset(){
  player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;lastDraw='';ripples=[];treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(original,0,0);
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
@@ -123,9 +124,16 @@ function loop(t){
  const stretchPose=stretch?stretchFrame(t-stretch.at,petStretch.length):-1;
  const figure=benchFigure(t);
  const key=[Math.round(player.x),Math.round(figure.y),figure.seat,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),Math.round(c.x),Math.round(c.y),c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches].join('|');
- treeStart??=t+2100;
+ // Rejoining after reduced motion begins from the original pixels, not
+ // a stale gust phase accumulated while the animation was invisible.
+ if(still.matches!==treeMotionReduced){
+  treeMotionReduced=still.matches;
+  treeStart=treeMotionReduced?null:t;
+  treeFrameAt=-Infinity;
+ }
+ if(!treeMotionReduced)treeStart??=t+2100;
  let treeChanged=false;
- const movingTree=!still.matches&&t>treeStart;
+ const movingTree=!treeMotionReduced&&t>treeStart;
  if(movingTree&&t-treeFrameAt>=1000/24){
   treeWind??=makeTreeWind(original,buffer);
   const start=performance.now();treeWind.advance(t-treeStart);treeCost=performance.now()-start;
