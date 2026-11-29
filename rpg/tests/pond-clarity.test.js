@@ -39,3 +39,15 @@ test('water painter ignores legacy tap input and does not emit anchored rings',a
  assert.ok(calls.includes('lineTo'));
  assert.ok(!calls.includes('closePath')&&!calls.includes('ellipse')&&!calls.includes('arc'));
 });
+
+test('small low-contrast shoreline accents leave the swimming lane quiet',async()=>{
+ const {pondRockWeight}=await import('../target-pond-clarity.js');
+ assert.equal(pondRockWeight(167,741),0);
+ assert.equal(pondRockWeight(178,787),0);
+ assert.ok(pondRockWeight(285,801)>.45);
+ let lit=0,area=0;
+ for(let x=0;x<400;x+=4)for(let y=566;y<940;y+=4)if(pondClarityMask(x,y)>.7){
+  area++;if(pondRockWeight(x,y)>.12)lit++;
+ }
+ assert.ok(lit/area>.05&&lit/area<.32,String(lit/area));
+});

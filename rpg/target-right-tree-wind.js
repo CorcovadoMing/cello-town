@@ -1,4 +1,4 @@
-import {woodyResponse,localFlutter} from './target-garden-breeze.js?v=094';
+import {woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
 // Source coordinate traces for the edge-cropped tree of the exact reference.
 // All evergreen movement is an articulated remap of existing foliage pixels.
 // The lower brown trunk, wall, shutter, window pot and bench never animate.
@@ -41,10 +41,10 @@ function protectedAt(x,y){
 export function rightTreeGust(ms,bough=0,index=0){
  if(!(ms>0))return {x:0,y:0,roll:0};
  const lag=295+index%7*23;
- const body=.83*woodyResponse(ms,lag)+.17*bough;
+ const body=.33*woodyResponse(ms,lag)+.08*bough+1.14*localBend(ms,732,lag)+.92*localBend(ms,61+index*27,lag);
  const tip=localFlutter(ms,index*37+105,lag);
  const roll=localFlutter(ms,index*41+85,lag+62);
- return {x:2.7*body+.92*tip,y:.51*body+.44*tip,roll:.8*roll};
+ return {x:5.55*body+1.45*tip,y:.43*body+2.10*localBend(ms,633+index*11,lag+71)+.83*tip,roll:1.35*roll};
 }
 export function makeRightTreeWind(source,buffer){
  const {x,y,width:w,height:h}=rightCrownPatch;
