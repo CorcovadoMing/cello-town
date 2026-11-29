@@ -32,3 +32,25 @@ test('a companion follows around a flower bed, stays on land, and does not telep
   assert.ok(dist(c.view(),player)<50);
   assert.ok(c.view().travel>450);
 });
+
+test('the companion goes round the actual bench rather than settling nearby on its far side',async()=>{
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const navigation=createTargetNavigation(),initial={x:1566,y:435},player={x:1566,y:495};
+ assert.equal(navigation.lineClear(initial,player),false);
+ assert.ok(dist(initial,player)<62);
+ assert.ok(navigation.findPath(initial,player)?.length>1);
+ const cat=createCompanion({navigation,initial,gap:62,pace:230,catchUp:315});
+ let prev=cat.view(), steps=0;
+ for(let i=0;i<350;i++){
+  const pos=cat.follow(player,.02);
+  assert.ok(navigation.isWalkable(pos.x,pos.y));
+  assert.ok(navigation.lineClear(prev,pos));
+  assert.ok(dist(prev,pos)<=4.6+1e-5);
+  if(pos.walking)steps++;
+  prev=pos;
+ }
+ assert.ok(steps>2,'the cat must follow, not get stuck across the solid bench');
+ assert.ok(navigation.lineClear(cat.view(),player),'the cat must reach the player’s accessible side');
+ assert.ok(dist(cat.view(),player)<62);
+ assert.equal(cat.follow(player,.02).walking,false);
+});
