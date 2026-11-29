@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "coordinateSpace": {
     "width": 1672,
     "height": 941,
@@ -14,7 +14,31 @@
       "status": "queued",
       "path": "art/next/source/outdoors/outdoor-backplate.png",
       "qa": "保持原鏡頭、石屋、柵欄、路面、池岸；前景植物、人、貓、可動影皆不烘在底圖",
-      "minNativeWidth": 1672
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 1672,
+          "height": 941
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 1672,
+        "height": 941,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 1672,
+        "height": 941
+      }
     },
     {
       "id": "hosta-east",
@@ -24,15 +48,26 @@
       "status": "queued",
       "path": "art/next/source/vegetation/hosta-east.png",
       "qa": "先驗樣件，保留原圖葉形、葉色與葉柄錨點",
-      "anchor": {
-        "x": 1441,
-        "y": 654
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 310,
+          "height": 209
+        },
+        "pivotInBoxPx": {
+          "x": 151,
+          "y": 174
+        },
+        "topLeftInScenePx": {
+          "x": 1290,
+          "y": 480
+        }
       },
-      "bounds": {
-        "x": 1290,
-        "y": 480,
-        "width": 310,
-        "height": 209
+      "targetPng": {
+        "width": 620,
+        "height": 418,
+        "basis": "per-image"
       }
     },
     {
@@ -42,7 +77,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/oak-west-trunk.png",
-      "qa": "固定部分保留根部接地"
+      "qa": "固定部分保留根部接地",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 235,
+          "height": 253
+        },
+        "pivotInBoxPx": {
+          "x": 121,
+          "y": 238
+        },
+        "topLeftInScenePx": {
+          "x": 147,
+          "y": 183
+        }
+      },
+      "targetPng": {
+        "width": 470,
+        "height": 506,
+        "basis": "per-image"
+      }
     },
     {
       "id": "oak-west-canopy",
@@ -51,7 +107,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/oak-west-canopy.png",
-      "qa": "分枝／葉片，按原光向驗收"
+      "qa": "分枝／葉片，按原光向驗收",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 690,
+          "height": 274
+        },
+        "pivotInBoxPx": {
+          "x": 269,
+          "y": 232
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 1380,
+        "height": 548,
+        "basis": "per-image"
+      }
     },
     {
       "id": "oak-east-trunk",
@@ -60,7 +137,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/oak-east-trunk.png",
-      "qa": "沿右畫緣但不裁掉需動畫的完整枝段"
+      "qa": "沿右畫緣但不裁掉需動畫的完整枝段",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 94,
+          "height": 398
+        },
+        "pivotInBoxPx": {
+          "x": 74,
+          "y": 378
+        },
+        "topLeftInScenePx": {
+          "x": 1578,
+          "y": 329
+        }
+      },
+      "targetPng": {
+        "width": 188,
+        "height": 796,
+        "basis": "per-image"
+      }
     },
     {
       "id": "oak-east-canopy",
@@ -69,7 +167,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/oak-east-canopy.png",
-      "qa": "分枝／葉片；影子獨立"
+      "qa": "分枝／葉片；影子獨立",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 165,
+          "height": 263
+        },
+        "pivotInBoxPx": {
+          "x": 145,
+          "y": 245
+        },
+        "topLeftInScenePx": {
+          "x": 1507,
+          "y": 174
+        }
+      },
+      "targetPng": {
+        "width": 330,
+        "height": 526,
+        "basis": "per-image"
+      }
     },
     {
       "id": "woodland-back-canopy",
@@ -78,7 +197,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/woodland-back-canopy.png",
-      "qa": "遠景擺幅、近遠遮擋分開"
+      "qa": "遠景擺幅、近遠遮擋分開",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 1060,
+          "height": 243
+        },
+        "pivotInBoxPx": {
+          "x": 530,
+          "y": 232
+        },
+        "topLeftInScenePx": {
+          "x": 391,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 2120,
+        "height": 486,
+        "basis": "per-image"
+      }
     },
     {
       "id": "cottage-climbing-vine",
@@ -87,7 +227,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/cottage-climbing-vine.png",
-      "qa": "保留實際長在牆上的接觸點"
+      "qa": "保留實際長在牆上的接觸點",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 164,
+          "height": 211
+        },
+        "pivotInBoxPx": {
+          "x": 85,
+          "y": 199
+        },
+        "topLeftInScenePx": {
+          "x": 1100,
+          "y": 169
+        }
+      },
+      "targetPng": {
+        "width": 328,
+        "height": 422,
+        "basis": "per-image"
+      }
     },
     {
       "id": "cottage-hydrangea",
@@ -96,7 +257,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/cottage-hydrangea.png",
-      "qa": "不要帶牆、路或相鄰花"
+      "qa": "不要帶牆、路或相鄰花",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 285,
+          "height": 118
+        },
+        "pivotInBoxPx": {
+          "x": 151,
+          "y": 106
+        },
+        "topLeftInScenePx": {
+          "x": 891,
+          "y": 327
+        }
+      },
+      "targetPng": {
+        "width": 570,
+        "height": 236,
+        "basis": "per-image"
+      }
     },
     {
       "id": "cottage-border-white",
@@ -105,7 +287,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/cottage-border-white.png",
-      "qa": "花瓣與莖可獨立彎曲"
+      "qa": "花瓣與莖可獨立彎曲",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 133,
+          "height": 86
+        },
+        "pivotInBoxPx": {
+          "x": 73,
+          "y": 77
+        },
+        "topLeftInScenePx": {
+          "x": 875,
+          "y": 353
+        }
+      },
+      "targetPng": {
+        "width": 266,
+        "height": 172,
+        "basis": "per-image"
+      }
     },
     {
       "id": "garden-daisy-white",
@@ -114,7 +317,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/garden-daisy-white.png",
-      "qa": "和黃、粉花分開"
+      "qa": "和黃、粉花分開",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 362,
+          "height": 143
+        },
+        "pivotInBoxPx": {
+          "x": 177,
+          "y": 130
+        },
+        "topLeftInScenePx": {
+          "x": 848,
+          "y": 570
+        }
+      },
+      "targetPng": {
+        "width": 724,
+        "height": 286,
+        "basis": "per-image"
+      }
     },
     {
       "id": "garden-flower-gold",
@@ -123,7 +347,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/garden-flower-gold.png",
-      "qa": "保留細葉、枝莖和花心"
+      "qa": "保留細葉、枝莖和花心",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 210,
+          "height": 108
+        },
+        "pivotInBoxPx": {
+          "x": 105,
+          "y": 98
+        },
+        "topLeftInScenePx": {
+          "x": 906,
+          "y": 707
+        }
+      },
+      "targetPng": {
+        "width": 420,
+        "height": 216,
+        "basis": "per-image"
+      }
     },
     {
       "id": "garden-flower-pink",
@@ -132,7 +377,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/vegetation/garden-flower-pink.png",
-      "qa": "保持低簇輪廓"
+      "qa": "保持低簇輪廓",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 359,
+          "height": 167
+        },
+        "pivotInBoxPx": {
+          "x": 174,
+          "y": 152
+        },
+        "topLeftInScenePx": {
+          "x": 1153,
+          "y": 642
+        }
+      },
+      "targetPng": {
+        "width": 718,
+        "height": 334,
+        "basis": "per-image"
+      }
     },
     {
       "id": "shore-reeds",
@@ -141,7 +407,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/water-edge/shore-reeds.png",
-      "qa": "根部跟岸線對位；不帶水面"
+      "qa": "根部跟岸線對位；不帶水面",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 112,
+          "height": 148
+        },
+        "pivotInBoxPx": {
+          "x": 73,
+          "y": 126
+        },
+        "topLeftInScenePx": {
+          "x": 159,
+          "y": 562
+        }
+      },
+      "targetPng": {
+        "width": 224,
+        "height": 296,
+        "basis": "per-image"
+      }
     },
     {
       "id": "pond-lily-leaves",
@@ -150,7 +437,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/water/pond-lily-leaves.png",
-      "qa": "由單一可浮動葉型開始，不帶漣漪"
+      "qa": "由單一可浮動葉型開始，不帶漣漪",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 52,
+          "height": 26
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 13
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 104,
+        "height": 52,
+        "basis": "per-image"
+      }
     },
     {
       "id": "pond-lily-bloom",
@@ -159,7 +464,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/water/pond-lily-bloom.png",
-      "qa": "不要與浮葉烘成一張"
+      "qa": "不要與浮葉烘成一張",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 44,
+          "height": 39
+        },
+        "pivotInBoxPx": {
+          "x": 22,
+          "y": 32
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 88,
+        "height": 78,
+        "basis": "per-image"
+      }
     },
     {
       "id": "pond-fish",
@@ -168,7 +491,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/water/pond-fish.png",
-      "qa": "先核對清水下姿態與轉向"
+      "qa": "先核對清水下姿態與轉向",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 52,
+          "height": 29
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 15
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 52,
+        "height": 29,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "player-hero",
@@ -177,7 +518,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/player-hero.png",
-      "qa": "遵循已核准像素原貌；同一角色的方向表可獨立維護"
+      "qa": "遵循已核准像素原貌；同一角色的方向表可獨立維護",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 156
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 151
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 156,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "companion-cat",
@@ -186,7 +545,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/companion-cat.png",
-      "qa": "與舊實驗版各 NPC 貓是不同角色"
+      "qa": "與舊實驗版各 NPC 貓是不同角色",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 60,
+          "height": 60
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 56
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 60,
+        "height": 60,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "music-teacher",
@@ -195,7 +572,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/music-teacher.png",
-      "qa": "延續舊實驗版辨識性；另驗走近對話"
+      "qa": "延續舊實驗版辨識性；另驗走近對話",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 156
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 151
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 156,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "garden-cat",
@@ -204,7 +599,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/garden-cat.png",
-      "qa": "與長椅貓可以共享行為而不混用外觀"
+      "qa": "與長椅貓可以共享行為而不混用外觀",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 60,
+          "height": 60
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 56
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 60,
+        "height": 60,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "bench-cat",
@@ -213,7 +626,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/bench-cat.png",
-      "qa": "保留舊實驗版角色與可動部件"
+      "qa": "保留舊實驗版角色與可動部件",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 60,
+          "height": 60
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 56
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 60,
+        "height": 60,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "town-dog",
@@ -222,7 +653,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/town-dog.png",
-      "qa": "保留舊實驗版角色與不同方向"
+      "qa": "保留舊實驗版角色與不同方向",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 104,
+          "height": 78
+        },
+        "pivotInBoxPx": {
+          "x": 53,
+          "y": 73
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 104,
+        "height": 78,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "garden-visitor",
@@ -231,7 +680,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/characters/garden-visitor.png",
-      "qa": "沿舊實驗版外觀與時段"
+      "qa": "沿舊實驗版外觀與時段",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 156
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 151
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 156,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "practice-stand",
@@ -240,7 +707,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/prop/practice-stand.png",
-      "qa": "不可把木架與地面烘成一張"
+      "qa": "不可把木架與地面烘成一張",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 126
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 117
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 160,
+        "height": 252,
+        "basis": "per-image"
+      }
     },
     {
       "id": "observer-backplate",
@@ -249,7 +734,32 @@
       "pngMode": "opaque",
       "status": "queued",
       "path": "art/next/source/outdoors/observer-backplate.png",
-      "qa": "優先能看到湖面、動物與天氣變化；另做構圖驗收"
+      "qa": "優先能看到湖面、動物與天氣變化；另做構圖驗收",
+      "sceneId": "outdoor-observation",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 1672,
+          "height": 941
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 1672,
+        "height": 941,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 1672,
+        "height": 941
+      }
     },
     {
       "id": "door-panel",
@@ -258,7 +768,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/prop/door-panel.png",
-      "qa": "沿用石拱、只讓門扇開關，不把靜態門印留在背景"
+      "qa": "沿用石拱、只讓門扇開關，不把靜態門印留在背景",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 131,
+          "height": 176
+        },
+        "pivotInBoxPx": {
+          "x": 1,
+          "y": 175
+        },
+        "topLeftInScenePx": {
+          "x": 1197,
+          "y": 219
+        }
+      },
+      "targetPng": {
+        "width": 262,
+        "height": 352,
+        "basis": "per-image"
+      }
     },
     {
       "id": "wood-bench",
@@ -267,7 +798,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/prop/wood-bench.png",
-      "qa": "層次分為前緣、椅面、椅腳並驗證坐姿與貓咪落腳"
+      "qa": "層次分為前緣、椅面、椅腳並驗證坐姿與貓咪落腳",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 170,
+          "height": 79
+        },
+        "pivotInBoxPx": {
+          "x": 92,
+          "y": 73
+        },
+        "topLeftInScenePx": {
+          "x": 1394,
+          "y": 399
+        }
+      },
+      "targetPng": {
+        "width": 340,
+        "height": 158,
+        "basis": "per-image"
+      }
     },
     {
       "id": "patio-table",
@@ -276,7 +828,28 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/prop/patio-table.png",
-      "qa": "成人比例；放在核准的空地，不截斷路"
+      "qa": "成人比例；放在核准的空地，不截斷路",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 193,
+          "height": 116
+        },
+        "pivotInBoxPx": {
+          "x": 96,
+          "y": 114
+        },
+        "topLeftInScenePx": {
+          "x": 729,
+          "y": 406
+        }
+      },
+      "targetPng": {
+        "width": 386,
+        "height": 232,
+        "basis": "per-image"
+      }
     },
     {
       "id": "patio-chair",
@@ -285,7 +858,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/prop/patio-chair.png",
-      "qa": "人物能入座、遮擋正確"
+      "qa": "人物能入座、遮擋正確",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 72,
+          "height": 99
+        },
+        "pivotInBoxPx": {
+          "x": 38,
+          "y": 98
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 144,
+        "height": 198,
+        "basis": "per-image"
+      }
     },
     {
       "id": "room-backplate",
@@ -294,7 +885,32 @@
       "pngMode": "opaque",
       "status": "queued",
       "path": "art/next/source/interior/room-backplate.png",
-      "qa": "核准的繼承琴房角度，無角色、家具、窗光或反射"
+      "qa": "核准的繼承琴房角度，無角色、家具、窗光或反射",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 1672,
+          "height": 941
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 1672,
+        "height": 941,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 1672,
+        "height": 941
+      }
     },
     {
       "id": "window-clear-landscape",
@@ -303,7 +919,25 @@
       "pngMode": "opaque",
       "status": "queued",
       "path": "art/next/source/interior/window-clear-landscape.png",
-      "qa": "與小鎮具相同日照基準，晴雨動態另接"
+      "qa": "與小鎮具相同日照基準，晴雨動態另接",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 698,
+          "height": 339
+        },
+        "pivotInBoxPx": {
+          "x": 349,
+          "y": 170
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 1396,
+        "height": 678,
+        "basis": "per-image"
+      }
     },
     {
       "id": "room-curtain",
@@ -312,7 +946,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/room-curtain.png",
-      "qa": "獨立布面可隨氣流變換，不帶窗框和光影"
+      "qa": "獨立布面可隨氣流變換，不帶窗框和光影",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 248,
+          "height": 410
+        },
+        "pivotInBoxPx": {
+          "x": 123,
+          "y": 6
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 496,
+        "height": 820,
+        "basis": "per-image"
+      }
     },
     {
       "id": "floor-mirror",
@@ -321,7 +973,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/floor-mirror.png",
-      "qa": "鏡框、腳架及可反射範圍分開；造型和衣櫃不誤觸"
+      "qa": "鏡框、腳架及可反射範圍分開；造型和衣櫃不誤觸",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 130,
+          "height": 341
+        },
+        "pivotInBoxPx": {
+          "x": 67,
+          "y": 325
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 260,
+        "height": 682,
+        "basis": "per-image"
+      }
     },
     {
       "id": "wardrobe",
@@ -330,7 +1000,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/wardrobe.png",
-      "qa": "木材質及可互動門分開"
+      "qa": "木材質及可互動門分開",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 236,
+          "height": 551
+        },
+        "pivotInBoxPx": {
+          "x": 118,
+          "y": 517
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 472,
+        "height": 1102,
+        "basis": "per-image"
+      }
     },
     {
       "id": "cello-and-bow",
@@ -339,7 +1027,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/cello-and-bow.png",
-      "qa": "琴體不附弓；弓另存，實際接觸琴弦"
+      "qa": "琴體不附弓；弓另存，實際接觸琴弦",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 215,
+          "height": 369
+        },
+        "pivotInBoxPx": {
+          "x": 97,
+          "y": 355
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 430,
+        "height": 738,
+        "basis": "per-image"
+      }
     },
     {
       "id": "cello-bow",
@@ -348,7 +1054,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/cello-bow.png",
-      "qa": "琴弓獨立，與手部姿勢同步"
+      "qa": "琴弓獨立，與手部姿勢同步",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 200,
+          "height": 44
+        },
+        "pivotInBoxPx": {
+          "x": 44,
+          "y": 24
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 400,
+        "height": 88,
+        "basis": "per-image"
+      }
     },
     {
       "id": "score-desk",
@@ -357,7 +1081,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/score-desk.png",
-      "qa": "驗證家具遮擋與可靠近範圍"
+      "qa": "驗證家具遮擋與可靠近範圍",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 470,
+          "height": 198
+        },
+        "pivotInBoxPx": {
+          "x": 239,
+          "y": 190
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 940,
+        "height": 396,
+        "basis": "per-image"
+      }
     },
     {
       "id": "found-manuscript",
@@ -366,7 +1108,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/found-manuscript.png",
-      "qa": "不規則折痕、難辨音符與暈染字跡"
+      "qa": "不規則折痕、難辨音符與暈染字跡",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 700,
+          "height": 515
+        },
+        "pivotInBoxPx": {
+          "x": 350,
+          "y": 260
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 1400,
+        "height": 1030,
+        "basis": "per-image"
+      }
     },
     {
       "id": "room-plant",
@@ -375,7 +1135,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/room-plant.png",
-      "qa": "盆、莖與葉片可分，不烘焙牆面"
+      "qa": "盆、莖與葉片可分，不烘焙牆面",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 135,
+          "height": 189
+        },
+        "pivotInBoxPx": {
+          "x": 73,
+          "y": 181
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 270,
+        "height": 378,
+        "basis": "per-image"
+      }
     },
     {
       "id": "performance-seat",
@@ -384,7 +1162,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/interior/performance-seat.png",
-      "qa": "拉琴坐姿支持接地"
+      "qa": "拉琴坐姿支持接地",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 180,
+          "height": 278
+        },
+        "pivotInBoxPx": {
+          "x": 84,
+          "y": 263
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 360,
+        "height": 556,
+        "basis": "per-image"
+      }
     },
     {
       "id": "outfit-top",
@@ -393,7 +1189,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/wardrobe/outfit-top.png",
-      "qa": "依獨立衣物與配色變體管理"
+      "qa": "依獨立衣物與配色變體管理",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 156
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 151
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 156,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "outfit-bottom",
@@ -402,7 +1216,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/wardrobe/outfit-bottom.png",
-      "qa": "依獨立衣物與配色變體管理"
+      "qa": "依獨立衣物與配色變體管理",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 156
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 151
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 156,
+        "basis": "per-frame"
+      }
     },
     {
       "id": "outfit-shoes",
@@ -411,7 +1243,25 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/wardrobe/outfit-shoes.png",
-      "qa": "左右腳支點與配色分開驗收"
+      "qa": "左右腳支點與配色分開驗收",
+      "sceneId": "cottage-room",
+      "placement": {
+        "status": "draft",
+        "boxPx": {
+          "width": 80,
+          "height": 156
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 151
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 156,
+        "basis": "per-frame"
+      }
     }
   ],
   "scenes": {
@@ -427,5 +1277,15 @@
     "人物、貓狗的步態、碰撞與互動時序",
     "鏡面反射、室內窗光與灰塵",
     "練習、手札、花圃獎勵及各版本存檔隔離"
-  ]
+  ],
+  "dimensionsPolicy": {
+    "unit": "px",
+    "coordinateOrigin": "scene upper-left",
+    "nativeSource": "Store generator output untouched; its actual dimensions are separate and must be recorded only when a source file exists.",
+    "targetPng": "Exact final replacement export dimensions, per image or sprite frame. New exports must fit without stretching or recentering their visible content. Layout slots are separate from collision geometry.",
+    "placementStatus": {
+      "fixed": "from existing stage or accepted source layout",
+      "draft": "proposed generation target; verify against approved composition before integration"
+    }
+  }
 }
