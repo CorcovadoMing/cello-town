@@ -1,5 +1,5 @@
 import {createWindowLandscape,createWindowMotes,createWindowRain} from './window-landscape.js?v=room-art-040';
-import {decoratePerformanceRoom,installWestRoomDetail,createRoomRayMirror,traceRoomDaylight,installRoomMaterialArt} from './room-polish.js?v=woven-rug-055';
+import {decoratePerformanceRoom,installWestRoomDetail,createRoomRayMirror,traceRoomDaylight,installRoomMaterialArt,makeStoolSeat} from './room-polish.js?v=oak-seat-057';
 import * as T from './vendor/three.module.js';
 import {KEY,OPTIONS,defaults,normalize,update,move,stepToward,roomWalkPhase,FACE_SHAPES,faceWidth,sampleFaceMotion,installPullToRefreshGuard} from './state.js?v=wardrobe-colors-041';
 const $=id=>document.getElementById(id),area=$('scene'),status=$('save-status');let state=defaults();try{state=normalize(JSON.parse(localStorage.getItem(KEY)));}catch{status.textContent='無法讀取本機設定，仍可自由試穿。';}
@@ -1459,7 +1459,22 @@ function performanceParts(){
   for(const[parent,values]of buckets){const g=new T.BufferGeometry();for(const key of attributes)g.setAttribute(key,new T.Float32BufferAttribute(values[key],3));const mesh=new T.Mesh(g,source.material);mesh.name=parent===instrument?'performance-cello-'+source.material.color.getHexString():'performance-bow-'+source.material.color.getHexString();mesh.userData.partNames=(source.userData.parts||[]).filter(p=>p.name.startsWith('bow-')===(parent===bow)).map(p=>p.name);mesh.castShadow=source.castShadow;mesh.receiveShadow=true;mesh.raycast=()=>{};parent.add(mesh);}
  }
  for(const child of bow.children)child.geometry.translate(-.399,-.208,-.047);
- const stool=new T.Group();stool.name='performance-stool';for(const x of[-.17,.17])for(const z of[-.13,.13])roomFinish(box(x,.17,z,.045,.32,.045,'#967650',stool),'joinery-oil',.44,1.1);roomFinish(box(0,.345,0,.48,.06,.40,'#b99a6c',stool),'oak',1.05,.7);stool.traverse(o=>o.userData.station='cello');
+ const stool=new T.Group();stool.name='performance-stool';
+ // Wood at the existing four floor contacts; keep the finished seat height
+ // and every performance/interaction coordinate unchanged.
+ for(const x of[-.17,.17])for(const z of[-.13,.13]){
+  const leg=new T.BoxGeometry(.047,.32,.047);
+  const pos=leg.attributes.position;
+  for(let i=0;i<pos.count;i++)if(pos.getY(i)<0){pos.setX(i,pos.getX(i)*.70);pos.setZ(i,pos.getZ(i)*.70);}
+  leg.computeVertexNormals();
+  const foot=roomFinish(mesh(leg,'#91704d',x,.17,z,stool),'joinery-oil',.44,1.1);foot.name='stool-tapered-leg';
+ }
+ for(const z of[-.13,.13]){
+  const rail=roomFinish(box(0,.16,z,.326,.035,.031,'#92704c',stool),'joinery-oil');
+  rail.name='stool-mortised-stretcher';
+ }
+ const seat=roomFinish(mesh(makeStoolSeat(T),'#bd9b6e',0,0,0,stool),'oak',1.05,.7);seat.name='stool-rounded-oak-seat';
+ stool.traverse(o=>o.userData.station='cello');
  const grip=new T.Group();grip.name='bow-thumb-index-grip';const skin=OPTIONS.skin[state.skin];ball(-.018,.012,.018,.030,.023,.026,skin,grip);ball(.014,-.017,.006,.025,.028,.022,skin,grip);scene.add(instrument,bow,stool,grip);instrument.visible=bow.visible=stool.visible=grip.visible=false;
  const back=$('cat-view-back').cloneNode(true);back.id='performance-back';back.setAttribute('aria-label','返回房間視角');back.title='返回房間視角';back.hidden=true;document.querySelector('.stage').append(back);back.onclick=finishPerformance;
  return performanceAssets={instrument,bow,stool,grip,back};

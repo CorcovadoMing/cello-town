@@ -45,12 +45,28 @@ test('both floor plants retain their original placement and batch budget with sh
  }
 });
 
-test('cat cushion and playing stool gain finishes without adding geometry or changing contact',()=>{
+test('cat cushion and playing stool retain materials, four contacts and cello selection',()=>{
  assert.match(app,/roomFinish\(oval\('cat-cushion',0,\.066,\.035,\.585,\.058,\.445,C\.cushion\),'woven',1,1\)/);
  const stool=app.slice(app.indexOf('const stool=new T.Group();'),app.indexOf('const grip=new T.Group();'));
- assert.match(stool,/box\(x,\.17,z,\.045,\.32,\.045,/);
- assert.match(stool,/box\(0,\.345,0,\.48,\.06,\.40,/);
+ assert.match(stool,/for\(const x of\[-\.17,\.17\]\)for\(const z of\[-\.13,\.13\]\)/);
+ assert.match(stool,/new T\.BoxGeometry\(\.047,\.32,\.047\)/);
+ assert.match(stool,/mesh\(leg,'#91704d',x,\.17,z,stool\)/);
  assert.match(stool,/\bjoinery-oil\b/);
  assert.match(stool,/station='cello'/);
- assert.equal((stool.match(/\bbox\(/g)||[]).length,2);
+});
+
+test('rounded stool retains the original outer footprint, seat height and selection',async()=>{
+ const T=await import('../vendor/three.module.js');
+ const {makeStoolSeat}=await import('../room-polish.js');
+ const g=makeStoolSeat(T);
+ g.computeBoundingBox();
+ const {min,max}=g.boundingBox;
+ for(const [actual,expected] of [[min.x,-.24],[max.x,.24],[min.z,-.20],[max.z,.20],[min.y,.315],[max.y,.375]]){
+  assert.ok(Math.abs(actual-expected)<.002,String(actual)+' != '+expected);
+ }
+ assert.ok(g.attributes.uv.array.every(Number.isFinite));
+ assert.ok(g.attributes.position.count>150);
+ assert.match(app,/stool.traverse\(o=>o.userData.station='cello'\)/);
+ assert.match(app,/STOOL_CENTER=\{x:-1\.85,z:-\.66\}/);
+ assert.match(app,/stool.scale.y=\.455\/\.375/);
 });

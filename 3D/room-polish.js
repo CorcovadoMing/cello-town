@@ -714,3 +714,21 @@ export function traceRoomDaylight(T,{scene,opening,aperture,mullions,receivers})
  }
  return { ...total, bounceSources:bounces.length,ms:performance.now()-start,setRain:rain=>{weatherMix.value=rain?1:0;} };
 }
+
+
+// Same .48 × .40 footprint and .375 seat height as the original box,
+// with a rounded edge catching the window light and continuous top oak UVs.
+export function makeStoolSeat(T){
+ const x=.23,z=.19,r=.044,b=.01;
+ const outline=new T.Shape();
+ outline.moveTo(-x+r,-z);outline.lineTo(x-r,-z);outline.quadraticCurveTo(x,-z,x,-z+r);
+ outline.lineTo(x,z-r);outline.quadraticCurveTo(x,z,x-r,z);
+ outline.lineTo(-x+r,z);outline.quadraticCurveTo(-x,z,-x,z-r);
+ outline.lineTo(-x,-z+r);outline.quadraticCurveTo(-x,-z,-x+r,-z);
+ const uv={
+  generateTopUV(_,v,a,c,d){return[a,c,d].map(i=>new T.Vector2(v[i*3]/.48+.5,v[i*3+1]/.40+.5));},
+  generateSideWallUV(_,v,a,c,d,e){return[a,c,d,e].map(i=>new T.Vector2((v[i*3]+v[i*3+1])/.88+.5,v[i*3+2]/.060+.167));}
+ };
+ const g=new T.ExtrudeGeometry(outline,{depth:.04,steps:1,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:4,UVGenerator:uv});
+ g.rotateX(-Math.PI/2);g.translate(0,.325,0);return g;
+}
