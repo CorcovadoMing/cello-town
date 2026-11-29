@@ -4,6 +4,7 @@ import {headingFor,stretchFrame,walkingFrame} from './target-directions.js?v=079
 import {createCompanion} from './target-companion.js?v=080';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=080';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
+import {makeTreeWind,crownPatch,shadePatch} from './target-tree-wind.js?v=081';
 import {heroSeating} from './target-bench-art.js?v=080';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const initial={x:643,y:569},catHome={x:737,y:555};
@@ -31,12 +32,13 @@ const [heroPoses,petPoses,heroMotion,petMotion,petStretch,seatFrames]=await Prom
 const hero={idle:heroPoses,steps:heroMotion,stride:23},pet={idle:petPoses,steps:petMotion,stride:15};
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null;
 let keys=new Set(),ready=true,lastDraw='',ripples=[];
+let treeWind=null,treeStart=null,treeFrameAt=-Infinity,treeVisible=false,treePaints=0,treeCost=0;
 const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
 const waterClip=clipPoints(targetObjects.find(o=>o.id==='pond').water);
 const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({id:o.id,depth:o.depth,clip:clipPoints(o.silhouette),minX:Math.min(...o.silhouette.map(p=>p[0])),maxX:Math.max(...o.silhouette.map(p=>p[0]))}));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 function reset(){
- player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;lastDraw='';ripples=[];cx.drawImage(original,0,0);
+ player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;lastDraw='';ripples=[];treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(original,0,0);
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
 reset();
@@ -121,11 +123,25 @@ function loop(t){
  const stretchPose=stretch?stretchFrame(t-stretch.at,petStretch.length):-1;
  const figure=benchFigure(t);
  const key=[Math.round(player.x),Math.round(figure.y),figure.seat,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),Math.round(c.x),Math.round(c.y),c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches].join('|');
+ treeStart??=t+2100;
+ let treeChanged=false;
+ const movingTree=!still.matches&&t>treeStart;
+ if(movingTree&&t-treeFrameAt>=1000/24){
+  treeWind??=makeTreeWind(original,buffer);
+  const start=performance.now();treeWind.advance(t-treeStart);treeCost=performance.now()-start;
+  treeFrameAt=t;treeChanged=true;treePaints++;
+ }else if(treeVisible&&!movingTree)treeChanged=true;
+ treeVisible=movingTree&&treeWind!==null;
  const rippleWasActive=ripples.length>0;
  ripples=ripples.filter(v=>t-v.at<1600);
- if((wake&&key!==lastDraw)||rippleWasActive){
+ const touchesTree=a=>[crownPatch,shadePatch].some(p=>a.x+115>=p.x&&a.x-115<=p.x+p.width&&
+   a.y+10>=p.y&&a.y-165<=p.y+p.height);
+ if(treeChanged&&treeVisible&&!rippleWasActive&&(!wake||(key===lastDraw&&!touchesTree(figure)&&!touchesTree(c)))){
+  treeWind.paint(cx); // The canopy doesn't redraw 1.6 million unrelated pixels.
+ }else if((wake&&key!==lastDraw)||rippleWasActive||treeChanged){
   lastDraw=key;
   cx.drawImage(wake?backdrop:original,0,0);
+  if(treeVisible)treeWind.paint(cx);
   if(ripples.length&&!still.matches){
    cx.save();cx.clip(waterClip);
    for(const v of ripples){
@@ -170,5 +186,5 @@ canvas.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&tryStretch(p
 window.addEventListener('keyup',e=>keys.delete(e.key));
 canvas.addEventListener('blur',()=>keys.clear());
 document.querySelector('#reset').addEventListener('click',reset);
-window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:companion.view(),path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:companion.view(),path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,treeVisible,treePaints,treeCost,petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);
