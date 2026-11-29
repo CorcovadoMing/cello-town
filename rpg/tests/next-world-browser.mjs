@@ -27,13 +27,14 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('header').innerText(),/Next 087/);
+  assert.match(await page.locator('header').innerText(),/Next 088/);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
   const box=await page.locator('canvas').boundingBox();
   const tap=(x,y)=> (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(box.x+box.width*x/1672,box.y+box.height*y/941);
   assert.equal((await state()).door,'closed');
   await wait(()=>__townMotion().plants.paints>=3);assert.equal((await state()).plants.worker,true);
+  assert.equal((await state()).fish.fish,2);assert.equal((await state()).lilies,18);
   await page.emulateMedia({reducedMotion:'reduce'});
   await wait(()=>__townMotion().treeVisible===false);
   const plantCount=(await state()).plants.paints;await page.waitForTimeout(150);assert.equal((await state()).plants.paints,plantCount);
@@ -53,6 +54,11 @@ try{
   assert.equal((await state()).doorFrame,0);
   await wait(()=>__townMotion().room.active);
   await page.locator('canvas').screenshot({path:join(artifacts,`room-${width}.png`)});
+  assert.equal((await state()).room.reflectionVisible,false);
+  await page.getByRole('combobox',{name:'走近屋內物件'}).selectOption('mirror');
+  await wait(()=>__townMotion().room.dialog);
+  assert.equal((await state()).room.reflectionVisible,true);
+  await page.getByRole('button',{name:'關閉',exact:true}).click();
   await page.getByRole('combobox',{name:'走近屋內物件'}).selectOption('manuscript');
   await wait(()=>__townMotion().room.dialog);
   assert.match(await page.getByRole('dialog').innerText(),/When the Question Fades/i);
