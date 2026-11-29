@@ -6,25 +6,51 @@ export function createTerrainArt(makeCanvas){
  const pond=make(280,184),bed=make(178,120);
  const paint=(canvas,ox,oy,fn)=>{const g=canvas.getContext('2d');g.translate(-ox,-oy);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};const p=(points,c)=>{g.fillStyle=c;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};fn(g,r,p);};
  paint(pond,10,370,(g,r,p)=>{
-  // Existing water footprint, softened by stepped turf and a layered cut bank.
-  p([[40,375],[245,375],[245,392],[275,392],[275,538],[20,538],[20,392],[40,392]],'#78865e');
-  p([[44,380],[241,380],[241,397],[270,397],[270,533],[25,533],[25,397],[44,397]],'#b5b18a');
-  p([[48,384],[237,384],[237,401],[266,401],[266,529],[29,529],[29,401],[48,401]],'#698e83');
-  // The full fish/ripple clip (48,388,187,135) stays unobstructed water.
-  r(48,388,187,135,'#81b1a5');r(29,402,19,125,'#79a69a');r(235,402,31,125,'#79a69a');
-  p([[61,399],[192,399],[192,407],[221,407],[221,486],[206,486],[206,506],[68,506],[68,495],[48,495],[48,416],[61,416]],'#79a99f');
-  p([[85,420],[190,420],[190,431],[208,431],[208,469],[190,469],[190,488],[78,488],[78,477],[60,477],[60,438],[85,438]],'#719f99');
-  // Quiet grouped subsurface patches rather than repetitive horizontal stripes.
-  for(const[x,y,w]of[[54,393,35],[177,392,39],[38,409,17],[230,413,27],[52,515,42],[182,514,39]]){r(x,y,w,2,'#b2d0b9');r(x+5,y+3,Math.max(6,w-13),1,'#94bfad');}
-  for(const[x,y,w]of[[76,410,17],[157,446,22],[99,489,26],[214,475,12]]){r(x,y,w,1,'#99c0ae');r(x+3,y+2,6,1,'#a9cab4');}
-  // Broken turf fingers soften the bank without entering the fish clip.
-  for(const[x,y,w,h]of[[18,418,12,22],[18,467,11,17],[18,510,14,14],[266,416,11,15],[266,455,11,21],[265,503,12,17],[65,374,28,10],[150,374,23,9],[208,374,18,10],[77,529,31,11],[192,529,28,11]]){r(x,y,w,h,'#92a777');r(x+2,y+1,Math.max(2,w-5),2,'#b1bd88');}
-  // Rooted bank stones are outside the living-water rectangle.
-  for(const[x,y,s]of[[29,390,1],[42,380,.8],[239,386,1.1],[260,399,.8],[271,474,.7],[249,533,1],[42,536,.9],[20,493,.8],[163,538,.7]]){
-   const X=Math.round(x),Y=Math.round(y),w=Math.round(14*s),h=Math.round(8*s);
-   r(X-2,Y+h-1,w+3,3,'#73815c');p([[X+3,Y],[X+w-3,Y],[X+w,Y+3],[X+w-1,Y+h],[X,Y+h],[X-1,Y+3]],'#a5a68b');r(X+3,Y+1,w-6,2,'#cbc5a1');r(X+2,Y+h-2,w-3,2,'#858e76');
+  // Each layer follows an asymmetric painted shoreline around the existing
+  // fish clip. Use the same outline for the water paint and submerged objects.
+  function shore(ctx){
+   ctx.beginPath();ctx.moveTo(39,379);ctx.bezierCurveTo(64,368,132,372,176,375);
+   ctx.bezierCurveTo(218,372,248,374,261,397);ctx.bezierCurveTo(276,422,262,456,271,472);
+   ctx.bezierCurveTo(277,512,248,537,210,538);ctx.bezierCurveTo(160,543,107,532,62,535);
+   ctx.bezierCurveTo(32,535,20,514,24,491);ctx.bezierCurveTo(32,468,15,449,22,428);
+   ctx.bezierCurveTo(24,402,30,389,39,379);ctx.closePath();
   }
-  for(const[x,y]of[[25,432],[31,438],[24,444],[259,429],[263,434],[68,540],[74,542],[224,541],[31,512]]){r(x,y-7,2,9,'#64815a');r(x-4,y-3,2,5,'#7b965e');r(x+4,y-10,2,12,'#79935d');r(x+4,y-10,2,3,'#c0bd81');}
+  const ellipse=(x,y,rx,ry,a,c)=>{g.beginPath();g.ellipse(x,y,rx,ry,a,0,Math.PI*2);g.fillStyle=c;g.fill();};
+  g.save();g.translate(-2,3);shore(g);g.fillStyle='#617c534e';g.fill();g.restore();
+  shore(g);g.strokeStyle='#8c9470';g.lineWidth=10;g.stroke();
+  g.strokeStyle='#c0b483';g.lineWidth=6.5;g.stroke();
+  g.strokeStyle='#a89f73';g.lineWidth=2;g.stroke();
+  g.fillStyle='#79a99e';g.fill();
+  const bottom=g.createRadialGradient(129,446,14,149,466,126);
+  for(const [n,c]of [[0,'#628f91'],[.57,'#73a5a1'],[.81,'#8ab5a3'],[1,'#adc3a0']])bottom.addColorStop(n,c);
+  g.fillStyle=bottom;g.fill();
+  g.save();shore(g);g.clip();
+  for(let i=0;i<140;i++){
+   const x=24+(i*71)%248,y=380+(i*53)%159,rx=.6+(i%7)*.28;
+   ellipse(x,y,rx,rx*.55,(i%8)*.4,i%3?'#ccd0a276':'#466e6c45');
+  }
+  for(let i=0;i<24;i++){
+   const x=32+(i*27)%233,y=387+(i*19)%148;
+   const deep=((x-140)/94)**2+((y-455)/63)**2<1;
+   if(deep)continue;
+   g.beginPath();g.moveTo(x-4,y);g.quadraticCurveTo(x,y-2.4,x+5,y+.2);
+   g.strokeStyle=i%2?'#d8e5c876':'#a7c9af9a';g.lineWidth=.65;g.stroke();
+  }
+  g.restore();
+  for(const [x,y,s] of [[29,400,1],[43,383,.78],[236,383,1.15],[261,400,.91],[269,474,.69],[246,528,1],[46,535,.91],[23,493,.8],[164,538,.71]]){
+   ellipse(x,y+3.5*s,9*s,4*s,.1,'#52675160');
+   g.beginPath();g.moveTo(x-7*s,y+2*s);g.bezierCurveTo(x-10*s,y-5*s,x+2*s,y-7*s,x+7*s,y-3*s);
+   g.quadraticCurveTo(x+12*s,y+5*s,x+4*s,y+5*s);g.quadraticCurveTo(x-4*s,y+5*s,x-7*s,y+2*s);
+   const rock=g.createLinearGradient(x,y-5*s,x+2*s,y+5*s);rock.addColorStop(0,'#d7d0af');rock.addColorStop(.45,'#a7a789');rock.addColorStop(1,'#737d6a');
+   g.fillStyle=rock;g.fill();
+   ellipse(x+2*s,y+2*s,3.4*s,1.35*s,.23,'#87956cce');
+  }
+  for(const[x,y] of [[25,432],[31,438],[24,444],[259,429],[263,434],[68,540],[74,542],[224,541],[31,512]]){
+   for(const side of [-1,0,1]){
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+side*2,y-7,x+side*5,y-10-Math.abs(side)*2);
+    g.strokeStyle=side===1?'#a6ad75':'#6c895d';g.lineWidth=1.12;g.stroke();
+   }
+  }
  });
  paint(bed,733,400,(g,r,p)=>{
   p(GARDEN_SOIL,'#866c4d');

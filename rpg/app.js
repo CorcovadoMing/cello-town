@@ -2,7 +2,7 @@ import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,m
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=exp3';
-import {createTerrainArt} from './terrain-art.js?v=woodland-037';
+import {createTerrainArt} from './terrain-art.js?v=painted-flat-063';
 import {createRainSystem} from './rain-system.js?v=36';
 import {treeRainCanopies,umbrellaPose} from './rain-geometry.js?v=35';
 import {MUSIC_ROOM,MUSIC_ROOM_DOOR,musicRoomHouseHit,roomBlocks,drawMusicRoom,musicRoomRainCanopy} from './music-room-art.js?v=house-pick';
@@ -12,7 +12,7 @@ import {createWetSoil,drawWetSoil} from './wet-soil.js?v=silk-rain-062';
 const RAIN_EXCLUSIONS=Object.freeze([{x:410,y:175,w:160,h:95}]);
 const wetSoil=createWetSoil({excludeRects:RAIN_EXCLUSIONS});
 import {createTownDepth} from './town-depth.js?v=diorama-002';
-import {createTownArt,drawBackFence} from './art-slice.js?v=exp3';
+import {createTownArt,drawBackFence} from './art-slice.js?v=painted-flat-063';
 import {createNavigation} from './navigation.js?v=51';
 import {createTeacher,drawTeacher,teacherFacing} from './teacher.js?v=49';
 import {facingForMotion,drawPlayer} from './avatar.js?v=45';

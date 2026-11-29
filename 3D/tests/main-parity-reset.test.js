@@ -15,11 +15,12 @@ function normalized(s){
 // Preserve the main parity fixture: allow only the exact tested experimental
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
+ 'rpg/art-slice.js':'0776dcbb8e7adcdf6167a44bb15fb5fe24e4eb0958a51e90fb34d6cf29c19f0e',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
  '3D/index.html':'72c17dc0f1b9a8e0b57e329e09892e6cfac75088c39d275ab5cee154ce44b794',
  '3D/window-landscape.js':'fa6ac99b13edca08a0ff6f8121e7a12f7b9eda27d3bfb877e345bf4d2bbe1a43',
  'rpg/garden.js':'76dd6cd336f756937afc76d96244f7aa7a53c6e55c8827e3397987b96ba56a74',
- 'rpg/terrain-art.js':'eb6113cd6a5bebc2b26ee5c8c37fd737c0daf332eafe46c69e8a3be6b96b04ca',
+ 'rpg/terrain-art.js':'cb888c07b122a91a6bbd969c0dfe159a5e13e21928d30bf6bb417c7033608716',
  '3D/state.js':'244819d909390bc33bf0f0c15b6356e0f8517612319af33210035e7618bcbf0b',
  '3D/room-polish.js':'1d1dbf246acda738cffe6ea9a916e3db910e9671d31fd81d54423d401d4c8714',
  '3D/app.js':'419e11894c6568b4812c79d73b3484f58594d025afefb2472d533ef127e0fc0b',
@@ -27,9 +28,9 @@ const reviewedExperimentalHashes={
  'rpg/town-countryside.js':'6b5a173f032ed724067b1d65dd295f7ea02a5f1a59390afac0186af0154a3b88',
  'rpg/town-shore.js':'3f5ff1ffabea1acb2ac985d8bf36d11c9c1c71125a1dccbb6e8d3725f80952a2',
  'rpg/town-breeze.js':'5ee13d0757bf03906ace68a9398b1807cb38f3937b0073b3dc60eae6a5f69fe3',
- 'rpg/style.css':'2ded8891089d353d65c851157000953e888b414b6ca2dbd9222a0b950546d3f7',
- 'rpg/app.js':'57bb8aa6bdff2710d4d3dc3115b9fb42354e6432affcb5ee8ab930da79a56219',
- 'rpg/index.html':'5af8b78aa7894809793e68e6bc46a0e3221284598ef011ac6f253f74f4adf0fe',
+ 'rpg/style.css':'ba64ee132a71933d470ad80f58f3f3efda156dc2f1beb9c10367e14824177005',
+ 'rpg/app.js':'94d12f0d323fa29aa637c7901ac71c0d59a48c02d6a328f68d691a00530732bd',
+ 'rpg/index.html':'7ab92ef94818b5bbeaa525a867a23c1aedbc5f09e5d5e3a0bcfea7a84a8a354f',
  'rpg/town-depth.js':'3b082ca07119d517e0b747dd8ba8433c3aed0aa14bd18d07b2df6451c8efc7af',
  'rpg/music-room-art.js':'3292e702170bf184ab5f20403991b6e4395131184591b346463e5812f91e5a09',
  'rpg/town-webgl.js':'dae010bdb7e4062f346c2403988b1b83a38ca77238ecd81254280ce6d5525412',

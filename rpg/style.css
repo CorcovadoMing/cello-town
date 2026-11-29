@@ -241,3 +241,4 @@ body,body *{font-family:var(--town-font)!important}
    terrain at an intermediate CSS scale. Sprite sheets stay nearest-filtered
    within WebGL and the 2D fallback retains its original pixel treatment. */
 #world[data-renderer="webgl"]{image-rendering:auto}
+#world[data-renderer="canvas"]{image-rendering:auto}

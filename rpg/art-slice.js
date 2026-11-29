@@ -1,5 +1,4 @@
 import {MUSIC_ROOM_APPROACH} from './music-room-art.js?v=exp3';
-import {treeLeaves,leafOutline} from './rain-geometry.js?v=35';
 // Private art-direction study. Original vector pixels, no image assets or filters.
 // These caches affect drawing only: world anchors and gameplay stay in app.js.
 export function createTownArt(makeCanvas,trees){
@@ -11,12 +10,16 @@ export function createTownArt(makeCanvas,trees){
  // Low-contrast grouped colour with broken, stepped contours. No rectangular
  // light planes and no full-map speckle. All irregularity is baked just once.
  const patch=(cx,cy,rx,ry,color,phase=0)=>{
-  for(let dy=-ry;dy<=ry;dy+=4){
-   const width=rx*Math.sqrt(Math.max(0,1-(dy/ry)**2));
-   const drift=Math.sin(dy*.09+phase)*5+Math.sin(dy*.21+phase)*2;
-   const left=Math.round((cx-width+drift)/4)*4,right=Math.round((cx+width+drift)/4)*4;
-   if(right>left)rect(g,left,cy+dy,right-left,4,color);
+  g.save();g.translate(cx,cy);g.scale(rx,ry);
+  const wash=g.createRadialGradient(-.27,-.2,.13,0,0,1.08);
+  wash.addColorStop(0,color);wash.addColorStop(.55,color+'bf');wash.addColorStop(1,color+'00');
+  g.fillStyle=wash;g.beginPath();
+  for(let i=0;i<=22;i++){
+   const a=i*Math.PI/11,r=1+.075*Math.sin(3*a+phase)+.05*Math.cos(5*a-phase);
+   const x=Math.cos(a)*r,y=Math.sin(a)*r;
+   if(i)g.lineTo(x,y);else g.moveTo(x,y);
   }
+  g.closePath();g.fill();g.restore();
  };
  [[112,168,80,25,1],[410,157,115,26,3],[856,208,65,32,5]].forEach(([x,y,rx,ry,p])=>patch(x,y,rx,ry,'#9cae7b',p));
  [[224,260,75,40,1],[388,248,104,56,4],[548,402,82,38,6],[756,379,76,31,2]].forEach(([x,y,rx,ry,p])=>{
@@ -140,39 +143,45 @@ for(const [px,py,pw,ph] of [[170,298,620,72],[428,370,72,190],[branch.x,branch.y
 
  const sprites=trees.map((_,index)=>{
   const scale=trees[index][2],c=make(Math.ceil(64*scale),Math.ceil(88*scale)),p=c.getContext('2d'),seed=index+1;p.scale(scale,scale);p.translate(32,40);
-  // Warm lit left edge of the trunk, cool brown right plane, two roots.
-  poly(p,[[-5,18],[5,18],[5,42],[10,46],[-9,46],[-5,41]],'#79634d');
-  rect(p,-4,19,3,23,'#b29867');rect(p,-1,29,2,12,'#937d57');rect(p,3,26,2,16,'#685944');
-  // Each crown has a coherent orchard/sage/olive palette and its own broad
-  // foliage masses, not a shared crown with shuffled sparkling dots.
-  const palettes=[
-   ['#476b50','#557b55','#3f634b','#718e60','#829d6c','#96ac78','#acbd88','#90a973','#77945f','#5c8056','#668b58'],
-   ['#4c6d48','#5f7f50','#446442','#7c9258','#8c9f65','#a5b477','#bbca8c','#9dad70','#83975c','#657f4d','#728c54'],
-   ['#476b55','#557e5e','#3d624f','#6b8c65','#7f9b75','#8fa87e','#a6ba91','#8aa67b','#739267','#587d5c','#648968'],
-   ['#506b4c','#617c53','#456244','#7a915e','#8fa16b','#a0b078','#b9c58b','#96a671','#80955f','#647e50','#6d8959'],
-   ['#436b4d','#537b51','#3b6046','#6d8c58','#809c62','#93aa70','#abba82','#8ba76a','#74935a','#587e50','#638b55']
-  ];
-  const profile=index%palettes.length,colors=palettes[profile],leaves=treeLeaves(seed);
-  leaves.forEach(([x,y,w,h],i)=>poly(p,leafOutline(x,y,w,h),colors[i]));
-  // Clip internal masses to the exact existing union: the visible rain-catching
-  // perimeter and every canopy/collision coordinate stay unchanged.
-  p.save();p.beginPath();
-  for(const [x,y,w,h]of leaves){leafOutline(x,y,w,h).forEach(([px,py],i)=>i?p.lineTo(px,py):p.moveTo(px,py));p.closePath();}p.clip();
-  const masses=[
-   [[-21,-25,24,12,5],[-24,-6,23,12,4],[-4,-19,18,15,3],[3,6,17,13,1]],
-   [[-17,-30,20,16,5],[-25,-13,16,16,4],[-7,-3,23,12,3],[8,-17,17,15,1]],
-   [[-22,-22,29,10,5],[-20,-10,19,16,4],[0,-25,15,15,3],[-7,10,21,12,1]],
-   [[-19,-29,17,13,5],[-23,-15,27,11,4],[-9,-3,20,17,3],[10,-12,15,16,1]],
-   [[-19,-28,24,10,5],[-24,-12,15,18,4],[-8,-12,24,13,3],[2,7,21,12,1]]
-  ];
-  for(const[x,y,w,h,tone]of masses[profile]){
-   poly(p,leafOutline(x,y,w,h),colors[tone]);
-   // A short upper-left lit lip, then a darker lower-right fold: light direction
-   // stays consistent while tier widths and offsets differ between trees.
-   rect(p,x+4,y+1,Math.max(4,w-12),2,colors[Math.min(6,tone+1)]);
-   rect(p,x+w-8,y+h-3,5,2,colors[Math.max(0,tone-1)]);
+  const family=seed%3;
+  const greens=[['#3d654f','#537e54','#779b60','#a2b777','#cad18c'],['#526a44','#6d864e','#8fa45c','#acb570','#d4cd83'],['#3c6254','#507c60','#6a9872','#99b885','#c2cf9b']][family];
+  let seedState=(seed+3)*3470131;
+  const rand=()=>((seedState=(Math.imul(seedState,1664525)+1013904223)>>>0)/4294967296);
+  p.beginPath();p.moveTo(-11,46);p.quadraticCurveTo(-4,43,-3,33);
+  p.bezierCurveTo(-1,9,-6,2,-13,-7);p.quadraticCurveTo(-9,-7,0,9);
+  p.quadraticCurveTo(3,-4,10,-7);p.quadraticCurveTo(6,9,5,26);
+  p.quadraticCurveTo(3,42,11,46);p.quadraticCurveTo(0,44,-11,46);
+  const bark=p.createLinearGradient(-8,10,10,42);
+  bark.addColorStop(0,'#b18a61');bark.addColorStop(.5,'#8f704e');bark.addColorStop(1,'#604c3b');p.fillStyle=bark;p.fill();
+  for(const q of [-5,-1,2]){
+   p.beginPath();p.moveTo(q,43);p.bezierCurveTo(q+2,33,q-1,25,q+1,17);
+   p.strokeStyle=q===-5?'#c9a47a':'#69543d88';p.lineWidth=.61;p.stroke();
   }
-  p.restore();
+  const shape=family===0?[[-16,-4,15,17],[13,-9,15,21],[-7,-20,21,17],[1,6,21,16]]:
+   family===1?[[-14,-1,16,18],[15,-7,14,18],[-5,-22,19,15],[1,-1,20,23]]:
+   [[-16,-7,14,19],[13,-7,15,18],[-3,-21,20,17],[0,4,22,16]];
+  // Draw separate rounded clusters; no hard stepped silhouette or full-crown flat colour.
+  for(let k=0;k<shape.length;k++){
+   const [x,y,rx,ry]=shape[k];p.save();p.translate(x,y);p.scale(rx,ry);
+   const green=p.createRadialGradient(-.26,-.32,.12,0,0,1.1);
+   green.addColorStop(0,greens[2]);green.addColorStop(.69,greens[1]);green.addColorStop(.94,greens[0]);green.addColorStop(1,greens[0]+'00');
+   p.beginPath();p.ellipse(0,0,1.065,1.05,-.1,0,2*Math.PI);
+   p.fillStyle=green;p.fill();p.restore();
+  }
+  for(let k=0;k<shape.length;k++){
+   const [x,y,rx,ry]=shape[k];p.save();p.beginPath();p.ellipse(x,y,rx*1.035,ry*1.015,-.1,0,2*Math.PI);p.clip();
+   for(let i=0;i<65;i++){
+    const a=rand()*Math.PI*2,u=Math.sqrt(rand()),px=x+Math.cos(a)*u*rx,py=y+Math.sin(a)*u*ry;
+    const l=1.1+rand()*3.15,leafDir=a*.5+rand()*1.6;
+    const tone=py<y+2?1+Math.floor(rand()*4):Math.floor(rand()*3);
+    p.save();p.translate(px,py);p.rotate(leafDir);
+    p.beginPath();p.moveTo(-l,0);p.quadraticCurveTo(-l*.08,-l*.84,l,0);
+    p.quadraticCurveTo(l*.08,l*.59,-l,0);p.fillStyle=greens[tone];p.fill();
+    if(tone>=3&&i%3===0){p.beginPath();p.moveTo(-l*.57,.02);p.quadraticCurveTo(0,-.2,l*.65,0);p.strokeStyle='#f0eac37f';p.lineWidth=.35;p.stroke();}
+    p.restore();
+   }
+   p.restore();
+  }
   return c;
  });
  return {

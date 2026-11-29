@@ -1,16 +1,25 @@
 import {MUSIC_ROOM_APPROACH} from '../music-room-art.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {createTownArt,drawBackFence,BACK_FENCE_LAYOUT} from '../art-slice.js';
+const gradients=(ops,k,args)=>{
+ const colorStops=[];ops.push([k,...args,colorStops]);
+ return {addColorStop:(at,ink)=>colorStops.push([at,ink])};
+};
 test('whole foliage palettes and clustered layers vary by tree but bake deterministically',()=>{
  const trees=[[45,99,1.5],[115,105,1.3],[325,87,1.4]];
- const build=()=>{const calls=[];const art=createTownArt(()=>{const ops=[];calls.push(ops);const context=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>ops.push([k,o.fillStyle,...args])});return{width:0,height:0,getContext:()=>context}},trees);return{calls,art}};
- const a=build(),b=build();assert.deepEqual(a.calls,b.calls);
+ const build=()=>{const calls=[];const art=createTownArt(()=>{const ops=[];calls.push(ops);const context=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>k.startsWith('create')?gradients(ops,k,args):ops.push([k,o.fillStyle,...args])});return{width:0,height:0,getContext:()=>context}},trees);return{calls,art}};
+ const a=build(),b=build();assert.equal(JSON.stringify(a.calls),JSON.stringify(b.calls));
  const accents=a.calls.slice(1).map(ops=>ops.filter(op=>op[0]==='fillRect'||op[0]==='fill'));
  assert.equal(new Set(accents.map(JSON.stringify)).size,3);
- for(const ops of a.calls.slice(1))assert.equal(ops.filter(op=>op[0]==='clip').length,1,'internal foliage clips to existing crown outline');
+ for(const ops of a.calls.slice(1)){
+  assert.equal(ops.filter(op=>op[0]==='clip').length,4,'four separately shaded and clipped leaf clusters');
+  assert.equal(ops.filter(op=>op[0]==='createRadialGradient').length,4);
+  assert.ok(ops.filter(op=>op[0]==='quadraticCurveTo').length>=520);
+  assert.ok(!ops.some(op=>op[0]==='fillRect'),'tree is painted without pixel tiles');
+ }
  const before=JSON.stringify(a.calls);for(let i=0;i<20;i++)a.art.drawTree({drawImage(){}},45,99,1.5,i*100,1);assert.equal(JSON.stringify(a.calls),before);
 });
 test('main road rectangles and original small marks remain while the branch follows the door',()=>{
- const contexts=[];createTownArt(()=>{const ops=[];contexts.push(ops);const c=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>ops.push([k,o.fillStyle,...args])});return{width:0,height:0,getContext:()=>c}},[]);
+ const contexts=[];createTownArt(()=>{const ops=[];contexts.push(ops);const c=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>k.startsWith('create')?gradients(ops,k,args):ops.push([k,o.fillStyle,...args])});return{width:0,height:0,getContext:()=>c}},[]);
  const ops=contexts[0],road=ops.findIndex(a=>a[0]==='fillRect'&&a[1]==='#d0c298');assert.ok(road>=0);
  assert.deepEqual(ops.slice(road,road+3),[['fillRect','#d0c298',170,298,620,72],['fillRect','#d0c298',428,300,72,260],['fillRect','#d0c298',MUSIC_ROOM_APPROACH.soil.x,MUSIC_ROOM_APPROACH.soil.y,MUSIC_ROOM_APPROACH.soil.w,MUSIC_ROOM_APPROACH.soil.h]]);
  assert.equal(ops.slice(road).filter(a=>a[0]==='fillRect'&&a[1]==='#beae83').length,27);
@@ -19,10 +28,10 @@ test('main road rectangles and original small marks remain while the branch foll
  assert.deepEqual(wood.map(([, ,x,y,w,h])=>[x+w/2,y-landing.y,w,h]),[[centerX,0,48,4],[centerX,7,42,4],[centerX,15,38,4]]);
  assert.ok(!ops.some(a=>a[1]==='#bfbaaa'),'no old slate');
 });
-test('private art caches once and exposes drawing only, with finite bounded surfaces',()=>{let allocations=0;const context=new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>{for(const x of args)if(typeof x==='number')assert.ok(Number.isFinite(x));}});const trees=[[325,87,1.4],[139,279,1.2],[585,495,1.3]],before=JSON.stringify(trees);const art=createTownArt(()=>{allocations++;return{width:0,height:0,getContext:()=>context}},trees);assert.equal(allocations,4);assert.ok(art.stats.rgbaBytes<4_000_000);for(let i=0;i<600;i++){art.drawGround(context);art.drawTree(context,325,87,1.4,i,1);art.drawBench(context);art.drawBed(context)}assert.equal(allocations,4);assert.equal(JSON.stringify(trees),before);assert.equal(art.stats.animatedArtLayers,0);assert.deepEqual(Object.keys(art).sort(),['drawBed','drawBench','drawGround','drawTree','stats']);});
+test('private art caches once and exposes drawing only, with finite bounded surfaces',()=>{let allocations=0;const context=new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>{for(const x of args)if(typeof x==='number')assert.ok(Number.isFinite(x));if(k.startsWith('create'))return {addColorStop(){}};}});const trees=[[325,87,1.4],[139,279,1.2],[585,495,1.3]],before=JSON.stringify(trees);const art=createTownArt(()=>{allocations++;return{width:0,height:0,getContext:()=>context}},trees);assert.equal(allocations,4);assert.ok(art.stats.rgbaBytes<4_000_000);for(let i=0;i<600;i++){art.drawGround(context);art.drawTree(context,325,87,1.4,i,1);art.drawBench(context);art.drawBed(context)}assert.equal(allocations,4);assert.equal(JSON.stringify(trees),before);assert.equal(art.stats.animatedArtLayers,0);assert.deepEqual(Object.keys(art).sort(),['drawBed','drawBench','drawGround','drawTree','stats']);});
 
 test('connected road mouths have continuous soil, with perimeter and texture preserved',()=>{
- const ops=[];const context=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>ops.push([k,o.fillStyle,...args])});
+ const ops=[];const context=new Proxy({fillStyle:''},{get:(o,k)=>k in o?o[k]:(...args)=>k.startsWith('create')?gradients(ops,k,args):ops.push([k,o.fillStyle,...args])});
  createTownArt(()=>({width:0,height:0,getContext:()=>context}),[]);
  const road=ops.findIndex(a=>a[0]==='fillRect'&&a[1]==='#d0c298');
  const paint=ops.slice(road),pixel=(x,y)=>{let color=null;for(const [kind,c,px,py,w,h]of paint)if(kind==='fillRect'&&x>=px&&x<px+w&&y>=py&&y<py+h)color=c;return color;};
