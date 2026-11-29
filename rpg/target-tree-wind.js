@@ -244,7 +244,11 @@ export function makeTreeWind(source,createCanvas){
   }
   if(leaf.dirty)leaf.g.putImageData(leaf.o,0,0,...leaf.dirty);
   if(shadow.dirty)shadow.g.putImageData(shadow.o,0,0,...shadow.dirty);
-  return f;
+  return {...f,roadCast:{
+   left:[shadeDx[0]*1.45,shadeDy[0]*1.29],
+   middle:[shadeDx[2]*1.87,shadeDy[2]*1.55],
+   right:[shadeDx[3]*1.78,shadeDy[3]*1.44],
+  }};
  }
  function paint(g){
   g.drawImage(leaf.c,crownPatch.x,crownPatch.y);
