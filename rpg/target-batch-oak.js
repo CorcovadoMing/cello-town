@@ -2,21 +2,45 @@
 // overlapping sprays share the gust but move from their own branch joints.
 export const oakRoot=Object.freeze({x:273,y:438});
 const TAU=Math.PI*2;
+// Bounding rather than copying the reference: lower boughs project forward
+// at left and open right over the fence. Keep gaps inside the central fork
+// and immediately under the right bough; a continuous lid loses its silhouette.
 const layout=[
- // x, y of woody attachment, spray width, additional rotation, flip
- [204,171,136,-.32,0],[174,132,146,.13,0],[130,119,134,.03,0],[89,118,128,-.18,0],
- [236,151,151,.04,0],[255,110,174,.12,0],[188,69,151,.39,0],[165,58,140,.10,0],
+ [207,174,143,-.29,0],[173,131,146,.18,0],[130,118,133,.07,0],[89,118,133,-.12,0],
+ [237,149,151,.04,0],[255,110,172,.13,0],[188,69,151,.39,0],[165,58,140,.10,0],
  [119,57,153,.00,0],[62,76,132,-.20,0],[224,30,168,.65,0],
- [292,163,134,.24,1],[321,144,152,.36,1],[352,125,153,.35,1],
- [392,97,173,.22,1],[458,102,141,-.12,1],[500,104,118,-.38,1],
- [284,94,163,.23,1],[320,64,177,.13,1],[371,60,177,.02,1],
+ [292,163,127,-.08,1],[324,137,164,.38,1],[351,124,151,.32,1],
+ [391,103,180,.18,1],[452,116,142,-.03,1],[505,111,127,-.28,1],
+ [284,94,160,.21,1],[320,64,177,.13,1],[371,60,177,.02,1],
  [413,60,166,-.08,1],[474,52,146,-.16,1],[519,47,118,-.34,1],
  [261,38,157,-.04,1],[307,32,171,-.07,1],[371,22,167,-.07,1],
- // Lower, near-facing clusters cover the exposed offshoots without
- // becoming a straight edge. Scale gives the canopy a near/far rhythm.
- [197,198,155,-.32,0],[156,163,145,-.28,0],[111,141,118,-.43,0],
- [249,183,149,.56,0],[282,189,137,.52,1],[314,184,157,.42,1],
- [350,164,158,.32,1],[402,144,157,.20,1],[459,136,133,-.06,1]
+ [202,186,155,-.43,0],[153,161,143,-.34,0],[96,157,116,-.43,0],
+ [293,164,114,.26,1],[324,144,157,.34,1],
+ [366,160,156,.26,1],[409,140,160,.20,1],[462,136,147,-.06,1]
+];
+// Hand-positioned near foliage pads traced by eye against the 1672×941
+// reference: each [forkX,forkY,foliageX,foliageY,halfWidth,halfHeight,count].
+// The first five cover the drooping left shoulder, five fill the lit
+// right bough rising toward screen right; distant canopy stays off the top.
+// The center is intentionally thin between the fork's visible fingers.
+const nearFoliage=[
+ [204,177,74,145,53,32,18],[203,151,133,157,60,34,21],
+ [226,199,177,119,57,39,26],[218,132,184,73,76,34,26],
+ [154,115,107,68,68,35,20],[262,123,300,87,31,26,9],
+ [323,133,368,104,42,34,14],[359,139,418,91,55,39,24],
+ [401,114,468,87,64,45,27],[452,100,525,73,63,46,26],
+ [473,114,580,89,45,37,19],[484,87,601,43,58,37,18],
+ [417,67,507,22,72,35,19],[413,154,479,137,51,23,13],
+ [460,140,536,145,45,24,13],[225,113,228,26,77,35,14]
+];
+// Large reference branches retain their own diffuse colors and silhouettes.
+const referenceBranches=[
+ [112,130,148,-.12,0],[174,109,186,.04,0],[209,77,200,.20,0],[250,48,246,.16,0],
+ [210,158,223,-.02,0],[170,165,191,-.14,0],[237,180,149,.22,0],
+ [285,38,216,.22,1],[322,38,248,.14,1],[387,51,209,.01,1],
+ [318,155,256,.04,1],[359,142,275,.02,1],[415,112,217,.06,1],
+ [433,73,232,-.20,1],[462,144,176,-.18,1],[308,133,166,.29,1],
+ [343,76,133,.12,0],[391,176,104,.05,0]
 ];
 const hash=(a,b)=>{const n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);};
 export function oakSprayPose(ms,index){
@@ -51,20 +75,55 @@ function cropRGBA(img,buffer){
  return {img,sx:x0,sy:y0,sw:Math.min(w,x1+1+border)-x0,sh:Math.min(h,y1+1+border)-y0};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
-export function makeBatchOak({trunk,spray,leaf,buffer}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
  const wood=cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
- const trunkWidth=344,trunkHeight=419,woodX=oakRoot.x-165,woodY=oakRoot.y-trunkHeight;
+ const faithful=!!sprayRight,right=faithful?cropRGBA(sprayRight,buffer):leaves;
+ const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(faithful?406:419);
+ const woodX=trunkPlacement?.x??oakRoot.x-(faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
+ const woodShear=trunkPlacement?.shearY??(faithful?.16:0);
+ const normalized=(s,raw,pivot)=>raw?[(raw[0]-s.sx)/s.sw,(raw[1]-s.sy)/s.sh]:pivot;
+ const leftJoint=normalized(leaves,sprayLeftAnchor,faithful?[.84,.97]:[.98,.97]);
+ const rightJoint=normalized(right,sprayRightAnchor,[.165,.87]);
  const edge=205;
  const canopy=buffer(885,445),c=canopy.getContext('2d');
  const silhouette=buffer(canopy.width,canopy.height),g=silhouette.getContext('2d');
- const paintList=layout.map(([x,y,w,angle,flip],i)=>{
-  const h=w*Math.max(.60,Math.min(1.04,leaves.sh/leaves.sw));
-  const points=Array.from({length:4},(_,j)=>({
+ // Cache small light/shade impressions once, rather than flattening
+ // the entire crown to the same bright leaf or filtering each animation stamp.
+ const leafTones=['brightness(1.39) saturate(.70)','brightness(1.10) saturate(.90)',
+  'brightness(.84) hue-rotate(12deg) saturate(.84)','brightness(.68) hue-rotate(19deg) saturate(.68)'].map(filter=>{
+   const img=buffer(112,88),p=img.getContext('2d');p.filter=filter;
+   blit(p,tip,0,0,112,88);
+   return {img,sx:0,sy:0,sw:112,sh:88};
+  });
+ const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip],i)=>{
+  const sprite=faithful&&flip?right:leaves;
+  const mirror=!!flip&&!faithful;
+  const pivot=faithful&&flip?rightJoint:leftJoint;
+  const h=w*Math.max(faithful?.40:.60,Math.min(1.04,sprite.sh/sprite.sw));
+  const points=Array.from({length:faithful?3:4},(_,j)=>({
    // Leaf bases are on the moving spray; only each blade adds local flutter.
-   x:-w*(.43+.39*hash(i+1,j+4)),y:-h*(.31+.39*hash(i+4,j+2)),
-   angle:-.58+1.16*hash(j+23,i+4),w:17+hash(j+2,i+3)*13
+   x:faithful?(flip?1:-1)*w*(.32+.28*hash(i+1,j+4)):-w*(.43+.39*hash(i+1,j+4)),
+   y:-h*(.31+.39*hash(i+4,j+2)),
+   angle:-.58+1.16*hash(j+23,i+4),w:(faithful?9:17)+hash(j+2,i+3)*(faithful?9:13)
   }));
-  return {x,y,w,h,angle,flip,points,i};
+  return {x,y,w,h,angle,mirror,pivot,sprite,points,i};
+ });
+ const frontList=(faithful?[]:nearFoliage).map(([jointX,jointY,centerX,centerY,rx,ry,population],i)=>{
+  const count=Math.round(population*.61);
+  const phase=hash(i+1,72)*TAU;
+  const points=Array.from({length:count},(_,k)=>{
+   // Golden-angle distribution avoids rows while leaving scalloped gaps.
+   const angle=k*2.39996+phase,r=.98*Math.sqrt((k+.24)/count);
+   const bias=.88+hash(i+11,k+3)*.24;
+   const x=centerX-jointX+Math.cos(angle)*r*rx*bias;
+   const y=centerY-jointY+Math.sin(angle)*r*ry*bias;
+   const w=26+hash(i+42,k+9)*32;
+   const orientation=Math.atan2(y,x)+hash(i+37,k+5)*1.7-.85;
+   const sun=Math.max(0,.94-Math.hypot((x+jointX-130)/275,(y+jointY-55)/176));
+   const shade=Math.min(3,Math.floor((1-sun)*3.05+hash(i+26,k+7)*1.4));
+   return {x,y,w,h:w*(.47+.24*hash(i+7,k+3)),orientation,shade,mirror:hash(i+7,k+4)>.55};
+  });
+  return {jointX,jointY,points,i:paintList.length+i};
  });
  let paintedAt=null;
  function sample(ms){
@@ -74,13 +133,26 @@ export function makeBatchOak({trunk,spray,leaf,buffer}){
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   for(const b of paintList){
    const m=oakSprayPose(ms,b.i),x=b.x+edge+m.x,y=b.y+155+m.y;
-   c.save();c.translate(x,y);c.scale(b.flip?-1:1,1);c.rotate(b.angle+m.angle);
-   blit(c,leaves,-b.w*.98,-b.h*.97,b.w,b.h);
+   c.save();c.translate(x,y);c.scale(b.mirror?-1:1,1);c.rotate(b.angle+m.angle);
+   blit(c,b.sprite,-b.w*b.pivot[0],-b.h*b.pivot[1],b.w,b.h);
    for(const [j,p] of b.points.entries()){
     const k=oakLeafPose(ms,b.i,j);
     const h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));
     c.save();c.translate(p.x,p.y);c.rotate(p.angle+k.rotation);c.scale(1,k.scale);
     c.globalAlpha=.91;blit(c,tip,-p.w*.08,-h*.83,p.w,h);c.restore();
+   }
+   c.restore();
+  }
+  for(const pad of frontList){
+   const m=oakSprayPose(ms,pad.i);
+   c.save();c.translate(pad.jointX+edge+m.x,pad.jointY+155+m.y);c.rotate(.68*m.angle);
+   for(const [j,p] of pad.points.entries()){
+    const k=oakLeafPose(ms,pad.i,j);
+    c.save();c.translate(p.x,p.y);
+    // The source petiole lies near lower-left, so rotation starts from
+    // its native direction rather than turning the blade from its center.
+    c.rotate(p.orientation+.56+k.rotation);c.scale(1,(p.mirror?-1:1)*k.scale);
+    c.globalAlpha=.96;blit(c,leafTones[p.shade],-p.w*.075,-p.h*.82,p.w,p.h);c.restore();
    }
    c.restore();
   }
@@ -90,11 +162,13 @@ export function makeBatchOak({trunk,spray,leaf,buffer}){
  }
  function paintTrunk(ctx){
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  // Register the new long lateral fork without shifting the ground root.
+  if(woodShear)ctx.transform(1,woodShear,0,1,0,-oakRoot.x*woodShear);
   blit(ctx,wood,woodX,woodY,trunkWidth,trunkHeight);ctx.restore();
  }
  return {
   paintTrunk,
-  bounds:{x:0,y:0,width:680,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:paintList.length*4,
+  bounds:{x:0,y:0,width:680,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
   paintShadow(ctx,ms=0){
    sample(ms);
    // Affine sunlight projection uses this frame's real foliage alpha.

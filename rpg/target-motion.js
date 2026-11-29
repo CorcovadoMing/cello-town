@@ -35,14 +35,14 @@ if(!reference)throw Error('找不到原圖');
 const original=await image(reference);
 const wantsBatch=document.body.dataset.townArt==='batch-01';
 const requestedVariant=new URLSearchParams(location.search).get('plant');
-const variant=['ref-pass','low'].includes(requestedVariant)?requestedVariant:'wind';
-const batch=wantsBatch?await import('./target-batch-01.js?v=105').then(m=>m.loadArtBatch(image,variant)).catch(e=>{
+const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
+const batch=wantsBatch?await import('./target-batch-01.js?v=106').then(m=>m.loadArtBatch(image,variant)).catch(e=>{
  console.warn('First art batch unavailable',e);
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;
 }):null;
 if(batch){
- document.querySelector('#art-current').textContent=({wind:'分葉風動',low:'低矮版','ref-pass':'Ref pass'})[variant];
+ document.querySelector('#art-current').textContent=({still:'Ref pass 原稿',low:'低矮版','ref-pass':'Ref pass 分葉'})[variant];
 }
 const excludedBatchFootprints=batch?new Set(['right-tree','hydrangeas',...(!batch.hasFurniture?['patio-chair-west','patio-table','patio-chair-east']:[])]):undefined;
 const nav=createTargetNavigation(13,excludedBatchFootprints);

@@ -1517,13 +1517,94 @@
           "nativeHeight": 1536,
           "nativeWidth": 1024,
           "sha256": "c56fa9d06e325297bf5b575dd565a4c8ea22da8fb95d569ff6ba67752d3594a5"
+        },
+        {
+          "asset": "oak-west-trunk",
+          "part": "oak-trunk-registered",
+          "path": "art/next/source/wind-trial-02/oak-trunk-registered.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 891,
+            "partial": 437068,
+            "transparent": 1135697
+          },
+          "bytes": 1102772,
+          "hasCutout": true,
+          "nativeHeight": 1218,
+          "nativeWidth": 1292,
+          "sha256": "15a8f782381e1e1012ee25f7d570a7d5c31aed4c7d60037c4761257267224aa6"
+        },
+        {
+          "asset": "oak-west-canopy",
+          "part": "oak-spray-left",
+          "path": "art/next/source/wind-trial-02/oak-spray-left.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 1508,
+            "partial": 777893,
+            "transparent": 793127
+          },
+          "bytes": 1688461,
+          "hasCutout": true,
+          "nativeHeight": 1086,
+          "nativeWidth": 1448,
+          "sha256": "4ac76a68ce787d34a04e7c8ac70d664f3f4422a0959f3dabde1fbd3c1d79f881"
+        },
+        {
+          "asset": "oak-west-canopy",
+          "part": "oak-spray-right",
+          "path": "art/next/source/wind-trial-02/oak-spray-right.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 720,
+            "partial": 842732,
+            "transparent": 730086
+          },
+          "bytes": 1751713,
+          "hasCutout": true,
+          "nativeHeight": 887,
+          "nativeWidth": 1774,
+          "sha256": "3b4de920f3ebdf799f7159342b2691cc1874bd73a17c55c70d58cf129401cbe2"
+        },
+        {
+          "asset": "oak-west-canopy",
+          "part": "oak-leaf-registered",
+          "path": "art/next/source/wind-trial-02/oak-leaf-registered.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 273072,
+            "transparent": 1299792
+          },
+          "bytes": 1303731,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "872cb666b58a824b2c4ed6d0e5b99bba359b2411d2dc2bd95c8afad695485a63"
         }
       ],
       "variants": [
-        "wind",
         "ref-pass",
+        "still",
         "low"
-      ]
+      ],
+      "registrationReference": {
+        "dimensions": {
+          "width": 1672,
+          "height": 941
+        },
+        "sha256": "7dbfc31e6f4269c6803a34ede110fcf5ef8ec8dd5f87d4440f3142eeb2c84708"
+      },
+      "hostaRefPass": {
+        "path": "art/next/source/drafts/hosta-east-reference-pass.png",
+        "landmark": {
+          "x": 1305,
+          "y": 523,
+          "width": 294,
+          "height": 143
+        },
+        "animation": "21 independently profiled faces from the reference art; still pose retains the exact source appearance"
+      }
     }
   ]
 }

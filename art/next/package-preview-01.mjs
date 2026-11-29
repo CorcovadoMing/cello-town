@@ -2,7 +2,7 @@
 // already packages JS modules for every branch, and the baseline never imports them.
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
-for (const [dir,asset,module] of [['preview-01','outdoor-backplate','plate'],['preview-01','hosta-east','plant'],['drafts','hosta-east-reference-pass','plant-ref'],['furniture-trial-01','patio-table','table'],['furniture-trial-01','patio-chair-west','chair-west'],['furniture-trial-01','patio-chair-east','chair-east'],...['oak-trunk','oak-spray','oak-leaf','hosta-leaf'].map(key=>['wind-trial-01',key,key])]){
+for (const [dir,asset,module] of [['preview-01','outdoor-backplate','plate'],['preview-01','hosta-east','plant'],['drafts','hosta-east-reference-pass','plant-ref'],['furniture-trial-01','patio-table','table'],['furniture-trial-01','patio-chair-west','chair-west'],['furniture-trial-01','patio-chair-east','chair-east'],...['oak-trunk','oak-spray','oak-leaf','hosta-leaf'].map(key=>['wind-trial-01',key,key]),...['oak-trunk-registered','oak-spray-left','oak-spray-right','oak-leaf-registered'].map(key=>['wind-trial-02',key,key])]){
  const input=new URL('./source/'+dir+'/'+asset+'.png',import.meta.url);
  const output=new URL('../../rpg/target-batch-01-'+module+'.js',import.meta.url);
  const line="export const source = 'data:image/png;base64,"+fs.readFileSync(input).toString('base64')+"';\n";

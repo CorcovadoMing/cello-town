@@ -35,7 +35,7 @@ try{
   assert.match(await page.locator('#version').innerText(),/Next 102/);
   await page.goto(url+'visual-batch-01.html');await ready();
   assert.equal((await read()).artBatch,'01');
-  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-hosta-leaf.js')));
+  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
   const pixels=(box)=>page.evaluate(b=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(...b).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0),box);
@@ -65,9 +65,13 @@ try{
    await tap(x,y);await wait(()=>window.__townMotion().patio===null);
   }
   await tap(1485,417);await wait(()=>window.__townMotion().bench==='seated');
-  await page.getByRole('link',{name:'Ref pass',exact:true}).click();await ready();
   assert.equal((await read()).artVariant,'ref-pass');
-  assert.notEqual(await region(),still);
+  await page.getByRole('link',{name:'原稿對照',exact:true}).click();await ready();
+  assert.equal((await read()).artVariant,'still');
+  assert.equal(await region(),still,'the rig keeps the exact same Ref pass at rest');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForTimeout(280);
+  assert.equal(await region(),still,'the reference tab must not animate the hosta');
   await canvas.screenshot({path:join(out,'ref-pass-'+width+'.png')});
   await page.getByRole('link',{name:'回現行版'}).click();await ready();
   assert.equal((await read()).artBatch,null);
