@@ -13,11 +13,13 @@ import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-
 // foreground from the background or touches the baseline renderer's buffers.
 export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const decode=async promise=>image((await promise).source);
- const [plateImage,plantImage]=await Promise.all([
+ // The independent image groups start together; the scene is still committed
+ // only after the complete required group has decoded successfully.
+ const base=Promise.all([
   decode(import('./target-batch-01-plate.js')),variant==='low'?
    decode(import('./target-batch-01-plant.js')):decode(import('./target-batch-01-plant-ref.js'))
  ]);
- const [clean,...treeAtlases]=await Promise.all([
+ const woods=Promise.all([
   decode(import('./target-batch-01-outdoor-no-far-trees.js')),
   decode(import('./target-batch-01-far-tree-a.js')),
   decode(import('./target-batch-01-far-tree-b.js')),
@@ -25,24 +27,28 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-far-cool-tall.js')),
   decode(import('./target-batch-01-far-amber-loma.js'))
  ]);
- const oak=await Promise.all([
+ const oakJob=Promise.all([
   import('./target-batch-01-oak-trunk-registered.js'),import('./target-batch-01-oak-spray-left.js'),
   import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source))));
- const [bloom,pad,reed,flowers]=await Promise.all([
+ const pond=Promise.all([
   decode(import('./target-batch-01-pink-lily.js')),decode(import('./target-batch-01-round-pad.js')),
   decode(import('./target-batch-01-shore-reed.js')),decode(import('./target-batch-01-shore-daisies.js'))
  ]);
- const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,blueHydrangea,lupin,windowFlower,rightTrunk,rightLeaves,edgePlant]=await Promise.all([
+ const outdoors=Promise.all([
   decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
   decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),
   decode(import('./target-batch-01-blue-hydrangea.js')),decode(import('./target-batch-01-lupin.js')),
   decode(import('./target-batch-01-window-flower.js')),decode(import('./target-batch-01-right-trunk.js')),
   decode(import('./target-batch-01-right-leaves.js')),decode(import('./target-batch-01-edge-plant.js')),
  ]);
- const furniture=await Promise.all([
+ const furnitureJob=Promise.all([
   import('./target-batch-01-table.js'),import('./target-batch-01-chair-west.js'),import('./target-batch-01-chair-east.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source)))).catch(e=>{console.warn('New patio unavailable',e);return null;});
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob]);
+ const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
+ const [bloom,pad,reed,flowers]=shoreImages;
+ const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,blueHydrangea,lupin,windowFlower,rightTrunk,rightLeaves,edgePlant]=plants;
  return {
   plantVariant:variant,
   makeOutdoorPlants(buffer){return {
