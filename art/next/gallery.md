@@ -9,3 +9,12 @@
 ![右側大葉植物候選](source/vegetation/hosta-east.png)
 
 來源檔保留真透明背景。這是生成候選，不是已驗收、可替換的 620 × 418 px 遊戲輸出；仍須與原構圖對位、檢查葉片邊緣並分件試動。戶外純背景尚未入庫。
+
+## 原圖對照 · 未採用的生成稿
+
+這些是逐件保存的原始輸出，未調整尺寸、未替換遊戲資源。
+
+- [outdoor-backplate-test.png](source/drafts/outdoor-backplate-test.png) · 1674 × 940 px。未採用：屋體、道路透視與原畫不同。
+- [hosta-leaf-alpha-test.png](source/drafts/hosta-leaf-alpha-test.png) · 1254 × 1254 px。透明測試樣件：單片葉，不是可替換的整叢素材。
+- [outdoor-backplate-reference-pass.png](source/drafts/outdoor-backplate-reference-pass.png) · 1672 × 941 px。未驗收：烘有花圃與水生植栽，路緣與原圖未精確對位。
+- [hosta-east-reference-pass.png](source/drafts/hosta-east-reference-pass.png) · 1536 × 1024 px。未驗收：輪廓偏高，透明邊緣有淡綠暈，未分葉。

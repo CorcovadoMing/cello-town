@@ -1300,5 +1300,75 @@
       "fixed": "from existing stage or accepted source layout",
       "draft": "proposed generation target; verify against approved composition before integration"
     }
-  }
+  },
+  "draftSources": [
+    {
+      "asset": "outdoor-backplate",
+      "path": "art/next/source/drafts/outdoor-backplate-test.png",
+      "usedReference": false,
+      "status": "draft",
+      "review": "未採用：屋體、道路透視與原畫不同。",
+      "alphaPixels": {
+        "opaque": 1573560,
+        "partial": 0,
+        "transparent": 0
+      },
+      "bytes": 3033463,
+      "hasCutout": false,
+      "nativeHeight": 940,
+      "nativeWidth": 1674,
+      "sha256": "285b68189e79f260cf6c459013c455e11782ed8951dab6788d9246864cd203b5"
+    },
+    {
+      "asset": "hosta-east",
+      "path": "art/next/source/drafts/hosta-leaf-alpha-test.png",
+      "usedReference": false,
+      "status": "draft",
+      "review": "透明測試樣件：單片葉，不是可替換的整叢素材。",
+      "alphaPixels": {
+        "opaque": 343,
+        "partial": 360907,
+        "transparent": 1211266
+      },
+      "bytes": 762458,
+      "hasCutout": true,
+      "nativeHeight": 1254,
+      "nativeWidth": 1254,
+      "sha256": "ffec344ed2085e33ceaa97572ba94e01f2a95c0f517b11dd1bbf2ab8aaeaee0c"
+    },
+    {
+      "asset": "outdoor-backplate",
+      "path": "art/next/source/drafts/outdoor-backplate-reference-pass.png",
+      "usedReference": true,
+      "status": "draft",
+      "review": "未驗收：烘有花圃與水生植栽，路緣與原圖未精確對位。",
+      "alphaPixels": {
+        "opaque": 1573352,
+        "partial": 0,
+        "transparent": 0
+      },
+      "bytes": 3365015,
+      "hasCutout": false,
+      "nativeHeight": 941,
+      "nativeWidth": 1672,
+      "sha256": "4ad328e8293113a6c8072d602dd4e88381ca6d4b1459145541d8cfff410ef120"
+    },
+    {
+      "asset": "hosta-east",
+      "path": "art/next/source/drafts/hosta-east-reference-pass.png",
+      "usedReference": true,
+      "status": "draft",
+      "review": "未驗收：輪廓偏高，透明邊緣有淡綠暈，未分葉。",
+      "alphaPixels": {
+        "opaque": 0,
+        "partial": 678363,
+        "transparent": 894501
+      },
+      "bytes": 2227201,
+      "hasCutout": true,
+      "nativeHeight": 1024,
+      "nativeWidth": 1536,
+      "sha256": "b611fd852be6cd98ad40a57bf0917694d9b751b76fb69674705038adea37dc87"
+    }
+  ]
 }
