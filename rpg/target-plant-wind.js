@@ -1,4 +1,5 @@
 import {gardenPressure,woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
+import {makeDepthVegetation} from './target-vegetation-depth.js?v=097';
 // Articulate the *existing* web illustration. Coordinates below were traced
 // from its 1050px review view and are mapped once to the native 1672px plate.
 // A stem has its own grounded anchor, two or more leaf/flower sockets, and
@@ -33,7 +34,12 @@ const groups=[
  ['bed-hosta-high',[[869,399,832,365,17],[881,397,852,345,18],[894,409,875,346,18],[912,405,902,340,17],[924,409,941,349,18],[925,418,950,369,18],[941,416,972,387,17],[882,407,859,390,15],[908,425,903,393,15],[928,421,947,400,16],[949,418,982,408,14]],'leaves'],
  ['bed-gold',[[594,509,595,481,8],[608,514,612,475,9],[622,513,627,463,8],[636,518,636,476,7],[649,514,658,465,9],[656,516,669,488,8],[671,514,684,482,8],[678,521,689,497,8]],'flowers'],
  ['bed-phlox',[[716,514,709,493,8],[728,519,721,483,8],[747,513,741,482,9],[762,516,752,471,9],[776,514,766,464,11],[794,510,790,465,11],[810,505,807,454,11],[820,507,829,449,11],[839,503,842,442,10],[859,497,857,437,11],[880,492,869,424,11],[895,484,888,415,10],[914,473,907,404,9],[932,463,930,411,10],[942,458,951,419,10],[957,459,970,432,9],[960,468,979,443,8],[789,515,782,488,10],[820,511,816,483,9],[855,502,859,470,11],[893,491,903,453,11]],'flowers'],
- ['near-right-shrub',[[982,590,974,555,13],[998,591,993,541,16],[1011,590,1016,555,17],[1033,589,1039,528,14],[1040,588,1044,560,15]],'leaves'],
+ ['near-right-shrub',[[963,590,947,570,15],[978,590,958,555,18],[983,590,974,555,15],
+ [998,591,987,541,18],[1003,590,1004,565,14],[1011,590,1016,554,19],
+ [1021,590,1036,545,17],[1033,589,1039,528,16],[1040,588,1044,560,18],[1049,588,1049,541,17],
+ [1041,602,1019,579,17],[1019,604,991,577,13],[995,602,977,580,11]],'leaves'],
+ ['near-right-low',[[1046,524,1033,495,12],[1042,527,1014,511,13],[1048,547,1033,526,11]],'leaves'],
+ ['anchored-window-petals',[[942,194,928,184,6],[946,194,940,178,8],[951,193,957,180,7],[954,191,969,187,6]],'flowers'],
 ];
 export const plantStems=groups.flatMap(([name,lines,kind])=>lines.map(([x,y,tx,ty,r],i)=>({
  name,kind,x:x*S,y:y*S,tx:tx*S,ty:ty*S,r:r*S,i
@@ -73,6 +79,7 @@ export function makePlantWind(source,createCanvas){
  const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
  if(w!==1672||h!==941)throw RangeError('Plant wind requires the original 1672×941 reference.');
  const pixels=atlasCanvases(source,createCanvas,w,h);
+ const depth=makeDepthVegetation(source,createCanvas);
  const stemIndices=new Map(plantStems.map((s,i)=>[s,i*3]));
  const patches=groups.map(([name])=>{
   const stems=plantStems.filter(s=>s.name===name);
@@ -132,6 +139,7 @@ export function makePlantWind(source,createCanvas){
  function advance(elapsed,bough=0){
   visible=elapsed>0;
   if(!visible)return;
+  depth.advance(elapsed);
   for(let i=0;i<plantStems.length;i++){
    const s=plantStems[i],k=i*3,flower=s.kind==='flowers',height=Math.hypot(s.x-s.tx,s.y-s.ty);
    const lag=s.x*.11+(flower?25:96)+i%5*19;
@@ -140,7 +148,7 @@ export function makePlantWind(source,createCanvas){
    const airflow=.45*gardenPressure(elapsed-lag)+.09*woodyResponse(elapsed,s.x*.11)
      +.79*localBend(elapsed,pocket+502,lag)+.59*localBend(elapsed,i*13+211,lag);
    const loose=localFlutter(elapsed,i*31+4,lag),roll=localFlutter(elapsed,i*19+31,lag+45);
-   poses[k]=1.83*bend*airflow+(flower?.79:.48)*loose;
+   poses[k]=(s.name==='anchored-window-petals'?1.1:2.23)*bend*airflow+(flower?.79:.48)*loose;
    poses[k+1]=.41*airflow+.56*loose+1.05*localBend(elapsed,i*17+732,lag+39);
    poses[k+2]=(flower?1.27:.84)*roll;
   }
@@ -162,7 +170,7 @@ export function makePlantWind(source,createCanvas){
    p.g.putImageData(p.frame,0,0);
   }
  }
- function paint(ctx){if(visible)for(const p of patches)ctx.drawImage(p.c,p.x,p.y);}
- const dirty=patches.map(({x,y,width,height,name})=>({x,y,width,height,name}));
+ function paint(ctx){depth.paint(ctx);if(visible)for(const p of patches)ctx.drawImage(p.c,p.x,p.y);}
+ const dirty=depth.dirty.concat(patches.map(({x,y,width,height,name})=>({x,y,width,height,name})));
  return {advance,paint,dirty,activePixels:all};
 }
