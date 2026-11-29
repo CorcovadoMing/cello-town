@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_run:
     workflows: [Verify experimental branch]
-    branches: [experimental]
+    branches: [experimental, next]
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -17,8 +17,8 @@ jobs:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
-      # Always resolve both current heads and verify both, not a stale triggering
-      # SHA. Every publisher uses this same group; neither branch overwrites the other.
+      # Resolve all current heads, not a stale triggering
+      # SHA. One deployment keeps the three routes together.
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -29,23 +29,31 @@ jobs:
           ref: experimental
           path: experiment
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: next
+          path: next
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Record and verify both source snapshots
+      - name: Record and verify all source snapshots
         run: |
           git -C stable rev-parse HEAD
           git -C experiment rev-parse HEAD
+          git -C next rev-parse HEAD
           bash stable/scripts/verify-snapshot.sh stable
           bash stable/scripts/verify-snapshot.sh experiment
-      - name: Package all four routes from verified snapshots
-        run: node stable/scripts/package-pages.mjs stable experiment _site
+          bash stable/scripts/verify-snapshot.sh next
+      - name: Package stable, experimental and Next together
+        run: node stable/scripts/package-pages.mjs stable experiment _site next
       - name: Reject snapshots superseded during tests
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C stable rev-parse HEAD)" = "$(git -C stable ls-remote origin refs/heads/main | cut -f1)"
           test "$(git -C experiment rev-parse HEAD)" = "$(git -C experiment ls-remote origin refs/heads/experimental | cut -f1)"
+          test "$(git -C next rev-parse HEAD)" = "$(git -C next ls-remote origin refs/heads/next | cut -f1)"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
