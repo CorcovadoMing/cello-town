@@ -40,7 +40,12 @@ const referenceBranches=[
  [285,38,216,.22,1],[322,38,248,.14,1],[387,51,209,.01,1],
  [318,155,256,.04,1],[359,142,275,.02,1],[415,112,217,.06,1],
  [433,73,232,-.20,1],[462,144,176,-.18,1],[308,133,166,.29,1],
- [343,76,133,.12,0],[391,176,104,.05,0]
+ [343,76,133,.12,0],[391,176,104,.05,0],
+ // Smaller foreground sprays attach to the two strong forks. They drop
+ // over the wood at different heights; no change to the upper silhouette,
+ // open area beneath the right limb, or bark/root contact below.
+ [253,207,94,-.30,0],[255,230,67,-.41,0],
+ [262,208,102,.36,1],[276,229,88,.39,1],[300,200,83,.43,1]
 ];
 const hash=(a,b)=>{const n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);};
 export function oakSprayPose(ms,index){

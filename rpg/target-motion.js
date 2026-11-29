@@ -36,7 +36,7 @@ const original=await image(reference);
 const wantsBatch=document.body.dataset.townArt==='batch-01';
 const requestedVariant=new URLSearchParams(location.search).get('plant');
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batch=wantsBatch?await import('./target-batch-01.js?v=106').then(m=>m.loadArtBatch(image,variant)).catch(e=>{
+const batch=wantsBatch?await import('./target-batch-01.js?v=107').then(m=>m.loadArtBatch(image,variant)).catch(e=>{
  console.warn('First art batch unavailable',e);
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;

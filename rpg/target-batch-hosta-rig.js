@@ -80,8 +80,8 @@ function drawBlade(g,img,pivot,poses){
   g.restore();
  }
 }
-export function makeBatchHostaRig({leaf,reference,buffer,box}){
- if(reference)return makeRefHostaRig({reference,buffer,box});
+export function makeBatchHostaRig({leaf,reference,buffer,box,root}){
+ if(reference)return makeRefHostaRig({reference,buffer,box,root});
  const {sprite,pivot}=cropLeaf(leaf,buffer);
  const leaves=[pigment(sprite,buffer,'rgba(223,193,94,.09)'),sprite,
   pigment(sprite,buffer,'rgba(18,56,35,.21)')];
@@ -169,7 +169,7 @@ export function refHostaWind(ms,i){
   1.35*Math.sin(t*1.76-drift+.6)+.76*Math.sin(t*(3.7+i%3*.26)+i*1.07),
  ];
 }
-export function makeRefHostaRig({reference,buffer,box}){
+export function makeRefHostaRig({reference,buffer,box,root}){
  const pad=5;
  const {c:still,p,source}=fitRef(reference,buffer,Math.round(box.width),Math.round(box.height),pad);
  const {width:w,height:h}=still;
@@ -236,6 +236,12 @@ export function makeRefHostaRig({reference,buffer,box}){
    ctx.save();ctx.globalAlpha=.13;
    ctx.drawImage(shade,box.x+7,box.y+box.height*.85,box.width,box.height*.20);
    ctx.restore();
+  }
+  if(root){
+   ctx.save();ctx.translate(root.x,root.y+2);ctx.scale(1,.21);
+   const shadow=ctx.createRadialGradient(0,0,0,0,0,65);
+   shadow.addColorStop(0,'rgba(39,34,19,.31)');shadow.addColorStop(1,'rgba(39,34,19,0)');
+   ctx.fillStyle=shadow;ctx.fillRect(-65,-65,130,130);ctx.restore();
   }
   ctx.drawImage(moving?warped:still,box.x-pad,box.y-pad);
  }};

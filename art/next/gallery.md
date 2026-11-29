@@ -31,6 +31,8 @@
 - 右玉簪：[風動畫面用獨立葉片](source/wind-trial-01/hosta-leaf.png)；同一試玩場景保留 Ref pass 和低矮版供比較。
 - 枝葉、地面投影同步，樹幹根部固定。這是第一批試玩版，不取代現行 Next 入口。
 
-### Ref pass 分葉及橡樹對位 · Next 106
+### Ref pass 分葉及橡樹對位 · Next 107
 - 玉簪使用 [Ref pass 原稿](source/drafts/hosta-east-reference-pass.png) 本身的 21 個葉面，固定葉柄，逐葉彎動。原稿對照與動畫零姿態使用相同外形與座標。
 - 原始構圖校準後的橡樹： [木質主幹、根與分岔](source/wind-trial-02/oak-trunk-registered.png)、[左枝葉](source/wind-trial-02/oak-spray-left.png)、[右枝葉](source/wind-trial-02/oak-spray-right.png)、[獨立卵形葉片](source/wind-trial-02/oak-leaf-registered.png)。
+
+Next 107 在主樹分岔前加了較低的獨立葉簇，玉簪葉冠不縮放，根部及接地影隨植株向花圃內移 15 像素。

@@ -1,6 +1,6 @@
-import {makeBatchOak} from './target-batch-oak.js?v=106';
-import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=106';
-import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=106';
+import {makeBatchOak} from './target-batch-oak.js?v=107';
+import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=107';
+import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=107';
 import {bindPatioArtwork,generatedPatioParts} from './target-patio.js?v=104';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
