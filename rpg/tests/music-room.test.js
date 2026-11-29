@@ -8,10 +8,10 @@ test('projected room uses finite geometry and balanced canvas state',()=>{
  let depth=0,pixels=0,faces=0;
  const finite=(...a)=>assert.ok(a.every(Number.isFinite));
  drawMusicRoom({
-  save(){depth++;},restore(){depth--;},beginPath(){},closePath(){},moveTo:finite,lineTo:finite,
+  save(){depth++;},restore(){depth--;},beginPath(){},closePath(){},moveTo:finite,lineTo:finite,quadraticCurveTo:finite,stroke(){},createLinearGradient(...a){finite(...a);return{addColorStop(){}};},
   fill(){faces++;},fillRect(...a){finite(...a);assert.ok(a[2]>0&&a[3]>0);pixels++;}
  });
- assert.equal(depth,0);assert.ok(pixels>30&&faces>100);
+ assert.equal(depth,0);assert.ok(pixels>30&&faces>125);
 });
 
 test('visible music-room paint selects façade and both roof sides without selecting scenery',async()=>{

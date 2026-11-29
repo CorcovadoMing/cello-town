@@ -15,7 +15,7 @@ function normalized(s){
 // Preserve the main parity fixture: allow only the exact tested experimental
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
- 'rpg/art-slice.js':'6dd97f3b06517bd131cf30d295744847e9e09b4fe295cbd117de5c1f04d1518e',
+ 'rpg/art-slice.js':'8ddf26d85167f5d63661b440983860c83931aa91c71b79180bcbf5a5c4e8ef63',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
  '3D/index.html':'72c17dc0f1b9a8e0b57e329e09892e6cfac75088c39d275ab5cee154ce44b794',
  '3D/window-landscape.js':'fa6ac99b13edca08a0ff6f8121e7a12f7b9eda27d3bfb877e345bf4d2bbe1a43',
@@ -29,11 +29,11 @@ const reviewedExperimentalHashes={
  'rpg/town-shore.js':'3f5ff1ffabea1acb2ac985d8bf36d11c9c1c71125a1dccbb6e8d3725f80952a2',
  'rpg/town-breeze.js':'5ee13d0757bf03906ace68a9398b1807cb38f3937b0073b3dc60eae6a5f69fe3',
  'rpg/style.css':'ba64ee132a71933d470ad80f58f3f3efda156dc2f1beb9c10367e14824177005',
- 'rpg/app.js':'84c499d78e03e09b19e97ac6627c35fa563dddcced5b302699222389f7cfab7c',
- 'rpg/index.html':'0d970730b80f87d6ac9b9c7ea6275d7a91199b7bbfaf541296b6b705828a160c',
+ 'rpg/app.js':'c1af8a7f2d82e92316b5a2e22d761285c75bd6cfc7f840cd0c4533a2b398003b',
+ 'rpg/index.html':'e1d8fb406211f4f92ecf4999868cc3054e46f3363a527056456c1aad6d868a46',
  'rpg/town-depth.js':'3b082ca07119d517e0b747dd8ba8433c3aed0aa14bd18d07b2df6451c8efc7af',
- 'rpg/music-room-art.js':'3292e702170bf184ab5f20403991b6e4395131184591b346463e5812f91e5a09',
- 'rpg/town-webgl.js':'0f16c4b70cec747345328362df36072c43ece189deca12b4986108c7afa5e5fc',
+ 'rpg/music-room-art.js':'7db1316feec98dd4209e6a09ff520ef1f5a488b704d362bad9299f43c9e2a150',
+ 'rpg/town-webgl.js':'226b7c6f2ff7ee30132d49a1dbecb7a179872c020004ab1b8db6d127b25d55c3',
  'rpg/town-orchard.js':'5de8e9e6658b5f345b83060222c214dd27f294eed90b8a0c6ec058bad346f868',
  'rpg/town-craft.js':'68d1f1cfc80eb714f275ab2236c4cc990271ea5b1d8e09caf258862b7fb033ab',
  'rpg/rain-system.js':'7c06e4903209151f74401f093f22bd7e830435d1c434e20fd23ed655e49e6e4a',

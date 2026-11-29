@@ -42,20 +42,41 @@ function wallWindow(g,x,y,light){
  r(g,x+10,y+3,3,23,'#ebd3a2');r(g,x+3,y+14,17,2,'#ebd3a2');
  r(g,x-4,y+26,31,4,'#ecc089');r(g,x-2,y+30,27,3,'#a48252');
 }
+// Continuous clay relief is painted only when the weather atlas changes.
+const clayTone={
+ sun:[['#745342','#613f34','#ad7656','#8d6046'],['#9d6549','#704c39','#d59b68','#b87e56']],
+ overcast:[['#625b51','#47443e','#917963','#795f50'],['#826b55','#544d43','#b5916b','#9b7a5e']]
+};
 function tiles(g,a,b,key,isRight){
- const col=isRight?(key==='sun'?['#9d765c','#ad8967','#c39a71','#775644']:['#797b66','#8e8b6e','#a49976','#606650']):['#715b4a','#826850','#a4825d','#594a38'];
- F(g,roofShape(a,b),col[0]);
- // Tiles are quads on the same roof surface, tapering and staggered by row.
- for(let row=0;row<7;row++){
-  const f=(b-a)/7,x0=a+row*f+.45,x1=a+(row+1)*f-.45,yStart=-6+(row%2)*-8;
-  for(let y=yStart,idx=0;y<74;y+=13,idx++){
-   const near=Math.max(-6,y+.6),far=Math.min(74,y+12);
-   if(near>=far)continue;
-   const tile=[[x0,near,roofRidge(x0)],[x1,near,roofRidge(x1)],[x1,far,roofRidge(x1)],[x0,far,roofRidge(x0)]];
-   F(g,tile,(idx+row*3)%4===1?col[1]:col[0]);
-   F(g,[[x0,near,roofRidge(x0)],[x1,near,roofRidge(x1)],[x1,near+1.2,roofRidge(x1)],[x0,near+1.2,roofRidge(x0)]],col[2]);
+ const col=clayTone[key==='sun'?'sun':'overcast'][+isRight];
+ const roofPoint=(x,y)=>[676+x+y*.43,236-y*.59-roofRidge(x)];
+ const move=(x,y)=>g.moveTo(...roofPoint(x,y)),line=(x,y)=>g.lineTo(...roofPoint(x,y));
+ const curve=(x,y,toX,toY)=>g.quadraticCurveTo(...roofPoint(x,y),...roofPoint(toX,toY));
+ const shade=g.createLinearGradient(...roofPoint(a,-6),...roofPoint(b,74));
+ shade.addColorStop(0,col[3]);shade.addColorStop(.43,col[0]);shade.addColorStop(1,col[1]);
+ F(g,roofShape(a,b),shade);
+ const step=(b-a)/8;
+ for(let row=0;row<8;row++){
+  const x0=a+step*row+.42,x1=a+step*(row+1)-.42;
+  for(let y=-6-(row%2)*6.1,idx=0;y<74;y+=12.15,idx++){
+   const near=Math.max(-6,y+.45),far=Math.min(74,y+11.9);
+   const edge=Math.min(1.25,(far-near)*.35);
+   if(edge<.42)continue;
+   const mid=(x0+x1)*.5,seed=(row*23+idx*17+(isRight?11:0))%29;
+   // The rounded downhill lip is a highlight, followed by a short contact shadow.
+   g.beginPath();move(x0+.48,far);line(x1-.42,far);curve(x1,far,x1,far-edge);
+   line(x1,near+edge);curve(mid,near-edge*.45,x0,near+edge);line(x0,far-edge);curve(x0,far,x0+.48,far);g.closePath();
+   g.fillStyle=seed%4===0?col[3]:col[0];g.fill();
+   g.beginPath();move(x0+.9,near+edge*1.22);curve(mid,near+edge*.35,x1-.75,near+edge*1.14);
+   g.strokeStyle=col[2];g.lineWidth=key==='sun'?.68:.5;g.stroke();
+   g.beginPath();move(x0+1,near+edge*2.03);curve(mid+.45,near+edge*1.23,x1-.7,near+edge*1.87);
+   g.strokeStyle=col[1]+'9f';g.lineWidth=.45;g.stroke();
+   if(far-near>6){
+    // Small firing and wear variation, in the local direction of the clay.
+    g.beginPath();move(x0+1.6+seed%3,near+3.8+(seed%4)*.55);curve(mid,far-3.5,x1-1.4,far-2.6);
+    g.strokeStyle=(seed%2?col[2]:col[1])+'55';g.lineWidth=.55;g.stroke();
+   }
   }
-  F(g,[[x1,-6,roofRidge(x1)],[x1+.9,-6,roofRidge(x1+.9)],[x1+.9,74,roofRidge(x1+.9)],[x1,74,roofRidge(x1)]],col[3]);
  }
 }
 const wallFaces=[
