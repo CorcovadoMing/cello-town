@@ -27,16 +27,17 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('header').innerText(),/Next 092/);
+  assert.match(await page.locator('header').innerText(),/Next 093/);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
   const box=await page.locator('canvas').boundingBox();
   const tap=(x,y)=> (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(box.x+box.width*x/1672,box.y+box.height*y/941);
   assert.equal((await state()).door,'closed');
   await page.locator('canvas').screenshot({path:join(artifacts,`closed-${width}.png`)});
-  await wait(()=>__townMotion().plants.paints>=3);assert.equal((await state()).plants.worker,true);
+  await wait(()=>__townMotion().plants.paints>=3&&__townMotion().flow.frames>=2);assert.equal((await state()).plants.worker,true);
   assert.ok((await state()).rightTreeFrames>=2);
   const openWater=()=>page.evaluate(()=>{const c=document.querySelector('canvas').getContext('2d');return Array.from(c.getImageData(174,702,50,35).data).join(',');});
+  assert.equal((await state()).pondWorker,true);
   const flowCount=(await state()).flow.frames,waterBefore=await openWater();
   await page.waitForTimeout(260);
   assert.ok((await state()).flow.frames>flowCount);
@@ -49,6 +50,7 @@ try{
   const plantCount=(await state()).plants.paints;await page.waitForTimeout(150);assert.equal((await state()).plants.paints,plantCount);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await tap(1485,417);
+  await wait(()=>__townMotion().gait.hero?.bob===0);
   await wait(()=>__townMotion().bench==='seated');
   await wait(()=>__townMotion().lap==='lap');
   const resting=await state();assert.equal(resting.cat.placeAboveBench,true);assert.ok(resting.cat.y<resting.player.y-32);

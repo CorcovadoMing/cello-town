@@ -1,4 +1,5 @@
-import {makeRoomOptics} from './target-room-optics.js?v=089';
+import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=093';
+import {makeRoomOptics} from './target-room-optics.js?v=093';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=087';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
@@ -104,6 +105,7 @@ function overlay(canvas){
  }};
 }
 export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
+ const paintHumanStride=makeHumanWalkPainter(buffer);
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,exitButton=null,keyboardHelp=null,lightStart=0,reflectionVisible=false;
@@ -178,21 +180,30 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  }
  function painter(layer,a,now){
   const moving=a.walking&&!media.matches;
-  const p=moving?layer.steps[a.heading*2+walkingFrame(a.travel,layer.stride,2)]:layer.idle[a.heading];
+  const z=cameraScale(a.y),gait=moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,a.heading,z):null;
+  const p=moving?layer.steps[a.heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[a.heading];
   if(!p)return;
-  const [,,w,h]=p.rect,z=cameraScale(a.y);
+  const [,,w,h]=p.rect;
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
   ctx.ellipse(a.x,a.y,Math.max(8,w*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
   ctx.save();ctx.translate(a.x,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);
-  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches);ctx.restore();
+  if(gait)paintHumanStride(ctx,p,gait,a.heading);
+  else ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);
+  // Match the old animated sun response without stamping undeformed boots
+  // back onto the floor from the unwarped atlas tint cache.
+  if(gait){ctx.save();ctx.beginPath();ctx.rect(-p.foot-2,-h-1,w+4,h-44);ctx.clip();}
+  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches);
+  if(gait)ctx.restore();
+  ctx.restore();
  }
  function render(now=performance.now()){
   const bg=catAwake?scene.clean:scene.original;
   ctx.drawImage(bg,0,0);
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
   actors.sort((u,v)=>u.a.y-v.a.y);
-  const reflected=actors.map(({a,l})=>({actor:media.matches?{...a,walking:false}:a,layer:l}));
+  const reflected=actors.map(({a,l})=>({
+   actor:media.matches?{...a,walking:false}:a.walking&&l===hero?
+    {...a,walkPose:humanWalkSample(a.travel,indoorStepDistance,a.heading).pose}:a,layer:l}));
   reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
   scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
   for(const {a,l} of actors){

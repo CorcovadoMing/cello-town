@@ -177,7 +177,7 @@ export function makeRoomOptics(buffer,roomObjects){
    const p=mirrorProjection(actor,w,h,z);
    if(!p)continue;
    const walk=actor.walking&&layer.steps?.length;
-   const step=Math.floor((actor.travel??0)/layer.stride)%2;
+   const step=actor.walkPose??(Math.floor((actor.travel??0)/layer.stride)%2);
    const pose=walk?layer.steps[p.heading*2+step]:layer.idle[p.heading];
    if(pose)seen.push({...p,pose});
   }
