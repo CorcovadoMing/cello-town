@@ -47,3 +47,12 @@ test('both outdoor cameras use the same 3D fish and canvas styling is renderer-s
  assert.equal((app.match(/drawPondLife\(g,t,/g)||[]).length,1,'only the independent 2D fallback draws sprites');
  assert.match(css,/#world\[data-renderer="webgl"\]\{image-rendering:auto\}/);
 });
+
+test('outdoor backing raster is limited to larger surfaces without changing map projection',async()=>{
+ const {townRasterScale}=await import('../town-webgl.js');
+ for(const [w,dpr,wanted] of [[390,3,1],[739,2,1],[740,2,1.25],[900,1,1],
+   [1134,1,1.25],[880,3,1.25],[960,1,1],[0,3,1],[Infinity,3,1]])assert.equal(townRasterScale(w,dpr),wanted);
+ const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ assert.match(app,/canvas.width=MAP_W\*scale;canvas.height=MAP_H\*scale/);
+ assert.match(app,/g.drawImage\(v.output,0,0,MAP_W,MAP_H\)/);
+});

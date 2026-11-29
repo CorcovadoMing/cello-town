@@ -1,4 +1,4 @@
-import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL} from './town-webgl.js?v=shared-pond-059';
+import {benchCatLift,drawGroundedSeated,LOUNGE_BODY_SHIFT,createTownFramePacer,makeTownWebGL,townRasterScale} from './town-webgl.js?v=sharper-outdoors-060';
 import {TEACHER_TALK_RADIUS,createTeacherApproach} from './teacher-approach.js?v=51';
 import {createQuietChat,drawQuietChat} from './quiet-chat.js?v=51';
 import {ROOM_ENTRY,ROOM_RETURN,roomReturnURL,roomDoorHit,roomDoorNearby,createDoorApproach} from './room-door.js?v=exp3';
@@ -28,6 +28,21 @@ let gameWeather=weatherAt();
 const townFish=fishVariants(Math.floor(Math.random()*4294967296));
 const $=id=>document.getElementById(id), canvas=$('world'),dlg=$('dialog'),KEY=/\/experimental(?:\/|$)/.test(globalThis.location?.pathname||'')?'cello-town-experimental-rpg-v1':'cello-town-rpg-v1';
 let g=canvas.getContext('2d'),webglTown=null,pending3DTown=null;
+const MAP_W=canvas.width,MAP_H=canvas.height;
+let mapRaster=1;
+function syncTownRaster(){
+ const scale=webglTown?townRasterScale(canvas.clientWidth,globalThis.devicePixelRatio):1;
+ if(scale!==mapRaster){
+  mapRaster=scale;canvas.width=MAP_W*scale;canvas.height=MAP_H*scale;
+  g.setTransform(scale,0,0,scale,0,0);
+ }
+ webglTown?.resizeRaster(scale);
+}
+if(typeof ResizeObserver==='function'){
+ const rasterObserver=new ResizeObserver(syncTownRaster);
+ rasterObserver.observe(canvas);
+}
+
 const compactPacer=createTownFramePacer();
 const firstMapNotice=$('world-loading');
 const FLAT_TOWN=new URLSearchParams(location.search).get('flat')==='1';
@@ -116,7 +131,7 @@ function doorSceneTransition(stage,incoming,onReset){
  };
 }
 const doorStage=canvas.parentElement;
-const doorFocus={x:(MUSIC_ROOM_DOOR.x+MUSIC_ROOM_DOOR.w/2)/canvas.width*100,y:(MUSIC_ROOM_DOOR.y+MUSIC_ROOM_DOOR.h/2)/canvas.height*100};
+const doorFocus={x:(MUSIC_ROOM_DOOR.x+MUSIC_ROOM_DOOR.w/2)/MAP_W*100,y:(MUSIC_ROOM_DOOR.y+MUSIC_ROOM_DOOR.h/2)/MAP_H*100};
 for(const axis of ['x','y']){
  doorStage.style.setProperty(`--door-origin-${axis}`,`${doorFocus[axis]}%`);
  doorStage.style.setProperty(`--door-shift-${axis}`,`${50-doorFocus[axis]}%`);
@@ -313,7 +328,7 @@ function drawPracticeStand(){
 }
 function setTownView(view){
  if(!view&&webglTown&&watchView!=='play')selectWatchView('play',true);
- webglTown=view;compactPacer.reset();if(firstMapPainted)canvas.dataset.renderer=view?'webgl':'canvas';
+ webglTown=view;syncTownRaster();compactPacer.reset();if(firstMapPainted)canvas.dataset.renderer=view?'webgl':'canvas';
  watchBar.hidden=!view;watchStage.dataset.watch=watchView;
 
 }
@@ -368,7 +383,7 @@ function drawWebGLTown(t,rainFrame,petFrame,moisture){
   {id:'teacher',x:npc.x,z:npc.y,active:loungePose.mode!=='seated'}],t,key,!reduced);
  v.readingProp(loungeReadingSide(holding(1)),t,reduced);
  if(!v.render(key,moisture,Date.now(),!reduced,watchView,t))return false;
- g.drawImage(v.output,0,0);
+ g.drawImage(v.output,0,0,MAP_W,MAP_H);
  if(watchView==='pond')return true;
  // The WebGL water owns the swimmers and ground ripples for both cameras.
  // Keep the 2D contact accent tied to the unchanged overhead map projection.

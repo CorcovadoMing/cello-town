@@ -82,6 +82,12 @@ export function benchCatLift({mode,y,jump=0}){
  const u=Math.max(0,Math.min(1,(y-BENCH_HOME_Z)/(BENCH_LANDING_Z-BENCH_HOME_Z)));
  return (BENCH_SEAT_TOP+PET_CONTACT_OFFSET)*(1-u)+PET_GROUND_TOP*u+Math.max(0,jump)/VIEW_Z;
 }
+// A larger backing buffer only where the output can visibly use it. Keep
+// the original mobile GPU budget, map coordinates and sprite texture filter.
+export function townRasterScale(width,dpr=1){
+ if(!Number.isFinite(width)||width<740)return 1;
+ return width>W||Number.isFinite(dpr)&&dpr>=1.5?1.25:1;
+}
 export function makeTownCamera(T){
  const camera=new T.OrthographicCamera(-W/2,W/2,H/2,-H/2,2,4200);
  camera.position.set(0,OUTDOOR_EYE_HEIGHT,OUTDOOR_EYE_DISTANCE);camera.lookAt(0,0,0);camera.updateMatrixWorld();
@@ -669,6 +675,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  const lib=new URL('./3D/vendor/three.module.js',location.href);
  const T=await import(lib.href);
  const output=document.createElement('canvas');
+ let rasterScale=1;
  const renderer=new T.WebGLRenderer({canvas:output,alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
  renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.outputColorSpace=T.SRGBColorSpace;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -1499,6 +1506,10 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  }
  output.addEventListener('webglcontextlost',e=>{e.preventDefault();discard();},{once:true});
  return Object.freeze({output,project,inverse,houseHit,drawSprite,footmarks,readingProp,
+  resizeRaster(scale){
+   if((scale!==1&&scale!==1.25)||scale===rasterScale)return;
+   rasterScale=scale;renderer.setPixelRatio(scale);
+  },
   hideSprites(){for(const s of sprites.values())s.sprite.visible=false;},
   render(weather,moisture=dryMoisture,now=Date.now(),motion=true,view='play',clock=0){
    if(!alive)return false;
