@@ -1,4 +1,5 @@
 import {woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
+import {makeLeafShadowField} from './target-leaf-shadow-field.js?v=100';
 import {preparePlantComposite,recomposePlantPixel} from './target-plant-composite.js?v=099';
 // Source coordinate traces for the edge-cropped tree of the exact reference.
 // All evergreen movement is an articulated remap of existing foliage pixels.
@@ -65,18 +66,14 @@ function makeRightDapple(source,buffer){
   const a=m[n]=patch*trunk*turf;
   if(a>.011)active.push(n);
  }
+ const projected=makeLeafShadowField(w,h,buffer,[[51,62,45,33],[109,95,39,48],[153,123,27,45]],169,100);
  function advance(poses,ms){
-  const o=frame.data,a=poses[3],b=poses[10],c=poses[16];
+  projected.draw(ms,[poses[3],poses[10],poses[16]].map(p=>[p.x*1.41,p.y*1.45]));
+  const o=frame.data,fade=ease(0,700,ms);
   for(const n of active){
-   const i=n%w,j=n/w|0,weight=m[n],f=ease(25,156,i),r=ease(16,140,j);
-   const mix=(a,b,k)=>a+(b-a)*k;
-   const dx=mix(mix(a.x,b.x,f),c.x,r*.57)*1.4;
-   const dy=mix(mix(a.y,b.y,f),c.y,r*.57)*1.5;
-   const xx=clamp(i-dx,1,w-2),yy=clamp(j-dy,1,h-2);
-   const ix=xx|0,iy=yy|0,p=iy*w+ix,s=xx-ix,t=yy-iy;
-   const next=mix(mix(l[p],l[p+1],s),mix(l[p+w],l[p+w+1],s),t);
-   const low=1-ease(81,154,l[n]),newLow=1-ease(81,154,next);
-   const gain=1+clamp((next-l[n])*.38+(low*.48-newLow*.40)*26*ease(0,850,ms),-26,24)*weight/Math.max(53,l[n]),k=n*4;
+   const i=n%w,j=n/w|0,weight=m[n],k=n*4;
+   const low=1-ease(81,154,l[n]);
+   const gain=1+(low*.36-projected.alpha(i,j)*.43)*.35*weight*fade;
    for(let z=0;z<3;z++)o[k+z]=base[k+z]*gain;
   }
   g.putImageData(frame,0,0);
