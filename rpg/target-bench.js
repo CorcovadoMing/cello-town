@@ -1,0 +1,21 @@
+// One named object owns its visual silhouette, physical footprint, and action.
+// The exact reference and model workshop have separate scene projections.
+export const townBench = {
+ id:'bench',label:'長椅',kind:'bench',action:'sit',
+ solid:[[1401,407],[1451,403],[1551,421],[1555,451],[1514,474],[1397,451]],
+ depth:457,
+ silhouette:[[1422,399],[1548,416],[1554,424],[1545,439],[1532,440],[1526,469],[1511,471],[1510,440],[1427,426],[1419,453],[1403,453],[1407,422],[1398,415]],
+ model:{position:[845,0,319],width:44,depth:17,seatHeight:10,slats:3}
+};
+const X=townBench.solid.map(p=>p[0]),Y=townBench.solid.map(p=>p[1]);
+export const benchApproach={
+ x:(Math.min(...X)+Math.max(...X))/2,
+ y:Math.max(...Y)+16
+};
+// The artwork projects the seat slightly behind the physical stand-up point.
+export const benchFeet = {...benchApproach,y:townBench.depth+8};
+export const benchSitDuration=390;
+export function benchPose(elapsed,reducedMotion=false){
+ if(reducedMotion)return 2;
+ return elapsed<108?0:elapsed<254?1:2;
+}

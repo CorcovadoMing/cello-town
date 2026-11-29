@@ -1,3 +1,4 @@
+import {townBench} from './target-bench.js?v=080';
 // Florence-garden visual slice. Independent geometry and procedural materials;
 // concept art is a composition reference, never a renderer dependency.
 export function mountTown3D(canvas,T){
@@ -209,9 +210,10 @@ export function mountTown3D(canvas,T){
   if(i===23){close();continue;}
   for(const y of [9,18])stamp('wood',box,pick(timber),x+21,y,z,42,3.2,3.8,0,range(-.04,.04),range(-.05,.05));close();
  }
- leave=enter(entity("bench","長椅","bench",[845,0,319],mark(845,319,44,17),"sit"));
- for(const x of [829,860])stamp('wood',box,'#745f43',x,4.5,318,5.6,9.2,11);
- for(const z of [313,319,325])stamp('wood',box,pick(timber),845,10,z,42,2.4,5.6);leave();
+ const bench=townBench.model,[bx,,bz]=bench.position;
+ leave=enter(entity(townBench.id,townBench.label,townBench.kind,bench.position,mark(bx,bz,bench.width,bench.depth),townBench.action));
+ for(const x of [bx-16,bx+15])stamp('wood',box,'#745f43',x,bench.seatHeight*.45,bz-1,5.6,bench.seatHeight*.92,11);
+ for(let i=0;i<bench.slats;i++){const z=bz+6*(i-(bench.slats-1)/2);stamp('wood',box,pick(timber),bx,bench.seatHeight,z,bench.width-2,2.4,5.6);}leave();
  // Physically curved leaf + midrib. Vein drawn as a shallow raised ridge,
  // not as a flat texture. Transform rotates a botanical form seed-to-seed.
  function leafGeo(){
