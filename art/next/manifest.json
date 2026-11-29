@@ -1406,7 +1406,123 @@
           "nativeHeight": 1024,
           "nativeWidth": 1536,
           "sha256": "f934b5165f604d838c54ab6eb5d042644154b50d600721864c01068be35aab61"
+        },
+        {
+          "asset": "patio-table",
+          "path": "art/next/source/furniture-trial-01/patio-table.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 1157,
+            "partial": 585600,
+            "transparent": 986595
+          },
+          "bytes": 1415439,
+          "hasCutout": true,
+          "nativeHeight": 941,
+          "nativeWidth": 1672,
+          "sha256": "bcfdfe553eb5977287405e9ec1f2a753a9b6605175ff8cee0b4b0790b77e339c"
+        },
+        {
+          "asset": "patio-chair",
+          "path": "art/next/source/furniture-trial-01/patio-chair-west.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 464031,
+            "transparent": 1108833
+          },
+          "bytes": 1898422,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "95a14e32e2aa6f1b729df5f1f36bf61a8e69793dee4ba1f3444a748b16256522",
+          "part": "patio-chair-west"
+        },
+        {
+          "asset": "patio-chair",
+          "path": "art/next/source/furniture-trial-01/patio-chair-east.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 1821,
+            "partial": 492814,
+            "transparent": 1078370
+          },
+          "bytes": 1178141,
+          "hasCutout": true,
+          "nativeHeight": 1477,
+          "nativeWidth": 1065,
+          "sha256": "193efd7aa391dc7b20ee7d96ab92d084d69aeae74767740cc0aa6310ed304810",
+          "part": "patio-chair-east"
+        },
+        {
+          "asset": "oak-west-trunk",
+          "part": "oak-trunk",
+          "path": "art/next/source/wind-trial-01/oak-trunk.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 874,
+            "partial": 645357,
+            "transparent": 927186
+          },
+          "bytes": 1719538,
+          "hasCutout": true,
+          "nativeHeight": 1367,
+          "nativeWidth": 1151,
+          "sha256": "2613ea452188da96a3209f6076cc0d7be512d8191b750dc6a097aaa5d12f4120"
+        },
+        {
+          "asset": "oak-west-canopy",
+          "part": "oak-spray",
+          "path": "art/next/source/wind-trial-01/oak-spray.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 667068,
+            "transparent": 905796
+          },
+          "bytes": 2243237,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "e85cbbf5ddab8efe96741ae452330a93bafcdc80817235401e5608aefa589ac9"
+        },
+        {
+          "asset": "oak-west-canopy",
+          "part": "oak-leaf",
+          "path": "art/next/source/wind-trial-01/oak-leaf.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 277118,
+            "transparent": 1295746
+          },
+          "bytes": 1442819,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "f03fdd35c13de0981f0575681b42c1292110f70a732aa837f2329ab5b8e44f4c"
+        },
+        {
+          "asset": "hosta-east",
+          "part": "hosta-leaf",
+          "path": "art/next/source/wind-trial-01/hosta-leaf.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 587719,
+            "transparent": 985145
+          },
+          "bytes": 1955951,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "c56fa9d06e325297bf5b575dd565a4c8ea22da8fb95d569ff6ba67752d3594a5"
         }
+      ],
+      "variants": [
+        "wind",
+        "ref-pass",
+        "low"
       ]
     }
   ]

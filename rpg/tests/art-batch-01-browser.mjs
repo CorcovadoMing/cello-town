@@ -35,26 +35,44 @@ try{
   assert.match(await page.locator('#version').innerText(),/Next 102/);
   await page.goto(url+'visual-batch-01.html');await ready();
   assert.equal((await read()).artBatch,'01');
-  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant.js')));
+  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-hosta-leaf.js')));
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
-  const region=()=>page.evaluate(()=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(1300,505,295,162).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0));
+  const pixels=(box)=>page.evaluate(b=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(...b).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0),box);
+  const region=()=>pixels([1300,505,295,178]);
+  const canopy=()=>pixels([60,20,410,130]);
+  const trunk=()=>pixels([248,300,40,55]);
+  const rig=(await read()).windRig;
+  assert.ok(rig.oakLeaves>=48&&rig.oakSprays>=10&&rig.hostaLeaves>=12);
   const wait=(fn)=>page.waitForFunction(fn,null,{timeout:14000});
-  const first=await region();await page.waitForTimeout(700);assert.notEqual(await region(),first);
+  const first=await region(),firstTree=await canopy(),firstTrunk=await trunk();
+  await page.waitForTimeout(700);assert.notEqual(await region(),first);
+  assert.notEqual(await canopy(),firstTree);assert.equal(await trunk(),firstTrunk);
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
-  const still=await region();await page.waitForTimeout(450);assert.equal(await region(),still);
+  const still=await region(),stillTree=await canopy();await page.waitForTimeout(450);
+  assert.equal(await region(),still);assert.equal(await canopy(),stillTree);
   await canvas.screenshot({path:join(out,'outdoors-'+width+'.png')});
-  await tap(243,381);await wait(()=>window.__townMotion().player.x<285);
-  await wait(()=>window.__townMotion().cat.x<380);
+  await tap(427,477);await wait(()=>window.__townMotion().player.x<455);
+  await wait(()=>window.__townMotion().cat.x<510);
   await tap(177,755);assert.equal((await read()).ripples,0);
   await tap(1301,120);await wait(()=>window.__townMotion().room.active);
   await canvas.screenshot({path:join(out,'room-'+width+'.png')});
   await tap(135,576);await wait(()=>!window.__townMotion().room.active);
-  await tap(690,454);await wait(()=>window.__townMotion().patio==='seated');
+  assert.equal((await read()).generatedFurniture,true);
+  for(const [x,y] of [[690,454],[950,454]]){
+   await tap(x,y);await wait(()=>window.__townMotion().patio==='seated');
+   await canvas.screenshot({path:join(out,'chair-'+x+'-'+width+'.png')});
+   await tap(x,y);await wait(()=>window.__townMotion().patio===null);
+  }
+  await tap(1485,417);await wait(()=>window.__townMotion().bench==='seated');
+  await page.getByRole('link',{name:'Ref pass',exact:true}).click();await ready();
+  assert.equal((await read()).artVariant,'ref-pass');
+  assert.notEqual(await region(),still);
+  await canvas.screenshot({path:join(out,'ref-pass-'+width+'.png')});
   await page.getByRole('link',{name:'回現行版'}).click();await ready();
   assert.equal((await read()).artBatch,null);
   assert.deepEqual(errors,[]);
-  console.log(width+': separate assets, motion/reduced motion, walk and cat follow, inert water, doors, seating, original route OK');
+  console.log(width+': separate assets, motion/reduced motion, walk and cat follow, inert water, doors, new separate table and chairs, original route OK');
   await page.close();
  }
 }finally{await browser?.close();server.close();}

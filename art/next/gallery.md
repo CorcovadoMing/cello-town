@@ -24,4 +24,9 @@
 - [戶外底圖](source/preview-01/outdoor-backplate.png) · 1672 × 941 px。
 - [獨立右側玉簪](source/preview-01/hosta-east.png) · 1536 × 1024 px，PNG 有透明像素；保留原生抗鋸齒與半透明邊緣。
 
-這兩張都以使用者選定的戶外圖為直接參考，已組在獨立的 Next 首批素材試玩頁。底圖補回拔掉植栽的地方；尚未重建的樹與花不是功能退步的正式發布。現行版與正式版均不改素材。
+這兩張都以使用者選定的戶外圖為直接參考，已組在獨立的 Next 首批素材試玩頁。底圖補回拔掉植栽的地方；尚未重建的樹與花不是功能退步的正式發布。現行版與正式版均不改素材。試玩頁已換上三個獨立生成的 [庭院桌椅部件](source/furniture-trial-01/)，和 Ref pass／低矮版玉簪切換。
+
+### 分層風動及對照
+- 左橡樹：[樹幹及根](source/wind-trial-01/oak-trunk.png)、[帶葉細枝](source/wind-trial-01/oak-spray.png)、[獨立透明葉片](source/wind-trial-01/oak-leaf.png)。
+- 右玉簪：[風動畫面用獨立葉片](source/wind-trial-01/hosta-leaf.png)；同一試玩場景保留 Ref pass 和低矮版供比較。
+- 枝葉、地面投影同步，樹幹根部固定。這是第一批試玩版，不取代現行 Next 入口。

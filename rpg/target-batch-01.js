@@ -1,13 +1,38 @@
+import {makeBatchOak} from './target-batch-oak.js?v=105';
+import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=105';
+import {bindPatioArtwork,generatedPatioParts} from './target-patio.js?v=104';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
-export async function loadArtBatch(image){
+export async function loadArtBatch(image,variant="wind"){
  const [{source:plateSource},{source:plantSource}]=await Promise.all([
-  import('./target-batch-01-plate.js'),import('./target-batch-01-plant.js')
+  import('./target-batch-01-plate.js'),
+  variant==='ref-pass'?import('./target-batch-01-plant-ref.js'):variant==='low'?import('./target-batch-01-plant.js'):import('./target-batch-01-hosta-leaf.js')
  ]);
  const [plateImage,plantImage]=await Promise.all([image(plateSource),image(plantSource)]);
+ const oak=await Promise.all([
+  import('./target-batch-01-oak-trunk.js'),import('./target-batch-01-oak-spray.js'),import('./target-batch-01-oak-leaf.js')
+ ]).then(all=>Promise.all(all.map(value=>image(value.source))));
+ const furniture=await Promise.all([
+  import('./target-batch-01-table.js'),import('./target-batch-01-chair-west.js'),import('./target-batch-01-chair-east.js')
+ ]).then(all=>Promise.all(all.map(value=>image(value.source)))).catch(e=>{console.warn('New patio unavailable',e);return null;});
  return {
+  plantVariant:variant,
+  makeOak(buffer){const [trunk,spray,leaf]=oak;return makeBatchOak({trunk,spray,leaf,buffer});},
+  hasFurniture:!!furniture,
+  makeFurniture(buffer){
+   if(!furniture)return null;
+   const ids=['patio-table','patio-chair-west','patio-chair-east'];
+   return bindPatioArtwork(null,{artParts:Object.fromEntries(furniture.map((image,i)=>{
+    const id=ids[i],{dest}=generatedPatioParts[id];
+    const c=buffer(image.naturalWidth,image.naturalHeight),g=c.getContext('2d',{willReadFrequently:true});
+    g.drawImage(image,0,0);
+    const [x,y,width,height]=getCrop(g,image);c.width=c.height=1;
+    const scale=Math.min(dest.width/width,dest.height/height),w=width*scale,h=height*scale;
+    return [id,{image,src:{x,y,width,height},dest:{x:dest.x+(dest.width-w)/2,y:dest.y+dest.height-h,width:w,height:h}}];
+   }))});
+  },
   plate(ctx,width,height){ctx.imageSmoothingEnabled=true;ctx.drawImage(plateImage,0,0,width,height);},
-  makePlant(buffer,box){return makeBatchPlant(plantImage,buffer,box);}
+  makePlant(buffer,box){return variant==='wind'?makeBatchHostaRig({leaf:plantImage,buffer,box}):makeBatchPlant(plantImage,buffer,box);}
  };
 }
 function getCrop(ctx,img){

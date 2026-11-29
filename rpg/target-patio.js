@@ -48,19 +48,20 @@ function bounds(points){
 // or separate generated, pre-cut sprites (artParts), each with explicit
 // natural-image source and world destination rectangles.
 export function bindPatioArtwork(image,{plate=patioArtBox,source,artParts}={}){
- if(!image)throw TypeError('Expected generated furniture asset');
- const fullSource=source??{x:0,y:0,width:image.naturalWidth??image.width,height:image.naturalHeight??image.height};
+ if(!image&&!artParts)throw TypeError('Expected generated furniture asset');
+ const fullSource=source??(image?{x:0,y:0,width:image.naturalWidth??image.width,height:image.naturalHeight??image.height}:null);
  const pieces=patioObjects.map(o=>{
   const specification=artParts?.[o.id];
   if(specification)return {...specification,o};
+  if(!fullSource)return null;
   const clip=bounds(o.hit),l=Math.max(clip.x,plate.x),r=Math.min(clip.x+clip.width,plate.x+plate.width);
   const t=Math.max(clip.y,plate.y),b=Math.min(clip.y+clip.height,plate.y+plate.height);
   const sx=fullSource.width/plate.width,sy=fullSource.height/plate.height;
   return {o,src:{x:fullSource.x+(l-plate.x)*sx,y:fullSource.y+(t-plate.y)*sy,width:(r-l)*sx,height:(b-t)*sy},dest:{x:l,y:t,width:r-l,height:b-t}};
- });
+ }).filter(Boolean);
  const draw=(ctx,p)=>{
   const {src:s,dest:d}=p;if(s.width<=0||s.height<=0||d.width<=0||d.height<=0)return;
-  ctx.drawImage(image,s.x,s.y,s.width,s.height,d.x,d.y,d.width,d.height);
+  ctx.drawImage(p.image??image,s.x,s.y,s.width,s.height,d.x,d.y,d.width,d.height);
  };
 
  return {
