@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {inPond} from '../target-ground.js';
 import {fishPose} from '../target-pond-fish.js';
 import {lilyPieces,lilyPose} from '../target-surface-life.js';
-import {pondClarityMask,oldLilyGlaze} from '../target-pond-clarity.js';
+import {pondClarityMask,oldLilyGlaze,pondWaterTransmission} from '../target-pond-clarity.js';
 
 test('the stone bed never replaces original bank; the bare lotus backing removes old plant pixels',()=>{
  for(const [x,y] of [[8,545],[245,597],[390,730],[417,785]]){
@@ -50,4 +50,16 @@ test('small low-contrast shoreline accents leave the swimming lane quiet',async(
   area++;if(pondRockWeight(x,y)>.12)lit++;
  }
  assert.ok(lit/area>.05&&lit/area<.32,String(lit/area));
+});
+
+test('cleanup shoulder is broad and deliberately graded, not a uniform pond recolor',()=>{
+ const ys=[648,680,697,714,737].map(y=>oldLilyGlaze(88,y));
+ for(let i=1;i<ys.length;i++) {
+  assert.ok(ys[i]>ys[i-1]);assert.ok(ys[i]-ys[i-1]<.46);
+ }
+ assert.equal(ys.at(-1),1);
+ assert.ok(pondWaterTransmission(88,757)>.6);
+ assert.ok(pondWaterTransmission(306,754)<.2);
+ assert.equal(pondWaterTransmission(90,608),0);
+ assert.equal(pondWaterTransmission(90,940),0);
 });
