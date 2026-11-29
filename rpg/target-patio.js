@@ -1,22 +1,24 @@
 // Placement and collision only. There is no fallback drawing: render
 // exclusively the approved/generated transparent furniture pixels.
-export const patioArtBox={x:1468,y:474,width:168,height:67};
+export const patioArtBox={x:660,y:364,width:230,height:98};
 export const generatedPatioParts={
- 'patio-chair-west':{src:{x:4,y:4,width:110,height:154},dest:{x:1474,y:481,width:38,height:53}},
- 'patio-table':{src:{x:122,y:16,width:147,height:142},dest:{x:1528,y:482,width:54,height:52}},
- 'patio-chair-east':{src:{x:277,y:4,width:114,height:154},dest:{x:1593,y:480,width:40,height:54}},
+ 'patio-chair-west':{src:{x:2,y:15,width:118,height:166},dest:{x:668,y:388,width:51,height:64}},
+ 'patio-table':{src:{x:127,y:9,width:323,height:179},dest:{x:708,y:371,width:126,height:78}},
+ 'patio-chair-east':{src:{x:454,y:15,width:122,height:166},dest:{x:828,y:386,width:51,height:64}},
 };
 const chair=(id,label,solid,depth,hit,approach,seat)=>({id,label,solid,depth,hit,approach,seat,action:'patio-sit',kind:'patio-chair'});
 export const patioObjects=[
  chair('patio-chair-west','庭院左側木椅',
-  [[1482,515],[1503,513],[1511,522],[1504,532],[1483,532],[1476,525]],532,
-  [[1470,488],[1505,486],[1516,514],[1512,534],[1479,535]],{x:1473,y:495},{x:1493,y:524}),
- {id:'patio-table',label:'庭院木桌',kind:'patio-table',depth:531,
-  solid:[[1534,510],[1573,509],[1583,521],[1574,530],[1537,531],[1528,522]],
-  hit:[[1528,485],[1556,475],[1585,484],[1588,516],[1579,533],[1532,534]]},
+  [[674,435],[703,434],[715,440],[708,450],[675,450],[667,443]],450,
+  [[668,388],[708,387],[719,419],[717,453],[666,454],[664,415]],
+  {x:644,y:427},{x:696,y:446,heading:2,depth:443}),
+ {id:'patio-table',label:'庭院木桌',kind:'patio-table',depth:451,
+  solid:[[712,421],[829,421],[836,437],[827,450],[713,452],[705,440]],
+  hit:[[710,370],[828,370],[835,390],[835,448],[708,452],[706,394]]},
  chair('patio-chair-east','庭院右側木椅',
-  [[1598,511],[1620,508],[1629,518],[1623,527],[1601,529],[1593,523]],528,
-  [[1598,479],[1631,480],[1636,510],[1629,532],[1597,533],[1590,511]],{x:1615,y:485},{x:1611,y:521}),
+  [[833,434],[868,433],[878,441],[871,449],[838,449],[829,443]],449,
+  [[830,386],[874,386],[882,413],[879,453],[830,451],[823,423]],
+  {x:895,y:469},{x:850,y:444,heading:6,depth:441}),
 ];
 const q=p=>p.hit??p.solid;
 function inside(list,x,y){
@@ -75,10 +77,11 @@ export function bindPatioArtwork(image,{plate=patioArtBox,source,artParts}={}){
    ctx.restore();
    for(const p of pieces)draw(ctx,p);
   },
+  paintProps(ctx){for(const p of pieces)draw(ctx,p);},
   occlude(ctx,actor){
    // The furniture already drawn before actors is painted back only where
    // foreground needs depth occlusion, using the sprite's actual alpha.
-   const y=actor.groundY??actor.y;
+   const y=actor.drawDepth??actor.groundY??actor.y;
    for(const p of pieces){
     const d=p.dest;
     if(actor.seatId===p.o.id||y>=p.o.depth||actor.x+84<d.x||actor.x-84>d.x+d.width||y<d.y)continue;
@@ -120,7 +123,7 @@ export function createPatioSeat(){
   if(phase==='standing'&&u<=0){mode=null;return actor;}
   const f=ease(u),seat=u>.65?2:u>.27?1:0;
   return {...actor,x:actor.x+(o.seat.x-actor.x)*f,y:actor.y+(o.seat.y-actor.y)*f,
-   groundY:actor.y,seat,seatId:o.id,walking:false};
+   groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,seatId:o.id,walking:false};
  }
  return {go,arrive,leave,figure,phase:()=>mode?.phase??null,reset(){mode=null;}};
 }

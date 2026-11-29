@@ -14,9 +14,9 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=094';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=091';
-import {patioArt} from './target-patio-art.js?v=091';
-import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=091';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=095';
+import {patioArt} from './target-patio-art.js?v=095';
+import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=095';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=094';
 import {makeRightTreeWind,rightCrownPatch} from './target-right-tree-wind.js?v=094';
@@ -41,23 +41,17 @@ const fish=createPondFish(await image(pondFishArt),buffer);
 const patio=bindPatioArtwork(await image(patioArt),{artParts:generatedPatioParts});
 const patioSeat=createPatioSeat();
 const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
-furniture.drawImage(shorePlate,0,0);
-for(const [x,y,rx,ry] of [[1497,531,17,4.2],[1558,534,23,5.0],[1613,532,17,4.2]]){
- const shade=furniture.createRadialGradient(x-3,y+1,0,x-3,y+1,rx);
- shade.addColorStop(0,'rgba(57,40,20,.37)');shade.addColorStop(.6,'rgba(57,40,20,.17)');shade.addColorStop(1,'rgba(57,40,20,0)');
- furniture.save();furniture.translate(x-3,y+1);furniture.scale(1,ry/rx);furniture.translate(3-x,-y-1);
- furniture.fillStyle=shade;furniture.beginPath();furniture.ellipse(x-3,y+1,rx,rx,0,0,Math.PI*2);furniture.fill();furniture.restore();
-}
-patio.paint(furniture);
+furniture.drawImage(shorePlate,0,0);patio.paint(furniture);
+
 const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,await image(cottageRetouchArtSrc));
 let lastDoor=0;
 cx.drawImage(furnished,0,0);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
 const cleanPatch=await image(plateSource);
 const backdrop=buffer(W,H), bg=backdrop.getContext('2d',{alpha:false});
-bg.drawImage(furnished,0,0);
+bg.drawImage(shorePlate,0,0);
 // The inpainted replacement is restricted to the tiny area hidden by the
 // two actors. Every other original reference pixel remains byte-identical.
-const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);
+const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);patio.paint(bg);
 async function prepareAtlas(asset){
  const sheet=await image(asset.source);return asset.frames.map(frame=>({...frame,sheet}));
 }
@@ -113,7 +107,7 @@ function paint(layer,actor,now){
  const lift=isPet&&actor.placeAboveBench;
  if(!lift)marker(actor.x,actor.y,zoom*(isPet?.48:1));
  cx.save();cx.translate(actor.x,actor.y);cx.scale(zoom,zoom);
- if(step>=0&&stretch.direction<0)cx.scale(-1,1);
+ if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east')cx.scale(-1,1);
  cx.imageSmoothingEnabled=false;
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;
  if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span);}
@@ -283,7 +277,7 @@ function loop(t){
  if(!doorChanged&&treeChanged&&treeVisible&&(!wake||(key===lastDraw&&!touchesWind(figure)&&!touchesWind(c)))){
   const ground=wake?backdrop:furnished;
   for(const {x,y,width:w,height:h} of atmosphereBounds)cx.drawImage(ground,x,y,w,h,x,y,w,h);
-  pondPixels.paint(cx);fish.paint(cx);waves();lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx); // Only restore and repaint owned regions.
+  pondPixels.paint(cx);fish.paint(cx);waves();lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);patio.paintProps(cx);air.paint(cx); // Only restore and repaint owned regions.
  }else if((wake&&key!==lastDraw)||treeChanged||doorChanged){
   lastDraw=key;
   cx.drawImage(wake?backdrop:furnished,0,0);doorArt.paint(cx,doorFrame);
@@ -291,12 +285,12 @@ function loop(t){
   fish.paint(cx);
   if(!still.matches&&treeVisible)waves();
   lilies.paint(cx);
-  if(treeVisible){treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx);}
+  if(treeVisible){treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);patio.paintProps(cx);air.paint(cx);}
 
   if(wake){
   const order=[{actor:heroDraw,layer:hero},{actor:c,layer:pet}].sort((a,b)=>
    Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
-   (a.actor.groundY??a.actor.y)-(b.actor.groundY??b.actor.y));
+   (a.actor.drawDepth??a.actor.groundY??a.actor.y)-(b.actor.drawDepth??b.actor.groundY??b.actor.y));
   for(const v of order){
    paint(v.layer,v.actor,t);patio.occlude(cx,v.actor);
    // Reveal only the object in front of this actor. The same silhouette is
