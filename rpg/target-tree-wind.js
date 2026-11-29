@@ -8,7 +8,8 @@ const ellipse=(x,y,cx,cy,rx,ry)=>1-smooth(.37,1,Math.hypot((x-cx)/rx,(y-cy)/ry))
 const trunk=(x,y)=>1-.99*ellipse(x,y,275,355,119,153);
 export function crownWeight(x,y){
  const mass=Math.max(ellipse(x,y,126,101,185,137),ellipse(x,y,244,82,184,186),ellipse(x,y,434,75,210,165),ellipse(x,y,559,77,130,123));
- return mass*(1-smooth(186,273,y))*smooth(0,28,x)*(1-smooth(630,687,x))
+ // The lower fade locks the fence line and anchored boughs in the source art.
+ return mass*(1-smooth(168,192,y))*smooth(0,28,x)*(1-smooth(630,687,x))
         *(1-.78*ellipse(x,y,296,164,69,150));
 }
 export function shadeWeight(x,y){
