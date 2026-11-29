@@ -1,7 +1,7 @@
 import {GARDEN_SOIL,GARDEN_ROWS,ROW_SECTION,rowPoint} from './town-bed.js?v=1';
 import {makeGroundRain} from './town-ground-rain.js?v=1';
 import {makeVerge,makeGardenLifeMesh} from './town-verge.js?v=living-garden-061';
-import {drawLoungeBook,loungePageTurn} from './lounge-art.js?v=silk-rain-062';
+import {LOUNGE_BOOK_ATLAS,loungeBookFrameUV,paintLoungeBookAtlas,loungePageTurn} from './lounge-art.js?v=page-turn-074';
 import {makeCountryside} from './town-countryside.js?v=margin-leaves-046';
 import {addShoreCraft,makeShoreStone,OPEN_POND_BANK,OPEN_POND_UV} from './town-shore.js?v=shore-stone-056';
 import {breezeAt,TOWN_WIND,windLeafAt,windLeafFloatAt,makeLivingGrass,makePondHorizon,POND_SHOT,LAWN_DRIFTS,lawnAnchor} from './town-breeze.js?v=wind-040';
@@ -930,26 +930,26 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  table(490,230);
  // One pixel-art page texture on the tabletop; scene depth owns its occlusion
  // in both the playing camera and the scenic camera. Never a screen overlay.
- const bookCanvas=document.createElement('canvas');bookCanvas.width=80;bookCanvas.height=72;
- const bookPaint=bookCanvas.getContext('2d'),bookMap=new T.CanvasTexture(bookCanvas);
+ const bookCanvas=document.createElement('canvas');
+ const bookPainted=paintLoungeBookAtlas(bookCanvas),bookMap=new T.CanvasTexture(bookCanvas);
  bookMap.colorSpace=T.SRGBColorSpace;bookMap.generateMipmaps=false;
- bookMap.minFilter=bookMap.magFilter=T.NearestFilter;
+ bookMap.minFilter=bookMap.magFilter=T.LinearFilter;
  // Reserve the tabletop rear strip for the permanent pocket notebook.
  const loungeBook=new T.Mesh(new T.PlaneGeometry(20,30.6),new T.MeshLambertMaterial({map:bookMap,alphaTest:.15}));
  loungeBook.name='seated-teacher-open-book';loungeBook.rotation.x=-Math.PI/2;
  loungeBook.visible=false;loungeBook.receiveShadow=true;loungeBook.raycast=()=>{};scene.add(loungeBook);
  let pageStep=-1;
  function readingProp(side,t,reduced){
-  const reading=side==='left'||side==='right';loungeBook.visible=reading&&!!bookPaint;
+  const reading=side==='left'||side==='right';loungeBook.visible=reading&&bookPainted;
   if(!loungeBook.visible)return;
   const left=side==='left',x=490+(left?-17:17);
   loungeBook.position.set(x-W/2,30.42,238-H/2);
   loungeBook.rotation.z=left?-Math.PI/2:Math.PI/2;
-  const step=Math.floor(loungePageTurn(t,reduced)*8);
-  if(step===pageStep)return;
-  pageStep=step;bookPaint.setTransform(1,0,0,1,0,0);bookPaint.clearRect(0,0,80,72);
-  bookPaint.setTransform(2,0,0,2,40,36);drawLoungeBook(bookPaint,step/8);
-  bookMap.needsUpdate=true;
+  const frame=Math.round(loungePageTurn(t,reduced)*(LOUNGE_BOOK_ATLAS.count-1));
+  if(frame===pageStep)return;
+  pageStep=frame;
+  const {u,v,w,h}=loungeBookFrameUV(frame);
+  bookMap.offset.set(u,v);bookMap.repeat.set(w,h);
  }
  for(const c of chairs){
   woodDetail(c.x,LOUNGE_SEAT_CENTER,c.y,16,LOUNGE_SEAT_DEPTH,13,wood);for(const x of [-5,5])for(const z of [-4,4])woodDetail(c.x+x,7,c.y+z,2.6,14,2.5,edge);
