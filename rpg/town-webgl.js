@@ -943,23 +943,35 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   woodDetail(c.x,LOUNGE_SEAT_CENTER,c.y,16,LOUNGE_SEAT_DEPTH,13,wood);for(const x of [-5,5])for(const z of [-4,4])woodDetail(c.x+x,7,c.y+z,2.6,14,2.5,edge);
   const side=c.id==='left'?-1:1;woodDetail(c.x+side*7,24,c.y,3,20,13,wood);
  }
- // Real mossy volumes and two wooden portals lining the distant edge.
- const fenceTint=['#aa8656','#b18c5a','#a98553','#ab895a'];
+ // The old north fence is made of actual joined pieces. Grain runs along
+ // each board; pale cut ends and occasional darker repairs avoid a repeated
+ // plastic stripe. Every part stays in the existing static geometry batches.
+ const fenceTint=['#a17f53','#b18c5a','#a2865c','#a8895b','#967956'];
  const posts=[];
  for(let x=12,j=0;x<950;x+=30,j++){
   const n=(j*29+j*j*9)%29,q=x+(n-14)*.24,z=72+(n%5-2)*.26,h=29+(n%8-4)*.46;
-  const lean=(n%7-3)*.01;
-  posts.push({x:q,z});
-  woodDetail(q,h*.5-1,z,4.5,h,5,fenceTint[j%4],0,0,lean);
-  box(q-Math.sin(lean)*h*.48,h-2,z,5.4,2.5+(n%3)*.2,6,j%7===5?'#bb9d71':'#d0ac73',0,n*.021,lean);
+  const lean=(n%7-3)*.01,cap=q-Math.sin(lean)*h*.48;
+  posts.push({x:q,z,n});
+  woodDetail(q,h*.5-1,z,4.5,h,5,fenceTint[j%5],0,0,lean);
+  // End grain is visible above the highest rail, with unequal cut angles.
+  woodDetail(cap,h-1.25,z,4.62,1.45,5.05,
+   ['#c3a276','#aa8b63','#b8996c','#b89968'][n%4],0,0,lean+(n%3-1)*.095);
+  if(j%3!==2){
+   const base=['#7f7450','#817650','#8b7850'][n%3];
+   box(q,2.3,z-2.53,4.0,4.8,.40,base,0,.05*(n%3-1),lean);
+  }
  }
  for(const centerY of [10,22]){
   let i=0;
   while(i<posts.length-1){
    const a=posts[i],j=Math.min(i+2+((i*7+centerY)%4),posts.length-1),b=posts[j];
-   const rise=((i*17+centerY)%9-4)*.15,offset=(i%3-1)*.32;
+   const rise=((i*17+centerY)%9-4)*.15,offset=(i%3-1)*.32,angle=.004*(i%4-1);
+   const tone=['#b19265','#b99b6b','#c5a677','#a88a61'][(i+centerY)%4];
    woodDetail((a.x+b.x)*.5,centerY+rise,(a.z+b.z)*.5+offset,b.x-a.x+(i===0?.45:0),2.74,2.6,
-    ['#c6a16b','#bd9e68','#c3a671'][i%3],0,.002*(i%3-1),.004*(i%4-1));
+    tone,0,.002*(i%3-1),angle);
+   // Small recessed looking pegs at different join points, never on the path.
+   if(i>0&&(i+centerY)%3!==1)
+    box(a.x+.40,centerY+rise,a.z+2.65,1.30,1.18,.54,i%2?'#82714f':'#8a7451',0,0,angle);
    i=j;
   }
  }
