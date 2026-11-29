@@ -143,6 +143,32 @@ function farMeadow(T,scene,W,H){
  const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));
  mesh.position.set(55,0,-H/2-225);mesh.visible=false;scene.add(mesh);return mesh;
 }
+// Three bevel rings: a buried foot, uneven shoulder and a sloped crown.
+export function makeShoreStone(T){
+ const rings=[{y:-.62,r:.62,dx:0,dz:0},{y:-.05,r:1,dx:.04,dz:-.02},{y:.69,r:.66,dx:-.11,dz:.065}];
+ const radii=[1,.86,1.07,.89,1.0,1.09,.82,.97];
+ const contour=[.22,-.04,-.13,.04,.17,.12,-.21,-.11];
+ const positions=[],faces=[],n=radii.length;
+ for(const {y,r,dx,dz} of rings)for(let i=0;i<n;i++){
+  const a=i/n*TAU;positions.push(Math.cos(a)*r*radii[i]+dx,y+contour[i]*(y>0?1:.46),Math.sin(a)*r*radii[i]+dz);
+ }
+ for(let band=0;band<2;band++)for(let i=0;i<n;i++){
+  const a=band*n+i,b=band*n+(i+1)%n,c=a+n,d=b+n;
+  faces.push(a,c,b,b,c,d);
+ }
+ const top=positions.length/3;positions.push(-.12,.67,.052);
+ const foot=positions.length/3;positions.push(0,-.62,0);
+ for(let i=0;i<n;i++){let j=(i+1)%n;faces.push(top,2*n+j,2*n+i,foot,i,j);}
+ const pigment=[];
+ for(let i=0;i<positions.length/3;i++){
+  const y=positions[i*3+1],grain=.94+.06*Math.cos(i*1.41);
+  const t=Math.max(0,Math.min(1,(y+.56)/1.35));
+  // Darker, cooler at the buried foot; restrained warm mineral at the crown.
+  pigment.push(grain*(.64+.39*t),grain*(.70+.30*t),grain*(.75+.23*t));
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(pigment,3));g.setIndex(faces);g.computeVertexNormals();
+ return g;
+}
 export function addShoreCraft({T,scene,W,H,trees,room,shape}){
  const shadowTex=contactMap(T,W,H,groundContactSeeds(trees,room));
  const contact=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,
@@ -154,7 +180,7 @@ export function addShoreCraft({T,scene,W,H,trees,room,shape}){
  const stone=['#8b896b','#929472','#aaa381','#b8ad88','#6f806e','#8d9579'];
  const bank=['#839965','#91986a','#9aa077','#adab7e'];
  const leaf=['#647d54','#7c935a','#8d9f63','#adad69'];
- const rock=(x,z,h=1)=>shape('sphere',x,1.06+h*.35,z,1.7+rand()*5.4,h*(1+rand()*2.6),2.1+rand()*4,stone[Math.floor(rand()*stone.length)],rand()*.28,rand()*TAU,(rand()-.5)*.24);
+ const rock=(x,z,h=1)=>shape('shore-stone',x,1.06+h*.35,z,1.7+rand()*5.4,h*(1+rand()*2.6),2.1+rand()*4,stone[Math.floor(rand()*stone.length)],rand()*.28,rand()*TAU,(rand()-.5)*.24);
  // Eroded pockets alternate stones, moss and earth instead of a straight curb.
  for(const [x,z,rx,rz,quantity] of [[201,550,5,10,7],[198,568,5,9,8],[202,532,20,10,9],[255,516,7,17,8],
   [260,481,8,23,8],[256,433,9,18,10],[221,401,19,7,8],[130,399,24,9,8],
@@ -170,8 +196,8 @@ export function addShoreCraft({T,scene,W,H,trees,room,shape}){
  // read as ledges, not another scatter of boulders. Use the existing batch.
  for(const [x,z,w,d,yaw] of [[65,417,8.7,3.1,.07],[126,407,7.6,3.4,-.14],
   [187,410,8.6,3.8,-.29],[250,486,8.8,3.4,1.06],[226,519,7.1,3.5,.65]]){
-  shape('sphere',x,1.64,z,w,1.65,d,'#596354',.025,yaw,.024);
-  shape('sphere',x-.7,2.78,z-.55,w*.86,1.15,d*.88,'#9a9879',.025,yaw,.024);
+  shape('shore-stone',x,1.64,z,w,1.65,d,'#596354',.025,yaw,.024);
+  shape('shore-stone',x-.7,2.78,z-.55,w*.86,1.15,d*.88,'#9a9879',.025,yaw,.024);
   shape('sphere',x-1.6,3.12,z-.85,w*.48,.48,d*.49,'#b5a582',.026,yaw,.020);
  }
  // An old, tiny angler's step projects from the reeds, with a real gap

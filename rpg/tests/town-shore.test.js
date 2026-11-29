@@ -37,3 +37,25 @@ test('continuous south pond mouth crosses the canvas edge without entering walka
  const renderer=readFileSync(new URL('../town-webgl.js',import.meta.url),'utf8');
  assert.match(renderer,/OPEN_POND_BANK\.entries\(\)/);
 });
+
+test('shallows use a compact solid stone mesh with a darker embedded base',async()=>{
+ const {makeShoreStone}=await import('../town-shore.js');
+ class Attr{constructor(v,n){this.array=v;this.itemSize=n;this.count=v.length/n;}}
+ class Geometry{constructor(){this.attrs={};}setAttribute(k,v){this.attrs[k]=v;}setIndex(a){this.index=a;}
+  computeVertexNormals(){this.hasNormal=true;}}
+ const g=makeShoreStone({BufferGeometry:Geometry,Float32BufferAttribute:Attr});
+ assert.equal(g.attrs.position.count,26);
+ assert.equal(g.index.length/3,48);
+ assert.equal(g.attrs.color.count,26);
+ assert.ok(g.hasNormal&&g.index.every(i=>i>=0&&i<26));
+ assert.ok(g.attrs.color.array[24*3]>g.attrs.color.array[25*3]);
+ const sides=new Map();
+ for(let i=0;i<g.index.length;i+=3){
+  const a=g.index.slice(i,i+3);
+  for(let j=0;j<3;j++){
+   const pair=[a[j],a[(j+1)%3]].sort((a,b)=>a-b).join(':');
+   sides.set(pair,1+(sides.get(pair)||0));
+  }
+ }
+ assert.ok([...sides.values()].every(n=>n===2));
+});

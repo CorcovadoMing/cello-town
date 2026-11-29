@@ -3,7 +3,7 @@ import {makeGroundRain} from './town-ground-rain.js?v=1';
 import {makeVerge} from './town-verge.js?v=3';
 import {drawLoungeBook,loungePageTurn} from './lounge-art.js?v=reader-041';
 import {makeCountryside} from './town-countryside.js?v=margin-leaves-046';
-import {addShoreCraft,OPEN_POND_BANK,OPEN_POND_UV} from './town-shore.js?v=silt-shelf-045';
+import {addShoreCraft,makeShoreStone,OPEN_POND_BANK,OPEN_POND_UV} from './town-shore.js?v=shore-stone-056';
 import {breezeAt,TOWN_WIND,windLeafAt,windLeafFloatAt,makeLivingGrass,makePondHorizon,POND_SHOT,LAWN_DRIFTS,lawnAnchor} from './town-breeze.js?v=wind-040';
 import {addOrchardTree,makeOrchardLeaf,makeOrchardBark,townSunVector} from './town-orchard.js?v=leaf-light-051';
 /* Optional live 3D view of the existing gameplay map. All world (x, y) positions
@@ -697,9 +697,10 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  const geometry={
   box:new T.BoxGeometry(1,1,1),'weathered-board':new T.BoxGeometry(1,1,1),'fired-clay':new T.BoxGeometry(1,1,1),'cottage-wall':new T.BoxGeometry(1,1,1), sphere:new T.IcosahedronGeometry(1,1),
   trunk:new T.CylinderGeometry(.36,.51,1,11,2), cone:new T.ConeGeometry(1,1,5),
-  circle:new T.CircleGeometry(1,18), 'orchard-leaf':leafy.geometry,'orchard-needle':needles.geometry, 'window-glass':new T.BoxGeometry(1,1,1)
+  circle:new T.CircleGeometry(1,18),'shore-stone':makeShoreStone(T), 'orchard-leaf':leafy.geometry,'orchard-needle':needles.geometry, 'window-glass':new T.BoxGeometry(1,1,1)
  };
  const material=new T.MeshLambertMaterial({flatShading:true});
+ const stoneSkin=new T.MeshLambertMaterial({flatShading:true,vertexColors:true});
  const boardSkin=new T.MeshLambertMaterial({map:woodWearMap(T),flatShading:true});
  const claySkin=new T.MeshPhongMaterial({...roofClay(T),bumpScale:.18,shininess:8,specular:'#392a25',flatShading:true});
  const cottageSkin=new T.MeshPhongMaterial({...cottageWallFinish(T),bumpScale:.075,shininess:5,specular:'#211b12',flatShading:true});
@@ -1313,7 +1314,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
  const updateShore=addShoreCraft({T,scene,W,H,trees,room,shape});
  const swaying=[];
  for(const [kind,items] of batches){
-  const batch=new T.InstancedMesh(geometry[kind],kind==='orchard-leaf'?leafyMaterial:kind==='orchard-needle'?needles.material:kind==='trunk'?barkMaterial:kind==='window-glass'?windowGlass:kind==='weathered-board'?boardSkin:kind==='fired-clay'?claySkin:kind==='cottage-wall'?cottageSkin:material,items.length);
+  const batch=new T.InstancedMesh(geometry[kind],kind==='orchard-leaf'?leafyMaterial:kind==='orchard-needle'?needles.material:kind==='trunk'?barkMaterial:kind==='window-glass'?windowGlass:kind==='weathered-board'?boardSkin:kind==='fired-clay'?claySkin:kind==='cottage-wall'?cottageSkin:kind==='shore-stone'?stoneSkin:material,items.length);
   const houseIds=new Set();
   items.forEach(([matrix,tint,flex,x,z,house],i)=>{
    if(house)houseIds.add(i);
