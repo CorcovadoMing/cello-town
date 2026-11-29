@@ -4,11 +4,11 @@ import {hostaBlades,hostaJoint} from '../target-authored-hosta.js';
 import {leafShadowLayout} from '../target-leaf-shadow-field.js';
 
 test('authored leaf faces use fixed geometry and do not all rotate together',()=>{
- assert.equal(hostaBlades.length,21);
+ assert.equal(hostaBlades.length,15);
  for(let i=0;i<hostaBlades.length;i++){
-  const [x,y,tx,ty,w]=hostaBlades[i],p=hostaJoint(0,i);
-  assert.deepEqual([p.x,p.y,p.angle],[x,y,Math.atan2(ty-y,tx-x)]);
-  assert.ok(w>12&&Math.hypot(tx-x,ty-y)>14);
+  const {pivot:[x,y],tip:[tx,ty],w,rim,path}=hostaBlades[i],p=hostaJoint(0,i);
+  assert.deepEqual([p.x,p.y,p.angle],[x,y,0]);
+  assert.ok(w>12&&Math.hypot(tx-x,ty-y)>14&&path.startsWith('M'));
  }
  const step=i=>hostaJoint(1440,i).angle-hostaJoint(970,i).angle;
  assert.ok(hostaBlades.some((_,i)=>step(i)>.01)&&hostaBlades.some((_,i)=>step(i)<-.01));
