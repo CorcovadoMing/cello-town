@@ -1,0 +1,61 @@
+// This experiment uses two independent source images. It never snips the
+// foreground from the background or touches the baseline renderer's buffers.
+export async function loadArtBatch(image){
+ const [{source:plateSource},{source:plantSource}]=await Promise.all([
+  import('./target-batch-01-plate.js'),import('./target-batch-01-plant.js')
+ ]);
+ const [plateImage,plantImage]=await Promise.all([image(plateSource),image(plantSource)]);
+ return {
+  plate(ctx,width,height){ctx.imageSmoothingEnabled=true;ctx.drawImage(plateImage,0,0,width,height);},
+  makePlant(buffer,box){return makeBatchPlant(plantImage,buffer,box);}
+ };
+}
+function getCrop(ctx,img){
+ const w=img.naturalWidth,h=img.naturalHeight;
+ const {data}=ctx.getImageData(0,0,w,h);
+ let left=w,top=h,right=-1,bottom=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=96){
+  left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+ }
+ if(right<0)throw Error('No foreground alpha');
+ const a=Math.max(0,left-2),b=Math.max(0,top-2);
+ return [a,b,Math.min(w,right+3)-a,Math.min(h,bottom+3)-b];
+}
+function makeBatchPlant(img,buffer,{x,y,width,height}){
+ const mask=buffer(img.naturalWidth,img.naturalHeight),mc=mask.getContext('2d',{willReadFrequently:true});
+ mc.drawImage(img,0,0);
+ const crop=getCrop(mc,img),ratio=Math.min((width-12)/crop[2],(height-18)/crop[3]);
+ const w=Math.round(crop[2]*ratio),h=Math.round(crop[3]*ratio);
+ const left=Math.round(x+151-w/2),top=Math.round(y+192-h);
+ const plant=buffer(w,h),p=plant.getContext('2d');p.imageSmoothingQuality='high';p.drawImage(img,...crop,0,0,w,h);
+ mask.width=1;mask.height=1;
+ const shade=buffer(w,h),s=shade.getContext('2d');s.drawImage(plant,0,0);
+ s.globalCompositeOperation='source-in';s.fillStyle='#292f16';s.fillRect(0,0,w,h);
+ return {
+  paint(ctx,ms){
+   // Continuous bending by height. Soil and base stay fixed. The shadow
+   // uses the same displaced rows and therefore follows the image, not the ground.
+   const rows=28,seconds=ms/1000;
+   ctx.save();ctx.translate(left+w*.53,top+h-10);ctx.scale(1,.20);
+   const contact=ctx.createRadialGradient(0,0,0,0,0,w*.33);
+   contact.addColorStop(0,'rgba(29,26,14,.40)');contact.addColorStop(1,'rgba(29,26,14,0)');
+   ctx.fillStyle=contact;ctx.fillRect(-w*.34,-w*.34,w*.68,w*.68);ctx.restore();
+   const wind=ms===0?0:Math.sin(seconds*1.85)*4.6+Math.sin(seconds*3.05+.49)*1.9;
+   function bend(sample){const reach=1-sample;return wind*reach*reach+(ms?Math.sin(seconds*3.8+sample*7)*.8*reach:0);}
+   ctx.save();
+   ctx.imageSmoothingEnabled=true;
+   ctx.globalAlpha=.19;
+   for(let i=0;i<rows;i++){
+    const a=Math.round(h*i/rows),b=Math.round(h*(i+1)/rows);if(b<=a)continue;
+    const shift=bend((a+b)/(2*h));
+    ctx.drawImage(shade,0,a,w,b-a,left+13+shift+(h-a)*.06,top+h-4+(h-a)*.13,w,Math.max(1,(b-a)*.13));
+   }
+   ctx.restore();
+   ctx.imageSmoothingEnabled=true;
+   for(let i=0;i<rows;i++){
+    const a=Math.round(h*i/rows),b=Math.round(h*(i+1)/rows);if(b<=a)continue;
+    ctx.drawImage(plant,0,a,w,b-a,left+bend((a+b)/(2*h)),top+a,w,b-a);
+   }
+  }
+ };
+}

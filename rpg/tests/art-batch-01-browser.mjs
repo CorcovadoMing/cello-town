@@ -1,0 +1,60 @@
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {join,extname} from 'node:path';
+import assert from 'node:assert/strict';
+
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+const [root,out='/tmp/town-art-batch-01-browser']=process.argv.slice(2);
+assert.ok(root,'Pass the packaged Next directory');
+await mkdir(out,{recursive:true});
+const server=createServer(async(req,res)=>{
+ try{
+  const path=new URL(req.url,'http://localhost').pathname;
+  if(!/^\/(?:[a-z0-9-]+\.(?:js|png|html|css))?$/.test(path))throw Error('outside preview');
+  const f=path==='/'?'index.html':path.slice(1);
+  const bytes=await readFile(join(root,f));
+  res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.png':'image/png','.css':'text/css'})[extname(f)]});
+  res.end(bytes);
+ }catch{if(!res.headersSent)res.writeHead(404);res.end();}
+});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));
+const url='http://127.0.0.1:'+server.address().port+'/';
+let browser;
+try{
+ browser=await chromium.launch(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:undefined);
+ for(const width of [390,1180]){
+  const page=await browser.newPage({viewport:{width,height:800},hasTouch:width===390});
+  const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
+  const read=()=>page.evaluate(()=>window.__townMotion());
+  const ready=()=>page.waitForFunction(()=>window.__townMotion?.().ready);
+  await page.goto(url);await ready();
+  assert.equal((await read()).artBatch,null);
+  assert.equal(requests.some(p=>p.includes('target-batch-01')),false);
+  assert.match(await page.locator('#version').innerText(),/Next 102/);
+  await page.goto(url+'visual-batch-01.html');await ready();
+  assert.equal((await read()).artBatch,'01');
+  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant.js')));
+  const canvas=page.locator('canvas'),b=await canvas.boundingBox();
+  const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
+  const region=()=>page.evaluate(()=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(1300,505,295,162).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0));
+  const wait=(fn)=>page.waitForFunction(fn,null,{timeout:14000});
+  const first=await region();await page.waitForTimeout(700);assert.notEqual(await region(),first);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
+  const still=await region();await page.waitForTimeout(450);assert.equal(await region(),still);
+  await canvas.screenshot({path:join(out,'outdoors-'+width+'.png')});
+  await tap(243,381);await wait(()=>window.__townMotion().player.x<285);
+  await wait(()=>window.__townMotion().cat.x<380);
+  await tap(177,755);assert.equal((await read()).ripples,0);
+  await tap(1301,120);await wait(()=>window.__townMotion().room.active);
+  await canvas.screenshot({path:join(out,'room-'+width+'.png')});
+  await tap(135,576);await wait(()=>!window.__townMotion().room.active);
+  await tap(690,454);await wait(()=>window.__townMotion().patio==='seated');
+  await page.getByRole('link',{name:'回現行版'}).click();await ready();
+  assert.equal((await read()).artBatch,null);
+  assert.deepEqual(errors,[]);
+  console.log(width+': separate assets, motion/reduced motion, walk and cat follow, inert water, doors, seating, original route OK');
+  await page.close();
+ }
+}finally{await browser?.close();server.close();}

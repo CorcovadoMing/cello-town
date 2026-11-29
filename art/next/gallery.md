@@ -8,7 +8,7 @@
 
 ![右側大葉植物候選](source/vegetation/hosta-east.png)
 
-來源檔保留真透明背景。這是生成候選，不是已驗收、可替換的 620 × 418 px 遊戲輸出；仍須與原構圖對位、檢查葉片邊緣並分件試動。戶外純背景尚未入庫。
+來源檔保留真透明背景。這是生成候選，不是已驗收、可替換的 620 × 418 px 遊戲輸出；仍須與原構圖對位、檢查葉片邊緣並分件試動。戶外底圖的後續試稿見下方。
 
 ## 原圖對照 · 未採用的生成稿
 
@@ -18,3 +18,10 @@
 - [hosta-leaf-alpha-test.png](source/drafts/hosta-leaf-alpha-test.png) · 1254 × 1254 px。透明測試樣件：單片葉，不是可替換的整叢素材。
 - [outdoor-backplate-reference-pass.png](source/drafts/outdoor-backplate-reference-pass.png) · 1672 × 941 px。未驗收：烘有花圃與水生植栽，路緣與原圖未精確對位。
 - [hosta-east-reference-pass.png](source/drafts/hosta-east-reference-pass.png) · 1536 × 1024 px。未驗收：輪廓偏高，透明邊緣有淡綠暈，未分葉。
+
+## 第一批 · 可玩預覽用
+
+- [戶外底圖](source/preview-01/outdoor-backplate.png) · 1672 × 941 px。
+- [獨立右側玉簪](source/preview-01/hosta-east.png) · 1536 × 1024 px，PNG 有透明像素；保留原生抗鋸齒與半透明邊緣。
+
+這兩張都以使用者選定的戶外圖為直接參考，已組在獨立的 Next 首批素材試玩頁。底圖補回拔掉植栽的地方；尚未重建的樹與花不是功能退步的正式發布。現行版與正式版均不改素材。

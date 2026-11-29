@@ -1370,5 +1370,44 @@
       "nativeWidth": 1536,
       "sha256": "b611fd852be6cd98ad40a57bf0917694d9b751b76fb69674705038adea37dc87"
     }
+  ],
+  "previewBatches": [
+    {
+      "id": "01",
+      "status": "preview",
+      "entry": "visual-batch-01.html",
+      "sources": [
+        {
+          "asset": "outdoor-backplate",
+          "path": "art/next/source/preview-01/outdoor-backplate.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 1573352,
+            "partial": 0,
+            "transparent": 0
+          },
+          "bytes": 3227442,
+          "hasCutout": false,
+          "nativeHeight": 941,
+          "nativeWidth": 1672,
+          "sha256": "b8a2132a79006ba9a3b184c94ca55fedf45d178b8e87bccb29f73aa49618ae19"
+        },
+        {
+          "asset": "hosta-east",
+          "path": "art/next/source/preview-01/hosta-east.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 568471,
+            "transparent": 1004393
+          },
+          "bytes": 1780665,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "f934b5165f604d838c54ab6eb5d042644154b50d600721864c01068be35aab61"
+        }
+      ]
+    }
   ]
 }

@@ -30,8 +30,8 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
  aperture.bezierCurveTo(1290,219,1318,243,1324.5,271);aperture.lineTo(1325.5,394);
  aperture.closePath();
  const pieces=44;
- return {paint(cx,progress){
-  paintCottageRetouch(cx,retouch);
+ return {paint(cx,progress,surround=true){
+  if(surround)paintCottageRetouch(cx,retouch);
   if(progress>=1)return;
   cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);
   if(progress===0){

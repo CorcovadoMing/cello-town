@@ -36,9 +36,9 @@ function polygon(points){
  };
 }
 const colliders=[...targetObjects,...patioObjects].reverse().map(o=>({...o,contains:polygon(o.solid)}));
-export const objectAt=(x,y)=>colliders.find(o=>o.contains(x,y));
+export const objectAt=(x,y,excluded)=>colliders.find(o=>!excluded?.has(o.id)&&o.contains(x,y));
 export const inPond=polygon(targetObjects.find(o=>o.id==='pond').water);
-export function createTargetNavigation(radius=13){
+export function createTargetNavigation(radius=13,excluded){
  const {width,height}=targetSize;
  const offsets=[[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius],[radius*.707,radius*.707],[radius*.707,-radius*.707],[-radius*.707,radius*.707],[-radius*.707,-radius*.707]];
  // Sample a disk at the actors' feet, not their tall screen-space sprite. Its
@@ -48,7 +48,7 @@ export function createTargetNavigation(radius=13){
  const solid=new Uint8Array(cols*rows);
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=i*stride+stride/2,y=j*stride+stride/2;
-  if(offsets.some(([dx,dy])=>x+dx<0||y+dy<0||x+dx>=width||y+dy>=height||objectAt(x+dx,y+dy)))solid[j*cols+i]=1;
+  if(offsets.some(([dx,dy])=>x+dx<0||y+dy<0||x+dx>=width||y+dy>=height||objectAt(x+dx,y+dy,excluded)))solid[j*cols+i]=1;
  }
  return createNavigation({width,height,tileSize:28,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
