@@ -72,7 +72,10 @@ try{
   await canvas.screenshot({path:join(out,'room-'+width+'.png')});
   await tap(135,576);await wait(()=>!window.__townMotion().room.active);
   assert.equal((await read()).generatedFurniture,true);
-  for(const [x,y] of [[690,454],[950,454]]){
+  await tap(820,509);
+  await wait(()=>{const {x,y}=window.__townMotion().player;return Math.hypot(820-x,509-y)<8;});
+  assert.equal((await read()).patio,null);
+  for(const [x,y] of [[690,354],[950,354]]){
    await tap(x,y);await wait(()=>window.__townMotion().patio==='seated');
    await canvas.screenshot({path:join(out,'chair-'+x+'-'+width+'.png')});
    await tap(x,y);await wait(()=>window.__townMotion().patio===null);
@@ -91,6 +94,7 @@ try{
   const farRegion=()=>pixels([626,15,340,132]),foreground=()=>pixels([530,663,80,45]),roof=()=>pixels([1219,74,72,65]);
   const forestOn=await farRegion(),groundOn=await foreground(),roofOn=await roof();
   assert.ok((await read()).farArt.count>=18&&(await read()).farArt.visible);
+  assert.ok((await read()).farArt.shapes.filter(p=>p.count>0).length>=5);
   await page.getByRole('link',{name:'關閉遠樹'}).click();await ready();
   assert.equal((await read()).farArt.visible,false);
   assert.notEqual(await farRegion(),forestOn);assert.equal(await foreground(),groundOn);assert.equal(await roof(),roofOn);

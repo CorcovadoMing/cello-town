@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {patioObjects,patioArtBox,previewPatioLayout,generatedPatioParts,bindPatioArtwork,
+ patioAt,patioFootAt,nearestPatioSeat,createPatioSeat} from '../target-patio.js';
+
+test('the isolated preview moves furniture hit art and seat pin together without changing classic',()=>{
+ const {objects,dx,dy,plate}=previewPatioLayout;
+ assert.equal(dx,0);assert.equal(dy,-100);
+ assert.equal(plate.y,patioArtBox.y-100);
+ assert.equal(patioAt(821,476)?.id,'patio-table');
+ assert.equal(patioAt(821,376)?.id,undefined);
+ assert.equal(patioAt(821,376,objects)?.id,'patio-table');
+ assert.equal(patioFootAt(821,503,objects),undefined);
+ assert.equal(patioFootAt(821,403,objects)?.id,'patio-table');
+ for(const o of objects){
+  const base=patioObjects.find(b=>b.id===o.id);
+  assert.equal(o.depth,base.depth+dy);
+  assert.deepEqual(o.solid,base.solid.map(([x,y])=>[x,y+dy]));
+  assert.deepEqual(o.hit,base.hit.map(([x,y])=>[x,y+dy]));
+  if(!base.seat)continue;
+  assert.deepEqual(o.seat,{...base.seat,y:base.seat.y+dy,depth:base.seat.depth+dy});
+  assert.deepEqual(o.approach,{...base.approach,y:base.approach.y+dy});
+  assert.equal(nearestPatioSeat(o.approach,76,objects),o);
+  const seat=createPatioSeat();
+  const route={findPath:(_here,dest)=>[dest]};
+  assert.deepEqual(seat.go(o,{x:643,y:569},route),[o.approach]);
+  assert.ok(seat.arrive(100,o.approach));
+  const figure=seat.figure(600,o.approach);
+  assert.equal(figure.y,o.seat.y);
+  assert.equal(figure.drawDepth,o.seat.depth);
+  assert.equal(figure.groundY,o.approach.y);
+ }
+});
+test('optional preview binding moves real drawImage and foot shadow transforms by the same stage offset',()=>{
+ const log=[];
+ const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:(...args)=>log.push([key,...args])});
+ const artParts=Object.fromEntries(Object.entries(generatedPatioParts).map(([id,rects])=>[id,{image:{id},...rects}]));
+ const preview=bindPatioArtwork(null,{artParts,layout:previewPatioLayout}),classic=bindPatioArtwork(null,{artParts});
+ classic.paint(ctx);
+ const original=log.splice(0);
+ preview.paint(ctx);
+ const oldBlits=original.filter(e=>e[0]==='drawImage'),newBlits=log.filter(e=>e[0]==='drawImage');
+ const oldFeet=original.filter(e=>e[0]==='translate'),newFeet=log.filter(e=>e[0]==='translate');
+ assert.equal(newBlits.length,3);assert.equal(newFeet.length,3);
+ for(const [i,p] of newBlits.entries())assert.deepEqual(p,[...oldBlits[i].slice(0,7),oldBlits[i][7]-100,...oldBlits[i].slice(8)]);
+ for(const [i,p] of newFeet.entries())assert.deepEqual(p,['translate',oldFeet[i][1],oldFeet[i][2]-100]);
+});

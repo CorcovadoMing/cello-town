@@ -1,27 +1,30 @@
 // Individually attached background sprites behind the fence. Never transform
 // the scene plate; it contains the static cottage, ground, and fence.
 const W=1672,H=941;
+// Back silhouettes, main crowns and low understory follow the original:
+// olive warmth left, deep blue-green behind the center/cottage, occasional
+// rusty accents behind the middle fence (never painted onto the foreground).
+export const farTreeShapes=Object.freeze(['original-broad','original-slim','warm-rounded','cool-split','russet-understory']);
 const layout=[
- [-44,239,284,392,0,.64],[123,237,260,374,1,.65],[305,244,313,462,0,.67],
- [488,242,241,405,1,.72],[655,248,322,422,0,.65],[814,244,280,474,1,.70],
- [1002,252,330,455,0,.72],[1167,247,323,405,1,.61],[1414,250,372,472,0,.74],
- [1615,255,315,445,1,.72],[1760,246,274,449,0,.69],
- [21,260,319,388,1,.90],[168,257,332,443,0,.92],[331,255,335,393,1,.91],
- [494,258,360,432,0,.98],[654,259,306,383,1,.90],[813,256,342,427,0,.92],
- [981,257,338,395,1,.96],[1154,263,305,388,0,.92],[1316,265,341,480,1,.87],
- [1499,264,322,397,0,.93],[1680,262,339,440,1,.95],
- // Short, staggered woodland understory closes the gap below taller
- // crowns. Only the upper leafy region of the independent tree is visible.
- [4,240,237,193,0,.98,.75],[100,243,191,163,1,.98,.66],
- [218,250,252,201,0,.97,.71],[363,239,189,160,1,.94,.68],
- [453,247,258,198,0,.98,.69],[579,253,216,177,1,.96,.65],
- [671,243,221,198,0,.92,.69],[798,247,238,184,1,.95,.63],
- [917,253,254,164,0,.98,.68],[1040,249,223,195,1,.97,.66],
- [1160,250,249,182,0,.96,.69],[1270,247,228,169,1,.98,.62],
- [1410,249,239,178,0,.96,.67],[1540,249,254,210,1,.92,.65],
- [1665,256,218,200,0,.96,.69],[1730,249,221,178,1,.96,.64],
+ [-53,238,283,395,3,.64],[129,238,231,338,1,.70],[287,247,345,424,0,.69],
+ [476,241,226,450,3,.77],[592,242,303,248,2,.64],[738,248,267,478,3,.79],
+ [908,243,298,430,1,.70],[1058,251,287,460,3,.72],[1219,248,286,381,0,.60],
+ [1407,251,368,466,3,.73],[1609,255,326,438,1,.73],[1761,245,277,444,3,.69],
+ [-4,259,332,393,0,.92],[168,256,342,238,2,.91],[347,255,295,403,1,.89],
+ [466,258,311,384,3,.93],[592,256,380,429,0,.93],[749,260,292,218,2,.91],
+ [898,256,367,420,3,.96],[1000,258,324,385,0,.91],[1147,265,291,392,3,.92],
+ [1334,258,339,468,1,.90],[1502,264,292,411,3,.90],[1680,262,343,443,0,.96],
+ [19,241,214,177,2,.96,.77],[141,250,228,188,0,.97,.71],
+ [249,246,221,171,2,.96,.72],[367,246,184,161,1,.95,.64],
+ [489,249,232,192,2,.98,.75],[605,247,201,159,0,.98,.68],
+ [702,249,154,125,4,.93,.8],[780,255,142,112,4,.87,.79],
+ [878,246,215,184,2,.95,.73],[986,255,226,203,0,.98,.7],
+ [1092,252,200,156,1,.94,.65],[1262,247,258,166,3,.90,.66],
+ [1430,249,235,186,0,.93,.69],[1569,252,265,196,1,.95,.66],
+ [1680,261,218,202,2,.97,.74],
 ];
 export const farTreeCount=layout.length;
+export const farTreeLayoutSummary=Object.freeze(farTreeShapes.map((name,i)=>Object.freeze({name,count:layout.filter(row=>row[4]===i).length})));
 const smooth=(a,b,v)=>{const s=Math.min(1,Math.max(0,(v-a)/(b-a)));return s*s*(3-2*s);};
 export function farSkyOpacity(r,g,b){
  // Haze from the clean source is cool/light; brown rail pixels and dark
@@ -41,6 +44,16 @@ const crowns=[
   [.67,.248,.136,.066],[.82,.291,.133,.074],[.77,.348,.165,.075],[.165,.331,.154,.076],
   [.257,.365,.141,.069],[.365,.405,.126,.061],[.652,.448,.172,.076],[.802,.463,.140,.089],
   [.264,.519,.147,.072],[.192,.558,.106,.061],[.425,.596,.085,.064],[.651,.656,.170,.064]],
+
+ [[.24,.12,.13,.085],[.40,.07,.145,.095],[.68,.10,.17,.093],[.82,.20,.143,.092],
+  [.14,.26,.13,.091],[.27,.32,.17,.095],[.76,.34,.18,.095],[.90,.44,.12,.08],
+  [.31,.50,.15,.09],[.63,.52,.15,.09],[.71,.65,.125,.06]],
+ [[.34,.07,.15,.064],[.62,.10,.137,.081],[.33,.20,.14,.065],[.68,.24,.14,.073],
+  [.21,.35,.14,.071],[.77,.38,.142,.073],[.17,.49,.14,.084],[.79,.48,.164,.078],
+  [.23,.60,.144,.066],[.58,.64,.128,.058]],
+ [[.23,.13,.15,.113],[.42,.08,.144,.09],[.66,.15,.18,.12],[.87,.22,.10,.1],
+  [.18,.34,.148,.084],[.31,.39,.132,.088],[.68,.38,.15,.11],[.81,.46,.126,.09],
+  [.40,.52,.139,.09],[.62,.65,.12,.077]],
 ];
 const sourceW=236,sourceH=332;
 export function farCanopyWeights(shape,u,v){
@@ -49,7 +62,7 @@ export function farCanopyWeights(shape,u,v){
  const trunk=(1-smooth(.032,.078,Math.abs(u-.515)))*smooth(.32,.56,v);
  const original=(1-trunk)*(1-smooth(.645,.748,v));
  const blend=[];
- for(const [i,[x,y,rx,ry]] of crowns[shape%2].entries()){
+ for(const [i,[x,y,rx,ry]] of (crowns[shape]??crowns[0]).entries()){
   const d=((u-x)/rx)**2+((v-y)/ry)**2;
   if(d<1)blend.push([i,(1-d)**2*original]);
  }
@@ -75,7 +88,9 @@ function cropTree(img,buffer,shape){
   // Both art variants use warmer brown pigments for the branches and
   // green/blue-green leaves. Wood is sampled exactly, not blurred in motion.
   if(A<28)return 0;
-  return smooth(-1,10,G-R*.94)*smooth(13,45,G)*smooth(-23,6,G-B);
+  const green=smooth(-1,10,G-R*.94)*smooth(13,45,G)*smooth(-23,6,G-B);
+  const copper=shape===4&&y<sourceH*.60?smooth(4,23,R-G)*smooth(4,18,G-B)*smooth(42,76,G):0;
+  return Math.max(green,copper*.8);
  };
  const active=[];
  for(let y=1;y<sourceH-1;y++)for(let x=1;x<sourceW-1;x++){
@@ -144,7 +159,7 @@ function makePoseAtlas(sprite,shape,buffer){
  }
  return {get,prepare,ready:()=>queuedAt>=phaseCount};
 }
-export function makeFarBackground({previous,clean,treeA,treeB,buffer,show=true}){
+export function makeFarBackground({previous,clean,treeAtlases,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  // Only take the registered upper background and far right from the clean
@@ -169,27 +184,29 @@ export function makeFarBackground({previous,clean,treeA,treeB,buffer,show=true})
   alpha[i]=alpha[i+1]=alpha[i+2]=0;
  }
  a.putImageData(data,0,0);
- const local=show?makeFarRaster({stencil,treeA,treeB,buffer}):null;
+ const local=show?makeFarRaster({stencil,treeAtlases,buffer}):null;
  const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.24,
   raster:local.raster,revision:local.revision,paint(ctx,ms){ctx.drawImage(local.raster(ms),0,0);}}:null;
- return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0};},paint(ctx,ms){
+ return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
   ctx.drawImage(scene,0,0);
   if(show)ctx.drawImage(local.raster(ms),0,0);
  }};
 }
 
-export function makeFarRaster({stencil,treeA,treeB,buffer}){
+export function makeFarRaster({stencil,treeAtlases,buffer}){
  const h=stencil.height,forest=buffer(W,h),f=forest.getContext('2d');
- const trees=[cropTree(treeA,buffer,0),cropTree(treeB,buffer,1)];
+ const trees=treeAtlases.map((tree,shape)=>cropTree(tree,buffer,shape));
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
- let stamp=-1;
+ let stamp=-1,warmRound=0;
  function update(ms){
   const next=ms?Math.floor(ms/58):0;if(next===stamp)return;
   stamp=next;f.clearRect(0,0,W,h);
   f.save();f.imageSmoothingEnabled=true;
   if(next){
-   const i=next%2;
-   (atlases[i].ready()?atlases[1-i]:atlases[i]).prepare();
+   for(let j=0;j<atlases.length;j++){
+    const atlas=atlases[warmRound++%atlases.length];
+    if(!atlas.ready()){atlas.prepare();break;}
+   }
   }
   for(const [i,[x,y,w,hh,shape,alpha,crop=1]] of layout.entries()){
    if(x+w/2<0||x-w/2>W)continue;

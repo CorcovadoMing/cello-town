@@ -1,11 +1,11 @@
 import {makeBatchSun} from './target-batch-sun.js?v=111';
-import {makeFarBackground} from './target-batch-far.js?v=111';
+import {makeFarBackground} from './target-batch-far.js?v=112';
 import {makeBatchLilies} from './target-batch-lilies.js?v=108';
 import {makeBatchShore} from './target-batch-shore.js?v=111';
 import {makeBatchOak} from './target-batch-oak.js?v=111';
 import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=111';
 import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=107';
-import {bindPatioArtwork,generatedPatioParts} from './target-patio.js?v=104';
+import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=112';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
 export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
@@ -14,10 +14,13 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-plate.js')),variant==='low'?
    decode(import('./target-batch-01-plant.js')):decode(import('./target-batch-01-plant-ref.js'))
  ]);
- const [clean,treeA,treeB]=await Promise.all([
+ const [clean,...treeAtlases]=await Promise.all([
   decode(import('./target-batch-01-outdoor-no-far-trees.js')),
   decode(import('./target-batch-01-far-tree-a.js')),
-  decode(import('./target-batch-01-far-tree-b.js'))
+  decode(import('./target-batch-01-far-tree-b.js')),
+  decode(import('./target-batch-01-far-warm-low.js')),
+  decode(import('./target-batch-01-far-cool-tall.js')),
+  decode(import('./target-batch-01-far-amber-loma.js'))
  ]);
  const oak=await Promise.all([
   import('./target-batch-01-oak-trunk-registered.js'),import('./target-batch-01-oak-spray-left.js'),
@@ -38,7 +41,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   makeFurniture(buffer){
    if(!furniture)return null;
    const ids=['patio-table','patio-chair-west','patio-chair-east'];
-   return bindPatioArtwork(null,{artParts:Object.fromEntries(furniture.map((image,i)=>{
+   return bindPatioArtwork(null,{layout:previewPatioLayout,artParts:Object.fromEntries(furniture.map((image,i)=>{
     const id=ids[i],{dest}=generatedPatioParts[id];
     const c=buffer(image.naturalWidth,image.naturalHeight),g=c.getContext('2d',{willReadFrequently:true});
     g.drawImage(image,0,0);
@@ -47,7 +50,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
     return [id,{image,src:{x,y,width,height},dest:{x:dest.x+(dest.width-w)/2,y:dest.y+dest.height-h,width:w,height:h}}];
    }))});
   },
-  makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeA,treeB,buffer,show:showWoodland});},
+  makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeAtlases,buffer,show:showWoodland});},
   makeSun(buffer,waterClip,oak,plant,shore,plate){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,casters:[

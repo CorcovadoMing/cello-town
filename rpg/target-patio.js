@@ -22,6 +22,19 @@ export const patioObjects=[
   [[921,427],[969,427],[989,473],[990,524],[917,526],[916,477]],
   {x:981,y:549},{x:955,y:515,heading:6,depth:509}),
 ];
+// One world offset owns every patio component. Original/default 102 stays on
+// the authored placement; the isolated preview reuses the same art farther
+// back on the open lawn, clear of the dirt paths.
+export function shiftPatioLayout(dx,dy){
+ const shiftPoly=points=>points?.map(([x,y])=>[x+dx,y+dy]);
+ const shiftPoint=point=>point&&{...point,x:point.x+dx,y:point.y+dy};
+ const objects=patioObjects.map(o=>{
+  const base={...o,solid:shiftPoly(o.solid),hit:shiftPoly(o.hit),depth:o.depth+dy};
+  return o.approach?{...base,approach:shiftPoint(o.approach),seat:{...shiftPoint(o.seat),depth:o.seat.depth+dy}}:base;
+ });
+ return {dx,dy,objects,plate:shiftPoint(patioArtBox)};
+}
+export const previewPatioLayout=shiftPatioLayout(0,-100);
 const q=p=>p.hit??p.solid;
 function inside(list,x,y){
  let t=false;
@@ -31,12 +44,12 @@ function inside(list,x,y){
  }
  return t;
 }
-export const patioAt=(x,y)=>patioObjects.find(o=>inside(q(o),x,y));
+export const patioAt=(x,y,objects=patioObjects)=>objects.find(o=>inside(q(o),x,y));
 export const patioSeats=patioObjects.filter(o=>o.action==='patio-sit');
-export function patioFootAt(x,y){return patioObjects.find(o=>inside(o.solid,x,y));}
-export function nearestPatioSeat(actor,max=76){
+export function patioFootAt(x,y,objects=patioObjects){return objects.find(o=>inside(o.solid,x,y));}
+export function nearestPatioSeat(actor,max=76,objects=patioObjects){
  let seat=null,dist=max;
- for(const o of patioSeats){const d=Math.hypot(actor.x-o.approach.x,actor.y-o.approach.y);if(d<dist){seat=o;dist=d;}}
+ for(const o of objects){if(o.action!=='patio-sit')continue;const d=Math.hypot(actor.x-o.approach.x,actor.y-o.approach.y);if(d<dist){seat=o;dist=d;}}
  return seat;
 }
 function bounds(points){
@@ -47,12 +60,15 @@ function bounds(points){
 // The caller can supply a single transparent plate laid out like this area
 // or separate generated, pre-cut sprites (artParts), each with explicit
 // natural-image source and world destination rectangles.
-export function bindPatioArtwork(image,{plate=patioArtBox,source,artParts}={}){
+export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,source,artParts}={}){
  if(!image&&!artParts)throw TypeError('Expected generated furniture asset');
  const fullSource=source??(image?{x:0,y:0,width:image.naturalWidth??image.width,height:image.naturalHeight??image.height}:null);
- const pieces=patioObjects.map(o=>{
+ const pieces=(layout?.objects??patioObjects).map(o=>{
   const specification=artParts?.[o.id];
-  if(specification)return {...specification,o};
+  if(specification){
+   const {dest}=specification;
+   return {...specification,o,dest:layout?{...dest,x:dest.x+layout.dx,y:dest.y+layout.dy}:dest};
+  }
   if(!fullSource)return null;
   const clip=bounds(o.hit),l=Math.max(clip.x,plate.x),r=Math.min(clip.x+clip.width,plate.x+plate.width);
   const t=Math.max(clip.y,plate.y),b=Math.min(clip.y+clip.height,plate.y+plate.height);

@@ -1693,6 +1693,54 @@
           "nativeHeight": 1520,
           "nativeWidth": 1035,
           "sha256": "33e4ecb86f2da5682e993c3ef42c1154fc51bffafd10ae12305d8c515257e223"
+        },
+        {
+          "asset": "far-trees",
+          "part": "far-warm-low",
+          "path": "art/next/source/far-woodland-02/far-warm-low.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 158,
+            "partial": 556182,
+            "transparent": 1017328
+          },
+          "bytes": 1207963,
+          "hasCutout": true,
+          "nativeHeight": 972,
+          "nativeWidth": 1619,
+          "sha256": "43e37189b18b6140693bbc6bc70255f24ffaa895b2068c9b9b1edda71b3f723d"
+        },
+        {
+          "asset": "far-trees",
+          "part": "far-cool-tall",
+          "path": "art/next/source/far-woodland-02/far-cool-tall.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 457827,
+            "transparent": 1115037
+          },
+          "bytes": 1848411,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "e3183f47cfe2f1f8fd90c2d116a13146dbd5ec7952431300d63c8b4e4342d194"
+        },
+        {
+          "asset": "far-trees",
+          "part": "far-amber-loma",
+          "path": "art/next/source/far-woodland-02/far-amber-loma.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 664287,
+            "transparent": 908577
+          },
+          "bytes": 2221133,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "bc210808cb6da2415323ae26f937bd0dae3049ea4c0cad4b381f9f87ba186793"
         }
       ],
       "variants": [
@@ -1720,7 +1768,12 @@
       "farWoodland": {
         "toggle": "?woods=off",
         "bakedTrees": false,
-        "independentObjects": 38
+        "independentObjects": 39,
+        "sourceSilhouettes": 5
+      },
+      "patioLayout": {
+        "xOffset": 0,
+        "yOffset": -100
       }
     }
   ]

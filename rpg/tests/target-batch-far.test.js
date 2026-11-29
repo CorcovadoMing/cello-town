@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {farBoughPose,farSkyOpacity,farTreeCount,farCanopyWeights,farPoseFrame} from '../target-batch-far.js';
+import {farBoughPose,farSkyOpacity,farTreeCount,farCanopyWeights,farPoseFrame,farTreeLayoutSummary} from '../target-batch-far.js';
 test('local bough transport is small, periodic and has different direction by branch',()=>{
  assert.ok(farTreeCount>12);
- for(let shape=0;shape<2;shape++)for(let i=0;i<12;i++){
+ for(let shape=0;shape<5;shape++)for(let i=0;i<12;i++){
   const a=farBoughPose(7,shape,i),b=farBoughPose(23,shape,i);
   assert.ok(Math.abs(a[0])<=1.02&&Math.abs(a[1])<=.47);
   assert.ok(a.every((v,c)=>Math.abs(v-b[c])<1e-10));
@@ -17,7 +17,7 @@ test('sky matte leaves warmer timber, roof and vegetation in front',()=>{
 });
 
 test('motion is localized to tapered crown islands and excludes woody lower trees',()=>{
- for(const shape of [0,1]){
+ for(const shape of [0,1,2,3,4]){
   assert.deepEqual(farCanopyWeights(shape,.50,.88),[]);
   assert.deepEqual(farCanopyWeights(shape,.515,.63).filter(([,w])=>w>0),[]);
   assert.deepEqual(farCanopyWeights(shape,.03,.06),[]);
@@ -34,4 +34,11 @@ test('cached sprite phase scheduling still varies by tree and freezes at rest',(
  assert.ok(new Set(phases).size>=12);
  assert.notDeepEqual(phases,phases.map((_,i)=>farPoseFrame(3456,i)));
  assert.equal(farPoseFrame(0,11),-1);
+});
+
+test('reference placement uses all five individual tree silhouettes, with occasional warm accents',()=>{
+ assert.equal(farTreeLayoutSummary.length,5);
+ assert.ok(farTreeLayoutSummary.every(p=>p.count>0));
+ assert.equal(farTreeLayoutSummary.reduce((n,c)=>n+c.count,0),farTreeCount);
+ assert.ok(farTreeLayoutSummary.find(p=>p.name==='russet-understory').count<farTreeCount*.10);
 });
