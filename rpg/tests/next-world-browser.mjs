@@ -27,7 +27,8 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('#version').innerText(),/Next 097/);
+  assert.match(await page.locator('#version').innerText(),/Next 099/);
+  assert.match(await page.locator('#version').getAttribute('aria-label'),/099/);
   assert.equal(await page.locator('header,a,main>button,select').count(),0);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});
@@ -41,7 +42,7 @@ try{
   assert.equal((await state()).pondWorker,true);
   const foliage=()=>page.evaluate(()=>{
    const source=document.querySelector('canvas'),ratio=source.clientWidth/source.width;
-   return [[86,28,300,145],[1557,199,103,172],[840,631,320,139],[652,23,350,131],[1535,854,130,83],[179,343,300,122],[1517,528,144,119]].map(([x,y,w,h])=>{
+   return [[86,28,300,145],[1557,199,103,172],[840,631,320,139],[652,23,350,131],[1535,854,130,83],[179,343,300,122],[1517,528,144,119],[360,541,183,55]].map(([x,y,w,h])=>{
     const c=document.createElement('canvas');c.width=Math.ceil(w*ratio);c.height=Math.ceil(h*ratio);
     const g=c.getContext('2d');g.drawImage(source,x,y,w,h,0,0,c.width,c.height);
     return Array.from(g.getImageData(0,0,c.width,c.height).data);
@@ -99,13 +100,13 @@ try{
   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'CANVAS');
   await wait(()=>__townMotion().doorFrame===0);
   assert.equal((await state()).door,'closed');
-  await tap(688,414);
+  await tap(690,454);
   await wait(()=>__townMotion().patio==='seated');
   await page.waitForTimeout(425); // photograph the finished pose, not the transition
   await page.locator('canvas').screenshot({path:join(artifacts,'patio-'+width+'.png')});
   await page.keyboard.press('e');
   await wait(()=>__townMotion().patio===null);
-  await tap(855,412);
+  await tap(950,454);
   await wait(()=>__townMotion().patio==='seated');
   await page.keyboard.press('e');
   await wait(()=>__townMotion().patio===null);

@@ -7,20 +7,21 @@ import {createCompanion} from './target-companion.js?v=087';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
 import {createTargetRoom} from './target-room.js?v=094';
 import {createPondFish} from './target-pond-fish.js?v=090';
-import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=094';
-import {makeClearPondPlate} from './target-pond-clarity.js?v=096';
+import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
+import {makeClearPondPlate} from './target-pond-clarity.js?v=098';
 import {pondStoneArt} from './target-pond-stones-art.js?v=094';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
-import {createPondPixelLayer} from './target-pond-layer.js?v=097';
+import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=096';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=098';
 import {patioArt} from './target-patio-art.js?v=096';
-import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=096';
+import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=099';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
-import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=097';
-import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=097';
-import {createPlantLayer} from './target-plant-layer.js?v=097';
+import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=099';
+import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=098';
+import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=099';
+import {createPlantLayer} from './target-plant-layer.js?v=099';
 import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=091';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
@@ -44,14 +45,16 @@ const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
 furniture.drawImage(shorePlate,0,0);patio.paint(furniture);
 
 const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,await image(cottageRetouchArtSrc));
-let lastDoor=0;
-cx.drawImage(furnished,0,0);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
+const roadRest=makeRoadDapple(furnished,buffer); let lastDoor=0;
+roadRest.render(0,null);
+cx.drawImage(furnished,0,0);roadRest.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
 const cleanPatch=await image(plateSource);
 const backdrop=buffer(W,H), bg=backdrop.getContext('2d',{alpha:false});
 bg.drawImage(shorePlate,0,0);
 // The inpainted replacement is restricted to the tiny area hidden by the
 // two actors. Every other original reference pixel remains byte-identical.
 const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);patio.paint(bg);
+const roadWalk=makeRoadDapple(backdrop,buffer);roadWalk.render(0,null);
 async function prepareAtlas(asset){
  const sheet=await image(asset.source);return asset.frames.map(frame=>({...frame,sheet}));
 }
@@ -75,7 +78,8 @@ const primeRoom=()=>room.preload().catch(()=>{});
 if('requestIdleCallback' in window)requestIdleCallback(primeRoom,{timeout:2300});else setTimeout(primeRoom,1700);
 let keys=new Set(),ready=true,lastDraw='',heroGait=null,petGait=null;
 const plantWind=createPlantLayer(original,buffer),air=makeAfternoonAir();
-const atmosphereBounds=[...airBounds,pondWaveBounds];
+const atmosphereBounds=[...airBounds,pondWaveBounds,roadDappleBounds];
+let roadCast=null;
 let rightTree=null,rightTreeFrames=0,treeWind=null,treeStart=null,treeFrameAt=-Infinity,treeVisible=false,treePaints=0,treeCost=0;
 const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
 const waterClip=clipPoints(targetObjects.find(o=>o.id==='pond').water);
@@ -87,7 +91,7 @@ function reset(){
  if(room.active())room.exit();
  roomEpoch++;roomIntent=null;patioSeat.reset();heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind.clear();pondPixels.clear();air.clear();lilies.clear();
- player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;cx.drawImage(furnished,0,0);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
+ player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
 reset();
@@ -256,7 +260,7 @@ function loop(t){
  if(movingTree&&t-treeFrameAt>=1000/24){
   treeWind??=makeTreeWind(original,buffer);
   const start=performance.now(),elapsed=t-treeStart,wind=treeWind.advance(elapsed);treeCost=performance.now()-start;
-  const {bough}=wind??treeBreeze(elapsed);pondWind=bough;pondPixels.advance(elapsed,wind);
+  const {bough}=wind??treeBreeze(elapsed);pondWind=bough;roadCast=wind?.roadCast??null;pondPixels.advance(elapsed,wind);
   rightTree??=makeRightTreeWind(original,buffer);rightTree.advance(elapsed,bough);rightTreeFrames++;
   fish.advance(elapsed);
   lilies.advance(elapsed,bough);
@@ -271,13 +275,14 @@ function loop(t){
   const ticket=roomIntent;roomIntent=null;
   room.enter({valid:()=>ticket===roomEpoch}).catch(()=>{if(ticket===roomEpoch)status.textContent='暫時無法開啟琴房。你可以再點一次屋門。';});
  }
+ const drawRoad=()=>{const pass=wake?roadWalk:roadRest;pass.render(treeVisible?treeFrameAt:0,treeVisible?roadCast:null);pass.paint(cx);};
  const waves=()=>pondWaves.paint(cx,{elapsed:Math.max(0,treeFrameAt-treeStart),wind:pondWind,clip:waterClip,ambient:treeVisible});
  const touchesWind=a=>[crownPatch,shadePatch,rightCrownPatch,rightShadePatch,...plantWind.dirty,...atmosphereBounds].some(p=>a.x+115>=p.x&&a.x-115<=p.x+p.width&&
    a.y+10>=p.y&&a.y-165<=p.y+p.height);
  if(!doorChanged&&treeChanged&&treeVisible&&(!wake||(key===lastDraw&&!touchesWind(figure)&&!touchesWind(c)))){
   const ground=wake?backdrop:furnished;
-  for(const {x,y,width:w,height:h} of [...atmosphereBounds,...plantWind.dirty.filter(p=>p.depthLayer)])cx.drawImage(ground,x,y,w,h,x,y,w,h);
-  pondPixels.paint(cx);fish.paint(cx);waves();lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);patio.paintProps(cx);air.paint(cx); // Only restore and repaint owned regions.
+  for(const {x,y,width:w,height:h} of [...atmosphereBounds,...plantWind.dirty.filter(p=>p.depthLayer||p.restoreLayer)])cx.drawImage(ground,x,y,w,h,x,y,w,h);
+  pondPixels.paint(cx);fish.paint(cx);waves();lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);drawRoad();patio.paintProps(cx);air.paint(cx); // Only restore and repaint owned regions.
  }else if((wake&&key!==lastDraw)||treeChanged||doorChanged){
   lastDraw=key;
   cx.drawImage(wake?backdrop:furnished,0,0);doorArt.paint(cx,doorFrame);
@@ -285,7 +290,9 @@ function loop(t){
   fish.paint(cx);
   if(!still.matches&&treeVisible)waves();
   lilies.paint(cx);
-  if(treeVisible){treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);patio.paintProps(cx);air.paint(cx);}
+  if(treeVisible){treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);}
+  drawRoad();
+  if(treeVisible){patio.paintProps(cx);air.paint(cx);}
 
   if(wake){
   const order=[{actor:heroDraw,layer:hero},{actor:c,layer:pet}].sort((a,b)=>

@@ -1,4 +1,5 @@
 import {gardenPressure,localBend} from './target-garden-breeze.js?v=096';
+import {preparePlantComposite,recomposePlantPixel} from './target-plant-composite.js?v=099';
 // Each trace is a different crown or planting group on the approved plate.
 // Coordinates are from the 820×462 review view; depth is apparent screen
 // stiffness, not a global shift. All source pixels are the original art.
@@ -98,29 +99,23 @@ export function makeDepthVegetation(source,canvas){
    mask[n]=a;owner[n]=part;along[n]=q;active.push(n);
   }
   if(!active.length)continue;
-  g.clearRect(0,0,width,height);dirty.push({x,y,width,height,depthLayer:true});patches.push({g,c,x,y,width,height,input,frame,mask,active,owner,along,specs:members,kind});
+  const silhouette=new Float32Array(width*height);
+  for(const n of active)if(mask[n]>.10)silhouette[n]=1;
+  const plan=preparePlantComposite(input,width,height,silhouette,{radius:3,cap:4});
+  g.clearRect(0,0,width,height);dirty.push({x,y,width,height,depthLayer:true});patches.push({g,c,x,y,width,height,input,frame,mask,plan,owner,along,specs:members,kind});
  }
  }
  function advance(ms){
   visible=ms>0;if(!visible)return;
   for(const p of patches){
-   const {g,width:w,height:h,input,frame,mask,active,owner,along,specs,kind}=p;
+   const {g,width:w,frame,mask,plan,owner,along,specs,kind}=p;
    const poses=specs.map(s=>depthVegetationPose(ms,s.id,s.d));const out=frame.data;
-   for(const n of active){
-    const x=n%w,y=n/w|0,k=n*4,z=owner[n],q=along[n],t=q*q,a=mask[n],f=poses[z],stem=specs[z];
+   for(const n of plan.active){
+    const i=plan.nearest[n],x=i%w,y=i/w|0,k=n*4,z=owner[i],q=along[i],t=q*q,a=mask[i],f=poses[z],stem=specs[z];
+    if(!plan.mask[n]&&vegetationKeepOut((n%w+p.x)/S,((n/w|0)+p.y)/S,kind)){out[k+3]=0;continue;}
     const dx=(f.x*t+f.roll*q*(y+p.y-stem.Y*S)/Math.max(7,stem.ry*S))*a;
     const dy=(f.y*t+f.roll*q*(x+p.x-stem.X*S)/Math.max(7,stem.rx*S))*a;
-    const xx=clamp(x-dx,0,w-1.001),yy=clamp(y-dy,0,h-1.001),i=xx|0,j=yy|0,u=xx-i,v=yy-j,l=j*w+i;
-    // Never sample the fixed fence, roof or path into a moving silhouette.
-    let red=0,green=0,blue=0,total=0;
-    for(let s=0;s<4;s++){const id=l+(s&1)+(s>>1)*w;if(mask[id]<=.018)continue;
-     const m=(s&1?u:1-u)*(s&2?v:1-v),k0=id*4;
-     total+=m;red+=input[k0]*m;green+=input[k0+1]*m;blue+=input[k0+2]*m;
-    }
-    if(total<.15){out[k+3]=0;continue;}
-    const light=1+f.roll*.029*t; // tiny lamina roll, not a sky-wide flicker
-    out[k]=red/total*light;out[k+1]=green/total*light;out[k+2]=blue/total*light;
-    out[k+3]=255*Math.min(1,a*(kind==='crown'?1.12:.94));
+    recomposePlantPixel(plan,n,dx,dy,out,k);
    }
    g.putImageData(frame,0,0);
   }

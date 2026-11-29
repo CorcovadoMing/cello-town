@@ -17,7 +17,20 @@ export function pondClarityMask(x,y){
 // oval rings are absent from the new water backing. Actual extracted plants
 // are composited over it by the surface-life renderer, at rest or moving.
 export function oldLilyGlaze(x,y){
- return (1-smooth(175,228,x))*smooth(697,721,y)*(1-smooth(880,922,y));
+ // Keep full removal over the actual mask, but make its upper and east
+ // shoulders much broader and slightly sloped like the water projection.
+ // This is a cleanup mask, not a painted blue band behind the lilies.
+ const leading=626+x*.16+5*Math.sin(x*.024);
+ const clearAt=726+x*.023;
+ return (1-smooth(174,280,x))*smooth(leading,clearAt,y)*(1-smooth(882,940,y));
+}
+// Diffuse transmission only on the naturally darker near/left water, not
+// a flat RGB lift. Broad oval lobes join the reflected shallows to the lane.
+export function pondWaterTransmission(x,y){
+ const l=Math.exp(-(((x-95)/116)**2+((y-752)/106)**2));
+ const r=Math.exp(-(((x-235)/113)**2+((y-860)/117)**2));
+ const near=smooth(626,745,y)*(1-smooth(903,940,y));
+ return near*(.71*l+.29*r);
 }
 function interiorPixel(data,w,h,x,y,k){
  x=clamp(x,0,w-1);y=clamp(y,0,h-1);return data[(y*w+x)*4+k];
@@ -47,6 +60,7 @@ export function makeClearPondPlate(original,bed,buffer){
   const old=oldLilyGlaze(i,yWorld);
   const top=1-smooth(663,830,yWorld);
   const water=[35,99,106], depth=.73+.20*smooth(638,882,yWorld);
+  const transmitted=pondWaterTransmission(i+x,yWorld);
   // The original wind-reflection source remains on its old layer. Preserve
   // its local imprinted foliage in the far reflected band, not sediment.
   // In front, lateral and vertical mineral texture stays legible through
@@ -61,7 +75,9 @@ export function makeClearPondPlate(original,bed,buffer){
    const local=(interiorPixel(src,w,h,i-3,j,c)+interiorPixel(src,w,h,i+3,j,c)+interiorPixel(src,w,h,i,j-2,c)+interiorPixel(src,w,h,i,j+2,c))*.25;
    const relief=(p-local)*(.24+.26*top)*(1-old);
    const refTint=(c===0?.92:c===1?1.03:1.06);
-   const quiet=[43,105,109][c]+shallows-(1-top)*5;
+   // Lift the cyan transition toward ambient light rather than lightening
+   // the shadows against the bank or whitening all deep water.
+   const quiet=[43,105,109][c]+shallows-(1-top)*5+transmitted*[9,13,9][c];
    const toned=quiet+(stone*refTint-quiet)*accent;
    const bedTone=toned*transmitting+water[c]*(1-transmitting);
    a[n+c]=p+m*(bedTone+(p-bedTone)*reflective+relief-p);

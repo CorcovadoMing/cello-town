@@ -73,6 +73,44 @@ export function rippleEnvelope(age,duration){
 function safe(x,y){
  return !underPad(x,y,1.5)&&inPond(x,y)&&inPond(x+2,y)&&inPond(x,y-2);
 }
+// Continuous open seams of reflected sky, in several loose lanes across the
+// pond. Each travels down/right, lengthens gently and disappears before the
+// next arrives; none trace around the plants or rebuild a ripple ring.
+const sheenLanes=[
+ [11,606,6550,920,58,11.6,4.0,.83],
+ [38,645,7330,2500,87,12.4,4.5,1.00],
+ [75,675,7810,180,78,13.2,4.8,.91],
+ [143,674,6930,3510,72,12.9,4.7,1.00],
+ [195,721,7990,2550,65,10.3,4.8,.94],
+ [214,764,7650,4300,61,9.1,4.3,.74],
+ [157,842,8960,2860,70,11.0,4.3,.83],
+];
+export function surfaceSheen(elapsed,wind=0){
+ if(!(elapsed>0))return [];
+ const air=clamp(wind,-1.4,1.4),startup=smooth(elapsed/850);
+ return sheenLanes.map(([x,y,dur,phase,len,vx,vy,gain],i)=>{
+  const age=(elapsed+phase)%dur, t=age*.001,u=age/dur;
+  const fade=smooth(u/.22)*(1-smooth((u-.74)/.26));
+  return {i,x:x+vx*t+3.2*air,y:y+vy*t+1.5*air,len:len*(.79+.28*smooth(u)),
+   gain:gain*fade*startup,clock:elapsed*.001};
+ });
+}
+function traces(g,crest,offset,width,alpha,color){
+ const {i,x,y,len,clock}=crest;
+ g.lineWidth=width;g.strokeStyle=`rgba(${color},${alpha})`;
+ g.beginPath();let active=false;
+ // Avoid long single straight marks: refraction separates each highlight
+ // into two or three softly shaped gaps without flickering on/off.
+ for(let j=0;j<=34;j++){
+  const u=j/34, px=x+len*u;
+  const v=y+Math.sin(u*5.1+i*.57+clock*1.03)*(1.45+i%3*.35)+Math.sin(u*12.1+i)*.42
+   +u*(4.1-i%3*2.2)+offset;
+  const gap=Math.sin(u*13.8+i*1.41+clock*.42)>-.57;
+  if(!safe(px,v)||!gap||(px<173&&v>714&&v<877)){active=false;continue;}
+  if(active)g.lineTo(px,v);else{g.moveTo(px,v);active=true;}
+ }
+ g.stroke();
+}
 export function createPondWaves(){
  let cost=0,maxCost=0,frames=0;
  return {
@@ -80,23 +118,16 @@ export function createPondWaves(){
    const t=performance.now();
    g.save();if(clip)g.clip(clip);
    if(ambient&&elapsed>0){
-    // A small family of unclosed crests runs with the illuminated surface,
-    // never just an opacity pulse over stationary ring outlines.
-    for(let i=0;i<16;i++){
-     const life=2650+(i%5)*290,age=(elapsed+i*631)%life,envelope=rippleEnvelope(age,life);
-     const x=7+(i*69)%282+age*.011+wind*6,y=582+(i*47)%239+age*.004;
-     if(envelope<.08||(x<201&&y>710))continue;
-     g.strokeStyle=`rgba(188,232,219,${envelope*.12})`;g.lineWidth=.95+(i%4)*.14;
-     g.beginPath();let active=false;
-     for(let j=0;j<9;j++){
-      const u=x+j*(2.3+(i%3)*.95),v=y+Math.sin(j*.49+i*.57+age*.0021)*.9;
-      if(!safe(u,v)){active=false;continue;}
-      if(active)g.lineTo(u,v);else{g.moveTo(u,v);active=true;}
-     }
-     g.stroke();
+    g.lineCap='round';g.lineJoin='round';
+    for(const crest of surfaceSheen(elapsed,wind)){
+     if(crest.gain<.018)continue;
+     // Broad faint transmitted edge, darker neighboring trough, then the
+     // one translucent sky highlight reads even on the narrow view.
+     traces(g,crest,1,7.0,crest.gain*.079,'152,226,220');
+     traces(g,crest,3.8,2.8,crest.gain*.092,'11,51,60');
+     traces(g,crest,0,2.95,crest.gain*.300,'173,235,224');
     }
    }
-
    g.restore();frames++;cost=performance.now()-t;maxCost=Math.max(cost,maxCost);
   },
   stats:()=>({frames,cost,maxCost}),

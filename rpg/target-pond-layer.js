@@ -1,6 +1,6 @@
 // Pixel remaps happen off-thread when supported. The initial and reduced
 // plates are already correctly painted, independent of worker readiness.
-import {makePondFlow,pondWaveBounds} from './target-pond-waves.js?v=094';
+import {makePondFlow,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makePondDapple} from './target-pond-dapple.js';
 import {makePondTreeReflection} from './target-pond-reflection.js?v=092';
 
@@ -11,7 +11,7 @@ export function createPondPixelLayer(plate,original,buffer){
  function fallback(){worker?.terminate();worker=null;pending=false;clear();}
  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
   try{
-   worker=new Worker(new URL('./target-pond-worker.js?v=097',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./target-pond-worker.js?v=099',import.meta.url),{type:'module'});
    worker.onerror=fallback;
    worker.onmessage=({data:d})=>{
     if(d.ready){ready=true;return;}

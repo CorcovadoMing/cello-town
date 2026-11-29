@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {patioObjects,patioSeats,patioAt,patioFootAt,createPatioSeat} from '../target-patio.js';
+import {generatedPatioParts,patioObjects,patioSeats,patioAt,patioFootAt,createPatioSeat} from '../target-patio.js';
 import {createTargetNavigation,targetObjects} from '../target-ground.js';
 import {cottageStep} from '../target-cottage-door.js';
 import {benchApproach} from '../target-bench.js';
@@ -10,7 +10,7 @@ test('patio solids, both chair approaches, existing bench and cat lap launch are
   assert.ok(nav.findPath(start,target),JSON.stringify(target));assert.ok(nav.findPath(target,start));
  }
  for(const o of patioSeats)assert.notEqual(patioAt(o.seat.x,o.seat.y)?.id,null);
- assert.equal(patioFootAt(758,393),undefined);
+ assert.equal(patioFootAt(830,443),undefined);
 });
 test('chair seating keeps physical feet at approach and reverses an interrupted sit without a jump',()=>{
  const o=patioSeats[0],seq=createPatioSeat();
@@ -30,15 +30,26 @@ test('reduced motion without a physical furniture collision',()=>{
 
 test('adult-size wood table sits in central lawn and both poses face inward',()=>{
  const table=patioObjects.find(o=>o.kind==='patio-table');
- assert.ok(Math.max(...table.solid.map(p=>p[0]))-Math.min(...table.solid.map(p=>p[0]))>=112);
- assert.ok(table.hit.every(([x,y])=>x>650&&x<920&&y>340&&y<475));
- assert.equal(patioAt(773,402).id,table.id);
+ assert.ok(Math.max(...table.solid.map(p=>p[0]))-Math.min(...table.solid.map(p=>p[0]))>=181);
+ assert.ok(table.hit.every(([x,y])=>x>700&&x<930&&y>390&&y<535));
+ assert.equal(patioAt(825,438).id,table.id);
  for(const o of patioSeats){
   const seq=createPatioSeat();assert.ok(seq.go(o,start,nav));assert.ok(seq.arrive(100,o.approach));
   const seat=seq.figure(560,o.approach);
-  assert.equal(seat.heading,o.seat.x<773?2:6);
+  assert.equal(seat.heading,o.seat.x<825?2:6);
   assert.equal(seat.drawDepth,o.seat.depth);
   assert.ok(seat.drawDepth<table.depth);
   assert.equal(seat.groundY,o.approach.y);
  }
+});
+
+test('adult-size artwork is visibly enlarged and does not close the original lawn bypass or the main road',()=>{
+ const top=generatedPatioParts['patio-table'].dest;
+ assert.ok(top.width>=190&&top.height>=110);
+ const chairs=['patio-chair-west','patio-chair-east'].map(id=>generatedPatioParts[id].dest);
+ assert.ok(chairs.every(c=>c.width>=70&&c.height>=95));
+ assert.equal(patioAt(770,385),undefined);
+ assert.ok(nav.lineClear({x:500,y:566},{x:870,y:558}));
+ assert.ok(nav.findPath(start,{x:1040,y:495}));
+ assert.ok(nav.findPath(cottageStep,{x:493,y:518}));
 });

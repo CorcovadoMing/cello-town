@@ -1,4 +1,5 @@
 import {woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
+import {preparePlantComposite,recomposePlantPixel} from './target-plant-composite.js?v=099';
 // Source coordinate traces for the edge-cropped tree of the exact reference.
 // All evergreen movement is an articulated remap of existing foliage pixels.
 // The lower brown trunk, wall, shutter, window pot and bench never animate.
@@ -64,7 +65,7 @@ function makeRightDapple(source,buffer){
   const a=m[n]=patch*trunk*turf;
   if(a>.011)active.push(n);
  }
- function advance(poses){
+ function advance(poses,ms){
   const o=frame.data,a=poses[3],b=poses[10],c=poses[16];
   for(const n of active){
    const i=n%w,j=n/w|0,weight=m[n],f=ease(25,156,i),r=ease(16,140,j);
@@ -74,7 +75,8 @@ function makeRightDapple(source,buffer){
    const xx=clamp(i-dx,1,w-2),yy=clamp(j-dy,1,h-2);
    const ix=xx|0,iy=yy|0,p=iy*w+ix,s=xx-ix,t=yy-iy;
    const next=mix(mix(l[p],l[p+1],s),mix(l[p+w],l[p+w+1],s),t);
-   const gain=1+clamp((next-l[n])*.83,-23,19)*weight/Math.max(53,l[n]),k=n*4;
+   const low=1-ease(81,154,l[n]),newLow=1-ease(81,154,next);
+   const gain=1+clamp((next-l[n])*.38+(low*.48-newLow*.40)*26*ease(0,850,ms),-26,24)*weight/Math.max(53,l[n]),k=n*4;
    for(let z=0;z<3;z++)o[k+z]=base[k+z]*gain;
   }
   g.putImageData(frame,0,0);
@@ -110,28 +112,21 @@ export function makeRightTreeWind(source,buffer){
   if(val<.018)continue;
   part[j]=bestI;along[j]=bestT;mask[j]=val;active.push(j);
  }
+ const shape=new Float32Array(w*h);
+ for(const i of active)if(mask[i]>.075)shape[i]=1;
+ const plan=preparePlantComposite(rgb,w,h,shape);
  let visible=false;
  function advance(ms,bough=0){
   visible=ms>0;if(!visible)return;
   const poses=rightSprigs.map((_,i)=>rightTreeGust(ms,bough,i)),o=out.data;
-  dapple.advance(poses);
-  for(let m=0;m<active.length;m++){
-   const j=active[m],k=j*4,px=j%w,py=j/w|0,i=part[j],v=along[j],q=mask[j],a=poses[i];
-   const [,,,ey,r]=rightSprigs[i],depth=v*v;
-   const cross=(py+y-OY-ey)/r;
+  dapple.advance(poses,ms);
+  for(const target of plan.active){
+   const j=plan.nearest[target], k=target*4, py=j/w|0,i=part[j],v=along[j],q=mask[j],a=poses[i];
+   const X=target%w+x-OX,Y=(target/w|0)+y-OY;
+   if(!shape[target]&&protectedAt(X,Y)){o[k+3]=0;continue;}
+   const [,,,ey,r]=rightSprigs[i],depth=v*v,cross=(py+y-OY-ey)/r;
    const dx=(a.x*depth+a.roll*v*cross)*q,dy=(a.y*depth+a.roll*v*.26)*q;
-   const xx=clamp(px-dx,0,w-1.001),yy=clamp(py-dy,0,h-1.001),x0=xx|0,y0=yy|0,a0=xx-x0,b0=yy-y0,j0=y0*w+x0,p=j0*4;
-   // Boundary stays leafy: a non-leaf neighbour may be visible between the
-   // leaves, but it never pulls a hard house edge into an active branch.
-   const m00=mask[j0]>.006?1:0,m10=mask[j0+1]>.006?1:0,m01=mask[j0+w]>.006?1:0,m11=mask[j0+w+1]>.006?1:0;
-   const c00=(1-a0)*(1-b0)*m00,c10=a0*(1-b0)*m10,c01=(1-a0)*b0*m01,c11=a0*b0*m11;
-   const sum=c00+c10+c01+c11;
-   if(sum<.06){o[k+3]=0;continue;}
-   for(let z=0;z<3;z++){
-    const next=(rgb[p+z]*c00+rgb[p+4+z]*c10+rgb[p+w*4+z]*c01+rgb[p+w*4+4+z]*c11)/sum;
-    o[k+z]=rgb[k+z]+(next-rgb[k+z])*q;
-   }
-   o[k+3]=255;
+   recomposePlantPixel(plan,target,dx,dy,o,k);
   }
   g.putImageData(out,0,0);
  }
