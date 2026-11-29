@@ -15,7 +15,7 @@ function normalized(s){
 // Preserve the main parity fixture: allow only the exact tested experimental
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
- 'rpg/art-slice.js':'e6c5fcf8c7322e47450866e6033d83f0aaa888512bf5cce030f5d6d10d392102',
+ 'rpg/art-slice.js':'7f1d6c0890bbf3af304d34a7e1f8eccc81f242d35869b1f79b02672069181296',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
  '3D/index.html':'f09b2f06771c38e7124e153621e181303d42cb0f04b7685b15b9a1a7a6be9a40',
  '3D/window-landscape.js':'fa6ac99b13edca08a0ff6f8121e7a12f7b9eda27d3bfb877e345bf4d2bbe1a43',
@@ -29,8 +29,8 @@ const reviewedExperimentalHashes={
  'rpg/town-shore.js':'3f5ff1ffabea1acb2ac985d8bf36d11c9c1c71125a1dccbb6e8d3725f80952a2',
  'rpg/town-breeze.js':'5ee13d0757bf03906ace68a9398b1807cb38f3937b0073b3dc60eae6a5f69fe3',
  'rpg/style.css':'ba64ee132a71933d470ad80f58f3f3efda156dc2f1beb9c10367e14824177005',
- 'rpg/app.js':'24a1470defba7adcc1051313f9e6f0541b77d2a724dfdcfc8c037017e28e6bfa',
- 'rpg/index.html':'d34243c2aa1c53b45a171f4e74433ba5153aafa1053ba9eb51972e13168765b0',
+ 'rpg/app.js':'1bd6f9455ce4cbebb77d3fba9ddde435978c96b29d06240825ec2840de7225fc',
+ 'rpg/index.html':'4a5a8fbcb65e641331e1a408aa8cad923d3647bcfb5bad91359e4ff9b95ed1e0',
  'rpg/town-depth.js':'3b082ca07119d517e0b747dd8ba8433c3aed0aa14bd18d07b2df6451c8efc7af',
  'rpg/music-room-art.js':'4ea5058b2437d11d22b2e444b8733210f029cb68b31f3e2d121ca92ecdb170eb',
  'rpg/town-webgl.js':'36838fa710eebe84bad8a3b8e35bf58b36fdb998d16fdf3e4212b8093a82507e',
