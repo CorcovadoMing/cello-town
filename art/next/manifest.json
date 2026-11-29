@@ -1916,6 +1916,49 @@
           }
         },
         {
+          "asset": "garden-daisy-white",
+          "part": "garden-daisy-front",
+          "path": "art/next/source/registered-outdoors-01/garden-daisy-front.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 522763,
+            "transparent": 1050101
+          },
+          "bytes": 1922232,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "a3fef582d5f3716602f7ad92e8e037a3548e34eebc029e27e6c5e9d6ba63cecc",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-daisy-front.png",
+            "alphaPixels": {
+              "opaque": 208,
+              "partial": 88932,
+              "transparent": 183500
+            },
+            "bytes": 267336,
+            "hasCutout": true,
+            "nativeHeight": 426,
+            "nativeWidth": 640,
+            "sha256": "b9ca2a379a08e17c7cf439c156436cde13e3c99ce2954da95e36bdaaabd1d703"
+          },
+          "registration": {
+            "stageRootPx": [
+              1264,
+              718
+            ],
+            "drawBoxPx": [
+              185,
+              77
+            ],
+            "windAtlasBodyPx": [
+              185,
+              122
+            ]
+          }
+        },
+        {
           "asset": "hosta-east",
           "part": "garden-leaf",
           "path": "art/next/source/registered-outdoors-01/garden-leaf.png",

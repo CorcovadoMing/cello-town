@@ -8,7 +8,7 @@ export const gardenPatches=Object.freeze([
  patch('white-west','daisy',1012,720,159,137,5.17,true,.64,-9),
  patch('white-center','daisy',1100,704,157,174,1.24,false,.70,14),
  patch('white-east','daisy',1258,681,149,155,3.19,true,.66,13),
- patch('mid-bed-leaf-fill','leaf',1193,759,161,106,4.11,true,.55),
+ patch('white-forward-taper','daisyFront',1264,718,185,77,4.11,false,.55),
  patch('leaf-low-back','leaf',798,785,154,98,2.01,true,.64),
  patch('leaf-low-right','leaf',892,796,128,94,3.41,false,.65),
  patch('leaf-low-front','leaf',838,811,152,95,4.93,false,.69),
@@ -34,14 +34,14 @@ export const peripheralFlowerPatches=Object.freeze([
 ]);
 const pad=6,N=14,TAU=Math.PI*2;
 const profiles={
- pink:[335,152,.89], gold:[152,106,.86], goldWest:[155,94,.86], pinkTail:[276,109,.89], daisy:[169,150,1], leaf:[138,105,.72],
+ pink:[335,152,.89], gold:[152,106,.86], goldWest:[155,94,.86], pinkTail:[276,109,.89], daisy:[169,150,1],daisyFront:[185,122,1], leaf:[138,105,.72],
 };
-const staging=Object.freeze(['pink','gold','daisy','leaf','goldWest','pinkTail']);
-const families=new Set(gardenPatches.map(p=>p.kind==='goldWest'?'gold':p.kind==='pinkTail'?'pink':p.kind)).size;
+const staging=Object.freeze(['pink','gold','daisy','leaf','goldWest','pinkTail','daisyFront']);
+const families=new Set(gardenPatches.map(p=>p.kind==='goldWest'?'gold':p.kind==='pinkTail'?'pink':p.kind==='daisyFront'?'daisy':p.kind)).size;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function gardenPoseIndex(ms,p){
  if(!Number.isFinite(ms)||ms<=0)return -1;
- const rate={daisy:.28,pink:.22,pinkTail:.22,gold:.25,goldWest:.25,leaf:.20}[p.kind];
+ const rate={daisy:.28,daisyFront:.28,pink:.22,pinkTail:.22,gold:.25,goldWest:.25,leaf:.20}[p.kind];
  return Math.floor(((ms/1000*rate+p.phase/TAU)%1)*N);
 }
 export function gardenBend(kind,pose,u,v){
@@ -109,8 +109,8 @@ function atlas(kind,img,buffer){
   }
  };
 }
-export function makeBatchGarden({gardenPink,gardenPinkTail,gardenGold,gardenGoldWest,gardenDaisy,gardenLeaf,buffer}){
- const img={pink:gardenPink,pinkTail:gardenPinkTail,gold:gardenGold,goldWest:gardenGoldWest,daisy:gardenDaisy,leaf:gardenLeaf};
+export function makeBatchGarden({gardenPink,gardenPinkTail,gardenGold,gardenGoldWest,gardenDaisy,gardenDaisyFront,gardenLeaf,buffer}){
+ const img={pink:gardenPink,pinkTail:gardenPinkTail,gold:gardenGold,goldWest:gardenGoldWest,daisy:gardenDaisy,daisyFront:gardenDaisyFront,leaf:gardenLeaf};
  const atlasByKind=Object.fromEntries(staging.map(k=>[k,atlas(k,img[k],buffer)]));
  let timeKey=-1,turn=0;
  function warm(ms){
