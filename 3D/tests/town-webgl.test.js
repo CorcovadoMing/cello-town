@@ -51,7 +51,7 @@ test('outdoor WebGL applies the shared road, verge and bed moisture on every wea
  const draw=app.slice(app.indexOf('function drawWebGLTown'),app.indexOf('function draw(t)'));
  assert.match(draw,/v\.render\(key,moisture,Date\.now\(\),!reduced,watchView,t\)/);
  assert.doesNotMatch(draw,/drawPondLife\(g,t,reduced,townFish\)/);
- assert.match(draw,/drawPetPondContact\(g,petFrame\.pondContact\)/);
+ assert.match(draw,/v\.pondPet\(petFrame\.pondReach,petFrame\.pondContact\)/);
  assert.match(draw,/if\(key==='rain'\)drawRainFrame\(g,rainFrame\)/);
  assert.match(webgl,/if\(moisture===previousMoisture\)return/);
  assert.match(webgl,/wetLayer\('road'[\s\S]+wetLayer\('bed'/);

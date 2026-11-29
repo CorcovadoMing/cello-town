@@ -9,7 +9,7 @@ import {addOrchardTree,makeOrchardLeaf,makeOrchardBark,townSunVector} from './to
 /* Optional live 3D view of the existing gameplay map. All world (x, y) positions
    still belong to the town controller. This renderer owns only world-to-screen
    projection, GPU resources and the scenery meshes. */
-import {drawWetSoil} from './wet-soil.js?v=clay-roof-067';
+import {drawWetSoil} from './wet-soil.js?v=pet-visits-070';
 
 // Keep phase on high-refresh displays without repeatedly rounding from the
 // last paint. Allow jitter on a 60 Hz display; never queue a catch-up paint.
@@ -1017,6 +1017,41 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   const mesh=new T.Mesh(rippleGeometry,new T.MeshBasicMaterial({color:'#e4f0d6',side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false}));
   mesh.rotation.x=-Math.PI/2;mesh.renderOrder=5;mesh.visible=false;scene.add(mesh);return mesh;
  });
+ // Both cameras use the same world-space paw tip and ripple center.
+ const catRipples=[0,1].map(i=>{
+  const m=new T.Mesh(rippleGeometry,new T.MeshBasicMaterial({color:'#e4f0d6',side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.renderOrder=6;m.visible=false;scene.add(m);return m;
+ });
+ const pawShape=new T.BoxGeometry(1,1,1);
+ const pawPieces=['#a65f37','#d58b43','#f0c892'].map(color=>{
+  const m=new T.Mesh(pawShape,new T.MeshBasicMaterial({color}));m.visible=false;scene.add(m);return m;
+ });
+ const pawFrom=new T.Vector3(),pawTip=new T.Vector3(),pawPrev=new T.Vector3(),pawNext=new T.Vector3(),pawDir=new T.Vector3(),pawAxis=new T.Vector3(1,0,0);
+ function pondPet(reach,contact){
+  for(const [i,m] of catRipples.entries()){
+   const u=contact?(contact.progress-i*.26)/(1-i*.26):-1;
+   m.visible=u>=0&&u<1;
+   if(!m.visible)continue;
+   m.position.set(contact.x-W/2,2.28+i*.01,contact.y-H/2);
+   const size=1+u*5.6;m.scale.set(size,size,1);m.material.opacity=(1-u)*(.53-i*.20);
+  }
+  for(const m of pawPieces)m.visible=!!reach;
+  if(!reach)return;
+  const {from,tip}=reach;
+  pawFrom.set(from.x-W/2,from.height,from.z-H/2);
+  pawTip.set(tip.x-W/2,tip.height,tip.z-H/2);
+  pawPrev.copy(pawFrom);
+  for(const [i,m] of pawPieces.entries()){
+   const u=[.44,.87,1][i];
+   pawNext.lerpVectors(pawFrom,pawTip,u);
+   pawNext.y+=Math.sin(u*Math.PI)*1.4;
+   pawDir.subVectors(pawNext,pawPrev);const span=pawDir.length();
+   m.position.addVectors(pawPrev,pawNext).multiplyScalar(.5);
+   m.quaternion.setFromUnitVectors(pawAxis,pawDir.normalize());
+   m.scale.set(span+.35,i===2?2.0:2.6,i===2?3.2:2.8);
+   pawPrev.copy(pawNext);
+  }
+ }
  const rainGeometry=new T.PlaneGeometry(.46,8.3);
  const lowRain=new T.InstancedMesh(rainGeometry,new T.MeshBasicMaterial({color:'#e3eee3',transparent:true,opacity:.29,side:T.DoubleSide,depthWrite:false}),112);
  lowRain.visible=false;lowRain.frustumCulled=false;scene.add(lowRain);
@@ -1506,7 +1541,7 @@ export async function makeTownWebGL({trees,chairs,stand,room,onLoss}){
   renderer.dispose();onLoss?.();
  }
  output.addEventListener('webglcontextlost',e=>{e.preventDefault();discard();},{once:true});
- return Object.freeze({output,project,inverse,houseHit,drawSprite,footmarks,readingProp,gardenLife:livingGarden.sync,
+ return Object.freeze({output,project,inverse,houseHit,drawSprite,pondPet,petProjectionScale:VIEW_Z,footmarks,readingProp,gardenLife:livingGarden.sync,
   resizeRaster(scale){
    if((scale!==1&&scale!==1.25)||scale===rasterScale)return;
    rasterScale=scale;renderer.setPixelRatio(scale);

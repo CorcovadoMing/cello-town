@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import{createRainPets}from'../ambience.js';import{createNavigation}from'../navigation.js';import{roomBlocks}from'../music-room-art.js';
+import test from 'node:test';import assert from 'node:assert/strict';import{createRainPets,samplePetVisit,drawPetPondReach}from'../ambience.js';import{createNavigation}from'../navigation.js';import{roomBlocks}from'../music-room-art.js';
 const trees=[[45,99,1.5],[115,105,1.3],[210,83,1.2],[325,87,1.4],[435,91,1.6],[870,103,1.8],[930,178,1.4],[65,250,1.8],[139,279,1.2],[848,281,1.4],[919,356,1.2],[340,476,1.2],[585,495,1.3],[690,500,1]];
 const blocked=(x,y)=>roomBlocks(x,y)||(x>=478&&x<=542&&y>=214&&y<=245)||(x>=450&&x<=470&&y>=225&&y<=237)||(x>=550&&x<=570&&y>=225&&y<=237)||x<30||x>930||y<130||y>542||(x<275&&y>380)||(x>174&&x<330&&y>170&&y<240);
 const navigation=createNavigation({trees:trees.map(([x,y,s])=>({x:x+.5*s,y:y+32*s})),blocked});const canopies=trees.map(([x,y,s])=>({left:x-29*s,columns:new Float32Array(Math.ceil(58*s)).fill(y-25*s)}));
@@ -7,7 +7,37 @@ test('rain responses are staggered and reach reachable tree edges without telepo
 test('only nearby fully open player umbrella attracts cat and closing returns to shelter',()=>{const a=factory();let r;for(let t=0;t<=2000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:.5}});assert.notEqual(r.life.cat.phase,'follow');for(let t=2050;t<=5000;t+=50)r=a.update(t,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:1}});assert.equal(r.life.cat.phase,'follow');assert.ok(Math.abs(r.life.cat.x-840)+13<35);assert.ok(Math.hypot(r.life.cat.x-830,r.life.cat.y-520)>10);r=a.update(5050,{weather:'rain',player:{x:830,y:520},playerUmbrella:{x:840,y:520,opening:0}});assert.equal(r.life.cat.phase,'shelter');});
 test('dry dog and bench calico have distinct finite visits and return without modifying caller inputs',()=>{const a=factory(),seen=new Set(),player={x:460,y:425},before=JSON.stringify(player);let r;for(let t=0;t<=100000;t+=50){r=a.update(t,{weather:'sun',player});seen.add(r.dog.mode);seen.add(r.benchCat.mode);if(r.dog.mode==='dryRest'&&r.benchCat.mode==='dryRest')assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(Number.isFinite(r.benchCat.x));if(!['home','stretch','jumpUp','jumpDown'].includes(r.benchCat.mode))assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));}for(const mode of['stretch','jumpDown','dryStroll','dryRest','jumpUp','dryStretch'])assert.ok(seen.has(mode),mode);assert.equal(r.benchCatActive,false);assert.equal(r.dogActive,false);assert.equal(JSON.stringify(player),before);});
 test('reduced motion avoids decorative pet relocations',()=>{const a=factory();const start=a.update(0,{weather:'rain',reduced:true});let r;for(let t=50;t<30000;t+=50)r=a.update(t,{weather:'rain',reduced:true});assert.equal(r.dog.x,start.dog.x);assert.equal(r.life.cat.x,start.life.cat.x);assert.equal(r.benchCat.mode,'home');});
-test('rare dry pond visit stays on real safe land, reaches three times and hops back before returning',()=>{const a=factory(),seen=new Set();let r,last=null,contacts=0,pawPeaks=0,wasPaw=false;for(let t=0;t<=170000;t+=50){r=a.update(t,{weather:'sun'});const c=r.life.cat;seen.add(c.phase);if(c.phase.startsWith('pond')){assert.ok(navigation.isWalkable(c.x,c.groundY));if(last&&last.phase.startsWith('pond'))assert.ok(Math.hypot(c.x-last.x,c.groundY-last.groundY)<2.36);if(c.paw>7&&!wasPaw)pawPeaks++;wasPaw=c.paw>7;if(r.pondContact){contacts++;assert.equal(r.pondContact.x,269);assert.ok(r.pondContact.x<275);}}last=c;}for(const mode of['pondTravel','pondWatch','pondStartle'])assert.ok(seen.has(mode),mode);assert.equal(pawPeaks,3);assert.ok(contacts>0);assert.equal(r.catActive,false);});
+test('a cat waits at the pond, reaches three times, and only the wet paw starts a ripple',async()=>{
+ const {OPEN_POND_BANK}=await import('../town-shore.js');
+ const inside=(x,y)=>{let odd=false;for(let i=0,j=OPEN_POND_BANK.length-1;i<OPEN_POND_BANK.length;j=i++){
+  const [a,b]=OPEN_POND_BANK[i],[c,d]=OPEN_POND_BANK[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)odd=!odd;
+ }return odd;};
+ for(const seed of [0,10,31]){
+  const a=factory({gestureSeed:seed}),starts=[];let r,last=null,arrival=0,leave=0,returned=false;
+  for(let t=0;t<=200000;t+=50){
+   r=a.update(t,{weather:'sun'});const c=r.life.cat;
+   if(c.phase==='pondWatch'&&last?.life.cat.phase!=='pondWatch')arrival=t;
+   if(last?.life.cat.phase==='pondWatch'&&c.phase!=='pondWatch')leave=t;
+   if(c.phase.startsWith('pond')){
+    assert.ok(navigation.isWalkable(c.x,c.navY)&&!inside(c.x,c.navY));
+    if(last?.life.cat.phase.startsWith('pond'))assert.ok(Math.hypot(c.x-last.life.cat.x,c.navY-last.life.cat.navY)<2.36);
+   }
+   if(r.pondContact&&!last?.pondContact){
+    const {x,y}=r.pondContact,{tip}=r.pondReach;starts.push(t);
+    assert.deepEqual([tip.x,tip.z,tip.height],[x,y,2.4]);
+    assert.ok(inside(x,y)&&inside(x+6,y)&&x<261&&y===481);
+    assert.ok(c.x-x<=39&&c.facing==='left');
+    const marks=[];drawPetPondReach({fillRect:(x,y)=>marks.push([x,y])},r.pondReach);
+    assert.deepEqual(marks.at(-1),[x,y]);
+   }
+   if(leave&&!r.catActive)returned=true;
+   last=r;
+  }
+  assert.equal(starts.length,3);
+  assert.ok(starts[0]-arrival>=4000&&leave-starts[2]>2700&&returned);
+  assert.ok(starts.slice(1).every((t,i)=>t-starts[i]>=4000));
+ }
+});
 test('rain preempts a pond trip at its current position, not the old flowerbed',()=>{const a=factory();let r;for(let t=0;t<=117000;t+=50)r=a.update(t,{weather:'sun'});const before={x:r.life.cat.x,y:r.life.cat.groundY};assert.equal(r.life.cat.phase,'pondTravel');r=a.update(117050,{weather:'rain'});assert.ok(Math.hypot(r.life.cat.x-before.x,r.life.cat.groundY-before.y)<.01);assert.equal(r.life.cat.phase,'notice');assert.equal(r.pondContact,null);});
 test('switching reduced motion on midroute freezes every decorative stride',()=>{const a=factory();let r;for(let t=0;t<=2500;t+=50)r=a.update(t,{weather:'rain'});assert.ok(r.dog.moving||r.life.cat.running);const before=a.positions;r=a.update(2550,{weather:'rain',reduced:true});assert.deepEqual(a.positions,before);assert.equal(r.dog.moving,false);assert.equal(r.dog.stride,0);assert.equal(r.benchCat.moving,false);assert.equal(r.benchCat.stride,0);assert.equal(r.life.cat.running,false);assert.equal(r.life.cat.stride,0);});
 test('resting pets reserve separate shelter spots instead of drawing on top of each other',()=>{const a=factory();let r;for(let t=0;t<=30000;t+=50)r=a.update(t,{weather:'rain'});assert.equal(r.dog.mode,'shelter');assert.equal(r.benchCat.mode,'shelter');assert.ok(Math.hypot(r.dog.x-r.benchCat.x,r.dog.y-r.benchCat.y)>=46);assert.ok(navigation.isWalkable(r.benchCat.x,r.benchCat.y));});
@@ -113,4 +143,37 @@ test('windblown-leaf discovery and later dog visits remain possible across a lon
   assert.ok(trace[k]?.some(t=>t>1800000),JSON.stringify(trace));
   assert.ok(trace[k]?.every((t,i,a)=>!i||t-a[i-1]>=1800000),k);
  }
+});
+
+test('visits reserve room for observing and independent turns instead of looping or synchronized taps',()=>{
+ for(const v of [0,.33,.75,1]){
+  let paw=0,bow=0,lastPaw=0,lastBow=0,first=0,last=0;
+  for(let age=0;age<=24;age+=.025){
+   const pose=samplePetVisit('playDog',age,v,18);
+   assert.ok(!(pose.paw>0&&pose.bow>0),'a paw invitation and the dog’s response alternate');
+   assert.ok(Math.abs(pose.paw-lastPaw)<.10&&Math.abs(pose.bow-lastBow)<.10,'gesture fades to and from rest');
+   if(!lastPaw&&pose.paw){paw++;first||=age;}
+   if(!lastBow&&pose.bow)bow++;
+   if(pose.paw||pose.bow)last=age;
+   lastPaw=pose.paw;lastBow=pose.bow;
+  }
+  const pose=samplePetVisit('playDog',0,v,18);
+  assert.ok(paw>=1&&paw<=2&&bow>=1&&bow<=2&&first>2&&pose.dwell-last>3);
+ }
+});
+test('a moving person can end a greeting without the cat performing at empty space',()=>{
+ const a=factory({gestureSeed:10}),person={x:455,y:270,walking:false};let greeting=false;
+ for(let t=0;t<300000;t+=50){
+  const f=a.update(t,{weather:'sun',player:person,tableFree:true});
+  if(f.stories.social!=='greet')continue;
+  greeting=true;
+  const after=a.update(t+50,{weather:'sun',player:{...person,walking:true},tableFree:true});
+  // The real player object owns the walking flag; don't replace it during observation.
+  person.walking=true;
+  const actual=a.update(t+100,{weather:'sun',player:person,tableFree:true});
+  assert.equal(actual.stories.social,null);assert.equal(actual.life.cat.phase,'return');
+  assert.ok(Math.hypot(actual.life.cat.x-after.life.cat.x,actual.life.cat.navY-after.life.cat.navY)<2.1);
+  break;
+ }
+ assert.ok(greeting);
 });
