@@ -26,7 +26,7 @@ import {fresh,normalize,accept,complete,turnIn,again,NOTES,questView,resetRound,
 installPullToRefreshGuard();
 let gameWeather=weatherAt();
 const townFish=fishVariants(Math.floor(Math.random()*4294967296));
-const $=id=>document.getElementById(id), canvas=$('world'),dlg=$('dialog'),KEY=/\/experimental(?:\/|$)/.test(globalThis.location?.pathname||'')?'cello-town-experimental-rpg-v1':'cello-town-rpg-v1';
+const $=id=>document.getElementById(id), canvas=$('world'),dlg=$('dialog'),KEY=/\/next(?:\/|$)/.test(globalThis.location?.pathname||'')?'cello-town-next-classic-v1':/\/experimental(?:\/|$)/.test(globalThis.location?.pathname||'')?'cello-town-experimental-rpg-v1':'cello-town-rpg-v1';
 let g=canvas.getContext('2d'),webglTown=null,pending3DTown=null;
 const MAP_W=canvas.width,MAP_H=canvas.height;
 let mapRaster=1;

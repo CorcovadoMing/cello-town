@@ -41,6 +41,19 @@ const reviewedExperimentalHashes={
  'rpg/avatar.js':'8f831f25d96a68db6d9cd731c49039d6e0caea90f8e9c8e0852bb2054f26da51',
  'rpg/teacher.js':'fe836e8871369fe1795df386125f8fa296e7618de1064e7fb49a8d9e6db1fe37'
 };
+// Only the two explicit Next key prefixes and the three entry cache tokens
+// are allowed to differ from the pinned Experimental snapshots.
+function stripNextStorage(file,source){
+ const tokens={'3D/index.html':['app.js?v=next-storage-102-room','app.js?v=20261129-072-experimental-cat-visits'],
+  '3D/app.js':['state.js?v=next-storage-102-room','state.js?v=wardrobe-colors-041'],
+  'rpg/index.html':['app.js?v=next-storage-102','app.js?v=20261129-095-experimental-central-table']};
+ if(tokens[file])return source.replace(...tokens[file]);
+ if(file==='3D/state.js'||file==='rpg/app.js'){
+  const area=file==='3D/state.js'?'3d-avatar':'classic';
+  return source.replace("KEY=/\\/next(?:\\/|$)/.test(globalThis.location?.pathname||'')?'cello-town-next-"+area+"-v1':","KEY=");
+ }
+ return source;
+}
 const sha256=text=>crypto.createHash('sha256').update(text).digest('hex');
 test('experimental matches exact main snapshot except the scoped storage, manuscript and scoped visual updates',()=>{
  for(const [path,sha] of Object.entries(fixture.files)){
@@ -50,6 +63,6 @@ test('experimental matches exact main snapshot except the scoped storage, manusc
  }
  for(const [path,sha] of Object.entries(reviewedExperimentalHashes)){
   const text=fs.readFileSync(new URL('../../'+path,import.meta.url),'utf8');
-  assert.equal(sha256(text),sha,path+' matches reviewed experimental outdoor art');
+  assert.equal(sha256(stripNextStorage(path,text)),sha,path+' matches reviewed experimental outdoor art');
  }
 });
