@@ -27,8 +27,8 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(url);await page.waitForFunction(()=>window.__townMotion?.().ready);
   assert.equal(new URL(page.url()).pathname,'/');
-  assert.match(await page.locator('#version').innerText(),/Next 098/);
-  assert.match(await page.locator('#version').getAttribute('aria-label'),/098/);
+  assert.match(await page.locator('#version').innerText(),/Next 099/);
+  assert.match(await page.locator('#version').getAttribute('aria-label'),/099/);
   assert.equal(await page.locator('header,a,main>button,select').count(),0);
   const state=()=>page.evaluate(()=>window.__townMotion());
   const wait=(f,ms=14000)=>page.waitForFunction(f,null,{timeout:ms});

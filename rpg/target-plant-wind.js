@@ -1,5 +1,6 @@
 import {gardenPressure,woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
-import {makeDepthVegetation} from './target-vegetation-depth.js?v=097';
+import {makeDepthVegetation} from './target-vegetation-depth.js?v=099';
+import {preparePlantComposite,recomposePlantPixel} from './target-plant-composite.js?v=099';
 // Articulate the *existing* web illustration. Coordinates below were traced
 // from its 1050px review view and are mapped once to the native 1672px plate.
 // A stem has its own grounded anchor, two or more leaf/flower sockets, and
@@ -88,7 +89,7 @@ export function makePlantWind(source,createCanvas){
    l=Math.min(l,s.x-s.r,s.tx-s.r);r=Math.max(r,s.x+s.r,s.tx+s.r);
    t=Math.min(t,s.ty-s.r);b=Math.max(b,s.y);
   }
-  l=Math.max(0,Math.floor(l));t=Math.max(0,Math.floor(t));r=Math.min(w,Math.ceil(r));b=Math.min(h,Math.ceil(b));
+  l=Math.max(0,Math.floor(l)-10);t=Math.max(0,Math.floor(t)-10);r=Math.min(w,Math.ceil(r)+10);b=Math.min(h,Math.ceil(b)+7);
   const c=createCanvas(r-l,b-t),g=c.getContext('2d'),frame=g.createImageData(r-l,b-t);
   const active=[];
   for(let y=t;y<b;y++)for(let x=l;x<r;x++){
@@ -122,19 +123,23 @@ export function makePlantWind(source,createCanvas){
   if(!prior||prior.weight<v.weight)ownership.set(v.j,v);
  }
  let all=0;
+ const patchClaims=new Uint8Array(w*h);
  for(const p of patches){
   const active=p.active.filter(v=>ownership.get(v.j)===v); all+=active.length;
   // Joint geometry is fixed. Resolve the stem and its basis once, not once per frame.
-  p.ids=new Int32Array(active.length*5); p.basis=new Float64Array(active.length*4);
-  active.forEach(({x,y,j,k,win,along:q,weight},i)=>{
-   const n=i*5,b=i*4,lamina=smooth(.38,.98,q);
-   p.ids.set([x,y,j,k,stemIndices.get(win)],n);
-   p.basis.set([q*q,.95*lamina*(y-win.ty)/win.r,.65*lamina*(x-win.tx)/win.r,weight],b);
+  const nPixels=p.width*p.height,mask=new Float32Array(nPixels),rgba=new Uint8ClampedArray(nPixels*4);
+  p.stem=new Int32Array(nPixels);p.basis=new Float32Array(nPixels*4);
+  for(let y=0;y<p.height;y++)rgba.set(pixels.subarray(((p.y+y)*w+p.x)*4,((p.y+y)*w+p.x+p.width)*4),y*p.width*4);
+  active.forEach(({x,y,k,win,along:q,weight})=>{
+   const n=k/4,lamina=smooth(.38,.98,q);
+   mask[n]=1;patchClaims[y*w+x]=1;p.stem[n]=stemIndices.get(win);
+   p.basis.set([q*q,.95*lamina*(y-win.ty)/win.r,.65*lamina*(x-win.tx)/win.r,weight],k);
   });
+  p.composite=preparePlantComposite(rgba,p.width,p.height,mask);
   delete p.active;
  }
  const poses=new Float64Array(plantStems.length*3);
- const row=w*4;
+
  let visible=false;
  function advance(elapsed,bough=0){
   visible=elapsed>0;
@@ -153,24 +158,18 @@ export function makePlantWind(source,createCanvas){
    poses[k+2]=(flower?1.27:.84)*roll;
   }
   for(const p of patches){
-   const o=p.frame.data,ids=p.ids,basis=p.basis;
-   for(let n=0,b=0;n<ids.length;n+=5,b+=4){
-    const k=ids[n+3],j=ids[n+2],i=ids[n+4],q=basis[b],weight=basis[b+3],leaf=poses[i+2];
-    const xx=clamp(ids[n]-(poses[i]*q+basis[b+1]*leaf)*weight,0,w-1.001);
-    const yy=clamp(ids[n+1]-(poses[i+1]*q+basis[b+2]*leaf)*weight,0,h-1.001);
-    const x0=xx|0,y0=yy|0,a=xx-x0,f=yy-y0,j0=y0*row+x0*4;
-    const am=1-a,fm=1-f;
-    for(let c=0;c<3;c++){
-     const b0=pixels[j0+c]*am+pixels[j0+4+c]*a;
-     const b1=pixels[j0+row+c]*am+pixels[j0+row+4+c]*a;
-     o[k+c]=pixels[j+c]+(b0*fm+b1*f-pixels[j+c])*weight;
-    }
-    o[k+3]=255;
+   const o=p.frame.data,comp=p.composite,basis=p.basis;
+   for(const n of comp.active){
+    const q=comp.nearest[n],b=q*4,i=p.stem[q],k=n*4,x=p.x+n%p.width,y=p.y+(n/p.width|0);
+    if(!comp.mask[n]&&(patchClaims[y*w+x]||exclusion(x,y))){o[k+3]=0;continue;}
+    const weight=basis[b+3],leaf=poses[i+2],bend=basis[b];
+    const dx=(poses[i]*bend+basis[b+1]*leaf)*weight,dy=(poses[i+1]*bend+basis[b+2]*leaf)*weight;
+    recomposePlantPixel(comp,n,dx,dy,o,k);
    }
    p.g.putImageData(p.frame,0,0);
   }
  }
  function paint(ctx){depth.paint(ctx);if(visible)for(const p of patches)ctx.drawImage(p.c,p.x,p.y);}
- const dirty=depth.dirty.concat(patches.map(({x,y,width,height,name})=>({x,y,width,height,name})));
+ const dirty=depth.dirty.concat(patches.map(({x,y,width,height,name})=>({x,y,width,height,name,restoreLayer:true})));
  return {advance,paint,dirty,activePixels:all};
 }

@@ -1,4 +1,5 @@
 import {gardenPressure,woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
+import {preparePlantComposite,recomposePlantPixel} from './target-plant-composite.js?v=099';
 // The original 2D painting has a local skeleton and separate leaf pieces.
 // No replaced artwork, perspective changes, or detached trunk.
 export const crownPatch={x:0,y:0,width:690,height:274};
@@ -179,6 +180,9 @@ export function makeTreeWind(source,createCanvas){
  const leaf=read(crownPatch),shadow=read(shadePatch,shadeWeight);
  const {width:lw,height:lh}=crownPatch;
  const rig=buildTreeArticulation(leaf.a,lw,lh),pose=makeTreePose(rig);
+ const crownSilhouette=new Float32Array(lw*lh);
+ for(const n of rig.active)if(rig.strength[n]>.10)crownSilhouette[n]=1;
+ const crownComposite=preparePlantComposite(leaf.a,lw,lh,crownSilhouette,{radius:10,cap:12});
  leaf.dirty=rig.dirty;
  // Build a smoothed luma-only lighting signal once. Source RGB stays in their
  // exact pixels; no leaf/grass texture moves in the shadow patch.
@@ -210,22 +214,21 @@ export function makeTreeWind(source,createCanvas){
  function advance(ms){
   const f=treeBreeze(ms);
   pose.advance(ms,f);
-  for(const n of rig.active){
-   const x=n%lw,y=n/lw|0,m=rig.strength[n],part=rig.parts[n];
+  for(const n of crownComposite.active){
+   const i=crownComposite.nearest[n],x=i%lw,y=i/lw|0,m=rig.strength[i],part=rig.parts[i];
+   const targetX=n%lw,targetY=n/lw|0,k=n*4;
+   // The projected leaf never repaints the fence or attached lower trunk.
+   if(!crownSilhouette[n]&&crownWeight(targetX,targetY)<.004)continue;
    let dx,dy;
    if(part<treeLimbs.length){
-    const b=pose.limbs[part],u=rig.bond[n]*rig.bond[n];
+    const b=pose.limbs[part],u=rig.bond[i]*rig.bond[i];
     dx=b.x+b.dx*u;dy=b.y+b.dy*u;
    }else{
     const i=part-treeLimbs.length,l=rig.leaves[i],b=pose.foliage[i];
     dx=b.x-(y-l.stemY)*b.swivel;dy=b.y+(x-l.stemX)*b.swivel;
    }
-   dx*=m;dy*=m;
-   const sx=clamp(x-dx,0,lw-1),sy=clamp(y-dy,0,lh-1),ix=sx|0,iy=sy|0,u=sx-ix,v=sy-iy;
-   const i1=Math.min(ix+1,lw-1),j1=Math.min(iy+1,lh-1);
-   const p=4*(iy*lw+ix),p1=4*(iy*lw+i1),p2=4*(j1*lw+ix),p3=4*(j1*lw+i1),k=n*4;
-   const a=leaf.a,o=leaf.o.data;
-   for(let c=0;c<3;c++)o[k+c]=(a[p+c]+(a[p1+c]-a[p+c])*u)*(1-v)+(a[p2+c]+(a[p3+c]-a[p2+c])*u)*v;
+   recomposePlantPixel(crownComposite,n,dx*m,dy*m,leaf.o.data,k);
+   if(!leaf.o.data[k+3]){leaf.o.data[k]=leaf.a[k];leaf.o.data[k+1]=leaf.a[k+1];leaf.o.data[k+2]=leaf.a[k+2];leaf.o.data[k+3]=255;}
   }
   for(let i=0;i<4;i++){
    const limb=shadeLimbs[i],b=pose.limbs[limb];
@@ -238,11 +241,14 @@ export function makeTreeWind(source,createCanvas){
    const dx=m*((shadeDx[0]+(shadeDx[1]-shadeDx[0])*u)*(1-v)+(shadeDx[2]+(shadeDx[3]-shadeDx[2])*u)*v);
    const dy=m*((shadeDy[0]+(shadeDy[1]-shadeDy[0])*u)*(1-v)+(shadeDy[2]+(shadeDy[3]-shadeDy[2])*u)*v);
    const moved=mix(lum,sw,sh,x-dx,y-dy,0,1);
-   const adjust=clamp((moved-lum[n])*.92,-25,25)*m,k=n*4;
+   const low=1-smooth(92,156,lum[n]),newLow=1-smooth(92,156,moved),fade=smooth(0,810,ms);
+   // Neutralize the baked exposure before replacing it with the shifted
+   // canopy coverage. This works on luminance only: grass grain is fixed.
+   const adjust=clamp((moved-lum[n])*.35+(low*.44-newLow*.37)*29*fade,-31,31)*m,k=n*4;
    const gain=1+adjust/Math.max(57,lum[n]);
    for(let c=0;c<3;c++)shadow.o.data[k+c]=input[k+c]*gain;
   }
-  if(leaf.dirty)leaf.g.putImageData(leaf.o,0,0,...leaf.dirty);
+  if(leaf.dirty)leaf.g.putImageData(leaf.o,0,0);
   if(shadow.dirty)shadow.g.putImageData(shadow.o,0,0,...shadow.dirty);
   return {...f,roadCast:{
    left:[shadeDx[0]*1.45,shadeDy[0]*1.29],
