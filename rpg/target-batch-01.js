@@ -1,4 +1,7 @@
-import {makeBatchSun} from './target-batch-sun.js?v=111';
+import {makeBatchGarden} from './target-batch-garden.js?v=113';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=113';
+import {makeEdgeGrove} from './target-batch-edge-grove.js?v=113';
+import {makeBatchSun} from './target-batch-sun.js?v=113';
 import {makeFarBackground} from './target-batch-far.js?v=112';
 import {makeBatchLilies} from './target-batch-lilies.js?v=108';
 import {makeBatchShore} from './target-batch-shore.js?v=111';
@@ -30,11 +33,23 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-pink-lily.js')),decode(import('./target-batch-01-round-pad.js')),
   decode(import('./target-batch-01-shore-reed.js')),decode(import('./target-batch-01-shore-daisies.js'))
  ]);
+ const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,blueHydrangea,lupin,windowFlower,rightTrunk,rightLeaves,edgePlant]=await Promise.all([
+  decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
+  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),
+  decode(import('./target-batch-01-blue-hydrangea.js')),decode(import('./target-batch-01-lupin.js')),
+  decode(import('./target-batch-01-window-flower.js')),decode(import('./target-batch-01-right-trunk.js')),
+  decode(import('./target-batch-01-right-leaves.js')),decode(import('./target-batch-01-edge-plant.js')),
+ ]);
  const furniture=await Promise.all([
   import('./target-batch-01-table.js'),import('./target-batch-01-chair-west.js'),import('./target-batch-01-chair-east.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source)))).catch(e=>{console.warn('New patio unavailable',e);return null;});
  return {
   plantVariant:variant,
+  makeOutdoorPlants(buffer){return {
+   garden:makeBatchGarden({gardenPink,gardenGold,gardenDaisy,gardenLeaf,buffer}),
+   cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,white:flowers,pink:gardenPink,buffer}),
+   edge:makeEdgeGrove({rightTrunk,rightLeaves,edgePlant,buffer}),
+  };},
   makePondPlants(buffer){return {lilies:makeBatchLilies({bloom,pad,buffer}),shore:makeBatchShore({reed,flowers,buffer})};},
   makeOak(buffer){const [trunk,spray,sprayRight,leaf]=oak;return makeBatchOak({trunk,spray,sprayRight,leaf,buffer});},
   hasFurniture:!!furniture,
@@ -51,11 +66,12 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
    }))});
   },
   makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeAtlases,buffer,show:showWoodland});},
-  makeSun(buffer,waterClip,oak,plant,shore,plate){
+  makeSun(buffer,waterClip,oak,plant,shore,plate,plants){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,casters:[
     {x:0,y:0,w:675,h:450,depth:oak.root.y,paint(ctx,ms){oak.paint(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
+    ...plants.garden.casters,...plants.cottage.casters.map(c=>({...c,revision:c.frames,shadowAlpha:.72})),...plants.edge.casters,
    ]});
   },
   makePlant(buffer,box){

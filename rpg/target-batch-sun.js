@@ -50,7 +50,7 @@ export function makeBatchSun({buffer,casters,waterClip}){
   s.clearRect(0,0,shadow.width,shadow.height);
   s.save();s.scale(.5,.5);
   for(const c of images){
-   s.save();s.globalAlpha=c.shadowAlpha??1;s.transform(...c.shadow);s.drawImage(c.surface,c.x,c.y);s.restore();
+   s.save();s.globalAlpha=c.shadowAlpha??1;s.transform(...c.shadow);s.drawImage(c.surface,c.x,c.y,c.w,c.h);s.restore();
   }
   s.restore();
   s.globalCompositeOperation='source-in';s.fillStyle='#354022';s.fillRect(0,0,shadow.width,shadow.height);
@@ -63,7 +63,7 @@ export function makeBatchSun({buffer,casters,waterClip}){
   r.clearRect(0,0,WATER_W,WATER_H);
   for(const c of images){
    if(c.x>=WATER_W+35||c.depth*2<WATER_TOP)continue;
-   r.save();r.translate(0,-WATER_TOP);r.transform(...c.echo);r.drawImage(c.surface,c.x,c.y);r.restore();
+   r.save();r.translate(0,-WATER_TOP);r.transform(...c.echo);r.drawImage(c.surface,c.x,c.y,c.w,c.h);r.restore();
   }
   r.globalCompositeOperation='source-atop';r.fillStyle='rgba(21,53,51,.54)';r.fillRect(0,0,WATER_W,WATER_H);
   r.globalCompositeOperation='source-over';

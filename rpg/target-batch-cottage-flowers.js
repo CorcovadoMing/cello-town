@@ -1,0 +1,110 @@
+// Each pin is in the approved 1672×941 cottage composition. Keep the
+// existing barrel, stones, vine and doorstep on the background plate.
+import {gardenPressure,localFlutter} from './target-garden-breeze.js';
+
+const piece=(id,asset,x,y,width,height,phase,stiffness,lock=0,flip=false,shadow=true)=>
+ Object.freeze({id,asset,x,y,width,height,phase,stiffness,lock,flip,shadow});
+
+export const cottageFlowerPins=Object.freeze([
+ piece('lupins-left-of-hydrangeas','lupin',879,414,101,127,1,.96),
+ piece('hydrangeas-below-lantern','blueHydrangea',1049,429,185,126,3,.58),
+ piece('white-blossoms-rear','white',961,416,83,72,5,.71,0,true),
+ piece('white-blossoms-west','white',918,422,70,57,6,.69),
+ piece('white-blossoms-front','white',966,430,77,65,9,.78),
+ piece('pink-blossoms-on-left-path-verge','pink',1117,448,86,39,11,.68),
+ // The barrel comes from the untouched prop on the plate, not this layer.
+ piece('pink-blossoms-in-existing-barrel','pink',1371,393,72,59,14,.59,.07,true,false),
+ // The bottom 43% of this generated image contains its terracotta pot.
+ // That section is pinned completely to the original window sill.
+ piece('window-pot-and-blossoms','windowFlower',1503,327,61,55,19,.49,.43,false,false),
+]);
+
+const clamp=(x,n=0,m=1)=>Math.min(m,Math.max(n,x));
+const smooth=v=>{const x=clamp(v);return x*x*(3-2*x);};
+export function cottageFlowerOffset(ms,pin,u,v){
+ if(!Number.isFinite(ms)||ms<=0||v<=pin.lock)return {x:0,y:0};
+ const reach=smooth((v-pin.lock)/(1-pin.lock));
+ const phase=pin.phase, lag=phase*24;
+ const gust=gardenPressure(ms-lag);
+ const lane=clamp(u)*2,k=Math.min(1,lane|0),mix=smooth(lane-k);
+ const tip=localFlutter(ms,phase*17+k,lag)*(1-mix)+localFlutter(ms,phase*17+k+1,lag+77)*mix;
+ const gain=pin.stiffness*reach;
+ return {x:gain*(1.65*gust+.70*tip),y:gain*(.21*gust+.34*tip)};
+}
+function transparentBounds(image,buffer){
+ const width=image?.naturalWidth||image?.width,height=image?.naturalHeight||image?.height;
+ if(!width||!height)throw new TypeError('Missing decoded cottage flower asset');
+ const c=buffer(width,height),g=c.getContext('2d',{willReadFrequently:true});
+ g.drawImage(image,0,0);
+ const a=g.getImageData(0,0,width,height).data;
+ let x1=width,y1=height,x2=-1,y2=-1,n=0;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(a[(y*width+x)*4+3]>=86){
+  x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y);n++;
+ }
+ c.width=1;c.height=1;
+ if(!n||n>=width*height*.985)throw new TypeError('Cottage flowers need transparent alpha');
+ x1=Math.max(0,x1-1);y1=Math.max(0,y1-1);
+ return [x1,y1,Math.min(width,x2+2)-x1,Math.min(height,y2+2)-y1];
+}
+const margin=6;
+function prepare(image,source,pin,buffer){
+ const {width,height}=pin,w=width+margin*2,h=height+margin*2;
+ const base=buffer(w,h),g=base.getContext('2d',{willReadFrequently:true});
+ g.imageSmoothingQuality='high';
+ if(pin.flip){g.translate(w,0);g.scale(-1,1);}
+ g.drawImage(image,...source,margin,margin,width,height);
+ const rgba=g.getImageData(0,0,w,h).data;
+ const layer=buffer(w,h),dest=layer.getContext('2d');
+ const imageData=dest.createImageData(w,h);
+ const ns=new Uint16Array(w*h);let count=0;
+ const tile=8,cols=Math.ceil(w/tile),rows=Math.ceil(h/tile),occupied=new Uint8Array(cols*rows);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(rgba[(y*w+x)*4+3]>4)occupied[(y/tile|0)*cols+(x/tile|0)]=1;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const a=x/tile|0,b=y/tile|0;
+  let on=false;
+  for(let j=Math.max(0,b-1);j<=Math.min(rows-1,b+1)&&!on;j++)
+   for(let i=Math.max(0,a-1);i<=Math.min(cols-1,a+1);i++)if(occupied[j*cols+i]){on=true;break;}
+  if(on)ns[count++]=y*w+x;
+ }
+ const active=ns.subarray(0,count),x=Math.round(pin.x-width/2)-margin,y=pin.y-height-margin;
+ const data=imageData.data,reach=new Float32Array(h);
+ for(let j=0;j<h;j++)reach[j]=smooth((clamp((h-margin-j)/height)-pin.lock)/(1-pin.lock));
+ let previous=null,frames=0;
+ return {x,y,w,h,depth:pin.y,frames:()=>frames,active:count,
+  raster(ms){
+   if(!(ms>0))return base;
+   const tick=Math.max(1,Math.floor((ms+(pin.phase%4)*15)/60)*60-(pin.phase%4)*15);
+   if(previous===tick)return layer;previous=tick;
+   data.set(rgba);
+   const tips=[0,.5,1].map(u=>cottageFlowerOffset(tick,pin,u,1));
+   for(const n of active){
+    const px=n%w,py=n/w|0,u=clamp((px-margin)/width)*2,k=Math.min(1,u|0),t=smooth(u-k),d=n*4;
+    const aTip=tips[k],bTip=tips[k+1],flex=reach[py];
+    const dx=(aTip.x+(bTip.x-aTip.x)*t)*flex,dy=(aTip.y+(bTip.y-aTip.y)*t)*flex;
+    if(dx===0&&dy===0)continue;
+    const sx=px-dx,sy=py-dy;
+    if(sx<0||sy<0||sx>=w-1||sy>=h-1){data[d+3]=0;continue;}
+    const x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,a=(y0*w+x0)*4,b=a+4,c=a+w*4,e=c+4;
+    const wa=rgba[a+3]*(1-fx)*(1-fy),wb=rgba[b+3]*fx*(1-fy),wc=rgba[c+3]*(1-fx)*fy,wd=rgba[e+3]*fx*fy;
+    const alpha=wa+wb+wc+wd;data[d+3]=alpha;
+    if(alpha>.01)for(let q=0;q<3;q++)data[d+q]=(rgba[a+q]*wa+rgba[b+q]*wb+rgba[c+q]*wc+rgba[e+q]*wd)/alpha;
+   }
+   dest.putImageData(imageData,0,0);frames++;return layer;
+  },
+  paint(ctx,ms){ctx.drawImage(this.raster(ms),x,y);},
+ };
+}
+export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,buffer}){
+ const art={blueHydrangea,lupin,windowFlower,white,pink};
+ const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,transparentBounds(img,buffer)]));
+ const layers=cottageFlowerPins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
+ const casters=layers.filter((_,i)=>cottageFlowerPins[i].shadow);
+ return {paint(ctx,ms=0){
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  // Hydrangeas sit behind the lower white cluster; the two pink accents
+  // and window are independent from both the door and the existing vine.
+  for(const lay of layers)lay.paint(ctx,ms);
+  ctx.restore();
+ },casters,stats:()=>({groups:layers.length,casts:casters.length,frames:Math.max(...layers.map(x=>x.frames())),
+  activePixels:layers.reduce((acc,x)=>acc+x.active,0)})};
+}

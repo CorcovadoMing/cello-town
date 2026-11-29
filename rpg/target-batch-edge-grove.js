@@ -1,0 +1,218 @@
+// Independent generated cutouts, registered to the original 1672×941 view.
+// Keep the tall right root in the camera crop, its leaves higher and farther
+// left, and the two low shade pockets distinct from the reeds and flower bed.
+export const edgeGroveRoots=Object.freeze({
+ tree:{x:1662,y:736},left:{x:25,y:466},right:{x:1625,y:954},
+});
+export const edgeGrovePlacement=Object.freeze({
+ trunk:{x:1571,y:288,w:171,h:452},
+ canopy:{x:1498,y:165,w:222,h:289},
+ left:{x:-49,y:271,w:190,h:204},
+ right:{x:1452,y:777,w:285,h:182},
+});
+const leftOutline=[
+ [-47,282],[-8,281],[32,292],[56,314],[72,325],[87,337],[91,359],
+ [111,368],[112,402],[133,422],[134,444],[101,449],[91,466],[45,469],[-49,467],
+];
+const rightOutline=[
+ [1451,957],[1451,929],[1473,910],[1500,905],[1509,876],[1530,858],
+ [1546,845],[1562,845],[1572,822],[1594,815],[1611,794],[1642,779],
+ [1684,784],[1722,813],[1742,845],[1742,969],
+];
+const canopyOutline=[
+ [1710,159],[1669,173],[1640,177],[1617,184],[1607,202],[1604,228],
+ [1580,237],[1574,255],[1565,278],[1573,296],[1559,316],[1537,326],
+ [1516,340],[1505,351],[1503,373],[1511,388],[1541,396],[1544,418],
+ [1564,437],[1583,437],[1605,423],[1622,421],[1637,393],[1650,375],
+ [1675,369],[1709,382],
+];
+// Distal attachments from the reference: high tips, three independent
+// middle forks and low hanging leaves. The trunk is never displaced.
+const joints=[
+ [1660,204],[1678,242],[1647,261],[1633,286],[1654,322],[1612,346],
+ [1632,372],[1574,369],[1602,411],
+];
+const ease=(a,b,p)=>{const t=Math.max(0,Math.min(1,(p-a)/(b-a)));return t*t*(3-2*t);};
+function polygonWeight(points,x,y){
+ let hit=false,d=1e6;
+ for(let i=0,j=points.length-1;i<points.length;j=i++){
+  const [ax,ay]=points[j],[bx,by]=points[i],u=bx-ax,v=by-ay;
+  if((by>y)!==(ay>y)&&x<(ax-bx)*(y-by)/(ay-by)+bx)hit=!hit;
+  const t=Math.max(0,Math.min(1,((x-ax)*u+(y-ay)*v)/(u*u+v*v)));
+  d=Math.min(d,Math.hypot(x-ax-t*u,y-ay-t*v));
+ }
+ return hit?ease(0,11,d):0;
+}
+export function edgeGroveWind(ms,index,reach,bough=0){
+ if(!(ms>0)||!(reach>0))return {x:0,y:0};
+ const s=ms*.001,ph=index*2.3999632,g=Number.isFinite(bough)?Math.max(-1.6,Math.min(1.6,bough)):0;
+ const r=ease(0,660,ms)*reach;
+ return {x:r*(1.38*g+2.2*Math.sin(s*(1.72+index%4*.11)+ph)+.71*Math.sin(s*3.3+ph*.49)),
+  y:r*(.62*Math.sin(s*2.71+ph*.72)+.38*g)};
+}
+function alphaCrop(img,buffer,fraction=[0,1]){
+ const fullW=img?.naturalWidth||img?.width,fullH=img?.naturalHeight||img?.height;
+ if(!fullW||!fullH)throw TypeError('Each edge-grove image must be a decoded art asset');
+ const s=buffer(fullW,fullH),g=s.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+ const {data}=g.getImageData(0,0,fullW,fullH);
+ let lo=fullW,hi=0;
+ for(let y=0;y<fullH;y++)for(let x=0;x<fullW;x++){
+  if(data[(y*fullW+x)*4+3]<93)continue;
+  lo=Math.min(x,lo);hi=Math.max(x,hi);
+ }
+ const from=Math.max(0,Math.floor(lo+(hi-lo+1)*fraction[0])),to=Math.min(fullW,Math.ceil(lo+(hi-lo+1)*fraction[1]));
+ let l=fullW,r=-1,t=fullH,b=-1;
+ for(let y=0;y<fullH;y++)for(let x=from;x<to;x++){
+  if(data[(y*fullW+x)*4+3]<93)continue;
+  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+ }
+ s.width=s.height=1;
+ if(r<0||b<0)throw TypeError('The edge-grove art has no usable alpha silhouette');
+ l=Math.max(from,l-2);t=Math.max(0,t-2);r=Math.min(to-1,r+2);b=Math.min(fullH-1,b+2);
+ return [l,t,r-l+1,b-t+1];
+}
+const components=[
+ [[0,.52],leftOutline],[[.52,1],rightOutline],
+];
+function sourceSlice(img,buffer,j,box){
+ const [fraction,outline]=j;
+ const source=Array.isArray(img)?img[0]:img;
+ const bounds=Array.isArray(img)?alphaCrop(source,buffer):alphaCrop(source,buffer,fraction);
+ return {img:source,bounds,outline,box};
+}
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic}){
+ const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
+ a.imageSmoothingQuality='high';
+ if(key==='canopy'){
+  // Tipward upward registration: the original bough rises out of the
+  // right crop, while the lower fork overlaps the static trunk.
+  a.save();a.transform(1,-.19,0,1.145,0,2);
+  a.drawImage(img,...bounds,0,0,w,h);a.restore();
+ }else a.drawImage(img,...bounds,0,0,w,h);
+ const source=a.getImageData(0,0,w,h),ink=source.data,active=[];
+ const weight=new Uint8Array(w*h),zone=new Uint8Array(w*h),neighbor=new Uint8Array(w*h),blend=new Uint8Array(w*h);
+ let paintedPixels=0;
+ for(let k=0;k<w*h;k++){
+  const row=k/w|0,col=k%w,alphaIndex=k*4+3;
+  if(!ink[alphaIndex])continue;
+  const wx=x+col+.5,wy=y+row+.5;
+  if(outline){
+   let v=polygonWeight(outline,wx,wy);
+   if(key==='left'||key==='right'){
+    // Cut source atlas at distinct, not duplicated positions; fade the
+    // shared cut edge into irregular original leaf silhouettes.
+    const outer=key==='left'?1-ease(w*.76,w-1,col):ease(0,w*.19,col);
+    v*=outer;
+    if(key==='left'){
+     ink[alphaIndex-3]*=.80;
+     ink[alphaIndex-2]*=.90;
+     ink[alphaIndex-1]*=.91;
+    }
+   }
+   ink[alphaIndex]*=v;
+  }
+  if(ink[alphaIndex]>12)paintedPixels++;
+ }
+ a.putImageData(source,0,0);
+ if(!dynamic)return {box,paintedPixels,get:()=>s,last:()=>0};
+ const c=buffer(w,h),g=c.getContext('2d'),frame=g.createImageData(w,h);
+ // Build a small fringe around actual alpha so a leaf can reveal new
+ // background as it travels; no opaque face between leaves can be moved.
+ for(let k=0;k<w*h;k++){
+  const row=k/w|0,col=k%w;
+  if(row<5||row>=h-5||col<5||col>=w-5)continue;
+  if(!(ink[k*4+3]||ink[(k-4)*4+3]||ink[(k+4)*4+3]||
+      ink[(k+4*w)*4+3]||ink[(k-4*w)*4+3]))continue;
+  const wx=x+col,wy=y+row;
+  let z,reach;
+  if(key==='canopy'){
+   let d=1e6,second=1e6,j=0;z=0;
+   for(let i=0;i<joints.length;i++){
+    const [u,v]=joints[i],q=(wx-u)**2+(wy-v)**2;
+    if(q<d){second=d;j=z;d=q;z=i;}else if(q<second){second=q;j=i;}
+   }
+   // Dark bark stays still; even yellow-green laminae can flutter.
+   const rgb=k*4,green=(!ink[rgb+3]||ink[rgb+1]-ink[rgb+2]>15&&ink[rgb+1]>=ink[rgb]-27)?1:.19;
+   const atEdge=1-ease(.76,1,col/w);
+   reach=ease(2,57,Math.sqrt(d))*green*(.73+.27*atEdge);
+   neighbor[k]=j;blend[k]=Math.round(128*(1-ease(0,27,Math.sqrt(second)-Math.sqrt(d))));
+  }else{
+   z=(Math.floor(col/(w*.28))+Math.floor(row/(h*.33))*3+(key==='left'?12:26))%53;
+   reach=(1-ease(.23,.90,row/h))*(key==='left'?.74:.88);
+  }
+  if(reach<.026)continue;
+  active.push(k);weight[k]=Math.round(reach*255);zone[k]=z;
+ }
+ let stamp=NaN,wind=NaN;
+ function get(ms=0,bough=0){
+  if(!(ms>0))return s;
+  // Subpixel movement below this temporal interval is under half a
+  // stage pixel. Offset the three assets to avoid one heavy redraw spike.
+  const offset=key==='canopy'?0:key==='left'?24:48;
+  const tick=Math.max(.001,Math.floor((ms+offset)/72)*72-offset);
+  const gust=Math.round(bough*10)/10;
+  if(stamp===tick&&wind===gust)return c;
+  stamp=tick;wind=gust;
+  frame.data.set(ink);
+  const o=frame.data,poses=Array.from({length:54},(_,i)=>edgeGroveWind(tick,i,1,gust));
+  for(const k of active){
+   const p=poses[zone[k]],other=poses[neighbor[k]],r=weight[k]/255,m=blend[k]/255;
+   const dx=p.x+(other.x-p.x)*m,dy=p.y+(other.y-p.y)*m;
+   const row=k/w|0,col=k%w;
+   const xx=Math.max(0,Math.min(w-1.001,col-r*dx)),yy=Math.max(0,Math.min(h-1.001,row-r*dy));
+   const x0=xx|0,y0=yy|0,u=xx-x0,v=yy-y0,j=(y0*w+x0)*4,j1=j+4,j2=j+w*4,j3=j2+4,out=k*4;
+   const z0=(1-u)*(1-v)*ink[j+3],z1=u*(1-v)*ink[j1+3],z2=(1-u)*v*ink[j2+3],z3=u*v*ink[j3+3],alpha=z0+z1+z2+z3;
+   o[out+3]=alpha;
+   for(let n=0;n<3;n++)o[out+n]=alpha<.5?0:(z0*ink[j+n]+z1*ink[j1+n]+z2*ink[j2+n]+z3*ink[j3+n])/alpha;
+  }
+  g.putImageData(frame,0,0);return c;
+ }
+ return {box,paintedPixels,active:active.length,get,last:()=>stamp};
+}
+export function makeEdgeGrove({rightTrunk,rightLeaves,edgePlant,buffer,placement=edgeGrovePlacement}){
+ const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:placement.trunk,dynamic:false});
+ const canopy=rasterFor({buffer,key:'canopy',img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true});
+ const plantSources=Array.isArray(edgePlant)?edgePlant.map(o=>[o]):[edgePlant,edgePlant];
+ const [left,right]=components.map((n,i)=>{
+  const key=i?'right':'left';
+  return rasterFor({buffer,key,dynamic:true,...sourceSlice(plantSources[i],buffer,n,placement[key])});
+ });
+ let selectedMs=0,selectedWind=0;
+ function draw(ctx,entry,ms,bough){ctx.drawImage(entry.get(ms,bough),entry.box.x,entry.box.y);}
+ function use(ms,bough){
+  selectedMs=ms;selectedWind=Number.isFinite(bough)?bough:0;
+ }
+ const treeCasterBox={x:Math.min(placement.canopy.x,placement.trunk.x),y:Math.min(placement.canopy.y,placement.trunk.y)};
+ treeCasterBox.w=Math.max(placement.canopy.x+placement.canopy.w,placement.trunk.x+placement.trunk.w)-treeCasterBox.x;
+ treeCasterBox.h=Math.max(placement.canopy.y+placement.canopy.h,placement.trunk.y+placement.trunk.h)-treeCasterBox.y;
+ const tree=buffer(treeCasterBox.w,treeCasterBox.h),t=tree.getContext('2d');
+ let lastCanopy,lastStamp=NaN,rev=0;
+ function poseWind(ms){return ms===selectedMs?selectedWind:0;}
+ function treeRaster(ms){
+  const bough=poseWind(ms);
+  const img=canopy.get(ms,bough),stamp=canopy.last();
+  if(lastCanopy===img&&lastStamp===stamp)return tree;
+  lastCanopy=img;lastStamp=stamp;rev++;
+  t.clearRect(0,0,treeCasterBox.w,treeCasterBox.h);
+  t.save();t.translate(-treeCasterBox.x,-treeCasterBox.y);
+  draw(t,trunk,0,0);t.drawImage(img,canopy.box.x,canopy.box.y);t.restore();return tree;
+ }
+ const casters=[
+  {...treeCasterBox,depth:edgeGroveRoots.tree.y,shadowAlpha:.79,raster:treeRaster,revision:()=>rev},
+  {...left.box,depth:edgeGroveRoots.left.y,shadowAlpha:.69,raster:ms=>left.get(ms,poseWind(ms)),revision:left.last},
+  {...right.box,depth:edgeGroveRoots.right.y,shadowAlpha:.62,raster:ms=>right.get(ms,poseWind(ms)),revision:right.last},
+ ];
+ return {
+  paintTrunk(ctx){draw(ctx,trunk,0,0);},
+  paintCanopy(ctx,ms=0,bough=0){use(ms,bough);draw(ctx,canopy,ms,bough);},
+  paintPlants(ctx,ms=0,bough=0,slot='both'){
+   use(ms,bough);
+   if(slot!=='right')draw(ctx,left,ms,bough);
+   if(slot!=='left')draw(ctx,right,ms,bough);
+  },
+  sample(ms=0,bough=0){use(ms,bough);},
+  roots:edgeGroveRoots,casters,
+  stats:()=>({trunk:trunk.paintedPixels,canopy:canopy.paintedPixels,left:left.paintedPixels,right:right.paintedPixels,
+   active:[canopy,left,right].reduce((n,p)=>n+p.active,0),casters:casters.length,pose:canopy.last()}),
+ };
+}

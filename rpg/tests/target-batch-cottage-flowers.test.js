@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cottageFlowerPins,cottageFlowerOffset,makeCottageFlowers} from '../target-batch-cottage-flowers.js';
+const pin=id=>cottageFlowerPins.find(p=>p.id===id);
+
+test('cottage flowers register to exact owner art without crossing moving door',()=>{
+ const lupin=pin('lupins-left-of-hydrangeas'),blue=pin('hydrangeas-below-lantern');
+ assert.ok(lupin.x<blue.x&&blue.x===1049);
+ assert.ok(blue.x+blue.width/2<1190);
+ assert.ok(cottageFlowerPins.filter(p=>p.asset==='white').every(p=>p.x>=880&&p.x<=1000));
+ const pot=pin('window-pot-and-blossoms'),barrel=pin('pink-blossoms-in-existing-barrel');
+ assert.equal(pot.x,1503);assert.equal(pot.y,327);assert.equal(pot.asset,'windowFlower');
+ assert.equal(barrel.asset,'pink');
+ assert.ok(barrel.y<400&&barrel.x-barrel.width/2>1328);
+ assert.ok(cottageFlowerPins.every(p=>p.x+p.width/2<1197||p.x-p.width/2>1328));
+});
+test('wind drives different tips but never lifts a potted base or animates reduced motion',()=>{
+ for(const p of cottageFlowerPins){
+  assert.deepEqual(cottageFlowerOffset(0,p,.2,1),{x:0,y:0});
+  assert.deepEqual(cottageFlowerOffset(3500,p,.5,0),{x:0,y:0});
+  assert.notDeepEqual(cottageFlowerOffset(2500,p,.13,1),cottageFlowerOffset(2500,p,.85,1));
+  assert.ok(Math.abs(cottageFlowerOffset(2500,p,.32,1).x)<5);
+ }
+ const pot=pin('window-pot-and-blossoms');
+ assert.deepEqual(cottageFlowerOffset(2300,pot,.5,.31),{x:0,y:0});
+ assert.notDeepEqual(cottageFlowerOffset(2300,pot,.5,.95),{x:0,y:0});
+});
+test('independent alpha-backed draws and coherent caster raster cache',()=>{
+ const draw=[],fake={width:13,height:12};
+ function buffer(w,h){
+  const g={drawImage(){},getImageData(){const data=new Uint8ClampedArray(w*h*4);for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++)data[(y*w+x)*4+3]=160;return {data};},
+   createImageData(){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(){},translate(){},scale(){}};
+  return {width:w,height:h,getContext(){return g;}};
+ }
+ const flowers=makeCottageFlowers({blueHydrangea:fake,lupin:fake,windowFlower:fake,white:fake,pink:fake,buffer});
+ const ctx={save(){},restore(){},drawImage(image,x,y){draw.push([image,x,y]);}};
+ flowers.paint(ctx,0);assert.equal(draw.length,8);
+ assert.equal(flowers.stats().groups,8);assert.equal(flowers.stats().casts,6);
+ assert.ok(draw.every(([,x,y])=>x>=800&&y>=260));
+ assert.equal(flowers.stats().frames,0);
+ flowers.paint(ctx,2222);assert.equal(flowers.stats().frames,1);
+ assert.equal(flowers.casters[0].raster(2222),draw[8][0]);
+ flowers.paint(ctx,2225);assert.equal(flowers.stats().frames,1);
+ flowers.paint(ctx,2302);assert.equal(flowers.stats().frames,2);
+ flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-8)[0]);
+});

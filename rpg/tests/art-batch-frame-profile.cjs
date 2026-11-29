@@ -37,7 +37,7 @@ const app=createServer(async(req,res)=>{
    await p.waitForFunction(()=>window.__townMotion?.().ready&&window.__townMotion().artBatch==='01');
    const box=await p.locator('canvas').boundingBox();
    const tap=(x,y)=>p.mouse.click(box.x+box.width*x/1672,box.y+box.height*y/941);
-   await p.waitForTimeout(700);
+   await p.waitForTimeout(Number(process.env.TOWN_PROFILE_WARMUP_MS)||700);
    const sample=async (period,mode)=>{
     await p.evaluate(()=>{window.__frameRuns.length=0;window.__drawRuns.length=0;});
     if(mode==='walk')await tap(425,359);
