@@ -4,7 +4,7 @@ import {headingFor,stretchFrame,walkingFrame} from './target-directions.js?v=079
 import {createCompanion} from './target-companion.js?v=080';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=080';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
-import {makeTreeWind,crownPatch,shadePatch} from './target-tree-wind.js?v=082';
+import {makeTreeWind,crownPatch,shadePatch} from './target-tree-wind.js?v=083';
 import {heroSeating} from './target-bench-art.js?v=080';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const initial={x:643,y:569},catHome={x:737,y:555};

@@ -33,10 +33,18 @@ export function makeTreeWind(source,createCanvas){
   g.drawImage(source,x,y,w,h,0,0,w,h);
   const frame=g.getImageData(0,0,w,h),fresh=g.createImageData(w,h),mask=new Float32Array(w*h),active=[];
   fresh.data.set(frame.data);
+  let left=w,top=h,right=-1,bottom=-1;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-   const n=j*w+i,v=weight(x+i,y+j);if(v>.001){mask[n]=v;active.push(n);}
+   const n=j*w+i,v=weight(x+i,y+j);
+   if(v>.001){
+    mask[n]=v;active.push(n);
+    left=Math.min(left,i);right=Math.max(right,i);top=Math.min(top,j);bottom=Math.max(bottom,j);
+   }
   }
-  return {patch,c,g,a:frame.data,o:fresh,mask,active:new Uint32Array(active)};
+  // drawImage seeded the static pixels. Every painted animation sample can
+  // change only where this fixed mask is nonzero; everything else stays put.
+  const dirty=active.length?[left,top,right-left+1,bottom-top+1]:null;
+  return {patch,c,g,a:frame.data,o:fresh,mask,active:new Uint32Array(active),dirty};
  }
  const leaf=read(crownPatch,crownWeight),shadow=read(shadePatch,shadeWeight);
  // Build a smoothed luma-only lighting signal once. Source RGB stays in their
@@ -59,11 +67,13 @@ export function makeTreeWind(source,createCanvas){
   return (data[p]+(data[p1]-data[p])*fx)*(1-fy)+(data[p2]+(data[p3]-data[p2])*fx)*fy;
  }
  const {width:lw,height:lh}=crownPatch;
+ const tips=Float64Array.from({length:lh},(_,y)=>1-smooth(68,240,y));
+ const crownDistance=Float64Array.from({length:lw},(_,x)=>clamp(Math.abs(x-278)/300,0,1));
  function advance(ms){
   const f=treeBreeze(ms);
   for(const n of leaf.active){
    const x=n%lw,y=(n/lw)|0,m=leaf.mask[n];
-   const tip=1-smooth(68,240,y),far=clamp(Math.abs(x-278)/300,0,1);
+   const tip=tips[y],far=crownDistance[x];
    const dx=m*(5.4*f.bough+4.6*f.tip*(.45+.55*tip)*far);
    const dy=m*(1.18*f.bough-(x-278)*.0032*f.tip);
    const sx=clamp(x-dx,0,lw-1),sy=clamp(y-dy,0,lh-1),ix=sx|0,iy=sy|0,u=sx-ix,v=sy-iy;
@@ -80,7 +90,8 @@ export function makeTreeWind(source,createCanvas){
    const gain=1+adjust/Math.max(57,lum[n]);
    for(let c=0;c<3;c++)shadow.o.data[k+c]=input[k+c]*gain;
   }
-  leaf.g.putImageData(leaf.o,0,0);shadow.g.putImageData(shadow.o,0,0);
+  if(leaf.dirty)leaf.g.putImageData(leaf.o,0,0,...leaf.dirty);
+  if(shadow.dirty)shadow.g.putImageData(shadow.o,0,0,...shadow.dirty);
   return f;
  }
  function paint(g){
