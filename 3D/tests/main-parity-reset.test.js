@@ -30,7 +30,7 @@ const reviewedExperimentalHashes={
  'rpg/town-breeze.js':'5ee13d0757bf03906ace68a9398b1807cb38f3937b0073b3dc60eae6a5f69fe3',
  'rpg/style.css':'ba64ee132a71933d470ad80f58f3f3efda156dc2f1beb9c10367e14824177005',
  'rpg/app.js':'1bd6f9455ce4cbebb77d3fba9ddde435978c96b29d06240825ec2840de7225fc',
- 'rpg/index.html':'4a5a8fbcb65e641331e1a408aa8cad923d3647bcfb5bad91359e4ff9b95ed1e0',
+ 'rpg/index.html':'71ed067e426d1fb9a075c065474f18707972d66d4abcf0321dc7888e4d611961',
  'rpg/town-depth.js':'3b082ca07119d517e0b747dd8ba8433c3aed0aa14bd18d07b2df6451c8efc7af',
  'rpg/music-room-art.js':'4ea5058b2437d11d22b2e444b8733210f029cb68b31f3e2d121ca92ecdb170eb',
  'rpg/town-webgl.js':'36838fa710eebe84bad8a3b8e35bf58b36fdb998d16fdf3e4212b8093a82507e',
