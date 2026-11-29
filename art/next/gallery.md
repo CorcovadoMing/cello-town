@@ -55,3 +55,9 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 ### 遠林輪廓與庭院配置 · Next 112
 - 以原圖的光色分布重排五種遠樹，新增 [偏暖寬冠](source/far-woodland-02/far-warm-low.png)、[偏冷雙峰高冠](source/far-woodland-02/far-cool-tall.png)、[帶赭紅邊緣的矮冠](source/far-woodland-02/far-amber-loma.png)。保留各自的局部風動與乾淨底圖。
 - 原桌椅移至後方草地，陰影、碰撞、點擊、座位與進出點一起移，不佔舊小徑。
+
+### 戶外花草分件 · Next 113 候選素材（未發布到試玩頁）
+- 花圃原始素材：[粉花](source/registered-outdoors-01/garden-pink.png)、[黃花](source/registered-outdoors-01/garden-gold.png)、[白雛菊](source/registered-outdoors-01/garden-daisy.png)、[低矮闊葉](source/registered-outdoors-01/garden-leaf.png)。依原圖的高低、顏色分布和花叢相互遮擋重組；柵欄外的白花與粉花、樹根旁和路緣的小花各自定位。
+- 石屋：[藍繡球](source/registered-outdoors-01/blue-hydrangea.png)、[紫花穗](source/registered-outdoors-01/lupin.png)、[窗邊粉花盆](source/registered-outdoors-01/window-flower.png)，保留原來的木桶、門與窗台；各組的柔擺不會帶動容器。
+- 庭院邊緣：[右樹幹](source/registered-outdoors-01/right-trunk.png)、[右樹枝葉](source/registered-outdoors-01/right-leaves.png)、[前景邊緣闊葉](source/registered-outdoors-01/edge-plant.png)。樹幹與枝葉分件，以枝葉當下的姿態投影。
+- [素材清單](manifest.json) 記錄原始與遊戲用檔案的實際尺寸及校驗碼。PNG 原稿與網頁用縮檔分開保留。這是可玩場景的重組，並非與原圖逐像素相同。

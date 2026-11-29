@@ -1663,7 +1663,7 @@
           "sha256": "26b68256c8873c89b390ed844968085de36b2ac284c3e1f93f58deb8156d687c"
         },
         {
-          "asset": "far-trees",
+          "asset": "woodland-back-canopy",
           "part": "far-tree-a",
           "path": "art/next/source/far-woodland-01/far-tree-a.png",
           "usedReference": true,
@@ -1679,7 +1679,7 @@
           "sha256": "be029d8d29f8dc411968059260447b9c28b0d6fffab42ed8a8bf20ee7e59d1aa"
         },
         {
-          "asset": "far-trees",
+          "asset": "woodland-back-canopy",
           "part": "far-tree-b",
           "path": "art/next/source/far-woodland-01/far-tree-b.png",
           "usedReference": true,
@@ -1695,7 +1695,7 @@
           "sha256": "33e4ecb86f2da5682e993c3ef42c1154fc51bffafd10ae12305d8c515257e223"
         },
         {
-          "asset": "far-trees",
+          "asset": "woodland-back-canopy",
           "part": "far-warm-low",
           "path": "art/next/source/far-woodland-02/far-warm-low.png",
           "usedReference": true,
@@ -1711,7 +1711,7 @@
           "sha256": "43e37189b18b6140693bbc6bc70255f24ffaa895b2068c9b9b1edda71b3f723d"
         },
         {
-          "asset": "far-trees",
+          "asset": "woodland-back-canopy",
           "part": "far-cool-tall",
           "path": "art/next/source/far-woodland-02/far-cool-tall.png",
           "usedReference": true,
@@ -1727,7 +1727,7 @@
           "sha256": "e3183f47cfe2f1f8fd90c2d116a13146dbd5ec7952431300d63c8b4e4342d194"
         },
         {
-          "asset": "far-trees",
+          "asset": "woodland-back-canopy",
           "part": "far-amber-loma",
           "path": "art/next/source/far-woodland-02/far-amber-loma.png",
           "usedReference": true,
@@ -1741,6 +1741,296 @@
           "nativeHeight": 1024,
           "nativeWidth": 1536,
           "sha256": "bc210808cb6da2415323ae26f937bd0dae3049ea4c0cad4b381f9f87ba186793"
+        },
+        {
+          "asset": "garden-flower-pink",
+          "part": "garden-pink",
+          "path": "art/next/source/registered-outdoors-01/garden-pink.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 497,
+            "partial": 719858,
+            "transparent": 853183
+          },
+          "bytes": 1789232,
+          "hasCutout": true,
+          "nativeHeight": 887,
+          "nativeWidth": 1774,
+          "sha256": "35464aab0f172812ef16f286c657f9b468f910e5bb7672280e73a6ab44fa9c54",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-pink.png",
+            "alphaPixels": {
+              "opaque": 936,
+              "partial": 90675,
+              "transparent": 113189
+            },
+            "bytes": 289750,
+            "hasCutout": true,
+            "nativeHeight": 320,
+            "nativeWidth": 640,
+            "sha256": "b2a227e9a5822233b0b3a26dd28ecc966eb7c77b17741a93b21912858d4598a4"
+          }
+        },
+        {
+          "asset": "garden-flower-gold",
+          "part": "garden-gold",
+          "path": "art/next/source/registered-outdoors-01/garden-gold.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 926058,
+            "transparent": 646806
+          },
+          "bytes": 2419480,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "23681ea21b1b455f0de04385a5cb4eb9eb3598ea4e04cbc7e7aab548ee8e4bce",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-gold.png",
+            "alphaPixels": {
+              "opaque": 284,
+              "partial": 158817,
+              "transparent": 113539
+            },
+            "bytes": 386182,
+            "hasCutout": true,
+            "nativeHeight": 426,
+            "nativeWidth": 640,
+            "sha256": "72e068d79fcc22d5616d7cff05d0dd7563eaa1dec668de95c3c2d1bbb03342f1"
+          }
+        },
+        {
+          "asset": "garden-daisy-white",
+          "part": "garden-daisy",
+          "path": "art/next/source/registered-outdoors-01/garden-daisy.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 810512,
+            "transparent": 762352
+          },
+          "bytes": 2368868,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "c06bd6e34f3fcbbc2718793c243aad9594d0cb893d86a3e05ba2d42e610bf897",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-daisy.png",
+            "alphaPixels": {
+              "opaque": 105,
+              "partial": 138072,
+              "transparent": 134463
+            },
+            "bytes": 388414,
+            "hasCutout": true,
+            "nativeHeight": 426,
+            "nativeWidth": 640,
+            "sha256": "1cff591b5df1e6044c7258c749e1a4874a1d5487d60d99d875a0c66d19b3eba1"
+          }
+        },
+        {
+          "asset": "hosta-east",
+          "part": "garden-leaf",
+          "path": "art/next/source/registered-outdoors-01/garden-leaf.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 786301,
+            "transparent": 786563
+          },
+          "bytes": 2435661,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "49e15931225cd6abde5317cb32cb9bfdfd59b6e071f760225b988d5078f5a716",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-leaf.png",
+            "alphaPixels": {
+              "opaque": 486,
+              "partial": 134637,
+              "transparent": 137517
+            },
+            "bytes": 344359,
+            "hasCutout": true,
+            "nativeHeight": 426,
+            "nativeWidth": 640,
+            "sha256": "6dc853105bafbab70c024a8b10aa29875b63c6f742d14f43f3500c73af3a6a50"
+          }
+        },
+        {
+          "asset": "cottage-hydrangea",
+          "part": "blue-hydrangea",
+          "path": "art/next/source/registered-outdoors-01/blue-hydrangea.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 926340,
+            "transparent": 646524
+          },
+          "bytes": 2629352,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "11821527b339e4f88ca7920c4f10514d1c82c5f795aec87b6d61e82fd81467f6",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/blue-hydrangea.png",
+            "alphaPixels": {
+              "opaque": 245,
+              "partial": 159048,
+              "transparent": 113347
+            },
+            "bytes": 426821,
+            "hasCutout": true,
+            "nativeHeight": 426,
+            "nativeWidth": 640,
+            "sha256": "cc6e908831c828c472c84171fb88112f4e5b0cb439ebc6e38347a56ec3753623"
+          }
+        },
+        {
+          "asset": "cottage-border-white",
+          "part": "lupin",
+          "path": "art/next/source/registered-outdoors-01/lupin.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 521,
+            "partial": 592206,
+            "transparent": 980273
+          },
+          "bytes": 1554216,
+          "hasCutout": true,
+          "nativeHeight": 1210,
+          "nativeWidth": 1300,
+          "sha256": "1040375b4cd2cd8a4651161edb369379d84157c7c31efc9a68f2f2ea6bc7d88e",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/lupin.png",
+            "alphaPixels": {
+              "opaque": 118,
+              "partial": 141590,
+              "transparent": 239092
+            },
+            "bytes": 414155,
+            "hasCutout": true,
+            "nativeHeight": 595,
+            "nativeWidth": 640,
+            "sha256": "5b06bc356b3fae657ab607c3d74565020818c2804d0906c406890385aeb38bad"
+          }
+        },
+        {
+          "asset": "cottage-climbing-vine",
+          "part": "window-flower",
+          "path": "art/next/source/registered-outdoors-01/window-flower.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 518,
+            "partial": 484006,
+            "transparent": 1088450
+          },
+          "bytes": 1153934,
+          "hasCutout": true,
+          "nativeHeight": 1198,
+          "nativeWidth": 1313,
+          "sha256": "238196068dd92f96e70004a48c799e940871283fa61501d588e40f145fc30148",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/window-flower.png",
+            "alphaPixels": {
+              "opaque": 618,
+              "partial": 112818,
+              "transparent": 260324
+            },
+            "bytes": 316927,
+            "hasCutout": true,
+            "nativeHeight": 584,
+            "nativeWidth": 640,
+            "sha256": "52cc5d7cff32c64d64034186c0d6808399ef15a45c3aa992a44ddbd82ef715db"
+          }
+        },
+        {
+          "asset": "oak-east-trunk",
+          "part": "right-trunk",
+          "path": "art/next/source/registered-outdoors-01/right-trunk.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 255331,
+            "transparent": 1317533
+          },
+          "bytes": 1570122,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "10a4a58c3c606913bd796f0fb17eca6e9298ae937f5171262d690e91532d2f20",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/right-trunk.png",
+            "alphaPixels": {
+              "opaque": 15,
+              "partial": 112515,
+              "transparent": 585838
+            },
+            "bytes": 328634,
+            "hasCutout": true,
+            "nativeHeight": 1024,
+            "nativeWidth": 682,
+            "sha256": "81e92390a69af3dda442c4d4921bd5562e4af3d01cea6633e80f0c8055fda1fb"
+          }
+        },
+        {
+          "asset": "oak-east-canopy",
+          "part": "right-leaves",
+          "path": "art/next/source/registered-outdoors-01/right-leaves.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 1303,
+            "partial": 779641,
+            "transparent": 792459
+          },
+          "bytes": 1786630,
+          "hasCutout": true,
+          "nativeHeight": 953,
+          "nativeWidth": 1651,
+          "sha256": "d9c21598915e1cde12e9d25ad666bf1a5c89d9e32e8249e09770555f72083f3c",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/right-leaves.png",
+            "alphaPixels": {
+              "opaque": 447,
+              "partial": 299708,
+              "transparent": 305029
+            },
+            "bytes": 783072,
+            "hasCutout": true,
+            "nativeHeight": 591,
+            "nativeWidth": 1024,
+            "sha256": "d7d71edb3850be33f63a67e3e3594b1dbf0f25985df6b25a7dadb059a906cd06"
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "edge-plant",
+          "path": "art/next/source/registered-outdoors-01/edge-plant.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 347,
+            "partial": 937430,
+            "transparent": 634634
+          },
+          "bytes": 1945766,
+          "hasCutout": true,
+          "nativeHeight": 941,
+          "nativeWidth": 1671,
+          "sha256": "5081bbf15ad27aa48812a84a4dba3917e7f070183ffd72137ce16f81e6563745",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/edge-plant.png",
+            "alphaPixels": {
+              "opaque": 160,
+              "partial": 351653,
+              "transparent": 238011
+            },
+            "bytes": 820799,
+            "hasCutout": true,
+            "nativeHeight": 576,
+            "nativeWidth": 1024,
+            "sha256": "583db44fe06270ca9562af37ae7efefebc820f1cefef664010ea896b0d188638"
+          }
         }
       ],
       "variants": [
@@ -1774,7 +2064,16 @@
       "patioLayout": {
         "xOffset": 0,
         "yOffset": -100
-      }
+      },
+      "outdoorPlantZones": [
+        "right flowerbed",
+        "cottage entry",
+        "window pot and barrel blooms",
+        "left and lower-right edges",
+        "right tree",
+        "shore and lilies from prior version",
+        "original fence and house vines retained"
+      ]
     }
   ]
 }
