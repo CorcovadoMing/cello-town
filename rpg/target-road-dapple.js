@@ -1,3 +1,4 @@
+import {makeLeafShadowField} from './target-leaf-shadow-field.js?v=100';
 // Revise only the baked tree-shadow band on the approved dirt path. Base
 // grain stays anchored; illumination follows the oak's actual branch poses.
 const S=1672/820;
@@ -24,7 +25,7 @@ export function oldRoadShade(r,g,b){
  const l=.2126*r+.7152*g+.0722*b;
  return 1-smooth(102,172,l);
 }
-export function makeRoadDapple(plate,buffer){
+export function makeRoadDapple(plate,buffer,shadowFactory=makeLeafShadowField){
  const {x,y,width:w,height:h}=roadDappleBounds;
  const c=buffer(w,h),g=c.getContext('2d',{willReadFrequently:true});
  g.drawImage(plate,x,y,w,h,0,0,w,h);
@@ -36,29 +37,16 @@ export function makeRoadDapple(plate,buffer){
   if(a<.009)continue;
   edge[n]=a;shade[n]=oldRoadShade(r,green,b);active.push(n);
  }
- const soft=new Float32Array(shade.length);
- for(const n of active){
-  // Downweight color-neutral gaps so moving shadows can fall across lighter
-  // ground but never drag the dirt texture or the vegetation.
-  soft[n]=.34*shade[n]+.14*(shade[n-1]+shade[n+1]+shade[n-w]+shade[n+w])+
-          .025*(shade[n-w-1]+shade[n-w+1]+shade[n+w-1]+shade[n+w+1]);
- }
- function sample(i,j){
-  const xx=clamp(i,1,w-2),yy=clamp(j,1,h-2),u=xx|0,v=yy|0,p=v*w+u;
-  const a=xx-u,b=yy-v;
-  return (soft[p]+(soft[p+1]-soft[p])*a)*(1-b)+(soft[p+w]+(soft[p+w+1]-soft[p+w])*a)*b;
- }
+ // Thin individual silhouettes, not a displaced copy of old dark pixels.
+ const shadows=shadowFactory(w,h,buffer,[[105,49,91,30],[241,77,102,47],[405,119,112,54]],901,118);
  let motion=null,clock=null;
  function render(ms,bends){
   if(ms===clock&&motion===bends)return;
   clock=ms;motion=bends;const array=out.data;
-  const left=bends?.left??[0,0],center=bends?.middle??[0,0],right=bends?.right??[0,0];
+  if(bends)shadows.draw(ms,[bends.left,bends.middle,bends.right]);
   for(const n of active){
-   const i=n%w,j=n/w|0,k=n*4,f=i/w,a=edge[n];
-   const t=f<.5?f*2:f*2-1,v0=f<.5?left:center,v1=f<.5?center:right;
-   const dx=v0[0]+(v1[0]-v0[0])*t,dy=v0[1]+(v1[1]-v0[1])*t;
-   const lifted=.46*shade[n];
-   const moving=bends?.17*sample(i-dx,j-dy):0;
+   const i=n%w,j=n/w|0,k=n*4,a=edge[n];
+   const lifted=.51*shade[n],moving=bends?.24*shadows.alpha(i,j):0;
    const gain=1+lifted-moving;
    array[k]=src[k]*gain;array[k+1]=src[k+1]*(1+(gain-1)*.97);array[k+2]=src[k+2]*(1+(gain-1)*.86);
    array[k+3]=Math.min(255,a*272);

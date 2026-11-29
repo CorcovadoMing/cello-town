@@ -1,12 +1,18 @@
-// The authored walk atlas does not alternate drawn screen-side contact in all
-// directions. Coordinates are traced from the lowest opaque sole in each of
-// the sixteen frames. The sprite origin (foot) is not the between-boots seam.
+// Alpha-verified soles of the original sprite; the depth offsets bring
+// each shoe, not the whole character, onto the contact plane. Side and
+// diagonal authored steps exposed the matching side in both frames.
 export const humanBoots=[
- [33,48,43],[46,31,37], [66,40,52],[57,43,47],
- [63,29,43],[64,35,48], [45,66,58],[43,64,56],
- [28,45,37],[44,28,35], [51,20,33],[43,27,31],
- [19,48,35],[20,49,36], [25,54,42],[34,52,46],
-].map(([sole,swing,split])=>Object.freeze({sole,swing,split}));
+ [33,48,43,0,13,0],[31,46,37,11,0,1],
+ [40,66,52,15,0,1],[43,57,47,10,0,0],
+ [29,63,43,7,0,1],[35,64,48,9,0,0],
+ [45,66,58,0,18,0],[43,64,56,0,16,1],
+ [28,45,37,1,6,0],[28,44,35,14,0,1],
+ [20,51,33,9,0,1],[27,43,31,17,0,0],
+ [19,48,35,0,13,0],[20,49,36,0,14,1],
+ [25,54,42,0,15,0],[34,52,46,0,15,1],
+].map(([left,right,split,leftDrop,rightDrop,stance])=>Object.freeze({
+ left,right,split,leftDrop,rightDrop,stance,sole:stance?right:left,swing:stance?left:right,
+}));
 export const outdoorStepDistance=41;
 export const indoorStepDistance=47;
 const axes=[[0,1],[Math.SQRT1_2,Math.SQRT1_2],[1,0],[Math.SQRT1_2,-Math.SQRT1_2],
@@ -25,17 +31,20 @@ export function humanWalkSample(travel,distance=outdoorStepDistance,heading=1,zo
  const passing=smooth(.12,.45,phase)*(1-smooth(.57,.91,phase));
  const reach=3.1*(phase-.45)*passing;
  return {pose:index%2,progress:phase,dx,dy,bob:0,support:counter,swing:reach,
-  supportX:dx*counter,supportY:dy*counter,swingX:dx*reach,swingY:dy*reach-1.55*passing,swingLift:-1.55*passing};
+  supportX:dx*counter,supportY:dy*counter,swingX:dx*reach,swingY:dy*reach-4.15*passing,swingLift:-4.15*passing};
 }
-const PAD=10, lowerRows=45;
+const PAD=22,lowerRows=45;
+// The soles reach full correction before the earliest authored sole level
+// (45-19=26), and turn off smoothly before the coat/skirt anchors.
+const flex=y=>smooth(0,23,y);
+function offsets(rig,cycle,side){
+ const support=rig.stance===side;
+ return [support?cycle.supportX:cycle.swingX,
+  (support?cycle.supportY:cycle.swingY)+(side?rig.rightDrop:rig.leftDrop)];
+}
 export function humanLegOffset(localX,localY,rig,cycle){
- const later=smooth(0,27,localY);
- // The whole contact boot moves as one block: no x/y rotation, heel lift,
- // stretching or perspective skew. Only the garment/ankle joint blends.
- const right=smooth(rig.split-2,rig.split+2,localX);
- const isSupport=rig.sole<rig.split?1-right:right;
- return [later*(cycle.swingX+(cycle.supportX-cycle.swingX)*isSupport),
-  later*(cycle.swingY+(cycle.supportY-cycle.swingY)*isSupport)];
+ const side=+(localX>=rig.split),a=offsets(rig,cycle,side),w=flex(localY);
+ return [a[0]*w,a[1]*w];
 }
 export function makeHumanWalkPainter(buffer){
  const cache=new WeakMap();
@@ -56,19 +65,40 @@ export function makeHumanWalkPainter(buffer){
    swingX:quant(cycle.swingX),swingY:quant(cycle.swingY)};
   const key=Object.values(sample).join('|');
   if(c.last!==key){
-   o.set(src);
-   for(let y=PAD+1;y<H;y++){
-    const wY=smooth(0,27,y-PAD);
+   o.fill(0);
+   const left=offsets(rig,sample,0),right=offsets(rig,sample,1),stride=W*4;
+   const seam=PAD+rig.split;
+   // Inverse y is computed once per scanline and shoe. Newton works at
+   // both compression and extension; two candidates are then blended only
+   // near the authored seam. A shoe can cross that seam without clipping.
+   const lookup=(y,off)=>{
+    let inY=clamp(y-off[1],0,H-1.001);
+    for(let k=0;k<4;k++){
+     const q=clamp((inY-PAD)/23,0,1),f=q*q*(3-2*q);
+     const jac=Math.max(.3,1+off[1]*6*q*(1-q)/23);
+     inY=clamp(inY-(inY+off[1]*f-y)/jac,0,H-1.001);
+    }
+    return [inY,off[0]*flex(inY-PAD)];
+   };
+   const l=new Float64Array(4),r=new Float64Array(4);
+   function px(x,yy,shift,side,out){
+    const xx=clamp(x-shift,0,W-1.001),weight=side?smooth(seam-.85,seam+.85,xx):1-smooth(seam-.85,seam+.85,xx);
+    if(weight===0){out[0]=0;return;}
+    const i=xx|0,j=yy|0,u=xx-i,v=yy-j,p=(j*W+i)*4;
+    const a=(1-u)*(1-v)*src[p+3]*weight,b=u*(1-v)*src[p+7]*weight;
+    const d=(1-u)*v*src[p+stride+3]*weight,f=u*v*src[p+stride+7]*weight;
+    const alpha=a+b+d+f;out[0]=alpha;if(alpha===0)return;
+    out[1]=a*src[p]+b*src[p+4]+d*src[p+stride]+f*src[p+stride+4];
+    out[2]=a*src[p+1]+b*src[p+5]+d*src[p+stride+1]+f*src[p+stride+5];
+    out[3]=a*src[p+2]+b*src[p+6]+d*src[p+stride+2]+f*src[p+stride+6];
+   }
+   for(let y=PAD;y<H;y++){
+    const [ly,lx]=lookup(y,left),[ry,rx]=lookup(y,right);
     for(let x=1;x<W-1;x++){
-     const right=smooth(rig.split-2,rig.split+2,x-PAD),s=rig.sole<rig.split?1-right:right;
-     const dx=wY*(sample.swingX+(sample.supportX-sample.swingX)*s);
-     const dy=wY*(sample.swingY+(sample.supportY-sample.swingY)*s);
-     if(dx===0&&dy===0)continue;
-     const xx=clamp(x-dx,0,W-1.001),yy=clamp(y-dy,0,H-1.001),i=xx|0,j=yy|0,u=xx-i,v=yy-j,p=(j*W+i)*4,k=(y*W+x)*4, row=W*4;
-     const a=(1-u)*(1-v)*src[p+3],b=u*(1-v)*src[p+7],d=(1-u)*v*src[p+row+3],f=u*v*src[p+row+7];
-     const alpha=a+b+d+f;
-     o[k+3]=alpha;
-     for(let z=0;z<3;z++)o[k+z]=alpha>=.5?(a*src[p+z]+b*src[p+4+z]+d*src[p+row+z]+f*src[p+row+4+z])/alpha:0;
+     px(x,ly,lx,0,l);px(x,ry,rx,1,r);const alpha=l[0]+r[0];
+     if(alpha<.5)continue;
+     const k=(y*W+x)*4;o[k+3]=Math.min(255,alpha);
+     for(let z=0;z<3;z++)o[k+z]=((l[0]?l[z+1]:0)+(r[0]?r[z+1]:0))/alpha;
     }
    }
    c.g.putImageData(out,0,0);c.last=key;

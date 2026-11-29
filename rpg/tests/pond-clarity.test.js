@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {inPond} from '../target-ground.js';
 import {fishPose} from '../target-pond-fish.js';
 import {lilyPieces,lilyPose} from '../target-surface-life.js';
-import {pondClarityMask,oldLilyGlaze,pondWaterTransmission} from '../target-pond-clarity.js';
+import {pondClarityMask,oldLilyGlaze,pondWaterTransmission,shoreGradeReach,shorePigmentWeight} from '../target-pond-clarity.js';
 
 test('the stone bed never replaces original bank; the bare lotus backing removes old plant pixels',()=>{
  for(const [x,y] of [[8,545],[245,597],[390,730],[417,785]]){
@@ -62,4 +62,13 @@ test('cleanup shoulder is broad and deliberately graded, not a uniform pond reco
  assert.ok(pondWaterTransmission(306,754)<.2);
  assert.equal(pondWaterTransmission(90,608),0);
  assert.equal(pondWaterTransmission(90,940),0);
+});
+
+test('wet pigment correction feathers in from the exact edge and varies with visible depth',()=>{
+ assert.equal(shorePigmentWeight(0,0),0);
+ assert.equal(shorePigmentWeight(18,1),0);
+ assert.ok(shorePigmentWeight(18,.3)>.97);
+ assert.ok(shorePigmentWeight(5,.05)<shorePigmentWeight(10,.09));
+ assert.ok(shoreGradeReach(870)>shoreGradeReach(650)+20);
+ assert.ok(shoreGradeReach(900)<64);
 });

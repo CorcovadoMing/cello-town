@@ -1,4 +1,5 @@
 import {gardenPressure,woodyResponse,localFlutter,localBend} from './target-garden-breeze.js?v=096';
+import {makeLeafShadowField} from './target-leaf-shadow-field.js?v=100';
 import {preparePlantComposite,recomposePlantPixel} from './target-plant-composite.js?v=099';
 // The original 2D painting has a local skeleton and separate leaf pieces.
 // No replaced artwork, perspective changes, or detached trunk.
@@ -156,7 +157,7 @@ export function makeTreePose(rig){
  return {limbs,foliage,sums,weights,advance};
 }
 
-export function makeTreeWind(source,createCanvas){
+export function makeTreeWind(source,createCanvas,shadowFactory=makeLeafShadowField){
  function read(patch,weight){
   const {x,y,width:w,height:h}=patch,c=createCanvas(w,h),g=c.getContext('2d',{willReadFrequently:true});
   g.drawImage(source,x,y,w,h,0,0,w,h);
@@ -196,20 +197,7 @@ export function makeTreeWind(source,createCanvas){
   let b=0;for(let dy=-4;dy<=4;dy++)b+=temp[clamp(y+dy,0,sh-1)*sw+x];
   lum[y*sw+x]=b/9;
  }
- function mix(data,w,h,x,y,offset,stride){
-  x=clamp(x,0,w-1);y=clamp(y,0,h-1);
-  const i=x|0,j=y|0, i1=Math.min(i+1,w-1),j1=Math.min(j+1,h-1);
-  const fx=x-i,fy=y-j;
-  const p=(j*w+i)*stride+offset,p1=(j*w+i1)*stride+offset,p2=(j1*w+i)*stride+offset,p3=(j1*w+i1)*stride+offset;
-  return (data[p]+(data[p1]-data[p])*fx)*(1-fy)+(data[p2]+(data[p3]-data[p2])*fx)*fy;
- }
- // Four local penumbrae on the ground follow the adjacent part of the
- // branch graph. Interpolation retains the underlying grass pixels.
- const sxWeight=new Float32Array(sw*sh),syWeight=new Float32Array(sw*sh);
- for(const n of shadow.active){
-  const x=n%sw+shadePatch.x,y=(n/sw|0)+shadePatch.y;
-  sxWeight[n]=smooth(192,444,x);syWeight[n]=smooth(335,469,y);
- }
+ const projected=shadowFactory(sw,sh,createCanvas,[[85,70,75,42],[256,70,104,55],[150,177,92,42],[319,156,100,55]],971,218);
  const shadeLimbs=[3,9,4,11], shadeDx=new Float64Array(4),shadeDy=new Float64Array(4);
  function advance(ms){
   const f=treeBreeze(ms);
@@ -236,16 +224,11 @@ export function makeTreeWind(source,createCanvas){
    shadeDx[i]=2.55*(b.x+b.dx)+.44*flutter;
    shadeDy[i]=2.12*(b.y+b.dy)+.23*flutter;
   }
+  if(ms>0)projected.draw(ms,Array.from(shadeDx,(v,i)=>[v,shadeDy[i]]));
   for(const n of shadow.active){
-   const x=n%sw,y=(n/sw)|0,m=shadow.mask[n],u=sxWeight[n],v=syWeight[n];
-   const dx=m*((shadeDx[0]+(shadeDx[1]-shadeDx[0])*u)*(1-v)+(shadeDx[2]+(shadeDx[3]-shadeDx[2])*u)*v);
-   const dy=m*((shadeDy[0]+(shadeDy[1]-shadeDy[0])*u)*(1-v)+(shadeDy[2]+(shadeDy[3]-shadeDy[2])*u)*v);
-   const moved=mix(lum,sw,sh,x-dx,y-dy,0,1);
-   const low=1-smooth(92,156,lum[n]),newLow=1-smooth(92,156,moved),fade=smooth(0,810,ms);
-   // Neutralize the baked exposure before replacing it with the shifted
-   // canopy coverage. This works on luminance only: grass grain is fixed.
-   const adjust=clamp((moved-lum[n])*.35+(low*.44-newLow*.37)*29*fade,-31,31)*m,k=n*4;
-   const gain=1+adjust/Math.max(57,lum[n]);
+   const x=n%sw,y=n/sw|0,m=shadow.mask[n],k=n*4;
+   const low=1-smooth(92,156,lum[n]),fade=smooth(0,690,ms);
+   const gain=1+(low*.38-projected.alpha(x,y)*.44)*.37*m*fade;
    for(let c=0;c<3;c++)shadow.o.data[k+c]=input[k+c]*gain;
   }
   if(leaf.dirty){
