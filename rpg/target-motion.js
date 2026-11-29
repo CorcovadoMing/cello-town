@@ -5,20 +5,21 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=087';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
 import {createTargetRoom} from './target-room.js?v=089';
-import {createPondFish,pondFishPatch} from './target-pond-fish.js?v=090';
-import {makeClearPondPlate} from './target-pond-clarity.js?v=090';
+import {createPondFish} from './target-pond-fish.js?v=090';
+import {removePaintedPondArcs,createPondWaves,makePondFlow,pondWaveBounds} from './target-pond-waves.js?v=092';
+import {makeClearPondPlate} from './target-pond-clarity.js?v=092';
 import {pondBedArt} from './target-pond-bed-art.js?v=090';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';
-import {createSurfaceLife,lilyBounds} from './target-surface-life.js?v=088';
-import {makePondTreeReflection,pondReflectionPatch} from './target-pond-reflection.js?v=090';
+import {createSurfaceLife} from './target-surface-life.js?v=088';
+import {makePondTreeReflection} from './target-pond-reflection.js?v=092';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt} from './target-patio.js?v=091';
 import {patioArt} from './target-patio-art.js?v=091';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=091';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
-import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=091';
-import {makeRightTreeWind,rightCrownPatch} from './target-right-tree-wind.js?v=091';
-import {createPlantLayer} from './target-plant-layer.js?v=091';
+import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=092';
+import {makeRightTreeWind,rightCrownPatch} from './target-right-tree-wind.js?v=092';
+import {createPlantLayer} from './target-plant-layer.js?v=092';
 import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=091';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
@@ -31,7 +32,9 @@ const reference=html.match(/id="target"[^>]*src="(data:image\/png;base64,[^"]+)"
 if(!reference)throw Error('找不到原圖');
 const original=await image(reference);
 const buffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
-const shorePlate=makeClearPondPlate(original,await image(pondBedArt),buffer);
+const shorePlate=removePaintedPondArcs(makeClearPondPlate(original,await image(pondBedArt),buffer));
+const pondWaves=createPondWaves(),pondFlow=makePondFlow(shorePlate,buffer);
+let pondWind=0;
 const fish=createPondFish(await image(pondFishArt),buffer);
 const patio=bindPatioArtwork(await image(patioArt),{artParts:generatedPatioParts});
 const patioSeat=createPatioSeat();
@@ -75,8 +78,8 @@ const primeRoom=()=>room.preload().catch(()=>{});
 if('requestIdleCallback' in window)requestIdleCallback(primeRoom,{timeout:2300});else setTimeout(primeRoom,1700);
 let keys=new Set(),ready=true,lastDraw='',ripples=[],heroGait=null,petGait=null;
 const plantWind=createPlantLayer(original,buffer),air=makeAfternoonAir();
-const lilies=createSurfaceLife(original,buffer),pondReflection=makePondTreeReflection(shorePlate,buffer);
-const atmosphereBounds=[...airBounds,lilyBounds,pondReflectionPatch,pondFishPatch];
+const lilies=createSurfaceLife(shorePlate,buffer),pondReflection=makePondTreeReflection(shorePlate,buffer,original);
+const atmosphereBounds=[...airBounds,pondWaveBounds];
 let rightTree=null,rightTreeFrames=0,treeWind=null,treeStart=null,treeFrameAt=-Infinity,treeVisible=false,treePaints=0,treeCost=0;
 const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
 const waterClip=clipPoints(targetObjects.find(o=>o.id==='pond').water);
@@ -257,7 +260,7 @@ function loop(t){
  if(movingTree&&t-treeFrameAt>=1000/24){
   treeWind??=makeTreeWind(original,buffer);
   const start=performance.now(),elapsed=t-treeStart,wind=treeWind.advance(elapsed);treeCost=performance.now()-start;
-  const {bough}=wind??treeBreeze(elapsed);
+  const {bough}=wind??treeBreeze(elapsed);pondWind=bough;pondFlow.advance(elapsed,bough);
   rightTree??=makeRightTreeWind(original,buffer);rightTree.advance(elapsed,bough);rightTreeFrames++;
   pondReflection.advance(elapsed,wind);fish.advance(elapsed);
   lilies.advance(elapsed,bough,ripples.map(({x,y,at})=>({x,y,clock:(at-treeStart)*.001})));
@@ -273,31 +276,22 @@ function loop(t){
   room.enter({valid:()=>ticket===roomEpoch}).catch(()=>{if(ticket===roomEpoch)status.textContent='暫時無法開啟琴房。你可以再點一次屋門。';});
  }
  const rippleWasActive=ripples.length>0;
- ripples=ripples.filter(v=>t-v.at<1600);
+ ripples=ripples.filter(v=>t-v.at<1690);
+ const waves=()=>pondWaves.paint(cx,{elapsed:Math.max(0,treeFrameAt-treeStart),now:t,wind:pondWind,taps:ripples,clip:waterClip,ambient:treeVisible});
  const touchesWind=a=>[crownPatch,shadePatch,rightCrownPatch,...plantWind.dirty,...atmosphereBounds].some(p=>a.x+115>=p.x&&a.x-115<=p.x+p.width&&
    a.y+10>=p.y&&a.y-165<=p.y+p.height);
  if(!doorChanged&&treeChanged&&treeVisible&&!rippleWasActive&&(!wake||(key===lastDraw&&!touchesWind(figure)&&!touchesWind(c)))){
   const ground=wake?backdrop:furnished;
   for(const {x,y,width:w,height:h} of atmosphereBounds)cx.drawImage(ground,x,y,w,h,x,y,w,h);
-  pondReflection.paint(cx);fish.paint(cx);lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx); // Only restore and repaint owned regions.
+  pondReflection.paint(cx);pondFlow.paint(cx);fish.paint(cx);waves();lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx); // Only restore and repaint owned regions.
  }else if((wake&&key!==lastDraw)||rippleWasActive||treeChanged||doorChanged){
   lastDraw=key;
   cx.drawImage(wake?backdrop:furnished,0,0);doorArt.paint(cx,doorFrame);
-  if(treeVisible)pondReflection.paint(cx);
+  if(treeVisible){pondReflection.paint(cx);pondFlow.paint(cx);}
   fish.paint(cx);
+  if(!still.matches&&(treeVisible||ripples.length))waves();
   if(treeVisible){lilies.paint(cx);treeWind.paint(cx);rightTree?.paint(cx);plantWind.paint(cx);air.paint(cx);}
-  if(ripples.length&&!still.matches){
-   cx.save();cx.clip(waterClip);
-   for(const v of ripples){
-    const life=(t-v.at)/1600;
-    for(let j=0;j<3;j++){
-     const q=life-j*.13;if(q<0)continue;
-     cx.strokeStyle='rgba(219,242,223,'+(.43*(1-life)*(1-j*.19))+')';cx.lineWidth=1.4;
-     cx.beginPath();cx.ellipse(v.x,v.y,3+q*46,2+q*22,0,0,Math.PI*2);cx.stroke();
-    }
-   }
-   cx.restore();
-  }
+
   if(wake){
   const order=[{actor:heroDraw,layer:hero},{actor:c,layer:pet}].sort((a,b)=>
    Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
@@ -336,5 +330,5 @@ canvas.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&tryStretch(p
 window.addEventListener('keyup',e=>keys.delete(e.key));
 canvas.addEventListener('blur',()=>keys.clear());
 document.querySelector('#reset').addEventListener('click',reset);
-window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,reflection:pondReflection.stats(),fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,ripples:ripples.length,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,reflection:pondReflection.stats(),waves:pondWaves.stats(),flow:pondFlow.stats(),fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait},petFrames:petMotion.length,heroFrames:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);

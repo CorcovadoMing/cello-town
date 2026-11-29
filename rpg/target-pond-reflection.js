@@ -25,13 +25,21 @@ export function reflectedCanopyShift(x,y,ms,{bough=0,tip=0,shade=0}={}){
   y:(-.23*shade+Math.cos(phase*.9)*.18)*smooth(0,1350,ms),
  };
 }
-export function makePondTreeReflection(source,buffer){
+export function makePondTreeReflection(source,buffer,maskSource=source){
  const p=pondReflectionPatch,w=p.width,h=p.height,c=buffer(w,h),ctx=c.getContext('2d',{willReadFrequently:true});
  ctx.drawImage(source,p.x,p.y,w,h,0,0,w,h);
  const base=ctx.getImageData(0,0,w,h).data, frame=ctx.createImageData(w,h),out=frame.data;
+ // Keep the semantic reflectance weights tied to the approved reflected
+ // foliage, not to the cooler/warmer palette of the current water grade.
+ let weightColors=base;
+ if(maskSource!==source){
+  const scratch=buffer(w,h),l=scratch.getContext('2d',{willReadFrequently:true});
+  l.drawImage(maskSource,p.x,p.y,w,h,0,0,w,h);
+  weightColors=l.getImageData(0,0,w,h).data;
+ }
  const active=[],weights=new Float32Array(w*h);
  for(let y=1;y<h-1;y++)for(let x=0;x<w-1;x++){
-  const n=y*w+x,k=n*4,r=base[k],g=base[k+1],b=base[k+2];
+  const n=y*w+x,k=n*4,r=weightColors[k],g=weightColors[k+1],b=weightColors[k+2];
   const wet=(1-smooth(13,47,r-g))*smooth(18,49,g-r);
   const verdigris=smooth(-9,19,g-b)*(1-smooth(145,204,r));
   const m=pondReflectionMask(x+p.x,y+p.y)*Math.max(wet,verdigris*.54);

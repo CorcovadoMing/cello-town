@@ -1,4 +1,4 @@
-import {woodyResponse,localFlutter} from './target-garden-breeze.js?v=091';
+import {woodyResponse,localFlutter} from './target-garden-breeze.js?v=092';
 // Source coordinate traces for the edge-cropped tree of the exact reference.
 // All evergreen movement is an articulated remap of existing foliage pixels.
 // The lower brown trunk, wall, shutter, window pot and bench never animate.

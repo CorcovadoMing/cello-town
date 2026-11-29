@@ -6,6 +6,10 @@ function unit(i){
  return ((i^(i>>>13))>>>0)/4294967296;
 }
 const region=7200;
+// Stretch a gust rather than shaking a leaf faster. Anchor the new clock
+// near the first coast-in so entering the scene doesn't imply a long wait.
+const stretch=2.5, strength=2.15, anchor=870;
+const pacedTime=ms=>anchor+(ms-anchor)/stretch;
 export function breezePulse(u,attack,sustain,recovery){
  if(u<=0||u>=attack+sustain+recovery)return 0;
  if(u<attack)return smooth(u/attack);
@@ -14,25 +18,25 @@ export function breezePulse(u,attack,sustain,recovery){
 }
 export function gardenPressure(ms){
  if(!(ms>0))return 0;
- const epoch=Math.floor(ms/region);let air=0;
+ const t=pacedTime(ms),epoch=Math.floor(t/region);let air=0;
  for(let i=Math.max(0,epoch-1);i<=epoch;i++){
   const at=i*region+540+unit(13*i+2)*1350;
   const attack=390+unit(13*i+3)*560,sustain=430+unit(13*i+4)*880;
   const recovery=1130+unit(13*i+5)*1900;
   const direction=i%5===3?-1:1;
-  air+=direction*(.60+unit(13*i+9)*.36)*breezePulse(ms-at,attack,sustain,recovery);
+  air+=direction*(.60+unit(13*i+9)*.36)*breezePulse(t-at,attack,sustain,recovery);
  }
- return air;
+ return air*strength;
 }
 export function woodyResponse(ms,lag=0){
  const t=ms-lag;
- return .27*gardenPressure(t-110)+.5*gardenPressure(t-360)+.23*gardenPressure(t-680);
+ return .27*gardenPressure(t-155)+.5*gardenPressure(t-485)+.23*gardenPressure(t-915);
 }
 export function localFlutter(ms,id,lag=0){
  const t=ms-lag;
  const flow=gardenPressure(t),speed=flow-gardenPressure(t-180);
- const carrier=Math.sin(t*(.0066+unit(id+231)*.0063)+unit(id+881)*6.28318);
+ const carrier=Math.sin(t*(.0032+unit(id+231)*.0032)+unit(id+881)*6.28318);
  // A rippling leaf is liberated by local changes in pressure rather than
  // driven by a continuous independent sine during the calm between gusts.
- return carrier*Math.min(.64,Math.abs(flow)*.36+Math.abs(speed)*1.52);
+ return carrier*Math.min(.64,Math.abs(flow)*.16+Math.abs(speed)*1.12);
 }
