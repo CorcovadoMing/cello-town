@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {artwork,placements} from '../target-batch-01-fence-registered.js';
+import {batchShoreWind} from '../target-batch-shore.js';
+
+test('the four original fence vines are positioned by native pixels and retain independent rooted wind',()=>{
+ assert.deepEqual(placements.map(p=>[p.name,p.x,p.y,p.anchorX,p.anchorY]),[
+  ['fence-gate-ivy-climbers',913,182,1005,259],
+  ['fence-ivy-west',8,185,112,273],
+  ['fence-ivy-middle-ribbon',416,185,546,273],
+  ['fence-ivy-central-arch',558,157,573,263],
+ ]);
+ const poses=new Set();
+ for(const [i,p] of placements.entries()){
+  const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[p.w,p.h,6]);
+  assert.ok(p.anchorX>=p.x&&p.anchorX<p.x+p.w&&p.anchorY>=p.y&&p.anchorY<p.y+p.h);
+  const wind={kind:'flowers',phase:i*1.57};
+  const root=batchShoreWind(1130,wind,.3,0);
+  assert.ok(root.dx===0&&root.dy===0);
+  poses.add(batchShoreWind(1130,wind,.3,1).dx.toFixed(3));
+ }
+ assert.equal(poses.size,placements.length);
+});

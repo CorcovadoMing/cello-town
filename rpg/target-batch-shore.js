@@ -96,9 +96,9 @@ function prepRegistered(a,i,buffer) {
  if(a.image.naturalWidth!==a.w||a.image.naturalHeight!==a.h) throw Error('Registered shore dimensions disagree');
  return prep(p,a.image,[0,0,a.w,a.h],buffer);
 }
-export function makeBatchShore({reed,flowers,registered=[],bankRock,buffer}){
- const sprites={reed,flowers},sources={reed:crop(reed,buffer),flowers:crop(flowers,buffer)};
- const layers=batchShorePatches.filter(p=>!registered.length||residualShoreIds.has(p.id))
+export function makeBatchShore({reed,flowers,registered=[],bankRock,buffer,includeLegacy=true}){
+ const sprites={reed,flowers},sources=includeLegacy?{reed:crop(reed,buffer),flowers:crop(flowers,buffer)}:{};
+ const layers=batchShorePatches.filter(p=>includeLegacy&&(!registered.length||residualShoreIds.has(p.id)))
   .map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
  layers.push(...registered.map((a,i)=>prepRegistered(a,i,buffer)));
  layers.sort((a,b)=>a.p.y-b.p.y);

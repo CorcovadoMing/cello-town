@@ -1,0 +1,38 @@
+[
+  {
+    "anchorX": 1005,
+    "anchorY": 259,
+    "h": 88,
+    "name": "fence-gate-ivy-climbers",
+    "w": 151,
+    "x": 913,
+    "y": 182
+  },
+  {
+    "anchorX": 112,
+    "anchorY": 273,
+    "h": 112,
+    "name": "fence-ivy-west",
+    "w": 185,
+    "x": 8,
+    "y": 185
+  },
+  {
+    "anchorX": 546,
+    "anchorY": 273,
+    "h": 112,
+    "name": "fence-ivy-middle-ribbon",
+    "w": 182,
+    "x": 416,
+    "y": 185
+  },
+  {
+    "anchorX": 573,
+    "anchorY": 263,
+    "h": 122,
+    "name": "fence-ivy-central-arch",
+    "w": 166,
+    "x": 558,
+    "y": 157
+  }
+]

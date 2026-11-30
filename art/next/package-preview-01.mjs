@@ -30,3 +30,13 @@ const forkCode="export const source='data:image/png;base64,"+fs.readFileSync(new
 if(process.argv.includes('--check')){
  if(fs.readFileSync(forkOutput,'utf8')!==forkCode)throw Error('Stale source module: '+fileURLToPath(forkOutput));
 }else fs.writeFileSync(forkOutput,forkCode);
+
+const fenceDir=new URL('./source/registered-fence-01/',import.meta.url);
+const vines=JSON.parse(fs.readFileSync(new URL('manifest.json',fenceDir),'utf8'));
+const vineAssets=Object.fromEntries(vines.map(({name})=>[name,'data:image/png;base64,'+fs.readFileSync(new URL(name+'.png',fenceDir)).toString('base64')]));
+const fenceOutput=new URL('../../rpg/target-batch-01-fence-registered.js',import.meta.url);
+const fenceCode='export const artwork=Object.freeze('+JSON.stringify(vineAssets)+');\n'
+ +'export const placements=Object.freeze('+JSON.stringify(vines)+');\n';
+if(process.argv.includes('--check')){
+ if(fs.readFileSync(fenceOutput,'utf8')!==fenceCode)throw Error('Stale source module: '+fileURLToPath(fenceOutput));
+}else fs.writeFileSync(fenceOutput,fenceCode);

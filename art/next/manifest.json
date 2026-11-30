@@ -1853,6 +1853,142 @@
         "height": 156,
         "basis": "per-frame"
       }
+    },
+    {
+      "id": "fence-gate-ivy-climbers",
+      "group": "outdoors",
+      "title": "fence-gate-ivy-climbers｜原圖攀藤動態層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-gate-ivy-climbers.png",
+      "qa": "原圖像素、原位置與各組固定支點；前景攀藤獨立於木欄與遠景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 151,
+          "height": 88
+        },
+        "pivotInBoxPx": {
+          "x": 92,
+          "y": 77
+        },
+        "topLeftInScenePx": {
+          "x": 913,
+          "y": 182
+        }
+      },
+      "targetPng": {
+        "width": 151,
+        "height": 88,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-ivy-west",
+      "group": "outdoors",
+      "title": "fence-ivy-west｜原圖攀藤動態層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-ivy-west.png",
+      "qa": "原圖像素、原位置與各組固定支點；前景攀藤獨立於木欄與遠景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 185,
+          "height": 112
+        },
+        "pivotInBoxPx": {
+          "x": 104,
+          "y": 88
+        },
+        "topLeftInScenePx": {
+          "x": 8,
+          "y": 185
+        }
+      },
+      "targetPng": {
+        "width": 185,
+        "height": 112,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-ivy-middle-ribbon",
+      "group": "outdoors",
+      "title": "fence-ivy-middle-ribbon｜原圖攀藤動態層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-ivy-middle-ribbon.png",
+      "qa": "原圖像素、原位置與各組固定支點；前景攀藤獨立於木欄與遠景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 182,
+          "height": 112
+        },
+        "pivotInBoxPx": {
+          "x": 130,
+          "y": 88
+        },
+        "topLeftInScenePx": {
+          "x": 416,
+          "y": 185
+        }
+      },
+      "targetPng": {
+        "width": 182,
+        "height": 112,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-ivy-central-arch",
+      "group": "outdoors",
+      "title": "fence-ivy-central-arch｜原圖攀藤動態層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-ivy-central-arch.png",
+      "qa": "原圖像素、原位置與各組固定支點；前景攀藤獨立於木欄與遠景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 166,
+          "height": 122
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 106
+        },
+        "topLeftInScenePx": {
+          "x": 558,
+          "y": 157
+        }
+      },
+      "targetPng": {
+        "width": 166,
+        "height": 122,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
     }
   ],
   "scenes": {
