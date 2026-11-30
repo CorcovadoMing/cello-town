@@ -41,6 +41,40 @@
       }
     },
     {
+      "id": "oak-trunk-native-visible",
+      "group": "vegetation",
+      "title": "左橡樹原圖可見樹幹／根",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-trunk-native-visible.png",
+      "qa": "依同視角追原圖可辨識樹皮和根輪廓，保留被葉片遮擋的透明區，不補造不可見樹皮為原圖。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 375,
+          "height": 358
+        },
+        "pivotInBoxPx": {
+          "x": 148,
+          "y": 343
+        },
+        "topLeftInScenePx": {
+          "x": 125,
+          "y": 95
+        }
+      },
+      "targetPng": {
+        "width": 375,
+        "height": 358,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 375,
+        "height": 358
+      }
+    },
+    {
       "id": "cottage-barrel-aligned",
       "group": "vegetation",
       "title": "門旁木桶粉花及枝葉｜原圖獨立圖層",

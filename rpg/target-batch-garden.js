@@ -156,6 +156,8 @@ export function makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,garden
   paintSoil(ctx){ctx.drawImage(bedSoilExact,710,575);ctx.drawImage(bedStonesExact,741,767);},
   casters:layers.filter(c=>c.shadowAlpha>0),count:layers.length,
   stats:()=>({patches:gardenPatches.length,peripheral:peripheralFlowerPatches.length,kinds:families,atlases:staging.length,warm:true,continuous:true}),
+  paintBehind(ctx,ms,depth){for(const c of layers)if(c.depth<depth)c.paint(ctx,ms);},
+  paintFront(ctx,ms,depth){for(const c of layers)if(c.depth>=depth)c.paint(ctx,ms);},
   paint(ctx,ms){for(const c of layers)c.paint(ctx,ms);},
  };
 }

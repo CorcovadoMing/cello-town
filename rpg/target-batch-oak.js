@@ -140,14 +140,16 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
- const wood=cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
+ const nativeWood=trunkPlacement?.native===true;
+ const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
  const larger=largerFork?shade(cropRGBA(largerFork,buffer)):null;
  const faithful=!!sprayRight,left=shade(leaves),right=faithful?shade(cropRGBA(sprayRight,buffer)):left;
  const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(redrawnTrunk?426:faithful?406:419);
  const woodX=trunkPlacement?.x??oakRoot.x-(redrawnTrunk?158:faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
  const woodShear=trunkPlacement?.shearY??(redrawnTrunk?.13:faithful?.16:0);
- const shapedWood=faithful?shapeWood(wood,buffer,woodX,woodY,trunkWidth,trunkHeight,redrawnTrunk?redrawnOakWidthAt:oakWoodWidthAt,redrawnTrunk?redrawnOakCenterShift:undefined):wood;
+ if(nativeWood&&(wood.sw!==trunkWidth||wood.sh!==trunkHeight||woodShear!==0))throw Error('Invalid native oak trunk registration');
+ const shapedWood=faithful&&!nativeWood?shapeWood(wood,buffer,woodX,woodY,trunkWidth,trunkHeight,redrawnTrunk?redrawnOakWidthAt:oakWoodWidthAt,redrawnTrunk?redrawnOakCenterShift:undefined):wood;
  const normalized=(s,raw,pivot)=>raw?[(raw[0]-s.sx)/s.sw,(raw[1]-s.sy)/s.sh]:pivot;
  const leftJoint=normalized(leaves,sprayLeftAnchor,faithful?[.84,.97]:[.98,.97]);
  const rightJoint=normalized(right,sprayRightAnchor,[.165,.87]);

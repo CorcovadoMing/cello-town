@@ -136,9 +136,10 @@ function paintBatchGround(ms=0,doorFrame=0){
  doorArt.paint(cx,doorFrame,false);
  batchFurniture?.paint(cx);
  batchPlant.paint(cx,ms,!batchSun);
+ batchOutdoors.garden.paintBehind(cx,ms,batchOak.root.y);
  batchOak.paintTrunk(cx);
  batchPondPlants.shore.paint(cx,ms);
- batchOutdoors.garden.paint(cx,ms);
+ batchOutdoors.garden.paintFront(cx,ms,batchOak.root.y);
  batchOutdoors.cottage.paint(cx,ms);
  batchOutdoors.edge.paintTrunk(cx);
  batchOutdoors.edge.paintPlants(cx,ms);
