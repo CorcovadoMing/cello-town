@@ -2261,6 +2261,40 @@
         "width": 546,
         "height": 130
       }
+    },
+    {
+      "id": "right-oak-native-bark",
+      "group": "vegetation",
+      "title": "右橡樹露出的木幹跟斜枝｜原圖獨立層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-native-bark.png",
+      "qa": "原圖只取右樹可見木質部及根，原座標不拉伸；前方樹葉繼續可動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 162,
+          "height": 567
+        },
+        "pivotInBoxPx": {
+          "x": 152,
+          "y": 551
+        },
+        "topLeftInScenePx": {
+          "x": 1510,
+          "y": 185
+        }
+      },
+      "targetPng": {
+        "width": 162,
+        "height": 567,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 375,
+        "height": 358
+      }
     }
   ],
   "scenes": {

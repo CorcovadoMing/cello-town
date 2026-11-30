@@ -23,6 +23,7 @@ export function forkedRightShaft(y){
  const reach=ease(416,545,y)*(1-ease(642,735,y));
  return {scale:1+.30*reach,x:-12*reach};
 }
+export const nativeRightOakBox=Object.freeze({x:1510,y:185,w:162,h:567});
 const redrawnTrunkBox={x:1528,y:288,w:265,h:452};
 const redrawnTrunkLeft=1566,redrawnTrunkWidth=226;
 export function redrawnEdgeTrunkShift(y){
@@ -229,11 +230,12 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
- const forked=redrawnTrunk==='forked';
- const trunkBox=forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
- const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:redrawnTrunk===true,forked});
+ const forked=!nativeTrunk&&redrawnTrunk==='forked';
+ const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
+ if(nativeTrunk&&(rightTrunk.naturalWidth!==trunkBox.w||rightTrunk.naturalHeight!==trunkBox.h))throw Error('Right oak native trunk dimensions disagree');
+ const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:nativeTrunk?[0,0,trunkBox.w,trunkBox.h]:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:!nativeTrunk&&redrawnTrunk===true,forked});
  const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge,shadeSprigs:broaderEdge&&rightLeaves?{img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer)}:null});
  const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
