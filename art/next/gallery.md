@@ -72,3 +72,5 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - 花圃前緣保留原有花叢，再把 [低矮黃花](source/registered-outdoors-01/garden-gold-rim.png)種進左前側的缺口；高度與相鄰白花、粉花分開。
 - [前景粉色波斯菊](source/registered-outdoors-01/garden-cosmos.png)獨立生成，安排在花圃斜向粉花帶較低的前排，以較大的花瓣襯出後方細小花冠和葉片層次。
 - [柵欄中段的常春藤](source/registered-outdoors-01/fence-ivy.png)分件生長於木欄前，根部固定；木材中間色與屋簷旁的背景小接縫單獨整理。
+- 草地改用 [戶外厚板木桌](source/registered-outdoors-01/patio-table-rustic.png) 和 [單人短凳](source/registered-outdoors-01/patio-seat-rustic.png)，外觀比照屋旁長凳的木色和刮痕，桌凳同組左移，碰撞與坐下位置隨組移動。
+- [花圃左下弧的單株粉花](source/registered-outdoors-01/garden-single-cosmos.png)按原圖補到黃花旁；單根、獨立擺動，旁邊花叢後退留出落點。

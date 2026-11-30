@@ -34,7 +34,14 @@ export function shiftPatioLayout(dx,dy){
  });
  return {dx,dy,objects,plate:shiftPoint(patioArtBox)};
 }
-export const previewPatioLayout=shiftPatioLayout(0,-100);
+const outdoorPlacement=shiftPatioLayout(-155,-100);
+export const previewPatioLayout={...outdoorPlacement,objects:outdoorPlacement.objects.map(prop=>{
+ if(prop.kind!=='patio-chair')return prop;
+ const left=prop.id.endsWith('west')?504:764;
+ // The new seat is backless: don't trigger the old tall chair silhouette
+ // by clicking empty lawn over it. Keep solid feet and approach unchanged.
+ return {...prop,hit:[[left,386],[left+69,386],[left+73,406],[left+69,428],[left,428]]};
+})};
 const q=p=>p.hit??p.solid;
 function inside(list,x,y){
  let t=false;

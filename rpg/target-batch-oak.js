@@ -56,11 +56,11 @@ export function oakSprayPose(ms,index){
  return {angle:.025*gust+.011*flutter,x:.38*gust,y:.27*flutter};
 }
 function leafCoefficients(index,twig){
- return [hash(index,twig+9)*TAU,5.5+hash(index,twig+2)*4.5];
+ return [hash(index,twig+9)*TAU,3.0+hash(index,twig+2)*1.8];
 }
 function leafPoseAt(time,phase,rate){
  const flex=Math.sin(time*rate+phase),tremble=Math.sin(time*2.9+phase*.61);
- return {rotation:.16*flex+.07*tremble,scale:1+.065*Math.sin(time*6.1+phase)};
+ return {rotation:.11*flex+.055*tremble,scale:1+.038*Math.sin(time*3.3+phase)};
 }
 export function oakLeafPose(ms,index,twig){
  if(!(ms>0))return {rotation:0,scale:1};
@@ -214,8 +214,13 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,trun
  function paintCanopy(ctx,ms=0){
   sample(ms);ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(canopy,-edge,-155);ctx.restore();
  }
+ // The visible camera crops naturally, but a branch that starts above
+ // the frame can still cast onto visible ground or into the pond.
+ const x=Math.min(-edge,trunkX),y=Math.min(-155,trunkY);
+ const casterBounds=Object.freeze({x,y,w:Math.max(canopy.width-edge,trunkRight)-x,
+  h:Math.max(canopy.height-155,trunkBottom)-y});
  return {
-  paintTrunk,paintCanopy,
+  paintTrunk,paintCanopy,casterBounds,
   bounds:{x:0,y:0,width:680,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
   paintShadow(ctx,ms=0){
    simpleShadowAt(ms);

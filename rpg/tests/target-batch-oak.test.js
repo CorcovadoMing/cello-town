@@ -104,3 +104,19 @@ test('solar foliage draws do not build the separate fallback shadow and the fall
  assert.equal(fallbackCalls(),2);
  assert.equal(paintCalls()-before,oak.sprayCount+oak.leafCount);
 });
+
+test('the real oak caster contains its full off-camera canopy rather than clipping at the viewport',()=>{
+ const {oak}=setup(),s=recorder('lighting');
+ oak.paint(s.context,0);const c=s.log.filter(r=>r[0]==='drawImage').at(-1);
+ const {x,y,w,h}=oak.casterBounds;
+ assert.ok(x<0&&y<0&&x<=c[2]&&y<=c[3]);
+ assert.ok(x+w>=c[2]+c[1].width&&y+h>=c[3]+c[1].height);
+ assert.ok(y+h>=oakRoot.y);
+});
+test('small leaves turn more gently than the previous rapid flutter',()=>{
+ for(let i=0;i<20;i++)for(let j=0;j<4;j++)for(let t=137;t<1500;t+=37){
+  const a=oakLeafPose(t,i,j),b=oakLeafPose(t+16,i,j);
+  assert.ok(Math.abs(a.rotation-b.rotation)<.012);
+  assert.ok(Math.abs(a.scale-b.scale)<.003);
+ }
+});

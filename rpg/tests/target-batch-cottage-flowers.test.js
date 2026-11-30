@@ -5,7 +5,8 @@ const pin=id=>cottageFlowerPins.find(p=>p.id===id);
 
 test('cottage flowers register to exact owner art without crossing moving door',()=>{
  const lupin=pin('lupins-left-of-hydrangeas'),blue=pin('hydrangeas-below-lantern');
- assert.ok(lupin.x<blue.x&&blue.x===1049);
+ assert.ok(lupin.x<blue.x&&blue.x===1049&&blue.y===429);
+ assert.deepEqual([blue.width,blue.height],[162,113]);
  assert.ok(blue.x+blue.width/2<1190);
  assert.ok(cottageFlowerPins.filter(p=>p.asset==='white').every(p=>p.x>=880&&p.x<=1000));
  const pot=pin('window-pot-and-blossoms'),barrel=pin('pink-blossoms-in-existing-barrel');

@@ -32,10 +32,10 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 115');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 116');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
-  for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
+  for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
   const pixels=(box)=>page.evaluate(b=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(...b).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0),box);
@@ -85,7 +85,7 @@ try{
   await tap(820,509);
   await wait(()=>{const {x,y}=window.__townMotion().player;return Math.hypot(820-x,509-y)<8;});
   assert.equal((await read()).patio,null);
-  for(const [x,y] of [[690,354],[950,354]]){
+  for(const [x,y] of [[535,404],[795,404]]){
    await tap(x,y);await wait(()=>window.__townMotion().patio==='seated');
    await canvas.screenshot({path:join(out,'chair-'+x+'-'+width+'.png')});
    await tap(x,y);await wait(()=>window.__townMotion().patio===null);

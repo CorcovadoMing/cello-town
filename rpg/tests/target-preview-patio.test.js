@@ -5,21 +5,24 @@ import {patioObjects,patioArtBox,previewPatioLayout,generatedPatioParts,bindPati
 
 test('the isolated preview moves furniture hit art and seat pin together without changing classic',()=>{
  const {objects,dx,dy,plate}=previewPatioLayout;
- assert.equal(dx,0);assert.equal(dy,-100);
- assert.equal(plate.y,patioArtBox.y-100);
+ assert.equal(dx,-155);assert.equal(dy,-100);
+ assert.equal(plate.y,patioArtBox.y-100);assert.equal(plate.x,patioArtBox.x+dx);
  assert.equal(patioAt(821,476)?.id,'patio-table');
  assert.equal(patioAt(821,376)?.id,undefined);
- assert.equal(patioAt(821,376,objects)?.id,'patio-table');
+ assert.equal(patioAt(666,376,objects)?.id,'patio-table');
  assert.equal(patioFootAt(821,503,objects),undefined);
- assert.equal(patioFootAt(821,403,objects)?.id,'patio-table');
+ assert.equal(patioFootAt(666,403,objects)?.id,'patio-table');
  for(const o of objects){
   const base=patioObjects.find(b=>b.id===o.id);
   assert.equal(o.depth,base.depth+dy);
-  assert.deepEqual(o.solid,base.solid.map(([x,y])=>[x,y+dy]));
-  assert.deepEqual(o.hit,base.hit.map(([x,y])=>[x,y+dy]));
-  if(!base.seat)continue;
-  assert.deepEqual(o.seat,{...base.seat,y:base.seat.y+dy,depth:base.seat.depth+dy});
-  assert.deepEqual(o.approach,{...base.approach,y:base.approach.y+dy});
+  assert.deepEqual(o.solid,base.solid.map(([x,y])=>[x+dx,y+dy]));
+  if(!base.seat){assert.deepEqual(o.hit,base.hit.map(([x,y])=>[x+dx,y+dy]));continue;}
+  assert.ok(o.hit.every(([,y])=>y>=386),'empty lawn above short bench is not clickable');
+  const center=base.seat.x+dx;
+  assert.equal(patioAt(center,356,objects),undefined);
+  assert.equal(patioAt(center,403,objects)?.id,o.id);
+  assert.deepEqual(o.seat,{...base.seat,x:base.seat.x+dx,y:base.seat.y+dy,depth:base.seat.depth+dy});
+  assert.deepEqual(o.approach,{...base.approach,x:base.approach.x+dx,y:base.approach.y+dy});
   assert.equal(nearestPatioSeat(o.approach,76,objects),o);
   const seat=createPatioSeat();
   const route={findPath:(_here,dest)=>[dest]};
@@ -42,6 +45,6 @@ test('optional preview binding moves real drawImage and foot shadow transforms b
  const oldBlits=original.filter(e=>e[0]==='drawImage'),newBlits=log.filter(e=>e[0]==='drawImage');
  const oldFeet=original.filter(e=>e[0]==='translate'),newFeet=log.filter(e=>e[0]==='translate');
  assert.equal(newBlits.length,3);assert.equal(newFeet.length,3);
- for(const [i,p] of newBlits.entries())assert.deepEqual(p,[...oldBlits[i].slice(0,7),oldBlits[i][7]-100,...oldBlits[i].slice(8)]);
- for(const [i,p] of newFeet.entries())assert.deepEqual(p,['translate',oldFeet[i][1],oldFeet[i][2]-100]);
+ for(const [i,p] of newBlits.entries())assert.deepEqual(p,[...oldBlits[i].slice(0,6),oldBlits[i][6]-155,oldBlits[i][7]-100,...oldBlits[i].slice(8)]);
+ for(const [i,p] of newFeet.entries())assert.deepEqual(p,['translate',oldFeet[i][1]-155,oldFeet[i][2]-100]);
 });

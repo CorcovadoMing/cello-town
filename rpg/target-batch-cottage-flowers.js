@@ -7,7 +7,7 @@ const piece=(id,asset,x,y,width,height,phase,stiffness,lock=0,flip=false,shadow=
 
 export const cottageFlowerPins=Object.freeze([
  piece('lupins-left-of-hydrangeas','lupin',879,414,101,127,1,.96),
- piece('hydrangeas-below-lantern','blueHydrangea',1049,429,185,126,3,.58),
+ piece('hydrangeas-below-lantern','blueHydrangea',1049,429,162,113,3,.58),
  piece('white-blossoms-rear','white',961,416,83,72,5,.71,0,true),
  piece('white-blossoms-west','white',918,422,70,57,6,.69),
  piece('white-blossoms-front','white',966,430,77,65,9,.78),

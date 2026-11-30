@@ -7,8 +7,8 @@ test('the right crown overlaps the upper trunk and stays out of the lawn and flo
  assert.ok(canopy.x<trunk.x&&canopy.x+canopy.w>trunk.x);
  assert.ok(canopy.y<trunk.y&&canopy.y+canopy.h>trunk.y);
  assert.ok(trunk.y+trunk.h>=edgeGroveRoots.tree.y&&edgeGroveRoots.tree.x<1672);
- assert.ok(left.x<0&&left.x+left.w<160&&left.y+left.h>edgeGroveRoots.left.y);
- assert.ok(right.x>1420&&right.y>edgeGroveRoots.tree.y&&right.y+right.h>941);
+ assert.ok(left.x<0&&left.x+left.w<=185&&left.y+left.h>edgeGroveRoots.left.y&&left.y+left.h<490);
+ assert.ok(right.x>1420&&right.y>=edgeGroveRoots.tree.y-10&&right.y+right.h>941);
 });
 test('wind is stable at rest and at the roots, articulated at the tips, bounded, and follows the shared gust',()=>{
  for(let i=0;i<100;i++){

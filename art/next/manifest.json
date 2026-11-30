@@ -2016,6 +2016,49 @@
           }
         },
         {
+          "asset": "garden-flower-pink",
+          "part": "garden-single-cosmos",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/garden-single-cosmos.png",
+          "alphaPixels": {
+            "opaque": 640,
+            "partial": 376235,
+            "transparent": 1196437
+          },
+          "bytes": 921797,
+          "hasCutout": true,
+          "nativeHeight": 1586,
+          "nativeWidth": 992,
+          "sha256": "eef6c98dfcdf4246bdbd797d0f0e845af68574be2e6d67d9cae1170a6e8a6c17",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-single-cosmos.png",
+            "alphaPixels": {
+              "opaque": 645,
+              "partial": 32361,
+              "transparent": 110994
+            },
+            "bytes": 109732,
+            "hasCutout": true,
+            "nativeHeight": 480,
+            "nativeWidth": 300,
+            "sha256": "8158e16479c24814f943b555e88d5ba191ebc904e8a36253368dbe256231d824"
+          },
+          "registration": {
+            "stageRootPx": [
+              1114,
+              819
+            ],
+            "drawBoxPx": [
+              38,
+              61
+            ],
+            "windAtlasBodyPx": [
+              82,
+              140
+            ]
+          }
+        },
+        {
           "asset": "far-fence-understory",
           "part": "fence-ivy",
           "usedReference": true,
@@ -2229,6 +2272,16 @@
             "nativeHeight": 426,
             "nativeWidth": 640,
             "sha256": "cc6e908831c828c472c84171fb88112f4e5b0cb439ebc6e38347a56ec3753623"
+          },
+          "registration": {
+            "stageRootPx": [
+              1049,
+              429
+            ],
+            "drawBoxPx": [
+              162,
+              113
+            ]
           }
         },
         {
@@ -2410,10 +2463,10 @@
               466
             ],
             "stageBoxPx": [
-              -32,
-              259,
-              191,
-              213
+              -43,
+              247,
+              224,
+              228
             ]
           }
         },
@@ -2451,10 +2504,10 @@
               954
             ],
             "stageBoxPx": [
-              1468,
-              742,
-              224,
-              215
+              1448,
+              729,
+              252,
+              227
             ]
           }
         },
@@ -2615,6 +2668,92 @@
               222,
               289
             ]
+          }
+        },
+        {
+          "asset": "patio-table",
+          "part": "patio-table-rustic",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/patio-table-rustic.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 491647,
+            "transparent": 1081217
+          },
+          "bytes": 1849146,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "6065236c28a028fe420d3da15bd80b88e22e23d312c99517565901975611a4f3",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/patio-table-rustic.png",
+            "alphaPixels": {
+              "opaque": 701,
+              "partial": 112743,
+              "transparent": 251376
+            },
+            "bytes": 278300,
+            "hasCutout": true,
+            "nativeHeight": 493,
+            "nativeWidth": 740,
+            "sha256": "600fd6d2321a201e4ca73f8b345bdd7639f4f5d6532d3aa94fe38c76432b0979"
+          },
+          "registration": {
+            "fittedBoxesPx": [
+              [
+                574,
+                306,
+                193,
+                116
+              ]
+            ],
+            "fit": "contain-bottom"
+          }
+        },
+        {
+          "asset": "patio-chair",
+          "part": "patio-seat-rustic",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/patio-seat-rustic.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 430748,
+            "transparent": 1142116
+          },
+          "bytes": 1720657,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "a1d02d7eebbbe3487b355005cc619cb856e7c347c06cef3dbed384bf3abdeab7",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/patio-seat-rustic.png",
+            "alphaPixels": {
+              "opaque": 229,
+              "partial": 98684,
+              "transparent": 265907
+            },
+            "bytes": 251222,
+            "hasCutout": true,
+            "nativeHeight": 493,
+            "nativeWidth": 740,
+            "sha256": "9e45f98080667fe177313e85c6dc4a1f0db047bbcc105bb6d8fdc0c3f16efbcd"
+          },
+          "registration": {
+            "fittedBoxesPx": [
+              [
+                504,
+                327,
+                72,
+                99
+              ],
+              [
+                764,
+                327,
+                72,
+                99
+              ]
+            ],
+            "fit": "contain-bottom"
           }
         }
       ],

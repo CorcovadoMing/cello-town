@@ -105,14 +105,17 @@ export function makeBatchSun({buffer,casters,waterClip}){
   if(fg&&foliarStamp!==shadeTime){
    foliarStamp=shadeTime;
    const crown=crownCaster.surface;
+   // Windows are in scene space. Moving the offscreen caster origin does
+   // not move the soft ground patterns or change the sampled branches.
+   const foliarTile=(x,y,w,h,dx,dy,dw,dh)=>ox.drawImage(crown,x-crownCaster.x,y-crownCaster.y,w,h,dx,dy,dw,dh);
    // Three points across actual boughs create distinct dapple regions.
    // Absence of leaf alpha lets light through; do not darken the sky holes.
    ox.clearRect(0,0,322,94);
    ox.globalAlpha=.72;
-   ox.drawImage(crown,65,32,165,190,7,1,101,75);
-   ox.drawImage(crown,336,34,161,208,104,14,169,79);
+   foliarTile(65,32,165,190,7,1,101,75);
+   foliarTile(336,34,161,208,104,14,169,79);
    ox.globalAlpha=.70;
-   ox.drawImage(crown,200,106,172,90,147,18,174,65);
+   foliarTile(200,106,172,90,147,18,174,65);
    ox.globalAlpha=1;
    fg.clearRect(0,0,322,94);fg.drawImage(penumbra,0,0);
    fg.globalCompositeOperation='destination-in';fg.drawImage(occluder,0,0);
@@ -153,6 +156,9 @@ export function makeBatchSun({buffer,casters,waterClip}){
   paintWater(ctx,ms){
    sample(ms);
    ctx.save();ctx.clip(waterClip);ctx.imageSmoothingEnabled=true;
+   // Direct attenuation on water is not the reflected image; it uses
+   // the same complete, posed canopy that shades the ground.
+   ctx.globalAlpha=.21;ctx.drawImage(shadow,0,0,W,H);ctx.globalAlpha=1;
    ctx.drawImage(distorted,0,WATER_TOP);ctx.restore();
   },
   paintDust(ctx,ms){
