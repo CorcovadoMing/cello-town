@@ -1,6 +1,6 @@
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden} from './target-batch-garden.js?v=165-depth';
-import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=165-cottage-planters';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=166-native-pink';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=150';
 import {makeBatchSun} from './target-batch-sun.js?v=165-ground';
 import {makeFarBackground} from './target-batch-far.js?v=157';
@@ -42,7 +42,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js')),decode(import('./target-batch-01-garden-gold-front-aligned.js')),decode(import('./target-batch-01-garden-pink-front-aligned.js')),decode(import('./target-batch-01-garden-soil-aligned.js')),decode(import('./target-batch-01-garden-stones-aligned.js')),
   decode(import('./target-batch-01-blue-hydrangea-aligned.js')),decode(import('./target-batch-01-lupin-aligned.js')),
   decode(import('./target-batch-01-cottage-window-aligned.js')),decode(import('./target-batch-01-cottage-wall-vine-native.js')),decode(import('./target-batch-01-cottage-barrel-aligned.js')),decode(import('./target-batch-01-white-aligned.js')),decode(import('./target-batch-01-right-oak-native-bark.js')),decode(import('./target-batch-01-right-oak-native-canopy.js')),
-  decode(import('./target-batch-01-edge-oak-understory.js')),decode(import('./target-batch-01-edge-corner-groundcover.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-gold-rim.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-daisy-middle.js')),decode(import('./target-batch-01-garden-pink-bank.js')),decode(import('./target-batch-01-garden-cosmos.js')),decode(import('./target-batch-01-fence-ivy.js')),decode(import('./target-batch-01-garden-single-cosmos.js')),decode(import('./target-batch-01-oak-left-understory-native.js')),decode(import('./target-batch-01-garden-lower-right-broadleaf-native.js')),
+  decode(import('./target-batch-01-edge-oak-understory.js')),decode(import('./target-batch-01-edge-corner-groundcover.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-gold-rim.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-daisy-middle.js')),decode(import('./target-batch-01-garden-pink-bank.js')),decode(import('./target-batch-01-garden-cosmos.js')),decode(import('./target-batch-01-fence-ivy.js')),decode(import('./target-batch-01-garden-single-cosmos.js')),decode(import('./target-batch-01-oak-left-understory-native.js')),decode(import('./target-batch-01-garden-lower-right-broadleaf-native.js')),decode(import('./target-batch-01-cottage-hydrangea-pink-native.js')),
  ]);
  const exactGroundJob=decode(import('./target-batch-01-oak-west-ground.js'));
  const fenceVinesJob=import('./target-batch-01-fence-registered.js').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
@@ -54,14 +54,14 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [nativeLilies,reed,flowers,registered]=shoreImages;
- const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,cottageWhite,rightTrunk,rightCanopy,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket]=plants;
+ const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,cottageWhite,rightTrunk,rightCanopy,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket,nativeVergePink]=plants;
  return {
   plantVariant:variant,
   paintFenceTimber(ctx){for(const layer of exactFence)ctx.drawImage(layer,490,166);},
   makeOutdoorPlants(buffer){return {
    fenceVines:makeBatchShore({registered:fenceVines.filter(p=>!p.name.includes('-distal-')),includeLegacy:false,buffer}),
    garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit:new Set(['fence-ivy-climb','fence-shade-low-west','rail-olive-center-foot','fence-low-white','rail-coral-bloom-foot','rail-white-east','fence-shade-ivory','cottage-verge-leaf-shoulder'])}),
-   cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white:cottageWhite,pink:gardenPink,rearShrub:oakUnderstory,buffer}),
+   cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white:cottageWhite,pink:gardenPink,nativeVergePink,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,nativeCanopy:rightCanopy,oakUnderstory:newLeftThicket,cornerGroundcover:newRightThicket,buffer,nativeTrunk:true,nativeGround:true,nativeLeftGround:true}),
   };},
   makePondPlants(buffer){return {lilies:makeBatchLilies({native:nativeLilies,buffer}),shore:makeBatchShore({reed,flowers,registered:registered.plants,bankRock:registered.rock,buffer})};},

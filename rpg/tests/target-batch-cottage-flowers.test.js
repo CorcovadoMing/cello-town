@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cottageFlowerPins,cottageFlowerOffset,cottageFrameInterval,cottageRasterTime,makeCottageFlowers} from '../target-batch-cottage-flowers.js';
+import {cottageFlowerPins,cottageFlowerOffset,cottageFrameInterval,cottageRasterTime,cottageHydrangeaPinkPin,makeCottageFlowers} from '../target-batch-cottage-flowers.js';
 const pin=id=>cottageFlowerPins.find(p=>p.id===id);
 
 test('cottage flowers register to exact owner art without crossing moving door',()=>{
@@ -65,4 +65,23 @@ test('independent alpha-backed draws and coherent caster raster cache',()=>{
  flowers.paint(ctx,2225);assert.equal(flowers.stats().frames,1);
  flowers.paint(ctx,2302);assert.equal(flowers.stats().frames,2);
  flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-8)[0]);
+});
+
+test('reference companion pink replaces only its verge pin at native scale',()=>{
+ const p=cottageHydrangeaPinkPin;
+ assert.deepEqual([p.x-p.width/2,p.y-p.height,p.width,p.height],[1061,398,113,58]);
+ assert.deepEqual(cottageFlowerOffset(2300,p,.2,.1),{x:0,y:0});
+ assert.notDeepEqual(cottageFlowerOffset(2300,p,.2,.95),{x:0,y:0});
+ const native={naturalWidth:113,naturalHeight:58}, fake={width:13,height:12}, art=[];
+ function buffer(w,h){
+  const g={drawImage(img){art.push(img);},getImageData(){const data=new Uint8ClampedArray(w*h*4);for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++)data[(y*w+x)*4+3]=160;return {data};},
+   createImageData(){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(){},translate(){},scale(){}};
+  return {width:w,height:h,getContext(){return g;}};
+ }
+ const opts={blueHydrangea:fake,lupin:fake,windowFlower:fake,barrelFlower:fake,white:fake,pink:fake,rearShrub:fake,buffer};
+ const batch=makeCottageFlowers({...opts,nativeVergePink:native});
+ assert.equal(batch.stats().groups,8);
+ assert.equal(art.filter(x=>x===native).length,1);
+ assert.equal(batch.stats().casts,5);
+ assert.throws(()=>makeCottageFlowers({...opts,nativeVergePink:fake}),/dimensions disagree/);
 });

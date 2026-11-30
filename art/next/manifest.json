@@ -2429,6 +2429,36 @@
       }
     },
     {
+      "id": "cottage-hydrangea-pink-native",
+      "group": "vegetation",
+      "title": "屋前繡球下的原圖粉花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-hydrangea-pink-native.png",
+      "qa": "在原座標分離粉花與相連葉片，保留坡地、石塊與繡球獨立繪製。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 113,
+          "height": 58
+        },
+        "pivotInBoxPx": {
+          "x": 57,
+          "y": 57
+        },
+        "topLeftInScenePx": {
+          "x": 1061,
+          "y": 398
+        }
+      },
+      "targetPng": {
+        "width": 113,
+        "height": 58,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",

@@ -117,11 +117,14 @@ function prepare(image,source,pin,buffer){
   paint(ctx,ms){ctx.drawImage(this.raster(ms),x,y);},
  };
 }
+export const cottageHydrangeaPinkPin=piece('native-pink-below-hydrangea','nativeVergePink',1117.5,456,113,58,11,.45,.2,false,false);
 export const cottageWallVinePin=piece('native-wall-vine','wallVine',1176,278,156,157,23,.33,.18,false,false);
-export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,rearShrub,buffer}){
- const art={blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,...(wallVine?{wallVine}:{})};
- const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,['blueHydrangea','white','lupin','windowFlower','barrelFlower','wallVine'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
- const pins=wallVine?[...cottageFlowerPins,cottageWallVinePin]:cottageFlowerPins;
+export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,nativeVergePink,rearShrub,buffer}){
+ const art={blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,...(nativeVergePink?{nativeVergePink}:{}),...(wallVine?{wallVine}:{})};
+ const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,['blueHydrangea','white','lupin','windowFlower','barrelFlower','wallVine','nativeVergePink'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
+ if(nativeVergePink&&(boxes.nativeVergePink[2]!==cottageHydrangeaPinkPin.width||boxes.nativeVergePink[3]!==cottageHydrangeaPinkPin.height))throw Error('Native hydrangea companion dimensions disagree');
+ const pins=cottageFlowerPins.map(p=>nativeVergePink&&p.id==='pink-blossoms-on-left-path-verge'?cottageHydrangeaPinkPin:p);
+ if(wallVine)pins.push(cottageWallVinePin);
  const layers=pins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>pins[i].shadow);
  return {paint(ctx,ms=0){
