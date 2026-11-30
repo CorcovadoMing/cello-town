@@ -88,5 +88,25 @@
     "h": 69,
     "anchorX": 984,
     "anchorY": 334
+  },
+  {
+    "name": "fence-verge-shadow-leaves",
+    "x": 982,
+    "y": 258,
+    "w": 88,
+    "h": 86,
+    "anchorX": 1025,
+    "anchorY": 337,
+    "paintDepth": 279
+  },
+  {
+    "name": "fence-verge-white-branch",
+    "x": 992,
+    "y": 236,
+    "w": 84,
+    "h": 82,
+    "anchorX": 1036,
+    "anchorY": 308,
+    "paintDepth": 287
   }
 ]

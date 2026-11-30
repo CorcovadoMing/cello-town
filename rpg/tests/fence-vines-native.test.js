@@ -53,3 +53,12 @@ test('the two golden verge clusters remain separate source-sized foreground asse
   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[p.w,p.h,6]);
  }
 });
+
+test('shadow leaves and white branch retain their rooted locations and independent back-to-front ordering',()=>{
+ const shade=placements.find(p=>p.name==='fence-verge-shadow-leaves');
+ const bloom=placements.find(p=>p.name==='fence-verge-white-branch');
+ assert.deepEqual([shade.x,shade.y,shade.anchorX,shade.anchorY],[982,258,1025,337]);
+ assert.deepEqual([bloom.x,bloom.y,bloom.anchorX,bloom.anchorY],[992,236,1036,308]);
+ assert.ok(shade.anchorY>bloom.anchorY&&shade.paintDepth<bloom.paintDepth);
+ assert.ok(bloom.paintDepth<placements.find(p=>p.name==='fence-verge-golden-east').anchorY);
+});

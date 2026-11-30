@@ -2193,6 +2193,74 @@
         "width": 546,
         "height": 130
       }
+    },
+    {
+      "id": "fence-verge-shadow-leaves",
+      "group": "outdoors",
+      "title": "fence-verge-shadow-leaves｜東欄遮蔭灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-verge-shadow-leaves.png",
+      "qa": "原圖東欄近景：遮蔭闊葉與白花枝分離，各自以固定基點在金葉前景之外擺動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 88,
+          "height": 86
+        },
+        "pivotInBoxPx": {
+          "x": 43,
+          "y": 79
+        },
+        "topLeftInScenePx": {
+          "x": 982,
+          "y": 258
+        }
+      },
+      "targetPng": {
+        "width": 88,
+        "height": 86,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-verge-white-branch",
+      "group": "outdoors",
+      "title": "fence-verge-white-branch｜東欄遮蔭灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-verge-white-branch.png",
+      "qa": "原圖東欄近景：遮蔭闊葉與白花枝分離，各自以固定基點在金葉前景之外擺動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 84,
+          "height": 82
+        },
+        "pivotInBoxPx": {
+          "x": 44,
+          "y": 72
+        },
+        "topLeftInScenePx": {
+          "x": 992,
+          "y": 236
+        }
+      },
+      "targetPng": {
+        "width": 84,
+        "height": 82,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
     }
   ],
   "scenes": {
