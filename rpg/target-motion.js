@@ -1,11 +1,11 @@
-import {humanWalkSample,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=100';
+import {humanWalkSample,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=121';
 import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {patch as plateSource} from './target-motion-assets.js?v=077';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=087';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=100';
+import {createTargetRoom} from './target-room.js?v=121';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batch=wantsBatch?await import('./target-batch-01.js?v=120').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batch=wantsBatch?await import('./target-batch-01.js?v=121').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -155,7 +155,7 @@ function paint(layer,actor,now){
  const seat=actor.seat;
  const zoom=Math.max(.82,Math.min(1.17,1+((actor.groundY??actor.y)-569)*.00065));
  const gait=seat==null&&step<0&&actor.walking&&!still.matches?
-  (isPet?walkingGait(actor.travel,stride,span,true):humanWalkSample(actor.travel,outdoorStepDistance,span,zoom)):null;
+  (isPet?walkingGait(actor.travel,stride,span,true):humanWalkSample(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection)):null;
  if(isPet)petGait=gait;else heroGait=gait;
  const pose=seat!=null?seatFrames[seat]:step>=0?petStretch[step]:gait
    ? layer.steps[span*2+gait.pose]
@@ -240,7 +240,7 @@ function move(q,budget){
  const move=Math.min(budget,dn),s=move/dn,p={x:player.x+dx*s,y:player.y+dy*s};
  if(!nav.isWalkable(p.x,p.y)||!nav.lineClear(player,p))return false;
  Object.assign(player,p); player.heading=headingFor(dx,dy,player.heading); if(Math.abs(dx)>Math.abs(dy)*.7)player.facing=dx<0?-1:1;
- player.walking=true;player.travel+=move;wake=true;
+ player.walking=move>0;player.walkDirection={x:dx/dn,y:dy/dn};player.travel+=move;wake=true;
  return move>=dn-1e-5;
 }
 function arriveCottage(now){

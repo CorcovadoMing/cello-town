@@ -2755,6 +2755,88 @@
             ],
             "fit": "contain-bottom"
           }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "edge-left-thicket-redrawn",
+          "usedReference": true,
+          "path": "art/next/source/understory-redraw-01/edge-left-thicket-redrawn.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 826592,
+            "transparent": 746272
+          },
+          "bytes": 2493339,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "471c9bce5318e7bf9192eddbdf881a550a52330acad26c6698293c4e4c383c0a",
+          "export": {
+            "path": "art/next/export/understory-redraw-01/edge-left-thicket-redrawn.png",
+            "alphaPixels": {
+              "opaque": 2244,
+              "partial": 139675,
+              "transparent": 131361
+            },
+            "bytes": 382625,
+            "hasCutout": true,
+            "nativeHeight": 427,
+            "nativeWidth": 640,
+            "sha256": "fa443809128eed13f64f664a37ddf0ce6539d45098693683c9dca79663457ab2"
+          },
+          "registration": {
+            "stageRootPx": [
+              25,
+              466
+            ],
+            "stageBoxPx": [
+              -37,
+              243,
+              263,
+              234
+            ]
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "edge-right-thicket-redrawn",
+          "usedReference": true,
+          "path": "art/next/source/understory-redraw-01/edge-right-thicket-redrawn.png",
+          "alphaPixels": {
+            "opaque": 589,
+            "partial": 803130,
+            "transparent": 769633
+          },
+          "bytes": 1591372,
+          "hasCutout": true,
+          "nativeHeight": 941,
+          "nativeWidth": 1672,
+          "sha256": "d2d0690abbdc71bddc387069528706bc5bffa9734d0ee54362ed7277b1876ad0",
+          "export": {
+            "path": "art/next/export/understory-redraw-01/edge-right-thicket-redrawn.png",
+            "alphaPixels": {
+              "opaque": 2876,
+              "partial": 145707,
+              "transparent": 143017
+            },
+            "bytes": 361108,
+            "hasCutout": true,
+            "nativeHeight": 405,
+            "nativeWidth": 720,
+            "sha256": "a27ab673021462ca76b9db7f9785d62e4e2ecd74ab9e0695d40d1d59c8fa2aa6"
+          },
+          "registration": {
+            "stageRootPx": [
+              1625,
+              954
+            ],
+            "stageBoxPx": [
+              1415,
+              741,
+              347,
+              218
+            ]
+          }
         }
       ],
       "variants": [

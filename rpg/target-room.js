@@ -1,5 +1,5 @@
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
-import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=100';
+import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=121';
 import {makeRoomOptics} from './target-room-optics.js?v=093';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=087';
@@ -171,12 +171,12 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
   const dest={x:actor.x+dx*q,y:actor.y+dy*q};
   if(!navigation.lineClear(actor,dest))return false;
   Object.assign(actor,dest);actor.travel+=dist;
-  actor.heading=headingFor(dx,dy,actor.heading);actor.walking=dist>0;
+  actor.heading=headingFor(dx,dy,actor.heading);actor.walkDirection={x:dx/d,y:dy/d};actor.walking=dist>0;
   return dist>=d;
  }
  function painter(layer,a,now){
   const moving=a.walking&&!media.matches;
-  const z=cameraScale(a.y),gait=moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,a.heading,z):null;
+  const z=cameraScale(a.y),gait=moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,a.heading,z,a.walkDirection):null;
   const p=moving?layer.steps[a.heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[a.heading];
   if(!p)return;
   const [,,w,h]=p.rect;

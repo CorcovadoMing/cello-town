@@ -41,3 +41,17 @@ test('slower purely visual footfalls; reaching a pose transition does not lift e
   for(const v of [0,d*.98,d,d*1.98])assert.ok(humanWalkSample(v,d,2).swingLift===0);
  }
 });
+
+test('midstance support follows off-axis routes indoors and outdoors without changing sprite timing',()=>{
+ for(const distance of [outdoorStepDistance,indoorStepDistance])for(const angle of [.17,-.28,.50,-.88,1.89,3.02]){
+  const x=Math.cos(angle),y=Math.sin(angle),z=1.22,heading=2;
+  const a=humanWalkSample(distance*.37,distance,heading,z,{x,y});
+  const b=humanWalkSample(distance*.61,distance,heading,z,{x:x*3,y:y*3});
+  const travelDelta=.24*distance;
+  assert.ok(Math.abs(travelDelta*x+z*(b.supportX-a.supportX))<1e-8);
+  assert.ok(Math.abs(travelDelta*y+z*(b.supportY-a.supportY))<1e-8);
+  assert.equal(a.pose,humanWalkSample(distance*.37,distance,heading,z).pose);
+ }
+ const base=humanWalkSample(20,41,2,1);
+ for(const dir of [null,{x:0,y:0},{x:NaN,y:.5}])assert.deepEqual(humanWalkSample(20,41,2,1,dir),base);
+});

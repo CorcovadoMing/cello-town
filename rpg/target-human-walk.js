@@ -19,10 +19,14 @@ const axes=[[0,1],[Math.SQRT1_2,Math.SQRT1_2],[1,0],[Math.SQRT1_2,-Math.SQRT1_2]
  [0,-1],[-Math.SQRT1_2,-Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,Math.SQRT1_2]];
 const clamp=(q,a,b)=>Math.max(a,Math.min(b,q));
 const smooth=(a,b,v)=>{const p=clamp((v-a)/(b-a),0,1);return p*p*(3-2*p);};
-export function humanWalkSample(travel,distance=outdoorStepDistance,heading=1,zoom=1){
+export function humanWalkSample(travel,distance=outdoorStepDistance,heading=1,zoom=1,actualDirection=null){
  const valid=Number.isFinite(travel)&&Number.isFinite(distance)&&distance>0;
  const step=valid?Math.max(0,travel)/distance:0,index=Math.floor(step),phase=step-index;
- const [dx,dy]=axes[heading]??axes[1], scale=Math.max(.70,Math.min(1.75,zoom||1));
+ // Artwork still faces its nearest authored direction. Compensation,
+ // however, follows the actual route (which need not be one of eight axes).
+ const x=actualDirection?.x,y=actualDirection?.y, d=Math.hypot(x,y);
+ const [dx,dy]=Number.isFinite(d)&&d>1e-5?[x/d,y/d]:(axes[heading]??axes[1]);
+ const scale=Math.max(.70,Math.min(1.75,zoom||1));
  // The support sole is world-locked through midstance. Blend into and out
  // of that correction at heel acceptance and toe release to avoid snapping
  // when the authored atlas swaps which leg is taking the load.
