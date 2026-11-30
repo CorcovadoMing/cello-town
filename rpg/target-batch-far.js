@@ -176,6 +176,24 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
  patch.width=patch.height=1;
  const h=339,stencil=buffer(W,h),a=stencil.getContext('2d');
  const data=bg.getImageData(0,0,W,h),alpha=data.data;
+ // Restore the weathered wood's darker middle values only. Leave the
+ // mapped greenery, sky holes, cottage masonry and silhouette intact.
+ const rails=bg.getImageData(0,0,W,h),rg=rails.data;
+ for(let j=175;j<271;j++)for(let x=0;x<1041;x++){
+  const k=(j*W+x)*4,r=rg[k],g=rg[k+1],b=rg[k+2];
+  const wood=smooth(2,12,r-g)*smooth(11,31,g-b)*(1-smooth(53,76,r-b))*smooth(76,132,r);
+  const feather=smooth(175,193,j)*(1-smooth(241,267,j))*(1-smooth(1005,1041,x));
+  const amount=0.27*wood*feather;
+  rg[k]=r*(1-amount);rg[k+1]=g*(1-amount*.94);rg[k+2]=b*(1-amount*.89);
+ }
+ for(let y=119;y<159;y++)for(let x=1025;x<1052;x++){
+  const i=(y*W+x)*4,r=rg[i],g=rg[i+1],b=rg[i+2];
+  const patch=smooth(1025,1031,x)*(1-smooth(1047,1052,x))*smooth(119,124,y)*(1-smooth(151,158,y));
+  const neutral=smooth(117,165,b)*(1-smooth(24,38,g-b))*smooth(-10,3,g-r);
+  const strength=.85*patch*neutral;
+  rg[i]=r*(1-strength*.65);rg[i+1]=g*(1-strength*.49);rg[i+2]=b*(1-strength*.61);
+ }
+ bg.putImageData(rails,0,0);
  for(let i=0;i<alpha.length;i+=4){
   const cell=i/4,y=Math.floor(cell/W),x=cell%W;
   const below=1-smooth(x>1641?277:246,x>1641?323:273,y);
@@ -183,9 +201,10 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
   // A narrow cyan background slot beside the east eave is not cottage.
   // Preserve warm stone/tile, and only reveal deeper forest through haze.
   const eastHaze=x>=1615&&x<=1643&&y>=194&&y<=237&&red>143&&green-red>8&&blue-red>4&&Math.abs(green-blue)<19;
+  const westHaze=x>=1028&&x<=1062&&y>=99&&y<=160&&red>134&&green-red>9&&blue-red>2&&Math.abs(green-blue)<22;
   const roofOrWall=x>1041&&x<1642&&y>198&&!eastHaze;
   const safeOpenSky=(x<1031||x>1645)&&y<180;
-  alpha[i+3]=roofOrWall?0:safeOpenSky?255:Math.round(255*below*farSkyOpacity(alpha[i],alpha[i+1],alpha[i+2]));
+  alpha[i+3]=roofOrWall?0:safeOpenSky||westHaze?255:Math.round(255*below*farSkyOpacity(alpha[i],alpha[i+1],alpha[i+2]));
   alpha[i]=alpha[i+1]=alpha[i+2]=0;
  }
  a.putImageData(data,0,0);

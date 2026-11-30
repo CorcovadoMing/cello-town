@@ -2016,6 +2016,49 @@
           }
         },
         {
+          "asset": "far-fence-understory",
+          "part": "fence-ivy",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/fence-ivy.png",
+          "alphaPixels": {
+            "opaque": 464,
+            "partial": 233353,
+            "transparent": 1339743
+          },
+          "bytes": 572604,
+          "hasCutout": true,
+          "nativeHeight": 1080,
+          "nativeWidth": 1457,
+          "sha256": "2ee481c9fd33ffd87af88b124e182aec118b1cd1c7e83ee0857a4990e2a9add2",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/fence-ivy.png",
+            "alphaPixels": {
+              "opaque": 240,
+              "partial": 32503,
+              "transparent": 191107
+            },
+            "bytes": 100333,
+            "hasCutout": true,
+            "nativeHeight": 407,
+            "nativeWidth": 550,
+            "sha256": "4971b97ee4df8466b50d451088235bf07d5066181297522e8c9af76a28a7df09"
+          },
+          "registration": {
+            "stageRootPx": [
+              581,
+              270
+            ],
+            "drawBoxPx": [
+              62,
+              67
+            ],
+            "windAtlasBodyPx": [
+              92,
+              90
+            ]
+          }
+        },
+        {
           "asset": "garden-daisy-white",
           "part": "garden-daisy",
           "path": "art/next/source/registered-outdoors-01/garden-daisy.png",

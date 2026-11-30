@@ -42,3 +42,12 @@ test('front flowers meet in bands without duplicating foreground daisies on the 
  assert.ok(a.x<b.x&&a.y<b.y&&c.y>a.y&&c.x<a.x);
  assert.equal(new Set(gardenPatches.map(p=>p.phase)).size,gardenPatches.length);
 });
+
+test('independent fence ivy is registered below the central rail and anchored in wind',()=>{
+ const ivy=peripheralFlowerPatches.filter(p=>p.kind==='ivy');
+ assert.equal(ivy.length,1);assert.deepEqual([ivy[0].x,ivy[0].y],[581,270]);
+ assert.ok(ivy[0].h<72&&ivy[0].shadowAlpha>0);
+ const pose=gardenPoseIndex(2000,ivy[0]);
+ assert.deepEqual(gardenBend('ivy',pose,.3,0).map(x=>Math.abs(x)),[0,0]);
+ assert.notDeepEqual(gardenBend('ivy',pose,.24,.85),gardenBend('ivy',pose,.75,.85));
+});
