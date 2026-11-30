@@ -2329,6 +2329,40 @@
         "width": 375,
         "height": 358
       }
+    },
+    {
+      "id": "cottage-wall-vine-native",
+      "group": "vegetation",
+      "title": "門燈上方原圖白花攀藤",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-wall-vine-native.png",
+      "qa": "原位透明白花與葉片，補屋牆缺少的花簇；不修改門的狀態、燈與牆。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 156,
+          "height": 157
+        },
+        "pivotInBoxPx": {
+          "x": 70,
+          "y": 155
+        },
+        "topLeftInScenePx": {
+          "x": 1098,
+          "y": 121
+        }
+      },
+      "targetPng": {
+        "width": 156,
+        "height": 157,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 73,
+        "height": 61
+      }
     }
   ],
   "scenes": {
