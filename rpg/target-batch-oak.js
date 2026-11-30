@@ -129,7 +129,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
    // Leaf bases are on the moving spray; only each blade adds local flutter.
    x:faithful?(flip?1:-1)*w*(.32+.28*hash(i+1,j+4)):-w*(.43+.39*hash(i+1,j+4)),
    y:-h*(.31+.39*hash(i+4,j+2)),
-   angle:-.58+1.16*hash(j+23,i+4),w:(faithful?9:17)+hash(j+2,i+3)*(faithful?9:13)
+   angle:-.58+1.16*hash(j+23,i+4),w:(faithful?12:17)+hash(j+2,i+3)*(faithful?12:13)
   }));
   return {x,y,w,h,angle,mirror,pivot,sprite,points,i};
  });

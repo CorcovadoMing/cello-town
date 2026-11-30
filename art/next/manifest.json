@@ -1844,12 +1844,12 @@
           },
           "registration": {
             "stageRootPx": [
-              1510,
-              726
+              1508,
+              738
             ],
             "drawBoxPx": [
-              132,
-              69
+              146,
+              81
             ],
             "windAtlasBodyPx": [
               276,
@@ -2281,10 +2281,10 @@
               466
             ],
             "stageBoxPx": [
-              -34,
-              270,
-              166,
-              202
+              -32,
+              259,
+              191,
+              213
             ]
           }
         },
@@ -2322,10 +2322,92 @@
               954
             ],
             "stageBoxPx": [
-              1480,
-              755,
-              214,
-              201
+              1468,
+              742,
+              224,
+              215
+            ]
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "fence-coral-understory",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/fence-coral-understory.png",
+          "alphaPixels": {
+            "opaque": 47,
+            "partial": 814373,
+            "transparent": 758620
+          },
+          "bytes": 1847389,
+          "hasCutout": true,
+          "nativeHeight": 1060,
+          "nativeWidth": 1484,
+          "sha256": "b1d3b9a6e82e845155775946b4aab5e0717e22bfa6a502a429033bb41a2c7f25",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/fence-coral-understory.png",
+            "alphaPixels": {
+              "opaque": 74,
+              "partial": 173103,
+              "transparent": 166993
+            },
+            "bytes": 490152,
+            "hasCutout": true,
+            "nativeHeight": 493,
+            "nativeWidth": 690,
+            "sha256": "e2cb9414af08de2e4e86164b29bddc83cc4ce1b126057bf44a444e0b360d8201"
+          },
+          "registration": {
+            "stageBoxPx": [
+              616,
+              31,
+              279,
+              176
+            ],
+            "maskBottomYPx": [
+              179,
+              212
+            ]
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "fence-star-understory",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/fence-star-understory.png",
+          "alphaPixels": {
+            "opaque": 153,
+            "partial": 661901,
+            "transparent": 909856
+          },
+          "bytes": 1374334,
+          "hasCutout": true,
+          "nativeHeight": 1041,
+          "nativeWidth": 1510,
+          "sha256": "f07c235dc9c1bafdebcb084d270a4dd1902a8fe4c8dacbd5813bb2f784ea634f",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/fence-star-understory.png",
+            "alphaPixels": {
+              "opaque": 28,
+              "partial": 136616,
+              "transparent": 191106
+            },
+            "bytes": 358197,
+            "hasCutout": true,
+            "nativeHeight": 475,
+            "nativeWidth": 690,
+            "sha256": "82a2a8a14676e627aa8f48ecd76f23eae2d95072ff0bd939ae95c102fe899d9e"
+          },
+          "registration": {
+            "stageBoxPx": [
+              790,
+              59,
+              242,
+              153
+            ],
+            "maskBottomYPx": [
+              179,
+              212
             ]
           }
         }

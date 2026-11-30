@@ -67,3 +67,4 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - 花圃後側粉花：[獨立原稿](source/registered-outdoors-01/garden-pink-bank.png)與[網頁用縮檔](export/registered-outdoors-01/garden-pink-bank.png)。替換右後方重複花叢，保留中央與右緣各自的葉片和枝條。
 - 花圃白花中後層：[獨立原稿](source/registered-outdoors-01/garden-daisy-middle.png)與[網頁用縮檔](export/registered-outdoors-01/garden-daisy-middle.png)。參考原圖補白花斜帶中後層的枝葉與小花，縮回東側過寬的輪廓。
 - 邊緣植栽按原圖分件，左側是[樹下的灌草與小花](source/registered-outdoors-01/edge-oak-understory.png)，右下是[深色地被](source/registered-outdoors-01/edge-corner-groundcover.png)。兩株各有根部、動態形狀與影子；不再沿用原共用素材。
+- 柵欄後的 [珊瑚小花灌木](source/registered-outdoors-01/fence-coral-understory.png)及 [白色星花灌木](source/registered-outdoors-01/fence-star-understory.png) 各自生成、紋理與動態分開，不再把前景的花壓進遠景。

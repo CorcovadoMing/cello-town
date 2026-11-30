@@ -32,9 +32,9 @@ test('stems retain their root and their broad tops move independently',()=>{
  assert.ok(phases.size>=7);
 });
 
-test('far fence flowers have distinct anchors and do not cast foreground shadows',()=>{
- const canopy=peripheralFlowerPatches.filter(p=>p.y<200);
- assert.equal(canopy.length,4);
- assert.ok(canopy.every(p=>p.x>730&&p.x<1000&&p.shadowAlpha===0));
- assert.equal(new Set(peripheralFlowerPatches.map(p=>p.phase)).size,peripheralFlowerPatches.length);
+test('front flowers meet in bands without duplicating foreground daisies on the fence',()=>{
+ assert.equal(peripheralFlowerPatches.filter(p=>p.y<200).length,0);
+ const a=gardenPatches.find(p=>p.id==='back-white-east-lip'),b=gardenPatches.find(p=>p.id==='pink-east-taper'),c=gardenPatches.find(p=>p.id==='mid-low-leaf-link');
+ assert.ok(a.x<b.x&&a.y<b.y&&c.y>a.y&&c.x<a.x);
+ assert.equal(new Set(gardenPatches.map(p=>p.phase)).size,gardenPatches.length);
 });

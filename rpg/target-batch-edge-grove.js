@@ -9,8 +9,8 @@ export const edgeGroveRoots=Object.freeze({
 export const edgeGrovePlacement=Object.freeze({
  trunk:{x:1571,y:288,w:171,h:452},
  canopy:{x:1498,y:165,w:222,h:289},
- left:{x:-34,y:270,w:166,h:202},
- right:{x:1480,y:755,w:214,h:201},
+ left:{x:-32,y:259,w:191,h:213},
+ right:{x:1468,y:742,w:224,h:215},
 });
 const canopyOutline=[
  [1710,159],[1669,173],[1640,177],[1617,184],[1607,202],[1604,228],

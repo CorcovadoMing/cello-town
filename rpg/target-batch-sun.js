@@ -130,10 +130,10 @@ export function makeBatchSun({buffer,casters,waterClip}){
   stats(){return {...readback};},
   paintGround(ctx,ms){
    sample(ms);
-   ctx.save();ctx.globalAlpha=.25;ctx.imageSmoothingEnabled=true;
+   ctx.save();ctx.globalAlpha=.35;ctx.imageSmoothingEnabled=true;
    ctx.drawImage(blur,0,0,W,H);
    // A soft, local sky-visibility term, not a second direct solar shadow.
-   if(foliar){ctx.globalAlpha=.74;ctx.drawImage(foliar,171,275,493,184);}
+   if(foliar){ctx.globalAlpha=.88;ctx.drawImage(foliar,171,275,493,184);}
    ctx.restore();
   },
   paintWater(ctx,ms){

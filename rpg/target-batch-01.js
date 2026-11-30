@@ -1,11 +1,11 @@
-import {makeBatchGarden} from './target-batch-garden.js?v=114';
+import {makeBatchGarden} from './target-batch-garden.js?v=115';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=113';
-import {makeEdgeGrove} from './target-batch-edge-grove.js?v=114';
-import {makeBatchSun} from './target-batch-sun.js?v=113';
-import {makeFarBackground} from './target-batch-far.js?v=112';
+import {makeEdgeGrove} from './target-batch-edge-grove.js?v=115';
+import {makeBatchSun} from './target-batch-sun.js?v=115';
+import {makeFarBackground} from './target-batch-far.js?v=115';
 import {makeBatchLilies} from './target-batch-lilies.js?v=108';
 import {makeBatchShore} from './target-batch-shore.js?v=113';
-import {makeBatchOak} from './target-batch-oak.js?v=113';
+import {makeBatchOak} from './target-batch-oak.js?v=115';
 import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=111';
 import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=107';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=112';
@@ -27,6 +27,10 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-far-cool-tall.js')),
   decode(import('./target-batch-01-far-amber-loma.js'))
  ]);
+ const understoryJob=Promise.all([
+  decode(import('./target-batch-01-fence-coral-understory.js')),
+  decode(import('./target-batch-01-fence-star-understory.js'))
+ ]);
  const oakJob=Promise.all([
   import('./target-batch-01-oak-trunk-registered.js'),import('./target-batch-01-oak-spray-left.js'),
   import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js')
@@ -45,7 +49,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const furnitureJob=Promise.all([
   import('./target-batch-01-table.js'),import('./target-batch-01-chair-west.js'),import('./target-batch-01-chair-east.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source)))).catch(e=>{console.warn('New patio unavailable',e);return null;});
- const [sceneImages,forestImages,oak,shoreImages,plants,furniture]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob]);
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture,understory]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,understoryJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [bloom,pad,reed,flowers]=shoreImages;
  const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,blueHydrangea,lupin,windowFlower,rightTrunk,rightLeaves,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank]=plants;
@@ -71,7 +75,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
     return [id,{image,src:{x,y,width,height},dest:{x:dest.x+(dest.width-w)/2,y:dest.y+dest.height-h,width:w,height:h}}];
    }))});
   },
-  makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeAtlases,buffer,show:showWoodland});},
+  makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeAtlases,understory,buffer,show:showWoodland});},
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,casters:[

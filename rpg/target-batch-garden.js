@@ -4,30 +4,28 @@
 const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72,lean=0)=>Object.freeze({id,kind,x,y,w,h,phase,mirror,shadowAlpha,lean});
 export const gardenPatches=Object.freeze([
  patch('back-pink-ribbon','pink',846,737,213,80,.21,true,.55),
- patch('pink-white-transition','pink',943,727,106,59,1.78,false,.48),
+ patch('pink-white-transition','pink',923,747,136,67,1.78,false,.48),
  patch('white-west','daisy',1012,720,159,137,5.17,true,.64,-9),
  patch('white-center','daisy',1100,704,157,174,1.24,false,.70,14),
  patch('white-east','daisy',1260,679,138,148,3.19,true,.66,13),
  patch('white-middle','daisyMiddle',1084,649,76,101,1.97,true,.38),
+ patch('back-white-east-lip','daisyFront',1311,690,125,56,2.74,true,.44),
  patch('white-forward-taper','daisyFront',1264,718,185,77,4.11,false,.55),
  patch('leaf-low-back','leaf',798,785,154,98,2.01,true,.64),
  patch('leaf-low-right','leaf',892,796,128,94,3.41,false,.65),
+ patch('mid-low-leaf-link','leaf',1124,761,161,75,1.77,true,.51),
  patch('leaf-low-front','leaf',838,811,152,95,4.93,false,.69),
  patch('gold-rear','gold',1002,789,152,83,1.05,false,.58),
  patch('gold-front','goldWest',953,839,141,87,5.23,false,.67),
  patch('gold-east','gold',1067,813,91,70,2.91,true,.60),
- patch('pink-east-taper','pinkTail',1510,726,132,69,6.04,false,.50),
+ patch('pink-east-taper','pinkTail',1508,738,146,81,6.04,false,.50),
  patch('pink-high-right','pinkBank',1402,766,270,129,1.31,false,.63),
  patch('pink-diagonal-main','pink',1294,825,305,144,3.47,false,.70),
- patch('pink-low-left-tail','pink',1149,820,118,69,4.81,true,.63),
+ patch('pink-low-left-tail','pink',1168,820,148,78,4.81,true,.63),
 ]);
 // Small flowers in the distance should read as broken specks of color between
 // the leaf silhouettes, not a pasted full-size flowerbed or an even border.
 export const peripheralFlowerPatches=Object.freeze([
- patch('fence-rose-canopy','pink',799,178,119,68,1.31,true,0),
- patch('fence-white-west','daisy',843,186,57,61,3.41,false,0),
- patch('fence-tall-white','daisy',928,170,119,76,4.7,true,0),
- patch('fence-white-east','daisy',972,182,91,59,2.66,false,0),
  patch('fence-low-white','daisy',742,267,41,28,5.79,false,.27),
  patch('left-rock-white','daisy',103,451,54,36,1.21,true,.36),
  patch('oak-root-low-leaves','leaf',154,416,57,32,4.14,true,.23),

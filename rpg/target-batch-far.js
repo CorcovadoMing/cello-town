@@ -24,6 +24,7 @@ const layout=[
  [1680,261,218,202,2,.97,.74],
 ];
 export const farTreeCount=layout.length;
+export const fenceUnderstoryBoxes=Object.freeze([[12,31,279,176],[186,59,242,153]].map(Object.freeze));
 export const farTreeLayoutSummary=Object.freeze(farTreeShapes.map((name,i)=>Object.freeze({name,count:layout.filter(row=>row[4]===i).length})));
 const smooth=(a,b,v)=>{const s=Math.min(1,Math.max(0,(v-a)/(b-a)));return s*s*(3-2*s);};
 export function farSkyOpacity(r,g,b){
@@ -159,7 +160,7 @@ function makePoseAtlas(sprite,shape,buffer){
  }
  return {get,prepare,ready:()=>queuedAt>=phaseCount};
 }
-export function makeFarBackground({previous,clean,treeAtlases,buffer,show=true}){
+export function makeFarBackground({previous,clean,treeAtlases,understory=[],buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  // Only take the registered upper background and far right from the clean
@@ -184,29 +185,37 @@ export function makeFarBackground({previous,clean,treeAtlases,buffer,show=true})
   alpha[i]=alpha[i+1]=alpha[i+2]=0;
  }
  a.putImageData(data,0,0);
- const local=show?makeFarRaster({stencil,treeAtlases,buffer}):null;
+ const local=show?makeFarRaster({stencil,treeAtlases,understory,buffer}):null;
  // The dense row blocks more direct light on the narrow ground band
  // under the fence. The existing canopy alpha still supplies its pattern.
  const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.65,
   raster:local.raster,revision:local.revision,paint(ctx,ms){ctx.drawImage(local.raster(ms),0,0);}}:null;
- return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
+ return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,understory:show?understory.length:0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
   ctx.drawImage(scene,0,0);
   if(show)ctx.drawImage(local.raster(ms),0,0);
  }};
 }
 
-export function makeFarRaster({stencil,treeAtlases,buffer}){
+export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  const h=stencil.height,forest=buffer(W,h),f=forest.getContext('2d');
  const trees=treeAtlases.map((tree,shape)=>cropTree(tree,buffer,shape));
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
+ const low=understory.map((img,i)=>{
+  const shape=i===0?4:2,art=cropTree(img,buffer,shape);
+  return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:.94};
+ });
+ const lower=low.length?buffer(461,220):null,c=lower?.getContext('2d');
+ let fenceMask;
+ if(c){fenceMask=c.createLinearGradient(0,179,0,212);fenceMask.addColorStop(0,'#000');fenceMask.addColorStop(1,'transparent');}
+ const warming=[...atlases,...low.map(k=>k.atlas)];
  let stamp=-1,warmRound=0;
  function update(ms){
   const next=ms?Math.floor(ms/58):0;if(next===stamp)return;
   stamp=next;f.clearRect(0,0,W,h);
   f.save();f.imageSmoothingEnabled=true;
   if(next){
-   for(let j=0;j<atlases.length;j++){
-    const atlas=atlases[warmRound++%atlases.length];
+   for(let j=0;j<warming.length;j++){
+    const atlas=warming[warmRound++%warming.length];
     if(!atlas.ready()){atlas.prepare();break;}
    }
   }
@@ -218,6 +227,15 @@ export function makeFarRaster({stencil,treeAtlases,buffer}){
    f.drawImage(img,margin,margin,sw,sh,x-w/2,y-hh,w,hh);
   }
   f.globalAlpha=1;f.globalCompositeOperation='destination-in';f.drawImage(stencil,0,0);f.restore();
+  if(c){
+   c.clearRect(0,0,lower.width,lower.height);c.imageSmoothingQuality='high';
+   for(const [i,{art,atlas,box,alpha}] of low.entries()){
+    const {source,margin}=art,img=atlas.get(next?farPoseFrame(next*58,39+i):-1);
+    c.globalAlpha=alpha;c.drawImage(img,margin,margin,source.width-margin*2,source.height-margin*2,...box);
+   }
+   c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fenceMask;c.fillRect(0,0,lower.width,lower.height);c.globalCompositeOperation='source-over';
+   f.drawImage(lower,604,0);
+  }
  }
  return {raster(ms){update(ms);return forest;},revision(){return stamp;}};
 }

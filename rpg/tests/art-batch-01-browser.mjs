@@ -42,7 +42,9 @@ try{
   // Compare the hosta crown only. The independent pink bed begins at y=617.
   const region=()=>pixels([1430,553,102,50]);
   const canopy=()=>pixels([60,20,410,130]);
-  const trunk=()=>pixels([263,319,7,29]);
+  // The timber registration is fixed. Native art is 251–252/255 alpha
+  // here, so stronger moving shade beneath can change a rounded channel.
+  const trunk=()=>page.evaluate(()=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(263,319,7,29).data));
   const shore=()=>pixels([391,645,92,98]);
   const lily=()=>pixels([31,760,128,84]);
   const pond=(await read()).pondPlants;
@@ -62,7 +64,8 @@ try{
   await page.waitForTimeout(700);assert.notEqual(await region(),first);
   const plantsAfter=await Promise.all([garden(),corner(),cottage(),leftBrush(),rightCover()]);
   for(let i=0;i<plantsBefore.length;i++)assert.notEqual(plantsAfter[i],plantsBefore[i]);
-  assert.notEqual(await canopy(),firstTree);assert.equal(await trunk(),firstTrunk);
+  assert.notEqual(await canopy(),firstTree);
+  assert.ok((await trunk()).every((v,i)=>Math.abs(v-firstTrunk[i])<=2),'Bark must stay anchored; only faint underlying shade may vary');
   assert.notEqual(await shore(),firstShore);assert.notEqual(await lily(),firstLily);
   assert.equal((await read()).waves.frames,0,'preview must not paint decorative floating strokes');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
@@ -100,6 +103,7 @@ try{
   await page.waitForTimeout(140);
   const farRegion=()=>pixels([626,15,340,132]),foreground=()=>pixels([530,663,80,45]),roof=()=>pixels([1219,74,72,65]);
   const forestOn=await farRegion(),groundOn=await foreground(),roofOn=await roof();
+  assert.equal((await read()).farArt.understory,2);
   assert.ok((await read()).farArt.count>=18&&(await read()).farArt.visible);
   assert.ok((await read()).farArt.shapes.filter(p=>p.count>0).length>=5);
   await page.getByRole('link',{name:'關閉遠樹'}).click();await ready();
