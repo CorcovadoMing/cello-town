@@ -2969,6 +2969,36 @@
       }
     },
     {
+      "id": "left-oak-root-teal-leaves-native",
+      "group": "outdoors",
+      "title": "左橡樹右根側青綠地被",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-root-teal-leaves-native.png",
+      "qa": "沿原圖可見青綠葉片取樣；畫在左橡樹根前，保留根部遮擋，素材不含樹皮或地面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 76,
+          "height": 58
+        },
+        "pivotInBoxPx": {
+          "x": 36,
+          "y": 42
+        },
+        "topLeftInScenePx": {
+          "x": 331,
+          "y": 385
+        }
+      },
+      "targetPng": {
+        "width": 76,
+        "height": 58,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-rear-rail-native",
       "group": "outdoors",
       "title": "右橡樹分叉後方橫欄",

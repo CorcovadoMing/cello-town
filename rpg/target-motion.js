@@ -143,6 +143,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batchOutdoors.garden.paintBehind(cx,ms,batchOak.root.y);
  batchOutdoors.fenceVines.paint(cx,ms);
  batchOak.paintTrunk(cx);
+ batch.paintOakRootLeaves(cx,ms);
  batchPondPlants.shore.paint(cx,ms);
  batchOutdoors.garden.paintFront(cx,ms,batchOak.root.y);
  batch.paintCottageRearLeaves(cx,ms);
@@ -335,7 +336,7 @@ function loop(t){
     Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
     (a.actor.drawDepth??a.actor.groundY??a.actor.y)-(b.actor.drawDepth??b.actor.groundY??b.actor.y))){
     paint(v.layer,v.actor,t);batchFurniture?.occlude(cx,v.actor);
-    if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100)batchOak.paintTrunk(cx);
+    if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(v.actor.x>1550&&v.actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     for(const o of silhouettes)if(['cottage','planter',townBench.id].includes(o.id)&&!((v.actor.seat!=null||v.actor.placeAboveBench)&&o.id===townBench.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
      cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage')doorArt.paint(cx,doorFrame,false);cx.restore();
