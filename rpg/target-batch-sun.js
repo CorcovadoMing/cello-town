@@ -6,6 +6,20 @@ import {BATCH_SUN,groundShadowTransform,waterReflectionTransform,sunVisibility,t
 const W=1672,H=941;
 const WATER_W=430, WATER_TOP=555, WATER_H=H-WATER_TOP;
 const depthProjection=.8;
+const gleamX=22,gleamY=623,gleamW=306,gleamH=222;
+const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
+const soft=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+export function canopyWaterGlint(red,green,blue,alpha,x,y,t){
+ if(alpha<8)return 0;
+ const leaf=soft(54,138,green)*soft(19,75,(red+green)*.5-blue);
+ if(leaf<=0)return 0;
+ // Interference from two short waves creates broken facets, not drawn lines.
+ const p=.096*x+.56*y-2.37*t+.57*Math.sin(x*.035-y*.094+t*.93);
+ const q=.234*x-.312*y+1.78*t;
+ const facet=.64*Math.cos(p)+.36*Math.cos(q);
+ const edge=soft(22,78,x)*(1-soft(252,328,x))*soft(623,668,y)*(1-soft(782,845,y));
+ return soft(.46,.93,facet)*leaf*edge*soft(8,93,alpha)*.68;
+}
 // Keep the soft shadow and the warm light separate; visible contrast comes
 // from the gaps with direct illumination, not a darker lawn or hard mask.
 export function oakSunfleckOpacity(gap,field){
@@ -117,6 +131,9 @@ export function makeBatchSun({buffer,casters,waterClip}){
  const reflected=buffer(WATER_W,WATER_H),r=reflected.getContext('2d');
  const softEcho=buffer(WATER_W,WATER_H),se=softEcho.getContext('2d');
  const distorted=buffer(WATER_W,WATER_H),d=distorted.getContext('2d');
+ const facets=buffer(153,111),fctx=facets.getContext('2d',{willReadFrequently:true});
+ const facetsMask=fctx.createImageData(facets.width,facets.height);
+ let facetStamp=-1;
  const reflectionFalloff=d.createLinearGradient(0,0,190,0);
  reflectionFalloff.addColorStop(0,'rgba(0,0,0,.23)');
  reflectionFalloff.addColorStop(.45,'rgba(0,0,0,.72)');
@@ -180,6 +197,22 @@ export function makeBatchSun({buffer,casters,waterClip}){
   d.globalAlpha=1;
   d.globalCompositeOperation='destination-in';d.fillStyle=reflectionFalloff;d.fillRect(0,0,WATER_W,WATER_H);
   d.globalCompositeOperation='source-over';
+  const waterStamp=ms>0?Math.floor(ms/(1000/30))+1:0;
+  if(facetStamp!==waterStamp){
+   facetStamp=waterStamp;
+   fctx.clearRect(0,0,facets.width,facets.height);
+   fctx.drawImage(distorted,gleamX,gleamY-WATER_TOP,gleamW,gleamH,0,0,facets.width,facets.height);
+   const reflectedColor=fctx.getImageData(0,0,facets.width,facets.height).data;
+   const out=facetsMask.data;
+   for(let j=0;j<facets.height;j++)for(let i=0;i<facets.width;i++){
+    const k=(j*facets.width+i)*4;
+    const [r,g,b,a]=[reflectedColor[k],reflectedColor[k+1],reflectedColor[k+2],reflectedColor[k+3]];
+    const weight=canopyWaterGlint(r,g,b,a,gleamX+i*2,gleamY+j*2,t);
+    out[k]=clamp(128+r*.50,0,255);out[k+1]=clamp(130+g*.49,0,255);out[k+2]=clamp(51+b*.56,0,255);
+    out[k+3]=weight*255;
+   }
+   fctx.putImageData(facetsMask,0,0);
+  }
   // Cache just the soft sky term. Solid foliage, direct sun shadows
   // and water remain on the original frame path and resolution.
   const shadeTime=ms>0?Math.floor(ms/(1000/15))+1:0;
@@ -294,7 +327,8 @@ export function makeBatchSun({buffer,casters,waterClip}){
    // Direct attenuation on water is not the reflected image; it uses
    // the same complete, posed canopy that shades the ground.
    ctx.globalAlpha=.21;ctx.drawImage(shadow,0,0,W,H);ctx.globalAlpha=1;
-   ctx.drawImage(distorted,0,WATER_TOP);ctx.restore();
+   ctx.drawImage(distorted,0,WATER_TOP);
+   ctx.globalCompositeOperation='screen';ctx.globalAlpha=.83;ctx.drawImage(facets,gleamX,gleamY,gleamW,gleamH);ctx.restore();
   },
   paintDust(ctx,ms){
    if(!ms)return;
