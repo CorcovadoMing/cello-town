@@ -2849,6 +2849,36 @@
       }
     },
     {
+      "id": "right-oak-rear-shrub-native",
+      "group": "outdoors",
+      "title": "右橡樹分叉後方低灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-rear-shrub-native.png",
+      "qa": "獨立背景植物。僅沿原圖可見葉片取樣，畫在右橡樹樹幹後，不將樹幹或後方橫帶烘進素材。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 62,
+          "height": 53
+        },
+        "pivotInBoxPx": {
+          "x": 30,
+          "y": 45
+        },
+        "topLeftInScenePx": {
+          "x": 1548,
+          "y": 443
+        }
+      },
+      "targetPng": {
+        "width": 62,
+        "height": 53,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
