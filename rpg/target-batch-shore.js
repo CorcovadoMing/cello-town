@@ -64,7 +64,7 @@ function prep(p,img,source,buffer){
  return {p,base,working,paint,grid,buf,w,h,live,n,ms:NaN};
 }
 function render(o,ms){
- const t=Math.round(ms/32)*32;
+ const t=ms;
  if(o.ms===t)return;
  o.ms=t;
  const {p,paint,w,h,grid,buf,live,n}=o,d=buf.data;
@@ -75,7 +75,7 @@ function render(o,ms){
  for(let i=0;i<3;i++)gust.push(batchShoreWind(t,p,i*.46+.04,1));
  for(let i=0;i<n;i++){
   const k=live[i],x=k%w,y=k/w|0,dst=k*4;
-  const u=clamp((x-pad)/p.width,0,1),r=clamp((h-pad-y)/p.height,0,1);
+  const u=clamp((x-pad)/p.width,0,1),r=clamp(((p.rootLocalY??p.height)+pad-y)/(p.rootLocalY??p.height),0,1);
   const j=u<.5?0:1,f=u<.5?u*2:u*2-1,m=f*f*(3-2*f);
   const sx=x-(gust[j].dx*(1-m)+gust[j+1].dx*m)*r*r;
   const sy=y-(gust[j].dy*(1-m)+gust[j+1].dy*m)*r*r*r;
@@ -88,20 +88,31 @@ function render(o,ms){
  }
  paint.putImageData(buf,0,0);
 }
-export function makeBatchShore({reed,flowers,buffer}){
+export const residualShoreIds=new Set(['small-reed-shoulder','small-white-above-corner-stone']);
+function prepRegistered(a,i,buffer) {
+ const p={id:a.name,kind:/fan|seam/.test(a.name)?'reed':'flowers',
+  x:a.anchorX,y:a.anchorY,x0:a.x,y0:a.y,rootLocalY:a.anchorY-a.y,
+  width:a.w,height:a.h,phase:i*1.57};
+ if(a.image.naturalWidth!==a.w||a.image.naturalHeight!==a.h) throw Error('Registered shore dimensions disagree');
+ return prep(p,a.image,[0,0,a.w,a.h],buffer);
+}
+export function makeBatchShore({reed,flowers,registered=[],buffer}){
  const sprites={reed,flowers},sources={reed:crop(reed,buffer),flowers:crop(flowers,buffer)};
- const layers=batchShorePatches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
+ const layers=batchShorePatches.filter(p=>!registered.length||residualShoreIds.has(p.id))
+  .map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
+ layers.push(...registered.map((a,i)=>prepRegistered(a,i,buffer)));
+ layers.sort((a,b)=>a.p.y-b.p.y);
  const casters=layers.map(layer=>{
-  const {p}=layer,x=Math.round(p.x-p.width*.5)-pad,y=Math.round(p.y-p.height)-pad;
+  const {p}=layer,x=(p.x0??Math.round(p.x-p.width*.5))-pad,y=(p.y0??Math.round(p.y-p.height))-pad;
   let stamped=-1;
   function raster(ms){
    const moving=Number.isFinite(ms)&&ms>0;
    if(moving&&stamped!==ms){stamped=ms;render(layer,ms);}
    return moving?layer.working:layer.base;
   }
-  return {x,y,w:layer.base.width,h:layer.base.height,depth:p.y,raster,paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
+  return {x,y,w:layer.base.width,h:layer.base.height,id:p.id,depth:p.y,raster,paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
  });
- return {count:layers.length,casters,paint(ctx,ms){
+ return {count:layers.length,registered:registered.length,casters,paint(ctx,ms){
   ctx.save();ctx.imageSmoothingEnabled=true;
   for(const c of casters)c.paint(ctx,ms);
   ctx.restore();

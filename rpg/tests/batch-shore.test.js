@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {batchShorePatches,batchShoreWind} from '../target-batch-shore.js';
+import {batchShorePatches,batchShoreWind,residualShoreIds} from '../target-batch-shore.js';
 
 test('shore art is restricted to the eight separate bank pockets in the stage',()=>{
  assert.equal(batchShorePatches.length,8);
@@ -20,4 +20,20 @@ test('tip motion varies within and across patches but does not move roots',()=>{
   assert.notDeepEqual(pose,batchShoreWind(1130,p,.8,1));
  }
  assert.equal(phases.size,batchShorePatches.length);
+});
+
+import {artwork,placements} from '../target-batch-01-shore-registered.js';
+test('true shoreline has one independently anchored native crop per recognized plant',()=>{
+ assert.equal(placements.length,8);
+ assert.equal(new Set(placements.map(p=>p.name)).size,8);
+ assert.ok(placements.some(p=>p.name==='shore-yellow-broadleaf-middle'));
+ for(const p of placements){
+  assert.match(artwork[p.name],/^data:image\/png;base64,/);
+  const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[p.w,p.h]);
+  assert.equal(bytes[25],6);
+  assert.ok(p.x<=p.anchorX&&p.anchorX<p.x+p.w);
+  assert.ok(p.y<=p.anchorY&&p.anchorY<p.y+p.h);
+ }
+ assert.deepEqual([...residualShoreIds],['small-reed-shoulder','small-white-above-corner-stone']);
 });

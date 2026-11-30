@@ -1,3 +1,4 @@
+import {makeExactOakGround} from './target-exact-oak-ground.js?v=165';
 import {makeCalibratedGround} from './target-reference-ground.js?v=165';
 // Authored against the approved 1672×941 frame; no source pixels or
 // arbitrary actual canopy ray are copied. Ripple flow decorrelates the
@@ -76,8 +77,9 @@ export function makeEdgeFeather(buffer,clip,points,{w=442,h=386,top=555,fade=20}
  g.lineWidth=3;g.globalAlpha=.68;g.stroke(bank);g.restore();
  return mask;
 }
-export function makeReferenceLight({buffer,waterClip,shorePoints}){
+export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround}){
  const calibrated=makeCalibratedGround(buffer);
+ const exactOak=exactGround?makeExactOakGround(exactGround,buffer):null;
  const w=442,top=555,h=386;
  const echo=buffer(w,h),e=echo.getContext('2d');
  const mask=makeEdgeFeather(buffer,waterClip,shorePoints,{w,h,top});
@@ -221,7 +223,7 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   e.globalCompositeOperation='destination-in';e.drawImage(mask,0,0);e.globalCompositeOperation='source-over';
  }
  return {
-  paintGround(ctx,ms){calibrated.paint(ctx,ms);},
+  paintGround(ctx,ms){calibrated.paint(ctx,ms);exactOak?.paint(ctx,ms);},
   paintWater(ctx,ms){updateWater(ms);ctx.drawImage(echo,0,top);},
  };
 }

@@ -1,0 +1,74 @@
+[
+  {
+    "anchorX": 429,
+    "anchorY": 730,
+    "h": 126,
+    "name": "shore-yellow-broadleaf-middle",
+    "w": 160,
+    "x": 350,
+    "y": 610
+  },
+  {
+    "anchorX": 425,
+    "anchorY": 698,
+    "h": 126,
+    "name": "shore-daisies-middle",
+    "w": 160,
+    "x": 350,
+    "y": 610
+  },
+  {
+    "anchorX": 171,
+    "anchorY": 591,
+    "h": 89,
+    "name": "shore-daisies-upper",
+    "w": 113,
+    "x": 126,
+    "y": 505
+  },
+  {
+    "anchorX": 464,
+    "anchorY": 861,
+    "h": 107,
+    "name": "shore-daisies-lower",
+    "w": 143,
+    "x": 395,
+    "y": 783
+  },
+  {
+    "anchorX": 317,
+    "anchorY": 667,
+    "h": 101,
+    "name": "shore-fan-middle",
+    "w": 104,
+    "x": 253,
+    "y": 568
+  },
+  {
+    "anchorX": 111,
+    "anchorY": 521,
+    "h": 121,
+    "name": "shore-fan-upper",
+    "w": 124,
+    "x": 52,
+    "y": 424
+  },
+  {
+    "anchorX": 413,
+    "anchorY": 917,
+    "h": 100,
+    "name": "shore-fan-lower",
+    "w": 128,
+    "x": 344,
+    "y": 841
+  },
+  {
+    "anchorX": 490,
+    "anchorY": 782,
+    "h": 87,
+    "name": "shore-small-path-seam",
+    "w": 95,
+    "x": 438,
+    "y": 710
+  }
+]

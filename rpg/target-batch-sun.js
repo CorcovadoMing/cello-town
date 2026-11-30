@@ -2,7 +2,7 @@ import {BATCH_SUN,groundShadowTransform,sunVisibility,rayToSun,projectBatchWorld
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
-import {makeReferenceLight} from './target-reference-light.js?v=165';
+import {makeReferenceLight} from './target-reference-light.js?v=165-ground';
 const W=1672,H=941;
 const depthProjection=.8;
 const skyDistance=1e7;
@@ -60,8 +60,8 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
   for(const {c,stamp,x,y,w,h} of places)copy(c,stamp,raw,usedWidth,x,y,w,h);
  };
 }
-export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
- const authored=makeReferenceLight({buffer,waterClip,shorePoints});
+export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround}){
+ const authored=makeReferenceLight({buffer,waterClip,shorePoints,exactGround});
  const images=casters.map(spec=>{
   const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
   const g=spec.raster?null:surface.getContext('2d');

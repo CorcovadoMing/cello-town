@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "oak-west-ground-exact",
+      "group": "outdoors",
+      "title": "橡樹下地面／小徑｜可見原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-west-ground.png",
+      "qa": "保留原圖可見的草地、小徑及靜態明暗，透明遮去原樹根、人物、貓、岸石與植栽；半透明羽化邊和原本遮蔽處不作像素一致聲明。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 764,
+          "height": 350
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 73,
+          "y": 280
+        }
+      },
+      "targetPng": {
+        "width": 764,
+        "height": 350,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 764,
+        "height": 350
+      }
+    },
+    {
       "id": "garden-broadleaf-aligned",
       "group": "vegetation",
       "title": "花圃左側心形闊葉｜原圖獨立圖層",
