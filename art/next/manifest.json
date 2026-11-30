@@ -2639,6 +2639,36 @@
       }
     },
     {
+      "id": "far-woodland-white-gap-native",
+      "group": "vegetation",
+      "title": "橡樹縫後原圖遠景白花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/far-woodland-white-gap-native.png",
+      "qa": "只取近側樹枝與欄框後方可見白花灌木；近景橡樹、主枝與欄杆仍各按原有步驟覆蓋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 207,
+          "height": 107
+        },
+        "pivotInBoxPx": {
+          "x": 103,
+          "y": 83
+        },
+        "topLeftInScenePx": {
+          "x": 384,
+          "y": 110
+        }
+      },
+      "targetPng": {
+        "width": 207,
+        "height": 107,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
