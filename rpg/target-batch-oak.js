@@ -139,8 +139,9 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,sprayLeftAnchor,sprayRightAnchor}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
+ if(forkShade&&(forkShade.naturalWidth!==168||forkShade.naturalHeight!==163))throw Error('Invalid native fork shade registration');
  const nativeWood=trunkPlacement?.native===true;
  const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
@@ -260,6 +261,11 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   [[310,-16],[677,-16],[689,45],[663,138],[640,178],[610,212],[574,215],[544,197],[505,181],[476,165],[456,147],[430,152],[398,147],[374,143],[350,132],[329,119],[318,93],[312,67]].forEach(([x,y],i)=>eastTrim[i?'lineTo':'moveTo'](x+edge,y+155));
   eastTrim.closePath();
  }
+ const strayTrim=forkShade?new Path2D():null;
+ if(strayTrim){
+  [[104,179],[127,166],[146,166],[155,175],[175,180],[201,195],[201,231],[168,246],[117,243],[98,222],[100,207]].forEach(([x,y],i)=>strayTrim[i?'lineTo':'moveTo'](x+edge,y+155));
+  strayTrim.closePath();
+ }
  let paintedAt=null,shadowAt=null;
  const restLeaf={rotation:0,scale:1};
  function sample(ms){
@@ -294,6 +300,9 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    }
    c.restore();
   }
+  if(strayTrim){
+   c.save();c.globalCompositeOperation='destination-out';c.filter='blur(2px)';c.fill(strayTrim);c.restore();
+  }
   if(eastTrim){
    c.save();c.globalCompositeOperation='destination-out';c.filter='blur(1.1px)';c.fill(eastTrim);c.restore();
    const m=oakSprayPose(ms,47),pivotX=410,pivotY=151;
@@ -305,6 +314,11 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    const m=oakSprayPose(ms,43),pivotX=266,pivotY=151;
    c.save();c.translate(edge+pivotX,155+pivotY);c.rotate(m.angle*.26);
    c.drawImage(nativeWestCrown,-pivotX,-pivotY);c.restore();
+  }
+  if(forkShade){
+   const m=oakSprayPose(ms,39),pivotX=313,pivotY=138;
+   c.save();c.translate(edge+pivotX,155+pivotY);c.rotate(m.angle*.2);
+   c.drawImage(forkShade,243-pivotX,-pivotY);c.restore();
   }
   if(nativeFork){
    // Clear only the old canopy in this traced fork region. The wood, fence

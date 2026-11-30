@@ -2579,6 +2579,36 @@
       }
     },
     {
+      "id": "oak-fork-shadow-leaves-native",
+      "group": "vegetation",
+      "title": "左橡樹中央枝叉的暗葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-fork-shadow-leaves-native.png",
+      "qa": "只取原圖橄欖色背光葉，放在西東前層後方，以中央枝節輕微擺動；不補背景和樹皮。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 168,
+          "height": 163
+        },
+        "pivotInBoxPx": {
+          "x": 70,
+          "y": 138
+        },
+        "topLeftInScenePx": {
+          "x": 243,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 168,
+        "height": 163,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
