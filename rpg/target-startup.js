@@ -6,7 +6,7 @@ const stages=Object.freeze({
  assets:['正在拼合場景與角色…','已讀取室外素材'],
  scene:['正在準備操作…','已繪製第一個完整畫面'],
 });
-export async function startTown({doc=globalThis.document,load=()=>import('./target-motion.js?v=143-startup')}={}){
+export async function startTown({doc=globalThis.document,load=()=>import('./target-motion.js?v=144-startup')}={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),
   label=doc.querySelector('#town-startup-message'),retry=doc.querySelector('#town-startup-retry'),
   canvas=doc.querySelector('canvas');

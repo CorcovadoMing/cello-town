@@ -29,7 +29,7 @@ const layout=[
  [1517,258,169,185,0,.97,.68],
 ];
 export const farTreeCount=layout.length;
-export const fenceUnderstoryBoxes=Object.freeze([[43,45,323,177],[270,-3,205,200]].map(Object.freeze));
+export const fenceUnderstoryBoxes=Object.freeze([[43,45,323,177],[270,-3,205,200],[313,94,91,88]].map(Object.freeze));
 export const farTreeLayoutSummary=Object.freeze(farTreeShapes.map((name,i)=>Object.freeze({name,count:layout.filter(row=>row[4]===i).length})));
 const smooth=(a,b,v)=>{const s=Math.min(1,Math.max(0,(v-a)/(b-a)));return s*s*(3-2*s);};
 export function farSkyOpacity(r,g,b){
@@ -268,7 +268,7 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
  const low=understory.map((img,i)=>{
   const shape=i===0?4:2,art=cropTree(img,buffer,shape,false);
-  return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:.94};
+  return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:i===2?.87:.94};
  });
  const lower=low.length?buffer(475,231):null,c=lower?.getContext('2d');
  let fenceMask,eaveMask;
@@ -278,6 +278,9 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
   eaveMask=c.createLinearGradient(414,0,439,0);
   eaveMask.addColorStop(0,'#000');eaveMask.addColorStop(1,'transparent');
  }
+ // The original ivory silhouette is behind the new small flower spray,
+ // while the separate coral cluster stays in front of both at their overlap.
+ const lowBackToFront=[1,2,0].filter(i=>i<low.length);
  const warming=[...atlases,...low.map(k=>k.atlas)];
  let stamp=-1,warmRound=0;
  function update(ms){
@@ -300,8 +303,8 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
   f.globalAlpha=1;f.globalCompositeOperation='destination-in';f.drawImage(stencil,0,0);f.restore();
   if(c){
    c.clearRect(0,0,lower.width,lower.height);c.imageSmoothingQuality='high';
-   for(let i=low.length-1;i>=0;i--){
-    const {art,atlas,box,alpha}=low[i]; // foreground coral overlaps the ivory foliage edge
+   for(const i of lowBackToFront){
+    const {art,atlas,box,alpha}=low[i];
     const {source,margin}=art,img=atlas.get(next?farPoseFrame(next*58,39+i):-1);
     c.globalAlpha=alpha;c.drawImage(img,margin,margin,source.width-margin*2,source.height-margin*2,...box);
    }

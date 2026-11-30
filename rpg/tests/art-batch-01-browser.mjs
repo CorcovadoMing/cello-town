@@ -32,7 +32,7 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 143');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 144');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
@@ -117,7 +117,7 @@ try{
   await page.waitForTimeout(140);
   const farRegion=()=>pixels([626,15,340,132]),foreground=()=>pixels([530,663,80,45]),roof=()=>pixels([1219,74,72,65]);
   const forestOn=await farRegion(),groundOn=await foreground(),roofOn=await roof();
-  assert.equal((await read()).farArt.understory,2);
+  assert.equal((await read()).farArt.understory,3);
   assert.ok((await read()).farArt.count>=18&&(await read()).farArt.visible);
   assert.ok((await read()).farArt.shapes.filter(p=>p.count>0).length>=5);
   await page.getByRole('link',{name:'關閉遠樹'}).click();await ready();
