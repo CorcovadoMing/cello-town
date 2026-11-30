@@ -179,7 +179,11 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
  for(let i=0;i<alpha.length;i+=4){
   const cell=i/4,y=Math.floor(cell/W),x=cell%W;
   const below=1-smooth(x>1641?277:246,x>1641?323:273,y);
-  const roofOrWall=x>1041&&x<1642&&y>198;
+  const red=alpha[i],green=alpha[i+1],blue=alpha[i+2];
+  // A narrow cyan background slot beside the east eave is not cottage.
+  // Preserve warm stone/tile, and only reveal deeper forest through haze.
+  const eastHaze=x>=1615&&x<=1643&&y>=194&&y<=237&&red>143&&green-red>8&&blue-red>4&&Math.abs(green-blue)<19;
+  const roofOrWall=x>1041&&x<1642&&y>198&&!eastHaze;
   const safeOpenSky=(x<1031||x>1645)&&y<180;
   alpha[i+3]=roofOrWall?0:safeOpenSky?255:Math.round(255*below*farSkyOpacity(alpha[i],alpha[i+1],alpha[i+2]));
   alpha[i]=alpha[i+1]=alpha[i+2]=0;

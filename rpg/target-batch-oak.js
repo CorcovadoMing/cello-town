@@ -99,8 +99,9 @@ function shapeWood(sprite,buffer,x,y,width,height){
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
-export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
  const wood=cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
+ const larger=largerFork?cropRGBA(largerFork,buffer):null;
  const faithful=!!sprayRight,right=faithful?cropRGBA(sprayRight,buffer):leaves;
  const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(faithful?406:419);
  const woodX=trunkPlacement?.x??oakRoot.x-(faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
@@ -121,9 +122,10 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
    return {img,sx:0,sy:0,sw:112,sh:88};
   });
  const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip],i)=>{
-  const sprite=faithful&&flip?right:leaves;
+  const wide=larger&&faithful&&i===5;
+  const sprite=wide?larger:faithful&&flip?right:leaves;
   const mirror=!!flip&&!faithful;
-  const pivot=faithful&&flip?rightJoint:leftJoint;
+  const pivot=wide?[.94,.74]:faithful&&flip?rightJoint:leftJoint;
   const h=w*Math.max(faithful?.40:.60,Math.min(1.04,sprite.sh/sprite.sw));
   const points=Array.from({length:faithful?3:4},(_,j)=>({
    // Leaf bases are on the moving spray; only each blade adds local flutter.

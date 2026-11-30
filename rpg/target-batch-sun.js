@@ -30,6 +30,8 @@ export function makeBatchSun({buffer,casters,waterClip}){
  });
  const crownCaster=images.find(c=>c.ambientCrown);
  const foliar=crownCaster?buffer(322,94):null, fg=foliar?.getContext('2d');
+ // Measure local soft occlusion from the leaf shapes, not from sky gaps.
+ const occluder=foliar?buffer(322,94):null,ox=occluder?.getContext('2d');
  const penumbra=crownCaster?buffer(322,94):null,pg=penumbra?.getContext('2d');
  if(pg){
   pg.save();pg.setTransform(1,0,0,.318,0,47);
@@ -94,15 +96,19 @@ export function makeBatchSun({buffer,casters,waterClip}){
   const shadeTime=ms>0?Math.floor(ms/(1000/15))+1:0;
   if(fg&&foliarStamp!==shadeTime){
    foliarStamp=shadeTime;
-   fg.clearRect(0,0,322,94);fg.drawImage(penumbra,0,0);
    const crown=crownCaster.surface;
-   // Sunflecks vary with the same moving leaf gaps; no reference ground
-   // pixels or static shadow stamp are used as foreground.
-   fg.globalCompositeOperation='destination-out';fg.globalAlpha=.45;
-   fg.drawImage(crown,68,27,482,224,1,0,321,93);
-   fg.globalAlpha=.49;
-   fg.drawImage(crown,71,30,482,222,3,3,316,90);
-   fg.globalCompositeOperation='source-over';fg.globalAlpha=1;
+   // Three points across actual boughs create distinct dapple regions.
+   // Absence of leaf alpha lets light through; do not darken the sky holes.
+   ox.clearRect(0,0,322,94);
+   ox.globalAlpha=.72;
+   ox.drawImage(crown,65,32,165,190,7,1,101,75);
+   ox.drawImage(crown,336,34,161,208,104,14,169,79);
+   ox.globalAlpha=.70;
+   ox.drawImage(crown,200,106,172,90,147,18,174,65);
+   ox.globalAlpha=1;
+   fg.clearRect(0,0,322,94);fg.drawImage(penumbra,0,0);
+   fg.globalCompositeOperation='destination-in';fg.drawImage(occluder,0,0);
+   fg.globalCompositeOperation='source-over';
   }
   readback.samples++;
  }
@@ -130,10 +136,10 @@ export function makeBatchSun({buffer,casters,waterClip}){
   stats(){return {...readback};},
   paintGround(ctx,ms){
    sample(ms);
-   ctx.save();ctx.globalAlpha=.35;ctx.imageSmoothingEnabled=true;
+   ctx.save();ctx.globalAlpha=.39;ctx.imageSmoothingEnabled=true;
    ctx.drawImage(blur,0,0,W,H);
    // A soft, local sky-visibility term, not a second direct solar shadow.
-   if(foliar){ctx.globalAlpha=.88;ctx.drawImage(foliar,171,275,493,184);}
+   if(foliar){ctx.globalAlpha=.63;ctx.drawImage(foliar,171,275,493,184);}
    ctx.restore();
   },
   paintWater(ctx,ms){

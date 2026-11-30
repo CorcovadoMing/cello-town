@@ -1930,6 +1930,49 @@
           }
         },
         {
+          "asset": "garden-flower-gold",
+          "part": "garden-gold-rim",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/garden-gold-rim.png",
+          "alphaPixels": {
+            "opaque": 201,
+            "partial": 713790,
+            "transparent": 858537
+          },
+          "bytes": 1648520,
+          "hasCutout": true,
+          "nativeHeight": 724,
+          "nativeWidth": 2172,
+          "sha256": "471754d99bd198331228a9c03003f54de5fb25c4370cd68e0ef4c826051cd669",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-gold-rim.png",
+            "alphaPixels": {
+              "opaque": 278,
+              "partial": 62604,
+              "transparent": 77518
+            },
+            "bytes": 190128,
+            "hasCutout": true,
+            "nativeHeight": 216,
+            "nativeWidth": 650,
+            "sha256": "80201256453611cf6fdd4ab83d54e5cb498e8d58ba13288ed15ab107c514e82b"
+          },
+          "registration": {
+            "stageRootPx": [
+              957,
+              845
+            ],
+            "drawBoxPx": [
+              147,
+              54
+            ],
+            "windAtlasBodyPx": [
+              162,
+              70
+            ]
+          }
+        },
+        {
           "asset": "garden-daisy-white",
           "part": "garden-daisy",
           "path": "art/next/source/registered-outdoors-01/garden-daisy.png",
@@ -2408,6 +2451,83 @@
             "maskBottomYPx": [
               179,
               212
+            ]
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "oak-fork-west-large",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/oak-fork-west-large.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 503179,
+            "transparent": 1069685
+          },
+          "bytes": 1905235,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "2646e986a7b2fc0ac06108003bdd464d0c2ce32fe7bb0ff706668c696e96e4a5",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/oak-fork-west-large.png",
+            "alphaPixels": {
+              "opaque": 670,
+              "partial": 144165,
+              "transparent": 314155
+            },
+            "bytes": 374847,
+            "hasCutout": true,
+            "nativeHeight": 553,
+            "nativeWidth": 830,
+            "sha256": "012868b8401a9e479ee9651c4f7aec703d157d1f1b2532a30c452ec3386ac3ba"
+          },
+          "registration": {
+            "branchAnchorStagePx": [
+              170,
+              165
+            ],
+            "rgbaPivot": [
+              0.94,
+              0.74
+            ],
+            "drawWidthPx": 191
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "oak-edge-east-large",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/oak-edge-east-large.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 587486,
+            "transparent": 985378
+          },
+          "bytes": 2003315,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "2b0dd3a90816b4151e90f5a0a40f0acf55d1a5e6b5584a92f989e8bc7faf2dab",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/oak-edge-east-large.png",
+            "alphaPixels": {
+              "opaque": 335,
+              "partial": 168377,
+              "transparent": 290278
+            },
+            "bytes": 461295,
+            "hasCutout": true,
+            "nativeHeight": 553,
+            "nativeWidth": 830,
+            "sha256": "6bc3ed43c178f0da74ec97f8ee54c7ccf9467946107fe395050fde6c76493ea6"
+          },
+          "registration": {
+            "stageBoxPx": [
+              1498,
+              165,
+              222,
+              289
             ]
           }
         }

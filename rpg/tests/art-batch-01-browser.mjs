@@ -36,6 +36,7 @@ try{
   await page.goto(url+'visual-batch-01.html');await ready();
   assert.equal((await read()).artBatch,'01');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
+  for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
   const pixels=(box)=>page.evaluate(b=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(...b).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0),box);

@@ -86,10 +86,12 @@ function createEdgePrefetch(){
  };
 }
 
-function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch}){
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
- if(key==='canopy'){
+ if(key==='canopy'&&broader){
+  a.drawImage(img,...bounds,30,8,w-28,h-14);
+ }else if(key==='canopy'){
   // Tipward upward registration: the original bough rises out of the
   // right crop, while the lower fork overlaps the static trunk.
   a.save();a.transform(1,-.19,0,1.145,0,2);
@@ -157,10 +159,10 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch}){
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,oakUnderstory,cornerGroundcover,buffer,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:placement.trunk,dynamic:false});
- const canopy=rasterFor({buffer,key:'canopy',img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch});
+ const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge});
  const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
  let selectedMs=0,selectedWind=0;
