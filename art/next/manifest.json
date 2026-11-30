@@ -41,6 +41,40 @@
       }
     },
     {
+      "id": "fence-main-openings-aligned",
+      "group": "outdoors",
+      "title": "中央柵欄縫隙可見遠景｜原圖獨立層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-main-openings-aligned.png",
+      "qa": "只在欄板可見間隙分離較暗遠景，木板、立柱及前面攀藤分開處理。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 546,
+          "height": 130
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 490,
+          "y": 166
+        }
+      },
+      "targetPng": {
+        "width": 546,
+        "height": 130,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
       "id": "fence-main-wood-aligned",
       "group": "outdoors",
       "title": "中央柵欄原圖木板與立柱",
