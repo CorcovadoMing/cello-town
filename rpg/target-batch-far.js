@@ -215,6 +215,19 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
   const amount=0.27*wood*feather;
   rg[k]=r*(1-amount);rg[k+1]=g*(1-amount*.94);rg[k+2]=b*(1-amount*.89);
  }
+ // No pale sky shows through the low northern rail in the reference.
+ // Colour only the cool exposed ground behind the wood; the brown rails
+ // themselves do not satisfy this key, and the effect stops at the lawn.
+ for(let y=195;y<275;y++)for(let x=328;x<1041;x++){
+  const i=(y*W+x)*4,r=rg[i],g=rg[i+1],b=rg[i+2];
+  const gap=smooth(-2,4,g-r)*smooth(-39,-18,b-r)*
+    smooth(75,111,r)*(1-smooth(34,53,g-b));
+  const opening=Math.max(smooth(205,211,y)*(1-smooth(226,233,y)),
+    .88*smooth(238,244,y)*(1-smooth(251,262,y)));
+  const band=opening*smooth(328,372,x)*(1-smooth(1004,1041,x));
+  const a=gap*band*.86;
+  rg[i]=r+(36-r)*a;rg[i+1]=g+(63-g)*a;rg[i+2]=b+(37-b)*a;
+ }
  for(let y=119;y<159;y++)for(let x=1025;x<1052;x++){
   const i=(y*W+x)*4,r=rg[i],g=rg[i+1],b=rg[i+2];
   const patch=smooth(1025,1031,x)*(1-smooth(1047,1052,x))*smooth(119,124,y)*(1-smooth(151,158,y));
