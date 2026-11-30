@@ -6,8 +6,22 @@ import {BATCH_SUN,groundShadowTransform,waterReflectionTransform,sunVisibility,t
 const W=1672,H=941;
 const WATER_W=430, WATER_TOP=555, WATER_H=H-WATER_TOP;
 const depthProjection=.8;
+// Keep the soft shadow and the warm light separate; visible contrast comes
+// from the gaps with direct illumination, not a darker lawn or hard mask.
+export function oakSunfleckOpacity(gap,field){
+ const t=Math.max(0,Math.min(1,(gap-.035)/.32));
+ return Math.min(1,(t*t*(3-2*t)+.28*gap)*field);
+}
 const skyDistance=1e7;
 const sunPosition=Object.freeze(Object.fromEntries(Object.entries(BATCH_SUN).map(([axis,unit])=>[axis,unit*skyDistance])));
+// Irregular clusters of light reaching the lawn and the dirt lane. The
+// signal and drift for each small aperture are sampled from live foliage.
+export const oakFleckGroups=Object.freeze([
+ [66,31,62,25,7],[133,45,68,32,11],[219,42,62,30,11],
+ [89,72,43,22,8],[139,79,50,24,8],[194,71,56,27,9],
+ [70,112,37,13,8],[111,117,54,13,11],[158,120,57,16,10],
+ [209,113,53,15,9],[245,110,34,12,5]
+]);
 const mainDepth=438;
 const source=Object.freeze({position:sunPosition,direction:BATCH_SUN});
 const seed=(i,k)=>{
@@ -33,6 +47,25 @@ export function makeBatchSun({buffer,casters,waterClip}){
  const crownCaster=images.find(c=>c.ambientCrown);
  const foliar=crownCaster?buffer(322,143):null, fg=foliar?.getContext('2d');
  const transmitted=foliar?buffer(322,143):null,tx=transmitted?.getContext('2d');
+ const fleckShape=foliar?Array.from({length:5},(_,kind)=>{
+  const c=buffer(26,22),g=c.getContext('2d');
+  g.fillStyle='#fff1a8';g.filter='blur(.55px)';g.beginPath();
+  for(let i=0;i<10;i++){
+   const a=i*Math.PI*.2,r=.32+seed(kind+2,i+7)*.67;
+   const x=13+10*Math.cos(a)*r,y=11+8*Math.sin(a)*r;
+   if(!i)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.closePath();g.fill();
+  return c;
+ }):null;
+ const flecks=foliar?oakFleckGroups.flatMap(([x,y,w,h,count],group)=>Array.from({length:count},(_,i)=>{
+  const j=17*group+i,angle=i*2.399963+group*.87,r=Math.sqrt((i+.42)/count)*(.46+.64*seed(j,22));
+  const yy=y+Math.sin(angle)*r*h;
+  return {x:x+Math.cos(angle)*r*w,y:yy,kind:j%5,phase:seed(j,4)*Math.PI*2,
+   width:6+seed(j,15)*19,height:4+seed(j,6)*7,angle:(seed(j,11)-.5)*.67,
+   gain:.48+seed(j,8)*.49,source:[18+seed(j,17)*461,34+seed(j,19)*149]};
+ })):null;
+ const crownRead=crownCaster?buffer(252,112):null,cr=crownRead?.getContext('2d',{willReadFrequently:true});
  // Measure local soft occlusion from the leaf shapes, not from sky gaps.
  const occluder=foliar?buffer(322,143):null,ox=occluder?.getContext('2d');
  const penumbra=crownCaster?buffer(322,143):null,pg=penumbra?.getContext('2d');
@@ -49,6 +82,7 @@ export function makeBatchSun({buffer,casters,waterClip}){
   g.addColorStop(.81,'rgba(34,54,25,.25)');g.addColorStop(1,'rgba(34,54,25,0)');
   pg.fillStyle=g;pg.fillRect(0,-148,322,296);pg.restore();
  }
+ const landClip=new Path2D();landClip.rect(0,0,W,H);landClip.addPath(waterClip);
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
  const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
  const lowerTrack=buffer(shadow.width,shadow.height),trackLight=lowerTrack.getContext('2d');
@@ -149,19 +183,39 @@ export function makeBatchSun({buffer,casters,waterClip}){
    ox.globalAlpha=.72;
    foliarTile(185,105,193,100,116,46,171,108);
    foliarTile(34,36,218,152,141,67,182,101);
+   // This diagonal path is farther below the tree than the grass patches.
+   // Sparse, narrower windows place real leaf gaps across the trail.
+   ox.globalAlpha=.84;
+   foliarTile(96,16,169,135,6,104,68,45);
+   foliarTile(263,90,159,124,46,104,70,43);
+   foliarTile(412,45,112,107,92,111,61,38);
+   foliarTile(34,58,146,126,124,101,90,48);
+   foliarTile(340,122,110,114,181,106,69,43);
+   foliarTile(133,67,183,105,233,98,71,50);
    ox.globalAlpha=1;
    // Dark leaf silhouettes soften slightly at the continuous boundary.
    fg.clearRect(0,0,322,143);fg.drawImage(penumbra,0,0);
    fg.globalCompositeOperation='destination-in';fg.filter='blur(.65px)';fg.drawImage(occluder,0,0);
    fg.filter='none';fg.globalCompositeOperation='source-over';
-   // Light pools through the *same* live leaf openings. Blur the coverage
-   // envelope before subtracting its leaf silhouettes so bare ground
-   // beyond the canopy cannot gain a second arbitrary light pattern.
-   tx.clearRect(0,0,322,143);tx.filter='blur(6px)';tx.drawImage(occluder,0,0);tx.filter='none';
-   tx.globalCompositeOperation='destination-out';tx.drawImage(occluder,0,0);
-   tx.globalCompositeOperation='destination-in';tx.drawImage(penumbra,0,0);
-   tx.globalCompositeOperation='source-in';tx.fillStyle='#ffd689';tx.fillRect(0,0,322,143);
-   tx.globalCompositeOperation='source-over';
+   // Sample the posed canopy. Small apertures drift or dim independently;
+   // the foreground can never acquire a bright outline of a full oval tile.
+   cr.clearRect(0,0,252,112);cr.drawImage(crown,-crownCaster.x,18-crownCaster.y,504,224,0,0,252,112);
+   const ink=cr.getImageData(0,0,252,112).data;
+   function cover(x,y){
+    const u=Math.round(Math.min(249,Math.max(2,x/2))),v=Math.round(Math.min(109,Math.max(2,(y-18)/2)));
+    const k=(v*252+u)*4+3;
+    return (ink[k]*2+ink[k-8]+ink[k+8]+ink[k-2016]+ink[k+2016])/(6*255);
+   }
+   tx.clearRect(0,0,322,143);
+   const time=ms/1000;
+   for(const z of flecks){
+    const [x,y]=z.source,m=ms?Math.sin(time*.97+z.phase):0;
+    const aperture=(1-cover(x,y))*.58+(1-cover(x+3,y-2))*.42;
+    const alpha=oakSunfleckOpacity(Math.min(.56,.18+aperture*.40),z.gain);
+    if(alpha<.02)continue;
+    tx.save();tx.globalAlpha=alpha*.90;tx.translate(z.x+.64*m,z.y+.32*m);tx.rotate(z.angle+m*.024);
+    tx.drawImage(fleckShape[z.kind],-z.width/2,-z.height/2,z.width,z.height);tx.restore();
+   }
   }
   readback.samples++;
  }
@@ -193,8 +247,12 @@ export function makeBatchSun({buffer,casters,waterClip}){
    ctx.drawImage(blur,0,0,W,H);
    // A soft, local sky-visibility term, not a second direct solar shadow.
    if(foliar){
-    ctx.globalAlpha=.71;ctx.drawImage(foliar,113,271,608,308);
-    ctx.globalCompositeOperation='screen';ctx.globalAlpha=.72;ctx.drawImage(transmitted,113,271,608,308);
+    ctx.clip(landClip,'evenodd');
+    ctx.globalAlpha=.52;ctx.drawImage(foliar,113,271,608,324);
+    // Illuminated surfaces preserve their own soil/grass texture
+    // rather than replacing it with a uniform cream decal.
+    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.72;ctx.drawImage(transmitted,113,271,608,324);
+    ctx.globalCompositeOperation='screen';ctx.globalAlpha=.19;ctx.drawImage(transmitted,113,271,608,324);
    }
    ctx.restore();
   },
