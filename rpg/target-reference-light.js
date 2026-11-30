@@ -6,7 +6,7 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const seeded=(i,k)=>{const v=Math.sin(i*67.19+k*21.371)*43758.763;return v-Math.floor(v);};
 const grounds=[
  // world x/y, width, height, strength, palette: 0 grass, 1 path
- [126,307,68,27,.78,0],[175,328,59,16,.62,0],[204,362,37,13,.65,0],
+ [126,307,85,28,.92,0],[327,375,67,20,.94,0],[372,394,76,28,.88,0],[569,405,129,27,.92,0],[634,443,128,36,.97,0],[709,450,93,30,.87,0],[274,508,77,21,.98,1],[350,530,93,26,.90,1],[175,328,59,16,.62,0],[204,362,37,13,.65,0],
  [348,335,46,15,.48,0],[413,315,38,19,.52,0],[473,331,103,29,.96,0],
  [556,337,48,13,.66,0],[545,363,84,21,.78,0],[585,375,35,10,.48,0],[653,330,70,17,.56,0],
  [701,354,69,26,.58,0],[756,400,62,17,.49,0],[537,407,114,24,.86,0],
@@ -40,7 +40,7 @@ const branches=[
  [211,710,225,722,240,755,3],[123,659,137,686,143,714,3],
 ];
 const grassShade=[
- [30,287,117,29,.43],[103,348,136,34,.37],[168,390,140,37,.45],
+ [30,287,117,29,.43],[291,369,203,41,.58],[357,409,221,45,.63],[538,384,205,58,.59],[634,414,184,57,.64],[103,348,136,34,.37],[168,390,140,37,.45],
  [231,322,159,38,.48],[327,303,170,44,.42],[384,348,168,39,.51],
  [455,299,152,47,.46],[529,375,182,47,.60],[631,349,166,40,.47],
  [725,390,137,31,.51],[385,395,144,31,.43],[431,433,180,43,.61],
@@ -48,7 +48,7 @@ const grassShade=[
  [233,453,142,33,.39],[420,482,136,26,.45],[497,505,122,26,.32],
 ];
 const trailShade=[
- [173,511,86,17,.39],[245,525,123,24,.41],[310,534,135,26,.44],
+ [173,511,86,17,.39],[200,521,99,28,.66],[319,530,99,29,.62],[454,542,154,31,.62],[245,525,123,24,.41],[310,534,135,26,.44],
  [371,549,139,29,.46],[423,563,142,35,.42],[483,575,135,30,.41],
  [525,590,108,27,.38],[568,607,103,30,.38],[615,614,92,24,.31],
 ];
@@ -62,6 +62,16 @@ const water=[
  [14,624,28,38,16,3],[27,658,34,53,19,3],[15,703,27,59,18,3],
  [64,638,29,41,18,4],[109,663,42,52,24,4],[158,687,47,62,22,4],
  [121,717,53,32,17,4],[176,723,48,35,13,4],
+];
+// Denser broken strokes follow separate vertical paths in the painted
+// reflection; the sparse marks above provide texture, not its silhouette.
+// World anchors stay put: only the small horizontal crests slide.
+const ribbonColumns=[
+ // x, y start/end, lean, broadest stroke, gap phase, sky or canopy
+ [7,592,720,26,34,1,0],[27,594,734,15,35,4,0],[57,598,728,-2,34,7,0],
+ [73,603,696,15,27,4,1],[97,609,754,24,36,1,1],[122,616,734,18,29,5,1],
+ [150,628,780,3,29,3,1],[170,637,753,15,31,6,1],[193,651,755,-9,22,2,1],
+ [216,671,752,-9,15,7,1],
 ];
 const pools=[
  [103,642,161,45,'#465c33',.34],[185,653,246,68,'#234e3b',.42],
@@ -88,7 +98,7 @@ export function makeEdgeFeather(buffer,clip,points,{w=442,h=386,top=555,fade=20}
 }
 function glyph(buffer,k,kind){
  const c=buffer(60,35),g=c.getContext('2d');
- g.filter='blur(.64px)';
+ g.filter='blur(.50px)';
  for(let i=0;i<19;i++){
   const x=5+seeded(i,k+1)*50,y=5+seeded(i,k+9)*25;
   const w=1.8+seeded(i,k+7)*8.4,h=.7+seeded(i,k+14)*4.8;
@@ -154,6 +164,19 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   return {x:x+Math.cos(ang)*w*f*.55,y:y+Math.sin(ang)*h*f*.52,alpha,
     phase:seeded(k,3)*2*PI,w:8+seeded(k,8)*18,h:1.4+seeded(k,12)*5,kind:k%4};
  }));
+ const ribbons=ribbonColumns.flatMap(([x,lo,hi,lean,width,phase,palette],i)=>{
+  const cells=Math.floor((hi-lo)/5.2),strokes=[];
+  for(let j=0;j<cells;j++){
+   const u=j/(cells-1),k=i*113+j;
+   const spacing=seeded(k,9),thin=seeded(k,18);
+   if(spacing<.24 || (thin<.62&&Math.sin(j*.67+phase)<-.47))continue;
+   const edge=Math.sin(.32+u*2.68);
+   strokes.push({x:x+u*lean+Math.sin(u*8.3+phase)*6+(spacing-.5)*11,
+    y:lo+u*(hi-lo)+(thin-.5)*3, w:(.27+seeded(k,13)*.82)*width*edge,
+    h:1.05+seeded(k,5)*4.4,palette,id:k,fade:Math.min(1,(1-u)*3.2+.05)});
+  }
+  return strokes;
+ });
  const shadePalette=['#193f36','#305435','#234b34','#3d593a'];
  let landAt=-1,waterAt=-1;
  function updateGround(ms){
@@ -220,13 +243,25 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
    e.quadraticCurveTo(x+ww*.71,y+hh*.23,x+ww*.24,y+hh*.57);
    e.quadraticCurveTo(x-ww*.31,y+hh*.58,x-ww*.48,y);e.fill();
   }
+  const ribbonInk=[['#79bed2','#9bdae0','#d1eae4'],['#8c9e47','#adc45d','#d9d874']];
+  for(const m of ribbons){
+   const wave=Math.sin(m.y*.093-t*2.1),drift=Math.sin(m.x*.067+m.y*.028-t*1.22);
+   const strength=.67+.24*wave+.09*drift;
+   const c=ribbonInk[m.palette][seeded(m.id,4)>.90?2:seeded(m.id,4)>.43?1:0];
+   const x=m.x+wave*2.4+drift*.85,y=m.y-top+drift*.33;
+   const w=m.w*(.80+.30*strength),h=m.h;
+   e.fillStyle=opacity(c,m.fade*strength*(m.palette?.92:.76));e.beginPath();
+   e.moveTo(x-w*.53,y+h*.08);e.quadraticCurveTo(x-w*.32,y-h*.61,x+w*.09,y-h*.33);
+   e.lineTo(x+w*.51,y-h*.37);e.quadraticCurveTo(x+w*.38,y+h*.43,x+w*.01,y+h*.39);
+   e.quadraticCurveTo(x-w*.21,y+h*.68,x-w*.53,y+h*.08);e.fill();
+  }
   e.globalCompositeOperation='destination-in';e.drawImage(mask,0,0);e.globalCompositeOperation='source-over';
  }
  return {
   paintGround(ctx,ms){updateGround(ms);ctx.save();
-   ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.73;ctx.drawImage(darkGround,world.x,world.y);
+   ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.81;ctx.drawImage(darkGround,world.x,world.y);
    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.72;ctx.drawImage(ground,world.x,world.y);
-   ctx.globalCompositeOperation='screen';ctx.globalAlpha=.40;ctx.drawImage(ground,world.x,world.y);ctx.restore();},
+   ctx.globalCompositeOperation='screen';ctx.globalAlpha=.46;ctx.drawImage(ground,world.x,world.y);ctx.restore();},
   paintWater(ctx,ms){updateWater(ms);ctx.drawImage(echo,0,top);},
  };
 }
