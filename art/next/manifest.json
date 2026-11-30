@@ -2819,6 +2819,36 @@
       }
     },
     {
+      "id": "pond-oak-reflection-shadow-native",
+      "group": "vegetation",
+      "title": "池面原圖深色樹影",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-oak-reflection-shadow-native.png",
+      "qa": "只保留池中可見深青綠倒影。透明排除亮紋、魚、岸石與睡蓮；與亮紋分層，沿既有水面裁切。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 210,
+          "height": 180
+        },
+        "pivotInBoxPx": {
+          "x": 105,
+          "y": 90
+        },
+        "topLeftInScenePx": {
+          "x": 72,
+          "y": 625
+        }
+      },
+      "targetPng": {
+        "width": 210,
+        "height": 180,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-white-west-stone-native",
       "group": "outdoors",
       "title": "屋旁白花左腳石",

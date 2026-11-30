@@ -54,6 +54,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const rearOakRailJob=decode(import('./target-batch-01-right-oak-rear-rail-native.js'));
  const rearOakShrubJob=decode(import('./target-batch-01-right-oak-rear-shrub-native.js'));
  const cottageStoneJob=decode(import('./target-batch-01-cottage-white-west-stone-native.js'));
+ const exactReflectionShadowJob=decode(import('./target-batch-01-pond-oak-reflection-shadow-native.js'));
  const exactReflectionJob=decode(import('./target-batch-01-pond-oak-reflection-glints-native.js'));
  const exactGroundJob=decode(import('./target-batch-01-oak-west-ground.js'));
  const gardenOuterGrassJob=decode(import('./target-batch-01-garden-outer-grass-native.js'));
@@ -66,7 +67,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-patio-table-rustic.js')),
   decode(import('./target-batch-01-patio-seat-rustic.js'))
  ]).then(([table,seat])=>[table,seat,seat]).catch(e=>{console.warn('New patio unavailable',e);return null;});
- const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines,sunnyPath,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,farGap,gardenOuterGrass,farCoral,oakWestLip,exactReflection,cottageStone,rearOakShrub,rearOakRail]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob,sunnyPathJob,nativeWestCrownJob,nativeEastCrownJob,nativeUpperBoughsJob,forkShadeJob,oakTipsJob,farGapJob,gardenOuterGrassJob,farCoralJob,oakWestLipJob,exactReflectionJob,cottageStoneJob,rearOakShrubJob,rearOakRailJob]);
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines,sunnyPath,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,farGap,gardenOuterGrass,farCoral,oakWestLip,exactReflection,cottageStone,rearOakShrub,rearOakRail,exactReflectionShadow]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob,sunnyPathJob,nativeWestCrownJob,nativeEastCrownJob,nativeUpperBoughsJob,forkShadeJob,oakTipsJob,farGapJob,gardenOuterGrassJob,farCoralJob,oakWestLipJob,exactReflectionJob,cottageStoneJob,rearOakShrubJob,rearOakRailJob,exactReflectionShadowJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [middleRock,nativeLilies,reed,flowers,registered]=shoreImages;
  const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,cottageWhite,rightTrunk,rightCanopy,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket,nativeVergePink]=plants;
@@ -108,7 +109,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   },
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants,shorePoints){
    const plantCaster=plant.caster?[plant.caster]:[];
-   return makeBatchSun({buffer,waterClip,shorePoints,exactGround,exactReflection,casters:[
+   return makeBatchSun({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,casters:[
     {...oak.casterBounds,depth:oak.root.y,authoredGround:true,paint(ctx,ms){oak.paint(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
     ...plants.garden.casters,...plants.cottage.casters.map(c=>({...c,revision:c.frames,shadowAlpha:.72})),...plants.edge.casters,

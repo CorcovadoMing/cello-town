@@ -77,7 +77,7 @@ export function makeEdgeFeather(buffer,clip,points,{w=442,h=386,top=555,fade=20}
  g.lineWidth=3;g.globalAlpha=.68;g.stroke(bank);g.restore();
  return mask;
 }
-export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection}){
+export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow}){
  const calibrated=makeCalibratedGround(buffer);
  const exactOak=exactGround?makeExactOakGround(exactGround,buffer):null;
  const w=442,top=555,h=386;
@@ -223,19 +223,22 @@ export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exa
    e.quadraticCurveTo(x+w*.57,y-h*.51,x+w*.50,y+h*.12);
    e.quadraticCurveTo(x+w*.23,y+h*.49,x-w*.27,y+h*.35);e.closePath();e.fill();
   }
-  if(exactReflection){
-   const sx=29,sy=594-top,rw=exactReflection.naturalWidth,rh=exactReflection.naturalHeight;
-   if(ms===0)e.drawImage(exactReflection,sx,sy);
+  function paintRegistered(image,sx,worldY,drift,opacityFloor){
+   if(!image)return;
+   const sy=worldY-top,rw=image.naturalWidth,rh=image.naturalHeight;
+   if(ms===0)e.drawImage(image,sx,sy);
    else{
     for(let i=0;i<rh;i+=3){
      const dy=Math.min(3,rh-i),y=sy+i;
-     const sway=.92*Math.sin(y*.12-t*2.17)+.53*Math.sin(y*.053+t*1.24);
-     e.globalAlpha=.83+.17*(.5+.5*Math.sin(y*.082-t*1.36));
-     e.drawImage(exactReflection,0,i,rw,dy,sx+sway,y,rw,dy);
+     const sway=drift*(.92*Math.sin(y*.12-t*2.17)+.53*Math.sin(y*.053+t*1.24));
+     e.globalAlpha=opacityFloor+(1-opacityFloor)*(.5+.5*Math.sin(y*.082-t*1.36));
+     e.drawImage(image,0,i,rw,dy,sx+sway,y,rw,dy);
     }
     e.globalAlpha=1;
    }
   }
+  paintRegistered(exactReflectionShadow,72,625,.58,.92);
+  paintRegistered(exactReflection,29,594,1,.83);
   e.globalCompositeOperation='destination-in';e.drawImage(mask,0,0);e.globalCompositeOperation='source-over';
  }
  return {
