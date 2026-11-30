@@ -239,6 +239,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  function click(e){
   if(!inside||root?.d.open)return;
   e.stopImmediatePropagation();
+  if((e.button??0)!==0||e.isPrimary===false)return;
   const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
   canvas.focus({preventScroll:true});
   const hit=roomAt(p.x,p.y);

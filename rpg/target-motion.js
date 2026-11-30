@@ -5,7 +5,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=087';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=146';
+import {createTargetRoom} from './target-room.js?v=158';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=157').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=158').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -404,6 +404,7 @@ function loop(t){
  requestAnimationFrame(loop);
 }
 canvas.addEventListener('pointerdown',e=>{
+ if((e.button??0)!==0||e.isPrimary===false)return;
  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
  if(inPond(p.x,p.y)){e.preventDefault();return;}
  canvas.focus({preventScroll:true});

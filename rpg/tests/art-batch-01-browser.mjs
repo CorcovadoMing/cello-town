@@ -32,7 +32,7 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 157');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 158');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
@@ -71,6 +71,15 @@ try{
   assert.notEqual(await echo(),firstEcho,'water reflection must move away from pond floats');
   assert.ok((await trunk()).every((v,i)=>Math.abs(v-firstTrunk[i])<=2),'Bark must stay anchored; only faint underlying shade may vary');
   assert.notEqual(await shore(),firstShore);assert.notEqual(await lily(),firstLily);
+  // Right-click and a non-primary finger do not take a walk command.
+  if(width===390)await canvas.evaluate(c=>{
+   const r=c.getBoundingClientRect();
+   c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:false,pointerType:'touch',
+    pointerId:2,button:0,clientX:r.x+r.width*817/1672,clientY:r.y+r.height*607/941}));
+  });
+  else await page.mouse.click(b.x+b.width*817/1672,b.y+b.height*607/941,{button:'right'});
+  await page.waitForTimeout(120);
+  const inactive=(await read()).player;assert.deepEqual([inactive.x,inactive.y,inactive.walking],[643,569,false]);
   await tap(817,607);
   await wait(()=>{
    const {player,gait}=window.__townMotion(),d=player.walkDirection;
@@ -107,6 +116,11 @@ try{
   await tap(177,755);assert.equal((await read()).ripples,0);
   await tap(1301,120);await wait(()=>window.__townMotion().room.active);
   await canvas.screenshot({path:join(out,'room-'+width+'.png')});
+  const beforeSecondary=(await read()).room.player;
+  await page.mouse.click(b.x+b.width*135/1672,b.y+b.height*576/941,{button:'right'});
+  await page.waitForTimeout(140);
+  const afterSecondary=(await read()).room.player;
+  assert.deepEqual([afterSecondary.x,afterSecondary.y,afterSecondary.walking],[beforeSecondary.x,beforeSecondary.y,false]);
   // Indoor movement owns a separate held-key set from the outdoor map.
   const insideStart=(await read()).room.player.x;
   await canvas.focus();
