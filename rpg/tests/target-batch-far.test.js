@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {farBoughPose,farSkyOpacity,farTreeCount,farCanopyWeights,farPoseFrame,farTreeLayoutSummary} from '../target-batch-far.js';
+import {farBoughPose,farSkyOpacity,farTreeCount,farCanopyWeights,farPoseFrame,farTreeLayoutSummary,fenceGapContact} from '../target-batch-far.js';
 test('local bough transport is small, periodic and has different direction by branch',()=>{
  assert.ok(farTreeCount>12);
  for(let shape=0;shape<5;shape++)for(let i=0;i<12;i++){
@@ -41,4 +41,15 @@ test('reference placement uses all five individual tree silhouettes, with occasi
  assert.ok(farTreeLayoutSummary.every(p=>p.count>0));
  assert.equal(farTreeLayoutSummary.reduce((n,c)=>n+c.count,0),farTreeCount);
  assert.ok(farTreeLayoutSummary.find(p=>p.name==='russet-understory').count<farTreeCount*.10);
+});
+
+test('split-rail contact tone targets the residual cool gap but not timber, sunlit ivy or lawn',()=>{
+ assert.ok(fenceGapContact(388,232,163,174,145)>.5);
+ assert.ok(fenceGapContact(985,251,149,176,105)>.1);
+ assert.equal(fenceGapContact(540,232,183,152,66),0);
+ assert.equal(fenceGapContact(700,227,140,159,52),0);
+ assert.equal(fenceGapContact(740,232,220,224,209),0);
+ assert.equal(fenceGapContact(575,218,53,84,64),0);
+ assert.equal(fenceGapContact(740,282,154,168,158),0);
+ assert.equal(fenceGapContact(1080,232,154,168,158),0);
 });

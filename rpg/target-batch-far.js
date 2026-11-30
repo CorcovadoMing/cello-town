@@ -75,6 +75,16 @@ export function farCanopyWeights(shape,u,v){
  return blend.sort((a,b)=>b[1]-a[1]).slice(0,2);
 }
 import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
+// Slim gaps behind the split rails are shaded foliage, not a bright
+// green-gray band. Keep this separate from timber grading and the sky
+// matte: only light, cool ground between the slats gets a contact tone.
+export function fenceGapContact(x,y,r,g,b){
+ const first=smooth(210,218,y)*(1-smooth(233,237,y));
+ const second=smooth(243,248,y)*(1-smooth(257,269,y));
+ const xFade=smooth(95,147,x)*(1-smooth(998,1040,x));
+ const pale=smooth(1,10,g-r)*smooth(.54,.71,b/Math.max(1,g))*smooth(104,142,g)*(1-smooth(188,214,g));
+ return Math.max(first*.72,second*.82)*xFade*pale;
+}
 function cropTree(img,buffer,shape,grade=true){
  const w=img.naturalWidth,h=img.naturalHeight;
  const check=buffer(w,h),g=check.getContext('2d',{willReadFrequently:true});
@@ -245,6 +255,12 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
   const band=opening*smooth(328,372,x)*(1-smooth(1004,1041,x));
   const a=gap*band*.86;
   rg[i]=r+(36-r)*a;rg[i+1]=g+(63-g)*a;rg[i+2]=b+(37-b)*a;
+ }
+ // Finish only the residual cool ribbon at the two uneven openings.
+ // This native-size grade retains the fine grain through the gaps.
+ for(let y=210;y<269;y++)for(let x=95;x<1040;x++){
+  const i=(y*W+x)*4,r=rg[i],g=rg[i+1],b=rg[i+2],t=fenceGapContact(x,y,r,g,b);
+  rg[i]=r*(1-t*.61);rg[i+1]=g*(1-t*.48);rg[i+2]=b*(1-t*.59);
  }
  for(let y=119;y<159;y++)for(let x=1025;x<1052;x++){
   const i=(y*W+x)*4,r=rg[i],g=rg[i+1],b=rg[i+2];
