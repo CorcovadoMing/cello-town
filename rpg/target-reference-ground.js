@@ -1272,6 +1272,11 @@ const sites=[
  [723,465,18,7],[734,489,12,5],[753,447,17,7],[773,477,18,7],
  [791,500,17,6],[812,438,12,5],[824,466,20,7],[847,491,17,6],
  [871,448,16,7],[895,470,18,7],[923,490,16,6],[948,473,14,5],
+ // Longer light fingers join nearby openings, with a dark leaf slit inside.
+ [254,458,29,7],[321,476,34,8],[411,491,31,7],[462,453,31,7],
+ [529,494,36,7],[618,444,31,7],[714,471,29,7],[790,462,31,6],
+ [221,541,26,6],[275,550,28,7],[342,540,29,6],[402,558,33,6],
+ [488,555,28,7],[552,578,29,7],
  [179,514,16,6],[216,522,13,5],[232,544,15,6],[285,540,13,5],
  [342,556,16,7],[386,557,13,6],[457,566,12,5],[492,550,18,6],
  [517,562,11,5],[557,578,14,6],[576,559,17,7],[613,579,10,5],
@@ -1283,21 +1288,31 @@ const sites=[
  [474,558,16,5],[532,569,14,5],[598,555,13,5],[625,566,11,5],
  [649,570,12,5],[674,568,12,4],[697,575,13,4],[721,570,10,4],
 ];
+// Each fixed patch samples a different branch gap. Smooth noise and the
+// nearby oak pose modulate opening and occlusion without transporting light.
+function gapNoise(t,id,salt,period){
+ const k=t/period+id*.618033989+salt*.37,n=Math.floor(k),u=ease01(k-n);
+ const sample=i=>{const r=Math.sin((i+1)*41.77+(id+1)*73.37+salt*19.54)*43758.5453;return r-Math.floor(r);};
+ return sample(n)+(sample(n+1)-sample(n))*u;
+}
 export function groundAperturePose(ms,id){
  const t=ms>0?ms/1000:0,phase=id*2.3999632;
  const twig=oakLeafPose(ms,id%13,id%4),branch=oakSprayPose(ms,id%13);
- const a=Math.sin(t*(1.08+id%5*.16)+phase);
- const b=Math.sin(t*(.82+id%7*.11)-phase*.68);
- return {wide:.89+.19*a+1.3*twig.rotation,high:.91+.19*b-.92*twig.rotation,
-  gap:.43+.26*a+.16*b,fold:.14+.11*b+branch.angle*.89,phase,twist:.21*b,
-  dx:ms>0?4.9*a+2.8*Math.sin(t*.51+phase*1.9)+branch.angle*7:0,
-  dy:ms>0?2.2*b+1.1*Math.sin(t*.82-phase)+twig.rotation*5:0};
+ const a=gapNoise(t,id,1,1.35+(id%5)*.21),b=gapNoise(t,id,3,1.06+(id%7)*.17);
+ const c=gapNoise(t,id,5,.93+(id%6)*.18);
+ const gap=clamp01(ms>0?.06+.63*a+.33*c+1.15*twig.rotation+branch.angle*.45:.34+a*.54);
+ return {wide:.69+.39*b+1.02*twig.rotation,high:.66+.40*c-.64*twig.rotation,
+  gap,fold:.09+.21*b+branch.angle*.59,phase,twist:.15*(c-.5),dx:0,dy:0};
 }
-const vertex=(j,p)=>{
- const a=j*Math.PI/4+p.twist,r=.70+.17*Math.sin(p.phase+j*4.17)
-  +p.fold*Math.sin(j*2.33+p.phase*.7);
- return [Math.cos(a)*r,Math.sin(a)*r];
-};
+// Silhouettes of overlapping openings, seen from the oblique ground camera.
+// Each includes a notch for a leaf/branch to interrupt light. This is not a
+// radial spot; the broad and narrow forks are registered as irregular paths.
+const leafOpenings=[
+ {edge:[[-1.25,.02],[-1.02,-.27],[-.73,-.23],[-.63,-.56],[-.35,-.49],[-.04,-.89],[.32,-.74],[.16,-.32],[.59,-.39],[.91,-.26],[1.21,-.02],[.95,.21],[.54,.14],[.22,.37],[-.06,.33],[-.42,.69],[-.65,.55],[-.52,.19],[-.88,.28]],dark:[[-.13,-.22],[.43,-.06],[.13,.14],[-.32,.13],[-.44,.03]]},
+ {edge:[[-1.29,.25],[-1.05,-.04],[-.72,-.11],[-.51,-.35],[-.28,-.28],[-.17,-.67],[.22,-.82],[.4,-.63],[.17,-.32],[.73,-.23],[.98,-.33],[1.21,-.08],[.9,.21],[.5,.12],[.22,.44],[-.16,.39],[-.34,.64],[-.76,.71],[-.66,.38],[-.98,.46]],dark:[[-.49,.1],[-.08,-.01],[.33,.04],[.2,.20],[-.14,.24]]},
+ {edge:[[-1.32,-.08],[-.94,-.39],[-.62,-.25],[-.41,-.60],[-.09,-.55],[.29,-.37],[.38,-.76],[.67,-.91],[.95,-.67],[.63,-.36],[.99,-.21],[1.2,.04],[.83,.21],[.35,.17],[.04,.37],[-.27,.22],[-.51,.74],[-.82,.60],[-.68,.25],[-.99,.23]],dark:[[-.57,.1],[-.3,-.07],[.37,.01],[.14,.14],[-.15,.24]]},
+ {edge:[[-1.32,.11],[-1.03,-.18],[-.71,-.04],[-.5,-.28],[-.1,-.37],[-.07,-.78],[.25,-.66],[.23,-.44],[.56,-.36],[.85,-.49],[1.04,-.34],[.88,-.13],[1.22,.03],[.97,.28],[.48,.23],[.23,.51],[-.07,.44],[-.4,.86],[-.65,.63],[-.47,.41],[-.84,.43]],dark:[[-.21,-.12],[.21,-.23],[.52,-.02],[.37,.12],[.03,.17]]},
+];
 export function makeCalibratedGround(buffer){
  const data=atob(cells),oakShadow=makeUnifiedOakShadow(buffer);
  const textures=['multiply','screen'].map((mode,i)=>{
@@ -1317,27 +1332,37 @@ export function makeCalibratedGround(buffer){
  const {x0,y0,w,h,ink,frame,g}=oakShadow;
  const fx=115,fy=314,fw=861,fh=300,aperture=buffer(fw,fh),a=aperture.getContext('2d');
  let at=NaN;
- function shape(ctx,x,y,w,h,p){
+ function shape(ctx,x,y,w,h,p,id){
+  const slot=leafOpenings[id%leafOpenings.length],mirror=id%3===0?-1:1;
+  const heading=(id%7-3)*.077+p.twist*.38;
+  const c=Math.cos(heading),s=Math.sin(heading);
+  if(w>26){w=26+(w-26)*.45;h*=1.18;}
   ctx.beginPath();
-  for(let j=0;j<8;j++){
-   const [vx,vy]=vertex(j,p),xx=x+p.dx+vx*w*p.wide,yy=y+p.dy+vy*h*p.high;
-   if(j)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+  for(const vertices of [slot.edge,slot.dark]){
+   for(const [j,[u,v]] of vertices.entries()){
+    const curl=p.fold*Math.sin(p.phase+j*2.21),xx=(u*mirror+curl*.33)*w*p.wide,yy=(v+curl*.56)*h*p.high;
+    const X=x+p.dx+xx*c-yy*s,Y=y+p.dy+xx*s+yy*c;
+    if(j)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);
+   }
+   ctx.closePath();
   }
-  ctx.closePath();ctx.fill();
+  ctx.fill('evenodd');
  }
  function updateApertures(ms){
   if(ms===at)return;
   at=ms;a.clearRect(0,0,fw,fh);g.clearRect(0,0,frame.width,frame.height);g.drawImage(ink,0,0);
   a.save();a.translate(-fx,-fy);
   g.save();g.scale(.5,.5);g.translate(-x0,-y0);g.globalCompositeOperation='destination-out';
-  for(const [id,[x,y,w,h]] of sites.entries()){
+  for(const [id,[cx,cy,w,h]] of sites.entries()){
+   const x=cx+Math.sin(id*2.399)*5.6,y=cy+Math.cos(id*3.39)*4.7;
    const p=groundAperturePose(ms,id),coverage=continuousOakCoverage(x,y);
-   const alpha=.68+.30*p.gap;
-   if(coverage>.06){g.fillStyle='rgba(0,0,0,'+alpha+')';shape(g,x,y,w*1.15,h*1.17,p);}
+   const opening=ease01((p.gap-.16)/.68);
+   const alpha=.96*opening;
+   if(coverage>.06){g.fillStyle='rgba(0,0,0,'+alpha+')';shape(g,x,y,w*1.17,h*1.12,p,id);}
    const onPath=y>=515;
-   const color=onPath?'216,165,115':'188,145,83';
-   a.fillStyle='rgba('+color+','+((onPath?.36:.31)+.30*p.gap)+')';
-   shape(a,x,y,w*(onPath?1.17:1.10),h*(onPath?1.25:1.10),p);
+   const color=onPath?'242,181,108':'215,168,86';
+   a.fillStyle='rgba('+color+','+((onPath?.78:.71)*opening)+')';
+   shape(a,x,y,w*(onPath?1.22:1.15),h*(onPath?1.12:1.15),p,id);
   }
   g.restore();a.restore();
  }
