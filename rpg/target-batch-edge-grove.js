@@ -25,6 +25,7 @@ export function forkedRightShaft(y){
 }
 export const nativeRightOakBox=Object.freeze({x:1510,y:185,w:162,h:567});
 export const nativeRightOakCanopy=Object.freeze({x:1508,y:170,w:164,h:312});
+export const nativeLeftGroundBox=Object.freeze({x:0,y:251,w:188,h:222});
 export const nativeRightGroundBox=Object.freeze({x:1425,y:790,w:247,h:151});
 const redrawnTrunkBox={x:1528,y:288,w:265,h:452};
 const redrawnTrunkLeft=1566,redrawnTrunkWidth=226;
@@ -234,7 +235,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const forked=!nativeTrunk&&redrawnTrunk==='forked';
  const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
@@ -245,7 +246,9 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,o
  const crownArt=nativeCanopy??broaderEdge??rightLeaves;
  const canopy=rasterFor({buffer,key:'canopy',img:crownArt,bounds:nativeCanopy?[0,0,crownBox.w,crownBox.h]:alphaCrop(crownArt,buffer),box:crownBox,
   outline:nativeCanopy?null:canopyOutline,dynamic:true,prefetch,native:!!nativeCanopy,broader:!!broaderEdge,shadeSprigs:!nativeCanopy&&broaderEdge&&rightLeaves?{img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer)}:null});
- const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
+ const leftBox=nativeLeftGround?nativeLeftGroundBox:placement.left;
+ if(nativeLeftGround&&(oakUnderstory.naturalWidth!==leftBox.w||oakUnderstory.naturalHeight!==leftBox.h))throw Error('Native left understory dimensions disagree');
+ const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:nativeLeftGround?[0,0,leftBox.w,leftBox.h]:alphaCrop(oakUnderstory,buffer),box:leftBox,dynamic:true,prefetch,native:nativeLeftGround});
  const rightBox=nativeGround?nativeRightGroundBox:placement.right;
  if(nativeGround&&(cornerGroundcover.naturalWidth!==rightBox.w||cornerGroundcover.naturalHeight!==rightBox.h))throw Error('Native groundcover dimensions disagree');
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:nativeGround?[0,0,rightBox.w,rightBox.h]:alphaCrop(cornerGroundcover,buffer),box:rightBox,dynamic:true,prefetch,native:nativeGround});

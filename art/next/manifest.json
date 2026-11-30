@@ -2399,6 +2399,36 @@
       }
     },
     {
+      "id": "oak-left-understory-native",
+      "group": "vegetation",
+      "title": "左樹下原圖灌木與紫花序",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-left-understory-native.png",
+      "qa": "沿參考原位描出闊葉及紫色花序，用透明背景保留岸草分層，根部錨定保留風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 188,
+          "height": 222
+        },
+        "pivotInBoxPx": {
+          "x": 73,
+          "y": 192
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 251
+        }
+      },
+      "targetPng": {
+        "width": 188,
+        "height": 222,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
