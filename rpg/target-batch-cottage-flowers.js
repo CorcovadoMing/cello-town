@@ -59,6 +59,11 @@ function transparentBounds(image,buffer){
  return [x1,y1,Math.min(width,x2+2)-x1,Math.min(height,y2+2)-y1];
 }
 const margin=6;
+export const cottageFrameInterval=40;
+export function cottageRasterTime(ms,phase){
+ const stagger=(phase%4)*(cottageFrameInterval/4);
+ return Math.max(1,Math.floor((ms+stagger)/cottageFrameInterval)*cottageFrameInterval-stagger);
+}
 function prepare(image,source,pin,buffer){
  const {width,height}=pin,w=width+margin*2,h=height+margin*2;
  const base=buffer(w,h),g=base.getContext('2d',{willReadFrequently:true});
@@ -88,17 +93,24 @@ function prepare(image,source,pin,buffer){
  }
  const active=ns.subarray(0,count),x=Math.round(pin.x-width/2)-margin,y=pin.y-height-margin;
  const data=imageData.data,reach=new Float32Array(h);
+ // These never change between poses. Staggered updates can spend their
+ // time resampling pixels instead of rebuilding the horizontal blend.
+ const lane=new Uint8Array(w),blend=new Float32Array(w);
+ for(let i=0;i<w;i++){
+  const u=clamp((i-margin)/width)*2,k=Math.min(1,u|0);
+  lane[i]=k;blend[i]=smooth(u-k);
+ }
  for(let j=0;j<h;j++)reach[j]=smooth((clamp((h-margin-j)/height)-pin.lock)/(1-pin.lock));
  let previous=null,frames=0;
  return {x,y,w,h,depth:pin.y,frames:()=>frames,active:count,
   raster(ms){
    if(!(ms>0))return base;
-   const tick=Math.max(1,Math.floor((ms+(pin.phase%4)*15)/60)*60-(pin.phase%4)*15);
+   const tick=cottageRasterTime(ms,pin.phase);
    if(previous===tick)return layer;previous=tick;
    data.set(rgba);
    const tips=[0,.5,1].map(u=>cottageFlowerOffset(tick,pin,u,1));
    for(const n of active){
-    const px=n%w,py=n/w|0,u=clamp((px-margin)/width)*2,k=Math.min(1,u|0),t=smooth(u-k),d=n*4;
+    const px=n%w,py=n/w|0,k=lane[px],t=blend[px],d=n*4;
     const aTip=tips[k],bTip=tips[k+1],flex=reach[py];
     const dx=(aTip.x+(bTip.x-aTip.x)*t)*flex,dy=(aTip.y+(bTip.y-aTip.y)*t)*flex;
     if(dx===0&&dy===0)continue;

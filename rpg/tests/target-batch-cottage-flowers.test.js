@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cottageFlowerPins,cottageFlowerOffset,makeCottageFlowers} from '../target-batch-cottage-flowers.js';
+import {cottageFlowerPins,cottageFlowerOffset,cottageFrameInterval,cottageRasterTime,makeCottageFlowers} from '../target-batch-cottage-flowers.js';
 const pin=id=>cottageFlowerPins.find(p=>p.id===id);
 
 test('cottage flowers register to exact owner art without crossing moving door',()=>{
@@ -34,6 +34,17 @@ test('wind drives different tips but never lifts a potted base or animates reduc
  const pot=pin('window-pot-and-blossoms');
  assert.deepEqual(cottageFlowerOffset(2300,pot,.5,.31),{x:0,y:0});
  assert.notDeepEqual(cottageFlowerOffset(2300,pot,.5,.95),{x:0,y:0});
+});
+test('cottage wind samples every 40 ms with staggered groups and no extra future pose',()=>{
+ assert.equal(cottageFrameInterval,40);
+ for(let phase=0;phase<4;phase++){
+  for(let now=101;now<261;now++){
+   const pose=cottageRasterTime(now,phase);
+   assert.ok(pose<=now&&now-pose<cottageFrameInterval);
+   assert.equal(cottageRasterTime(now+cottageFrameInterval,phase)-pose,cottageFrameInterval);
+  }
+ }
+ assert.equal(new Set([0,1,2,3].map(i=>cottageRasterTime(154,i))).size,4);
 });
 test('independent alpha-backed draws and coherent caster raster cache',()=>{
  const draw=[],fake={width:13,height:12};
