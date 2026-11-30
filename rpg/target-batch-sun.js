@@ -42,6 +42,13 @@ export function makeBatchSun({buffer,casters,waterClip}){
  }
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
  const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
+ const lowerTrack=buffer(shadow.width,shadow.height),trackLight=lowerTrack.getContext('2d');
+ // Diffuse warm soil fill along the lower edge of the oak shadow.
+ // This only softens projected alpha; it cannot create a second shadow.
+ trackLight.save();trackLight.translate(267,283);trackLight.scale(1,.14);
+ const warmth=trackLight.createRadialGradient(0,0,45,0,0,150);
+ warmth.addColorStop(0,'rgba(0,0,0,.97)');warmth.addColorStop(.59,'rgba(0,0,0,.82)');warmth.addColorStop(1,'rgba(0,0,0,0)');
+ trackLight.fillStyle=warmth;trackLight.fillRect(-151,-151,302,302);trackLight.restore();
  const reflected=buffer(WATER_W,WATER_H),r=reflected.getContext('2d');
  const distorted=buffer(WATER_W,WATER_H),d=distorted.getContext('2d');
  const sprite=buffer(32,32),dotContext=sprite.getContext('2d');
@@ -70,6 +77,7 @@ export function makeBatchSun({buffer,casters,waterClip}){
 
   b.clearRect(0,0,blur.width,blur.height);b.filter='blur(2px)';
   b.drawImage(shadow,0,0);b.filter='none';
+  b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.42;b.drawImage(lowerTrack,0,0);b.restore();
   b.save();b.scale(.5,.5);b.globalCompositeOperation='destination-out';b.fill(waterClip);b.restore();
 
   r.clearRect(0,0,WATER_W,WATER_H);
