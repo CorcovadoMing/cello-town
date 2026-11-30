@@ -58,15 +58,16 @@ const referenceBranches=[
 // Front-facing agglomerations reuse the already authored broad leaves.
 // Their painted leaves support the bigger foreground blades rather than
 // adding a second opaque crown. Positions remain the established forks.
-const broadSprays=new Set([5,20,23]);
+const broadSprays=new Set([5,20,23,24,26,28]);
+const litRightBranches=new Set([11,12,24,26,27,28,30]);
 const largeBlades=new Set([1,4,5,12,20,21,23,24,26,28,30,32]);
 export function oakDirectionalLeafLight(x,y,front=0){
  const key=1-ease(22,385,Math.hypot((x-92)*.82,(y-56)*1.42));
  const pocket=ease(124,340,x+.68*y) * (1-.34*ease(470,745,x));
- // The same overhead sunlight reaches a few exposed tips on the
- // opposite spray. Keep the interior pocket but avoid a lime/dark split.
- const rightOpening=1-ease(18,217,Math.hypot((x-516)*.9,(y-86)*1.57));
- return Math.max(-1,Math.min(1,.96*key-.48*pocket+.57*rightOpening+front));
+ // The same overhead light reaches the spread of exposed right sprays.
+ // Its lobe fades before the lower, interior underside of the crown.
+ const rightOpening=1-ease(18,217,Math.hypot((x-488)*.62,(y-85)*1.08));
+ return Math.max(-1,Math.min(1,.96*key-.48*pocket+.94*rightOpening*(1-ease(153,222,y))+front));
 }
 export function gradeOakDirectionalPixel(data,k,light){
  if(!data[k+3])return;
@@ -164,19 +165,21 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip],i)=>{
   const wide=larger&&faithful&&broadSprays.has(i);
   const sprite=wide?larger:faithful&&flip?right:left;
-  const mirror=!!flip&&!faithful;
+  const mirror=!!flip&&(!faithful||wide);
   const pivot=wide?[.94,.74]:faithful&&flip?rightJoint:leftJoint;
   const h=w*Math.max(faithful?.40:.60,Math.min(1.04,sprite.sh/sprite.sw));
   const points=Array.from({length:faithful?3:4},(_,j)=>{
-   // Two differently oriented blades complete the middle-high right bough.
-   const large=faithful&&((j===0&&largeBlades.has(i))||(i===12&&j===1));
+   // Two differently oriented blades break up the dense right sprays.
+   const paired=faithful&&litRightBranches.has(i);
+   const large=faithful&&((j===0&&(largeBlades.has(i)||paired))||(j===1&&paired));
+   const spotlight=paired&&large?(j===0?.33:.16):large?.14:.02;
    // Keep the large blade bases near the branch’s painted leaf nodes.
-   const localX=faithful?(flip?1:-1)*w*(large?(i===12&&j===1?.54:.46):.32+.28*hash(i+1,j+4)):-w*(.43+.39*hash(i+1,j+4));
-   return {x:localX,y:-h*(large?(i===12&&j===1?.42:.54):.31+.39*hash(i+4,j+2)),
-    angle:(large&&flip?(i===12&&j===1?1.22:.62):large?1.94:0)-.58+1.16*hash(j+23,i+4),
-    w:(large?32:faithful?12:17)+hash(j+2,i+3)*(large?16:faithful?12:13),large};
+   const localX=faithful?((flip&&!mirror)?1:-1)*w*(large?(j===1?(i===28?.44:.54):paired?.41:.46):.32+.28*hash(i+1,j+4)):-w*(.43+.39*hash(i+1,j+4));
+   return {x:localX,y:-h*(large?(j===1?.47:paired?.57:.54):.31+.39*hash(i+4,j+2)),
+    angle:(large&&flip?(mirror?(j===1?1.56:2.30):(j===1?1.22:.62)):large?1.94:0)-.58+1.16*hash(j+23,i+4),
+    w:(large?(paired?33:32):faithful?12:17)+hash(j+2,i+3)*(large?(paired?15:16):faithful?12:13),large,spotlight};
   });
-  return {x,y,w,h,angle,mirror,pivot,sprite,points,i,front:wide?.17:(i<=5?.03:-.02)};
+  return {x,y,w,h,angle,mirror,pivot,sprite,points,i,front:wide?.17:litRightBranches.has(i)?.10:(i<=5?.03:-.02)};
  });
  const frontList=(faithful?[]:nearFoliage).map(([jointX,jointY,centerX,centerY,rx,ry,population],i)=>{
   const count=Math.round(population*.61);
@@ -227,7 +230,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   b.ready=prefilter(b.sprite,b.w,b.h,faithful?(x,y)=>direction(x-b.w*b.pivot[0],y-b.h*b.pivot[1]):null);
   for(const p of b.points){
    p.h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));
-   const local=direction(p.x,p.y,p.large?.14:.02);
+   const local=direction(p.x,p.y,p.spotlight);
    p.ready=prefilter(tip,p.w,p.h,faithful?()=>local:null);
   }
  }

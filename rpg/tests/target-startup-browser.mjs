@@ -29,14 +29,14 @@ try{
  };
  const ready=async()=>{
   await loader.waitFor({state:'hidden',timeout:60000});
-  assert.equal(await page.locator('#version').innerText(),'Next 152');
+  assert.equal(await page.locator('#version').innerText(),'Next 153');
   assert.ok(await canvas.evaluate(e=>!e.inert&&!e.hasAttribute('aria-busy')));
   assert.equal(await page.evaluate(()=>Boolean(window.__townMotion?.().ready)),true);
   const art=await canvas.evaluate(e=>Array.from(e.getContext('2d').getImageData(1200,150,1,1).data));
   assert.ok(art.slice(0,3).some(Boolean));
  };
  const a=gate(),ref=gate(),batch=gate(),batchStarted=gate();
- await page.route(/target-motion\.js\?v=152-startup$/,async route=>{await a.wait;await route.continue();});
+ await page.route(/target-motion\.js\?v=153-startup$/,async route=>{await a.wait;await route.continue();});
  await page.route(/visual-target\.html\?/,async route=>{await ref.wait;await route.continue();});
  await page.route(/target-batch-01\.js\?/,async route=>{batchStarted.open();await batch.wait;await route.continue();});
  await page.goto(url,{waitUntil:'commit'});await loading('connection',0);
@@ -66,7 +66,7 @@ try{
  await page.getByRole('button',{name:'重新載入'}).waitFor();
  assert.equal(await loader.getAttribute('data-stage'),'error');
  assert.equal(await canvas.evaluate(e=>e.inert),true);
- assert.equal(await page.locator('#version').innerText(),'Next 152');
+ assert.equal(await page.locator('#version').innerText(),'Next 153');
  await page.getByRole('button',{name:'重新載入'}).click();await ready();
  console.log('missing batch dependency triggers retry rather than displaying the old scene');
 
