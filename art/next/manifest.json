@@ -2759,6 +2759,36 @@
       }
     },
     {
+      "id": "shore-middle-rock-native",
+      "group": "vegetation",
+      "title": "池岸中段原圖卵石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-middle-rock-native.png",
+      "qa": "獨立的岸石輪廓與苔痕；不搬動水面、草株、角色或碰撞。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 86,
+          "height": 58
+        },
+        "pivotInBoxPx": {
+          "x": 43,
+          "y": 45
+        },
+        "topLeftInScenePx": {
+          "x": 192,
+          "y": 572
+        }
+      },
+      "targetPng": {
+        "width": 86,
+        "height": 58,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
