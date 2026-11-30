@@ -30,11 +30,10 @@ try{
   const read=()=>page.evaluate(()=>window.__townMotion());
   const ready=()=>page.waitForFunction(()=>window.__townMotion?.().ready);
   await page.goto(url);await ready();
-  assert.equal((await read()).artBatch,null);
-  assert.equal(requests.some(p=>p.includes('target-batch-01')),false);
-  assert.match(await page.locator('#version').innerText(),/Next 102/);
-  await page.goto(url+'visual-batch-01.html');await ready();
+  assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 115');
+  assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
@@ -93,7 +92,7 @@ try{
   }
   await tap(1485,417);await wait(()=>window.__townMotion().bench==='seated');
   assert.equal((await read()).artVariant,'ref-pass');
-  await page.getByRole('link',{name:'原稿對照',exact:true}).click();await ready();
+  await page.goto(url+'visual-batch-01.html?plant=still');await ready();
   assert.equal((await read()).artVariant,'still');
   assert.equal(await region(),still,'the rig keeps the exact same Ref pass at rest');
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -119,8 +118,9 @@ try{
   assert.notEqual(await shadow(),landWithSun,'ground shadows should depend on the shared sun');
   assert.equal(await roof(),roofWithSun,'lighting must not repaint the roof');
   await canvas.screenshot({path:join(out,'lighting-off-'+width+'.png')});
-  await page.getByRole('link',{name:'回現行版'}).click();await ready();
+  await page.getByRole('link',{name:'舊版對照'}).click();await ready();
   assert.equal((await read()).artBatch,null);
+  assert.match(await page.locator('#version').innerText(),/Next 102/);
   assert.deepEqual(errors,[]);
   console.log(width+': separate assets, motion/reduced motion, walk and cat follow, inert water, doors, new separate table and chairs, original route OK');
   await page.close();

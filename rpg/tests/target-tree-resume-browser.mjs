@@ -16,7 +16,7 @@ try{for(const width of [390,1180]){
   window.requestAnimationFrame=cb=>{next=cb;return 1};
   window.step=t=>{const cb=next;if(!cb)throw Error('pending render absent');next=null;cb(t);};
  });
- await p.goto(base+'/visual-walk.html');
+ await p.goto(base+'/visual-concept-walk.html');
  await p.waitForFunction(()=>!!window.__townMotion?.().ready,undefined,{polling:20});
  const measure=async t=>p.evaluate(t=>{
   const {width,height}=document.querySelector('canvas'),c=document.querySelector('canvas').getContext('2d');

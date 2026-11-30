@@ -37,18 +37,21 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batch=wantsBatch?await import('./target-batch-01.js?v=115c').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batch=wantsBatch?await import('./target-batch-01.js?v=115d').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  console.warn('First art batch unavailable',e);
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;
 }):null;
 if(batch){
- document.querySelector('#art-current').textContent=({still:'Ref pass 原稿',low:'低矮版','ref-pass':'Ref pass 分葉'})[variant];
+ const artCurrent=document.querySelector('#art-current');
+ if(artCurrent)artCurrent.textContent=({still:'Ref pass 原稿',low:'低矮版','ref-pass':'Ref pass 分葉'})[variant];
  const farToggle=document.querySelector('#far-toggle');
- const params=new URLSearchParams(location.search);params.delete('v');
- if(showWoodland)params.set('woods','off');else params.delete('woods');
- farToggle.href=params.size?'?'+params.toString():'visual-batch-01.html';
- farToggle.textContent=showWoodland?'關閉遠樹':'開啟遠樹';
+ if(farToggle){
+  const params=new URLSearchParams(location.search);params.delete('v');
+  if(showWoodland)params.set('woods','off');else params.delete('woods');
+  farToggle.href=params.size?'?'+params.toString():'visual-batch-01.html';
+  farToggle.textContent=showWoodland?'關閉遠樹':'開啟遠樹';
+ }
 }
 const excludedBatchFootprints=batch?new Set([...(!batch.hasFurniture?['patio-chair-west','patio-table','patio-chair-east']:[])]):undefined;
 const activePatio=batch?previewPatioLayout.objects:undefined;
