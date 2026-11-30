@@ -20,6 +20,9 @@ export const cottageFlowerPins=Object.freeze([
  piece('white-blossoms-west','white',923,420,71,52,6,.69),
  piece('white-blossoms-slope','white',968,414,66,58,13,.63),
  piece('white-blossoms-front','white',944,434,74,57,9,.78,0,true),
+ // Wider open ivory petals face the viewer above the foliage skirt.
+ piece('white-open-west','ivoryDaisy',929,419,85,64,25,.65,0,true),
+ piece('white-open-east','ivoryDaisy',969,431,79,55,29,.73),
  piece('white-blossoms-east-toe','white',977,432,51,45,15,.60,0,true),
  piece('pink-blossoms-on-left-path-verge','pink',1123,448,100,47,11,.68),
  piece('lupin-young-shoots-near-stones','lupin',837,416,44,66,7,.80,0,true),
@@ -64,12 +67,41 @@ export function cottageRasterTime(ms,phase){
  const stagger=(phase%4)*(cottageFrameInterval/4);
  return Math.max(1,Math.floor((ms+stagger)/cottageFrameInterval)*cottageFrameInterval-stagger);
 }
+// Centers are registered to individual florets in the 640×426 hydrangea
+// export, not distributed across a head. Their tiny ochre/lilac tones survive
+// reduction to the game scale, and then share the source sprite's wind pose.
+const hydrangeaEyes=[
+ [78,139],[100,147],[124,152],[92,171],[116,180],[145,160],[76,179],
+ [159,75],[179,61],[194,78],[214,76],[171,89],[192,101],[214,99],
+ [283,47],[304,31],[327,39],[342,54],[297,61],[319,68],[329,79],
+ [218,166],[239,150],[257,160],[277,171],[297,181],[234,184],[252,194],[272,204],[289,211],[208,208],[229,221],[255,232],
+ [347,130],[367,121],[384,116],[402,128],[355,149],[373,157],[397,151],
+ [419,80],[439,73],[461,84],[475,96],[441,96],[453,113],[477,112],
+ [405,217],[422,206],[443,210],[461,223],[387,242],[410,244],[432,243],[454,248],[413,268],[439,265],[463,266],
+ [520,169],[542,164],[559,171],[530,187],[550,193],[566,194],
+];
+function paintHydrangeaEyes(g,image,source,width,height){
+ if((image.naturalWidth||image.width)!==640||(image.naturalHeight||image.height)!==426)return;
+ const [left,top,w,h]=source;
+ for(let i=0;i<hydrangeaEyes.length;i++){
+  const [u,v]=hydrangeaEyes[i],x=margin+(u-left)*width/w,y=margin+(v-top)*height/h;
+  // A cool recessed ring, a warm head and a tiny uneven catchlight.
+  g.fillStyle=i%3===0?'#52639891':'#655b8b96';
+  g.beginPath();g.ellipse(x,y,1.13,.94,0,0,Math.PI*2);g.fill();
+  // Small ivory/violet highlights retain contrast on the lit faces while
+  // the side petals recede to rose-ochre instead of a uniform polka dot.
+  g.fillStyle=['#f5e7cc','#e0c79c','#bdb2df','#ece4fb','#d6aa89'][i%5];
+  g.beginPath();g.ellipse(x-.13,y-.10,.72+(i%3)*.09,.63,0,0,Math.PI*2);g.fill();
+  if(i%3!==2){g.fillStyle='#fff2d5';g.fillRect(x-.60,y-.59,.68,.55);}
+ }
+}
 function prepare(image,source,pin,buffer){
  const {width,height}=pin,w=width+margin*2,h=height+margin*2;
  const base=buffer(w,h),g=base.getContext('2d',{willReadFrequently:true});
  g.imageSmoothingQuality='high';
  if(pin.flip){g.translate(w,0);g.scale(-1,1);}
  g.drawImage(image,...source,margin,margin,width,height);
+ if(pin.asset==='blueHydrangea')paintHydrangeaEyes(g,image,source,width,height);
  const sourcePixels=g.getImageData(0,0,w,h),rgba=sourcePixels.data;
  if(pin.asset==='underleaf'||pin.asset==='rearShrub'){
   // Leaves beneath the white crowns are cooler and darker, not sunlit
@@ -126,8 +158,8 @@ function prepare(image,source,pin,buffer){
   paint(ctx,ms){ctx.drawImage(this.raster(ms),x,y);},
  };
 }
-export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub,buffer}){
- const art={blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub};
+export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub,ivoryDaisy,buffer}){
+ const art={blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub,ivoryDaisy};
  const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,transparentBounds(img,buffer)]));
  const layers=cottageFlowerPins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>cottageFlowerPins[i].shadow);

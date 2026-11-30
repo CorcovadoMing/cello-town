@@ -1,4 +1,3 @@
-import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=156';
 // Lighting-only coefficients sampled at 4 world pixels from the approved
 // grass and dirt colors versus the unlit authored plate. No source art pixels
 // or cropped background are rendered here. Neighboring values within
@@ -6,8 +5,6 @@ import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=156';
 // Each pair is multiply/screen RGB. Hidden starting-ground cells use
 // nearby matching path colors, not the photographed figure or its shadow.
 // Removed the small fixed cat-shadow imprint from calibrated light only.
-// Let light through the central path naturally, with a feathered right edge
-// and connected canopy shade from the root into the patio.
 // Keep the root-adjacent meadow in the reference’s cooler shade; only
 // alter exposure coefficients, never the grass texture or branch motion.
 const cells=[
@@ -1228,122 +1225,27 @@ const cells=[
  '////AAAA////AAAA',
 ].join('');
 const X=64,Y=274,COLS=240,ROWS=86,STEP=4,W=COLS*STEP,H=ROWS*STEP;
-// A single low-frequency shadow footprint from the oak root across the
-// clearing and under the patio. Vertices control the soft shade perimeter,
-// not separate patches. Local leaf apertures carve light out of this same mask.
-const canopyGroundProfile=[
- [54,337,503],[111,307,531],[202,286,553],[284,280,570],
- [366,289,586],[454,297,607],[548,302,631],[640,311,637],
- [727,325,600],[814,344,537],[887,371,521],[956,414,477],
-];
-const clamp01=v=>Math.min(1,Math.max(0,v)),ease01=v=>{const p=clamp01(v);return p*p*(3-2*p);};
-export function continuousOakCoverage(x,y){
- if(x<=54||x>=956||y<260||y>=650)return 0;
- const n=canopyGroundProfile.findIndex(a=>a[0]>x);
- const [x0,lo,hi]=canopyGroundProfile[n-1],[x1,L,H]=canopyGroundProfile[n];
- const t=(x-x0)/(x1-x0),edgeWobble=Math.sin(x*.037)*4+Math.sin(x*.093)*2.3;
- const y0=lo+(L-lo)*t+edgeWobble,y1=hi+(H-hi)*t+edgeWobble*.72;
- return ease01((x-54)/105)*ease01((956-x)/132)*ease01((y-y0)/45)*ease01((y1-y)/54);
-}
-// Break up only the penumbra. These staggered canopy clusters have different
-// reach and edge softness; the dense connected interior is kept underneath.
-function fringeNoise(x,y,dx,dy,salt){
- const X=Math.floor(x/dx),Y=Math.floor(y/dy);
- const u=ease01(x/dx-X),v=ease01(y/dy-Y);
- const h=(i,j)=>{let n=Math.imul(i+811,374761393)^Math.imul(j+397,668265263)^salt;
-  n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
- const a=h(X,Y)*(1-u)+h(X+1,Y)*u,b=h(X,Y+1)*(1-u)+h(X+1,Y+1)*u;
- return a*(1-v)+b*v;
-}
-export function oakFringeCoverage(x,y){
- if(x<54||x>=956||y<260||y>=650)return 0;
- const base=continuousOakCoverage(x,y);
- if(base>.88)return base;
- const n=canopyGroundProfile.findIndex(a=>a[0]>x);
- const [xa,lo,hi]=canopyGroundProfile[n-1],[xb,L,H]=canopyGroundProfile[n];
- const t=(x-xa)/(xb-xa),top=lo+(L-lo)*t,bottom=hi+(H-hi)*t;
- const d=Math.min(y-top,bottom-y,(x-54)*.48,(956-x)*.43);
- // Different scales prevent a line traced at a constant distance. Shadow
- // feathers range from broad branches down to a handful of leaf tips.
- const broad=fringeNoise(x+.58*y,y,76,32,123),part=fringeNoise(x-.21*y,y,33,14,907);
- const leaf=fringeNoise(x+.31*y,y,11,6,201),shift=(broad-.52)*76+(part-.50)*49+(leaf-.50)*15;
- const open=ease01((d+shift-4)/(44+part*16));
- const envelope=ease01((x-54)/58)*ease01((956-x)/72)*ease01((y-260)/23)*ease01((650-y)/22);
- const retain=ease01((base-.42)/.46);
- // As one leafy lobe fades, another can extend past it at much lower
- // opacity; neither one has an enclosing stroke.
- const lobe=Math.min(base+.25,Math.max(base-.48,open*envelope));
- const speck=1-.48*ease01((.55-part+.23*(.5-leaf))/.40);
- return base*retain+(1-retain)*lobe*speck;
-}
-function makeUnifiedOakShadow(buffer){
- const x0=48,y0=260,w=914,h=394,ink=buffer(Math.ceil(w/2),Math.ceil(h/2)),base=ink.getContext('2d');
- const image=base.createImageData(ink.width,ink.height),d=image.data;
- for(let j=0;j<ink.height;j++)for(let i=0;i<ink.width;i++){
-  const x=x0+i*2,y=y0+j*2,n=(j*ink.width+i)*4;
-  const grain=1+.08*Math.sin(x*.038+y*.059)+.045*Math.sin(x*.081-y*.073);
-  d[n]=43;d[n+1]=66;d[n+2]=42;d[n+3]=Math.round(255*.30*oakFringeCoverage(x,y)*grain);
- }
- base.putImageData(image,0,0);
- const frame=buffer(ink.width,ink.height),g=frame.getContext('2d');
- return {x0,y0,w,h,ink,frame,g};
-}
-// Fixed centers of groups of canopy occluders, not outlines of light spots.
-const sites=[
- [155,355,17,7],[177,397,20,7],[222,425,16,7],[252,447,17,8],
- [285,457,16,7],[305,482,19,6],[338,462,14,8],[374,475,17,6],
- [417,481,21,8],[453,505,14,5],[504,511,17,7],[554,489,16,6],
- [609,495,19,7],[659,482,16,7],[711,500,14,7],[760,473,13,6],
- [354,384,13,5],[382,418,17,7],[415,437,12,6],[453,397,15,6],[472,427,17,7],
- [505,448,19,6],[532,407,18,7],[548,423,18,7],[568,443,17,6],[595,462,12,5],
- [585,421,16,6],[613,424,18,7],[636,417,15,6],[661,427,16,5],[686,420,14,5],
- [707,427,14,6],[740,420,17,5],[767,432,16,6],[785,419,18,6],[812,429,12,5],
- [620,414,16,6],[652,431,19,8],[676,451,16,5],[702,434,15,7],
- [723,465,18,7],[734,489,12,5],[753,447,17,7],[773,477,18,7],
- [791,500,17,6],[812,438,12,5],[824,466,20,7],[847,491,17,6],
- [871,448,16,7],[895,470,18,7],[923,490,16,6],[948,473,14,5],
- // Longer light fingers join nearby openings, with a dark leaf slit inside.
- [254,458,29,7],[321,476,34,8],[411,491,31,7],[462,453,31,7],
- [529,494,36,7],[618,444,31,7],[714,471,29,7],[790,462,31,6],
- [221,541,26,6],[275,550,28,7],[342,540,29,6],[402,558,33,6],
- [488,555,28,7],[552,578,29,7],
- [179,514,16,6],[216,522,13,5],[232,544,15,6],[285,540,13,5],
- [342,556,16,7],[386,557,13,6],[457,566,12,5],[492,550,18,6],
- [517,562,11,5],[557,578,14,6],[576,559,17,7],[613,579,10,5],
- [635,554,13,6],[704,554,11,3],
- [197,535,11,5],[245,520,9,5],[269,549,10,5],[297,525,13,4],
- [330,532,15,5],[354,538,13,5],[401,547,11,6],[426,565,16,7],
- [462,542,12,6],[485,581,12,4],[539,585,15,6],[581,579,15,5],
- [260,521,13,4],[318,535,17,6],[370,542,14,5],[423,552,15,6],
- [474,558,16,5],[532,569,14,5],[598,555,13,5],[625,566,11,5],
- [649,570,12,5],[674,568,12,4],[697,575,13,4],[721,570,10,4],
-];
-// Three depth offsets keep neighboring leaves from closing the same slit on
-// the same beat. Fixed influence fields only indicate where foliage is thin;
-// their negative space is determined by overlapping leaf silhouettes.
-const fract=x=>x-Math.floor(x);
-const seed=(id,key)=>fract(Math.sin((id+1)*41.77+(key+1)*73.37)*43758.5453);
-const windSheets=sites.map((_,id)=>Array.from({length:7},(_,j)=>{
- const k=j*7,dist=j<5?.68+.35*seed(id,k+2):.18+.44*seed(id,k+2),turn=(j/5+.11*seed(id,k))*Math.PI*2;
- return {u:Math.cos(turn)*dist,v:Math.sin(turn)*dist,r:j<5?.52+.42*seed(id,k+4):.34+.32*seed(id,k+4),
-  tilt:2.8*seed(id,k+5),fold:seed(id,k+6)};
-}));
-export function groundLeafOccluderPose(ms,id,leaf,sample){
- const branch=(id+leaf*3)%13,index=(id+leaf)%4,spec=windSheets[id][leaf];
- const twig=sample?sample.leaves[branch][index]:oakLeafPose(ms,branch,index);
- const b=sample?sample.branches[branch]:oakSprayPose(ms,branch),t=ms*.001,phase=spec.fold*13.7+id*.391;
- const bend=t>0?Math.sin(t*(1.02+.52*spec.fold)+phase):0;
- return {u:spec.u+.26*bend+twig.rotation*.64,v:spec.v+(.16*bend-b.angle*.61),
-  r:spec.r*(1+.16*bend),tilt:spec.tilt+1.6*twig.rotation+.14*bend};
+
+// Locations correspond to small leaf-dot groups in the reference. They
+// modulate existing ground values rather than replacing any terrain or shade.
+export const oakDappleSites=Object.freeze([
+ [163,371,13,6],[199,395,18,7],[262,438,16,6],[308,456,15,5],
+ [347,427,12,5],[401,474,19,7],[434,457,14,5],[468,488,18,6],
+ [510,464,10,5],[551,495,14,6],[592,457,12,5],[638,474,13,5],
+].map(Object.freeze));
+export function oakDappleLight(ms,index){
+ if(!(ms>0))return .095;
+ const t=ms/1000, phase=index*2.399963;
+ const ease=Math.min(1,t/.72);
+ return .095+ease*ease*(3-2*ease)*(.041*Math.sin(t*(1.24+.079*(index%5))+phase)
+  +.022*Math.sin(t*(2.17+.123*(index%3))+.41+phase*1.7));
 }
 export function makeCalibratedGround(buffer){
- const data=atob(cells),oakShadow=makeUnifiedOakShadow(buffer);
+ const data=atob(cells);
  const textures=['multiply','screen'].map((mode,i)=>{
   const grid=buffer(COLS,ROWS),g=grid.getContext('2d'),rgba=g.createImageData(COLS,ROWS);
   for(let j=0;j<COLS*ROWS;j++){
-   const coverage=continuousOakCoverage(X+(j%COLS)*STEP,Y+Math.floor(j/COLS)*STEP);
-   const keep=1-coverage*.74,neutral=i?0:255;
-   for(let c=0;c<3;c++)rgba.data[4*j+c]=neutral+(data.charCodeAt(6*j+3*i+c)-neutral)*keep;
+   for(let c=0;c<3;c++)rgba.data[4*j+c]=data.charCodeAt(6*j+3*i+c);
    rgba.data[4*j+3]=255;
   }
   g.putImageData(rgba,0,0);
@@ -1351,69 +1253,33 @@ export function makeCalibratedGround(buffer){
   ctx.imageSmoothingEnabled=true;ctx.drawImage(grid,0,0,W,H);
   return {mode,image};
  });
- // Keep the oak's overall footprint stationary, changing only sun holes.
- const {x0,y0,w,h,ink,frame,g}=oakShadow;
- // Paint broad shade first. One transmitted-light mask both opens the shade
- // and warms the existing ground; its position and outline cannot disagree.
- const fx=113,fy=313,fw=860,fh=302;
- const mask=buffer(fw,fh),m=mask.getContext('2d'),aperture=buffer(fw,fh),a=aperture.getContext('2d');
- const tile=buffer(120,60),q=tile.getContext('2d'),halo=buffer(64,64),hctx=halo.getContext('2d');
- const lens=hctx.createRadialGradient(32,32,0,32,32,31);
- for(const [at,alpha] of [[0,1],[.34,.98],[.59,.77],[.83,.23],[1,0]])lens.addColorStop(at,'rgba(255,255,255,'+alpha+')');
- hctx.fillStyle=lens;hctx.fillRect(0,0,64,64);
- // Bake static transmission and reserve only the moving outlines for redraw.
- const emitters=sites.map(([cx,cy,sx,sy],id)=>{
-  const x=cx+Math.sin(id*2.399)*5.6,y=cy+Math.cos(id*3.39)*4.7;
-  const ww=Math.min(42,7+sx*1.27),hh=3.4+sy*1.40,skew=(seed(id,45)-.5)*.45;
-  const bw=Math.ceil(ww*2.22),bh=Math.ceil(hh*2.88);
-  const baked=buffer(bw,bh),s=baked.getContext('2d');
-  s.setTransform(ww,hh*skew,0,hh,bw*.5,bh*.5);
-  s.globalAlpha=.80+seed(id,57)*.20;s.drawImage(halo,-1,-.85,2,1.70);
-  s.globalAlpha=.30+seed(id,54)*.28;
-  s.drawImage(halo,-.95+seed(id,51)*.48,-.54+seed(id,52)*.22,1.5,1.1);
-  const alpha=(.53+.47*seed(id,79))*(.21+continuousOakCoverage(x,y)*.70);
-  return {x,y,ww,hh,skew,bw,bh,baked,alpha};
- });
- const warmth=a.createLinearGradient(0,215,0,248);
- warmth.addColorStop(0,'#deb252');warmth.addColorStop(1,'#ffbc77');
- let at=NaN;
- function updateApertures(ms){
-  // Slower ground-light samples leave the independent actor/plant clocks untouched.
-  const frameTime=ms>0?Math.floor(ms/32)*32:0;
-  if(frameTime===at)return;
-  at=frameTime;const sample={branches:Array.from({length:13},(_,i)=>oakSprayPose(frameTime,i)),
-   leaves:Array.from({length:13},(_,i)=>Array.from({length:4},(_,j)=>oakLeafPose(frameTime,i,j)))};
-  m.clearRect(0,0,fw,fh);a.clearRect(0,0,fw,fh);
-  for(const [id,{x,y,ww,hh,skew,bw,bh,baked,alpha}] of emitters.entries()){
-   q.globalCompositeOperation='copy';q.drawImage(baked,0,0);
-   q.globalCompositeOperation='destination-out';q.beginPath();
-   for(let leaf=0;leaf<7;leaf++){
-    const p=groundLeafOccluderPose(frameTime,id,leaf,sample),cs=Math.cos(p.tilt)*p.r,sn=Math.sin(p.tilt)*p.r;
-    q.setTransform(ww*cs,hh*(skew*cs+sn),-ww*sn*.62,hh*(cs-skew*sn)*.62,
-     bw*.5+ww*p.u,bh*.5+hh*(p.v+skew*p.u));
-    q.moveTo(-1,0);q.bezierCurveTo(-.43,-.81,.42,-.76,1,0);
-    q.bezierCurveTo(.30,.83,-.45,.76,-1,0);q.closePath();
-   }
-   q.resetTransform();q.fill();
-   m.globalAlpha=alpha;
-   m.drawImage(tile,0,0,bw,bh,x-fx-bw*.5,y-fy-bh*.5,bw,bh);
+ const flecks=oakDappleSites.map(([x,y,rx,ry],i)=>{
+  const fw=rx*2+8,fh=ry*2+6,ink=buffer(fw,fh),g=ink.getContext('2d');
+  const tone=i%3===1?'159,183,100':'231,210,128';
+  for(let j=0;j<5;j++){
+   const turn=j*2.399963+i*.71, ux=Math.cos(turn),uy=Math.sin(turn);
+   g.setTransform(rx*(.26+(j%3)*.091),uy*.9,-ux*.88,ry*(.49+(j%2)*.17),
+    fw*.50+ux*rx*.45,fh*.5+uy*ry*.38);
+   const edge=g.createRadialGradient(0,0,0,0,0,1);
+   edge.addColorStop(0,'rgba('+tone+',.79)');edge.addColorStop(.53,'rgba('+tone+',.43)');
+   edge.addColorStop(1,'rgba('+tone+',0)');
+   g.fillStyle=edge;g.fillRect(-1,-1,2,2);
   }
-  m.globalAlpha=1;
-  g.clearRect(0,0,frame.width,frame.height);g.drawImage(ink,0,0);
-  g.save();g.globalCompositeOperation='destination-out';g.drawImage(mask,(fx-x0)/2,(fy-y0)/2,fw/2,fh/2);g.restore();
-  a.drawImage(mask,0,0);a.save();a.globalCompositeOperation='source-in';a.fillStyle=warmth;a.fillRect(0,0,fw,fh);a.restore();
- }
-
+  return {x:x-fw*.5,y:y-fh*.5,ink,i};
+ });
  return {paint(ctx,ms){
   ctx.save();
   for(const {mode,image} of textures){
-   ctx.globalCompositeOperation=mode;ctx.globalAlpha=.93;
-   ctx.drawImage(image,X,Y);
+   ctx.globalCompositeOperation=mode;ctx.globalAlpha=.93;ctx.drawImage(image,X,Y);
   }
-  updateApertures(ms);
-  ctx.globalCompositeOperation='multiply';ctx.globalAlpha=1;ctx.drawImage(frame,x0,y0,w,h);
-  ctx.globalCompositeOperation='screen';ctx.globalAlpha=.72;ctx.drawImage(aperture,fx,fy);
+  for(const {x,y,ink,i} of flecks){
+   if(i%3===1){
+    ctx.globalCompositeOperation='multiply';ctx.globalAlpha=oakDappleLight(ms,i)*.65;
+   }else{
+    ctx.globalCompositeOperation='screen';ctx.globalAlpha=oakDappleLight(ms,i);
+   }
+   ctx.drawImage(ink,x,y);
+  }
   ctx.restore();
  }};
-
 }
