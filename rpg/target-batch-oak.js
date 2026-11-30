@@ -139,7 +139,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,sprayLeftAnchor,sprayRightAnchor}){
  const nativeWood=trunkPlacement?.native===true;
  const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
@@ -242,6 +242,11 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  for(const group of [...paintList,...frontList])for(const [j,point] of group.points.entries()){
   [point.phase,point.rate]=leafCoefficients(group.i,j);
  }
+ const forkKnockout=nativeFork?new Path2D():null;
+ if(forkKnockout){
+  nativeFork.knockout.forEach(([x,y],i)=>forkKnockout[i?'lineTo':'moveTo'](x+edge,y+155));
+  forkKnockout.closePath();
+ }
  let paintedAt=null,shadowAt=null;
  const restLeaf={rotation:0,scale:1};
  function sample(ms){
@@ -275,6 +280,20 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
     else blit(c,leafTones[p.shade],-p.w*.075,-p.h*.82,p.w,p.h);c.restore();
    }
    c.restore();
+  }
+  if(nativeFork){
+   // Clear only the old canopy in this traced fork region. The wood, fence
+   // and ground use distinct buffers and are never painted into the leaf atlas.
+   c.save();c.globalCompositeOperation='destination-out';c.filter='blur(1.8px)';
+   c.fill(forkKnockout);c.restore();
+   for(const [i,part] of nativeFork.parts.entries()){
+    const {sx,x,y,w,h,ax,ay}=part;
+    const branch=oakSprayPose(ms,29+Math.floor(i/2));
+    const tip=oakLeafPose(ms,30+i,1+i%3);
+    c.save();c.translate(ax+edge,ay+155);
+    c.rotate(branch.angle*.56+tip.rotation*.16);
+    c.drawImage(nativeFork.image,sx,0,w,h,x-ax,y-ay,w,h);c.restore();
+   }
   }
  }
  function simpleShadowAt(ms){

@@ -20,3 +20,13 @@ const hostaCode='export const assets=Object.freeze('+JSON.stringify(assets)+');\
 if(process.argv.includes('--check')){
  if(fs.readFileSync(hostaOutput,'utf8')!==hostaCode)throw Error('Stale source module: '+fileURLToPath(hostaOutput));
 }else fs.writeFileSync(hostaOutput,hostaCode);
+
+const forkDir=new URL('./source/registered-oak-fork-01/',import.meta.url);
+const {parts,knockout}=JSON.parse(fs.readFileSync(new URL('oak-fork-native.json',forkDir),'utf8'));
+const forkOutput=new URL('../../rpg/target-batch-01-oak-fork-native.js',import.meta.url);
+const forkCode="export const source='data:image/png;base64,"+fs.readFileSync(new URL('oak-fork-native.png',forkDir)).toString('base64')+"';\n"
+ +'export const parts='+JSON.stringify(parts)+';\n'
+ +'export const knockout='+JSON.stringify(knockout)+';\n';
+if(process.argv.includes('--check')){
+ if(fs.readFileSync(forkOutput,'utf8')!==forkCode)throw Error('Stale source module: '+fileURLToPath(forkOutput));
+}else fs.writeFileSync(forkOutput,forkCode);
