@@ -2837,6 +2837,88 @@
               218
             ]
           }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "oak-trunk-redrawn",
+          "usedReference": true,
+          "path": "art/next/source/trunk-redraw-01/oak-trunk-redrawn.png",
+          "alphaPixels": {
+            "opaque": 649,
+            "partial": 449719,
+            "transparent": 1122148
+          },
+          "bytes": 1152899,
+          "hasCutout": true,
+          "nativeHeight": 1254,
+          "nativeWidth": 1254,
+          "sha256": "715cdbec38dce771cef750c9108ac6faaab4c8769e57a404536548108d10708f",
+          "export": {
+            "path": "art/next/export/trunk-redraw-01/oak-trunk-redrawn.png",
+            "alphaPixels": {
+              "opaque": 1540,
+              "partial": 191341,
+              "transparent": 479519
+            },
+            "bytes": 503484,
+            "hasCutout": true,
+            "nativeHeight": 820,
+            "nativeWidth": 820,
+            "sha256": "67bccde6ab71dd0c69819d8df346fa6e0adb3b6cf5890bbc91c1669cead638c6"
+          },
+          "registration": {
+            "stageRootPx": [
+              273,
+              438
+            ],
+            "stageBoxPx": [
+              115,
+              12,
+              382,
+              426
+            ]
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "right-trunk-redrawn",
+          "usedReference": true,
+          "path": "art/next/source/trunk-redraw-01/right-trunk-redrawn.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 515195,
+            "transparent": 1057669
+          },
+          "bytes": 1948029,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "c8f7a4c728bac2225d915df1681a8cffe95e739eb3a60e04fc49d3881aff6849",
+          "export": {
+            "path": "art/next/export/trunk-redraw-01/right-trunk-redrawn.png",
+            "alphaPixels": {
+              "opaque": 1016,
+              "partial": 169493,
+              "transparent": 351641
+            },
+            "bytes": 426212,
+            "hasCutout": true,
+            "nativeHeight": 885,
+            "nativeWidth": 590,
+            "sha256": "3792bffce05be650f43d56ccc3b03d5df450631eb736818d2a6dfa0595c649af"
+          },
+          "registration": {
+            "stageRootPx": [
+              1662,
+              736
+            ],
+            "stageBoxPx": [
+              1528,
+              288,
+              265,
+              452
+            ]
+          }
         }
       ],
       "variants": [

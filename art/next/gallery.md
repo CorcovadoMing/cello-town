@@ -81,3 +81,8 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - [右側厚實闊葉原稿](source/understory-redraw-01/edge-right-thicket-redrawn.png) · 1672 × 941 RGBA。
 
 兩種植栽各自依原圖重畫，保留原稿與縮放過的透明遊戲輸出；實際遊戲落點、輸出尺寸與來源雜湊見素材清單。
+
+- [左橡樹的新樹幹及根原稿](source/trunk-redraw-01/oak-trunk-redrawn.png)。
+- [右側樹的新樹幹原稿](source/trunk-redraw-01/right-trunk-redrawn.png)。
+
+兩根樹幹分開重畫，不從舊立繪拉伸或重用同一本樹根；繼續接原樹冠與風動、真實投影。
