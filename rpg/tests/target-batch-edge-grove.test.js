@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift,forkedTrunkBox,forkedTrunkShift} from '../target-batch-edge-grove.js';
+import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift,forkedTrunkBox,forkedTrunkShift,forkedRightShaft,rightCrownInfill} from '../target-batch-edge-grove.js';
 
 test('the right crown overlaps the upper trunk and stays out of the lawn and flower beds',()=>{
  const {canopy,trunk,left,right}=edgeGrovePlacement;
@@ -57,4 +57,16 @@ test('the forked art can reach up and left while its lower shaft and roots stay 
  assert.equal(forkedTrunkShift(370)+0,0);
  assert.ok(forkedTrunkShift(610)<-16);
  assert.equal(forkedTrunkShift(edgeGroveRoots.tree.y)+0,0);
+});
+
+test('right trunk and canopy gain density only in their registered right-edge silhouette',()=>{
+ assert.deepEqual(forkedRightShaft(416),{scale:1,x:-0});
+ assert.deepEqual(forkedRightShaft(edgeGroveRoots.tree.y),{scale:1,x:-0});
+ assert.deepEqual(forkedRightShaft(575),{scale:1.3,x:-12});
+ const {canopy}=edgeGrovePlacement;
+ assert.equal(rightCrownInfill.length,3);
+ for(const sprig of rightCrownInfill) {
+  assert.ok(sprig.x>=canopy.x&&sprig.x+sprig.w<=canopy.x+canopy.w);
+  assert.ok(sprig.y>=canopy.y&&sprig.y+sprig.h<=canopy.y+canopy.h);
+ }
 });

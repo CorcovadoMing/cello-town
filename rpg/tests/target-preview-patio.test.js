@@ -44,7 +44,15 @@ test('optional preview binding moves real drawImage and foot shadow transforms b
  preview.paint(ctx);
  const oldBlits=original.filter(e=>e[0]==='drawImage'),newBlits=log.filter(e=>e[0]==='drawImage');
  const oldFeet=original.filter(e=>e[0]==='translate'),newFeet=log.filter(e=>e[0]==='translate');
- assert.equal(newBlits.length,3);assert.equal(newFeet.length,3);
+ assert.equal(newBlits.length,3);assert.equal(newFeet.length,5);
+ // One soft shadow per prop, plus two individual post contacts on the west stool.
+ const d=generatedPatioParts['patio-chair-west'].dest;
+ assert.deepEqual(oldFeet.slice(1,3),[[ 'translate',d.x+d.width*.17,d.y+d.height-10 ],
+  [ 'translate',d.x+d.width*.78,d.y+d.height-2 ]]);
  for(const [i,p] of newBlits.entries())assert.deepEqual(p,[...oldBlits[i].slice(0,6),oldBlits[i][6]-155,oldBlits[i][7]-100,...oldBlits[i].slice(8)]);
- for(const [i,p] of newFeet.entries())assert.deepEqual(p,['translate',oldFeet[i][1]-155,oldFeet[i][2]-100]);
+ for(const [i,p] of newFeet.entries()){
+  assert.equal(p[0],'translate');
+  assert.ok(Math.abs(p[1]-(oldFeet[i][1]-155))<1e-9);
+  assert.ok(Math.abs(p[2]-(oldFeet[i][2]-100))<1e-9);
+ }
 });

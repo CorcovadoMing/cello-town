@@ -2,7 +2,7 @@
 // the reference plate's space. In a mesh renderer, these come from each model
 // instance's ground projection; the collision/navigation interface stays the same.
 import {createNavigation} from './navigation.js?v=51';
-import {patioObjects} from './target-patio.js?v=098';
+import {patioObjects} from './target-patio.js?v=138';
 import {townBench} from './target-bench.js?v=080';
 
 export const targetSize = {width:1672,height:941};

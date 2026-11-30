@@ -99,6 +99,14 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
     const shadow=ctx.createRadialGradient(0,0,1,0,0,r);
     shadow.addColorStop(0,'rgba(55,42,19,.32)');shadow.addColorStop(.65,'rgba(55,42,19,.18)');shadow.addColorStop(1,'rgba(55,42,19,0)');
     ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fill();ctx.restore();
+    // Seat-board penumbra remains diffuse. Anchor the west stool's
+    // short darker contact to the two actual post bottoms.
+    if(p.o.id==='patio-chair-west')for(const [f,dy] of [[.17,-8],[.78,0]]){
+     ctx.save();ctx.translate(d.x+d.width*f,y+dy);ctx.scale(1,.41);
+     const radius=d.width*.139,foot=ctx.createRadialGradient(0,0,0,0,0,radius);
+     foot.addColorStop(0,'rgba(34,36,16,.60)');foot.addColorStop(.53,'rgba(34,36,16,.36)');foot.addColorStop(1,'rgba(34,36,16,0)');
+     ctx.fillStyle=foot;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();
+    }
    }
    ctx.restore();
    for(const p of pieces)draw(ctx,p);

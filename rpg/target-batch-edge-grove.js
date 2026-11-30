@@ -17,6 +17,12 @@ export const edgeGrovePlacement=Object.freeze({
 // pinning the center root and canopy junction to their existing world lanes.
 export const forkedTrunkBox=Object.freeze({x:1504,y:225,w:240,h:517});
 export const forkedTrunkShift=y=>-17*ease(455,580,y)*(1-ease(628,736,y));
+export function forkedRightShaft(y){
+ // Only the exposed trunk below the fork grows into the frame. The
+ // painted split and ground pin stay where they were.
+ const reach=ease(416,545,y)*(1-ease(642,735,y));
+ return {scale:1+.30*reach,x:-12*reach};
+}
 const redrawnTrunkBox={x:1528,y:288,w:265,h:452};
 const redrawnTrunkLeft=1566,redrawnTrunkWidth=226;
 export function redrawnEdgeTrunkShift(y){
@@ -97,7 +103,14 @@ function createEdgePrefetch(){
 }
 
 import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
-function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false}){
+// Stagger separate existing foliage art behind the prominent front
+// branch. All three use the same bounded joint field, not a whole-tree slide.
+export const rightCrownInfill=Object.freeze([
+ {x:1580,y:219,w:124,h:97},
+ {x:1537,y:293,w:155,h:113},
+ {x:1558,y:340,w:125,h:99},
+]);
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false,shadeSprigs}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
  if(key==='trunk'&&forked){
@@ -106,7 +119,9 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
    const stageY=y+dy+.5;
    // The diagonal limb is painted into this new silhouette; registration
    // only bends the lower shaft lightly while keeping the bottom rooted.
-   a.drawImage(img,sx,sy+sh*dy/h,sw,sh/h,18+forkedTrunkShift(stageY),dy,222,1);
+   const grow=forkedRightShaft(stageY),pin=edgeGroveRoots.tree.x-x;
+   const prior=18+forkedTrunkShift(stageY);
+   a.drawImage(img,sx,sy+sh*dy/h,sw,sh/h,pin+(prior-pin)*grow.scale+grow.x,dy,222*grow.scale,1);
   }
  }else if(key==='trunk'&&redrawn){
   const [sx,sy,sw,sh]=bounds;
@@ -118,6 +133,11 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
    a.drawImage(img,sx,sy+sh*dy/h,sw,sh/h,anchoredLeft-x+redrawnEdgeTrunkShift(stageY),dy,redrawnTrunkWidth*rootFlare,1);
   }
  }else if(key==='canopy'&&broader){
+  if(shadeSprigs){
+   a.save();a.filter='brightness(.89) saturate(.94)';
+   for(const part of rightCrownInfill) a.drawImage(shadeSprigs.img,...shadeSprigs.bounds,part.x-x,part.y-y,part.w,part.h);
+   a.restore();
+  }
   a.drawImage(img,...bounds,30,8,w-28,h-14);
  }else if(key==='canopy'){
   // Tipward upward registration: the original bough rises out of the
@@ -193,7 +213,7 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,
  const forked=redrawnTrunk==='forked';
  const trunkBox=forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
  const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:redrawnTrunk===true,forked});
- const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge});
+ const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge,shadeSprigs:broaderEdge&&rightLeaves?{img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer)}:null});
  const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
  let selectedMs=0,selectedWind=0;

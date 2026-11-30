@@ -2,7 +2,7 @@ import {BATCH_SUN,groundShadowTransform,sunVisibility,rayToSun,projectBatchWorld
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
-import {makeReferenceLight} from './target-reference-light.js?v=137';
+import {makeReferenceLight} from './target-reference-light.js?v=138';
 const W=1672,H=941;
 const depthProjection=.8;
 const skyDistance=1e7;
@@ -37,6 +37,13 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
  const warmth=trackLight.createRadialGradient(0,0,45,0,0,150);
  warmth.addColorStop(0,'rgba(0,0,0,.97)');warmth.addColorStop(.59,'rgba(0,0,0,.82)');warmth.addColorStop(1,'rgba(0,0,0,0)');
  trackLight.fillStyle=warmth;trackLight.fillRect(-151,-151,302,302);trackLight.restore();
+ // Preserve the warmer open path beyond the central crown, feathering
+ // existing broad shade rather than adding another rectangular light layer.
+ const pathEdgeLift=buffer(116,40),edge=pathEdgeLift.getContext('2d');
+ edge.save();edge.translate(58,20);edge.scale(1,.34);
+ const rim=edge.createRadialGradient(0,0,22,0,0,58);
+ rim.addColorStop(0,'rgba(0,0,0,.40)');rim.addColorStop(.52,'rgba(0,0,0,.34)');rim.addColorStop(1,'rgba(0,0,0,0)');
+ edge.fillStyle=rim;edge.fillRect(-58,-58,116,116);edge.restore();
  const sprite=buffer(32,32),dotContext=sprite.getContext('2d');
  const glint=dotContext.createRadialGradient(16,16,0,16,16,16);
  glint.addColorStop(0,'rgb(251,228,168)');glint.addColorStop(.46,'rgba(248,219,155,.50)');glint.addColorStop(1,'rgba(244,213,148,0)');
@@ -64,6 +71,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
   b.clearRect(0,0,blur.width,blur.height);b.filter='blur(2px)';
   b.drawImage(shadow,0,0);b.filter='none';
   b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.25;b.drawImage(lowerTrack,0,0);b.restore();
+  b.save();b.globalCompositeOperation='destination-out';b.drawImage(pathEdgeLift,388,252);b.restore();
   b.save();b.scale(.5,.5);b.globalCompositeOperation='destination-out';b.fill(waterClip);b.restore();
 
   readback.samples++;
