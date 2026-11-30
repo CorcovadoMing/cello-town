@@ -60,8 +60,8 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
   for(const {c,stamp,x,y,w,h} of places)copy(c,stamp,raw,usedWidth,x,y,w,h);
  };
 }
-export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow}){
- const authored=makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow});
+export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky}){
+ const authored=makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky});
  const images=casters.map(spec=>{
   const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
   const g=spec.raster?null:surface.getContext('2d');

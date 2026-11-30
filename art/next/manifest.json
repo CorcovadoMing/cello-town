@@ -2849,6 +2849,36 @@
       }
     },
     {
+      "id": "pond-oak-reflection-sky-native",
+      "group": "vegetation",
+      "title": "池左原圖青藍天光缺口",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-oak-reflection-sky-native.png",
+      "qa": "保留原圖左側可見青藍天光形狀，不包含池底、岸石、魚或睡蓮。和樹影獨立取樣，水波不平移整幅。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 107,
+          "height": 140
+        },
+        "pivotInBoxPx": {
+          "x": 53,
+          "y": 70
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 593
+        }
+      },
+      "targetPng": {
+        "width": 107,
+        "height": 140,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-white-west-stone-native",
       "group": "outdoors",
       "title": "屋旁白花左腳石",
