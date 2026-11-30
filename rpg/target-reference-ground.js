@@ -1,4 +1,4 @@
-import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=153';
+import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=154';
 // Lighting-only coefficients sampled at 4 world pixels from the approved
 // grass and dirt colors versus the unlit authored plate. No source art pixels
 // or cropped background are rendered here. Neighboring values within
@@ -1245,13 +1245,44 @@ export function continuousOakCoverage(x,y){
  const y0=lo+(L-lo)*t+edgeWobble,y1=hi+(H-hi)*t+edgeWobble*.72;
  return ease01((x-54)/105)*ease01((956-x)/132)*ease01((y-y0)/45)*ease01((y1-y)/54);
 }
+// Break up only the penumbra. These staggered canopy clusters have different
+// reach and edge softness; the dense connected interior is kept underneath.
+function fringeNoise(x,y,dx,dy,salt){
+ const X=Math.floor(x/dx),Y=Math.floor(y/dy);
+ const u=ease01(x/dx-X),v=ease01(y/dy-Y);
+ const h=(i,j)=>{let n=Math.imul(i+811,374761393)^Math.imul(j+397,668265263)^salt;
+  n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
+ const a=h(X,Y)*(1-u)+h(X+1,Y)*u,b=h(X,Y+1)*(1-u)+h(X+1,Y+1)*u;
+ return a*(1-v)+b*v;
+}
+export function oakFringeCoverage(x,y){
+ if(x<54||x>=956||y<260||y>=650)return 0;
+ const base=continuousOakCoverage(x,y);
+ if(base>.88)return base;
+ const n=canopyGroundProfile.findIndex(a=>a[0]>x);
+ const [xa,lo,hi]=canopyGroundProfile[n-1],[xb,L,H]=canopyGroundProfile[n];
+ const t=(x-xa)/(xb-xa),top=lo+(L-lo)*t,bottom=hi+(H-hi)*t;
+ const d=Math.min(y-top,bottom-y,(x-54)*.48,(956-x)*.43);
+ // Different scales prevent a line traced at a constant distance. Shadow
+ // feathers range from broad branches down to a handful of leaf tips.
+ const broad=fringeNoise(x+.58*y,y,76,32,123),part=fringeNoise(x-.21*y,y,33,14,907);
+ const leaf=fringeNoise(x+.31*y,y,11,6,201),shift=(broad-.52)*76+(part-.50)*49+(leaf-.50)*15;
+ const open=ease01((d+shift-4)/(44+part*16));
+ const envelope=ease01((x-54)/58)*ease01((956-x)/72)*ease01((y-260)/23)*ease01((650-y)/22);
+ const retain=ease01((base-.42)/.46);
+ // As one leafy lobe fades, another can extend past it at much lower
+ // opacity; neither one has an enclosing stroke.
+ const lobe=Math.min(base+.25,Math.max(base-.48,open*envelope));
+ const speck=1-.48*ease01((.55-part+.23*(.5-leaf))/.40);
+ return base*retain+(1-retain)*lobe*speck;
+}
 function makeUnifiedOakShadow(buffer){
  const x0=48,y0=260,w=914,h=394,ink=buffer(Math.ceil(w/2),Math.ceil(h/2)),base=ink.getContext('2d');
  const image=base.createImageData(ink.width,ink.height),d=image.data;
  for(let j=0;j<ink.height;j++)for(let i=0;i<ink.width;i++){
   const x=x0+i*2,y=y0+j*2,n=(j*ink.width+i)*4;
   const grain=1+.08*Math.sin(x*.038+y*.059)+.045*Math.sin(x*.081-y*.073);
-  d[n]=43;d[n+1]=66;d[n+2]=42;d[n+3]=Math.round(255*.30*continuousOakCoverage(x,y)*grain);
+  d[n]=43;d[n+1]=66;d[n+2]=42;d[n+3]=Math.round(255*.30*oakFringeCoverage(x,y)*grain);
  }
  base.putImageData(image,0,0);
  const frame=buffer(ink.width,ink.height),g=frame.getContext('2d');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {continuousOakCoverage,groundLeafOccluderPose} from '../target-reference-ground.js';
+import {continuousOakCoverage,oakFringeCoverage,groundLeafOccluderPose} from '../target-reference-ground.js';
 test('the oak main shadow has no seam from roots through the furniture or the path',()=>{
  for(let x=170;x<=817;x+=3)for(const y of [412,450,479]){
   assert.ok(continuousOakCoverage(x,y)>.31,`unexpected break at ${x},${y}`);
@@ -26,5 +26,24 @@ test('occlusion motion has stable reduced motion and no frame-boundary jumps',()
    assert.ok(Math.hypot(a.u-b.u,a.v-b.v)<.023&&Math.abs(b.r-a.r)<.01);
    assert.ok(a.r>0&&b.r>0);
   }
+ }
+});
+
+test('the shade breaks inward and outward instead of tracing a uniform rim',()=>{
+ const edge=(coverage,x)=>Array.from({length:170},(_,i)=>480+i).findLast(y=>coverage(x,y)>.12);
+ const offsets=[110,206,304,401,505,601,704,799,869].map(x=>edge(oakFringeCoverage,x)-edge(continuousOakCoverage,x));
+ assert.ok(Math.min(...offsets)<-12&&Math.max(...offsets)>12);
+ assert.ok(new Set(offsets).size>6);
+});
+test('the broken outline leaves the dark core connected and has no rectangular clipping edge',()=>{
+ for(const y of [416,436,458,476])for(let x=175;x<806;x+=4){
+  const base=continuousOakCoverage(x,y),shade=oakFringeCoverage(x,y);
+  assert.ok(shade>.25);
+  if(base>.88)assert.equal(shade,base);
+ }
+ for(let y=260;y<650;y+=2){
+  assert.equal(oakFringeCoverage(54,y),0);
+  assert.equal(oakFringeCoverage(956,y),0);
+  assert.ok(oakFringeCoverage(55,y)<.004&&oakFringeCoverage(955,y)<.004);
  }
 });
