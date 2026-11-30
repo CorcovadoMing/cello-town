@@ -17,6 +17,49 @@ const dots=Array.from({length:31},(_,i)=>({
  x:145+seed(i,1)*1150,y:307+seed(i,2)*346,z:21+seed(i,3)*74,
  phase:seed(i,4)*Math.PI*2,d:1.7+seed(i,5)*2.3
 }));
+// Read one compact atlas before drawing the motes, not one synchronous
+// pixel read per intersected plant. Cache each plant's alpha by pose revision.
+export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
+ let atlas=null,ctx=null;
+ const copy=(c,stamp,src,stride,x,y,w,h)=>{
+  c.alphaMask??=new Uint8Array(w*h);
+  for(let row=0;row<h;row++){
+   const start=((y+row)*stride+x)*4+3;
+   for(let col=0;col<w;col++)c.alphaMask[row*w+col]=src[start+col*4];
+  }
+  c.alphaStamp=stamp;
+ };
+ const separately=dirty=>{
+  for(const [c,stamp] of dirty){
+   const a=c.alphaContext,{width:w,height:h}=c.alpha;
+   a.clearRect(0,0,w,h);a.drawImage(c.surface,0,0,w,h);
+   copy(c,stamp,a.getImageData(0,0,w,h).data,w,0,0,w,h);
+  }
+ };
+ return dirty=>{
+  if(!dirty.size)return;
+  let x=0,y=0,line=0,usedWidth=0;
+  const places=[];
+  for(const [c,stamp] of dirty){
+   const w=c.alpha.width,h=c.alpha.height;
+   if(w>width||h>maxHeight)return separately(dirty);
+   if(x+w>width){x=0;y+=line;line=0;}
+   places.push({c,stamp,x,y,w,h});
+   x+=w;line=Math.max(line,h);usedWidth=Math.max(usedWidth,x);
+  }
+  const height=y+line;
+  if(height>maxHeight)return separately(dirty);
+  let raw;
+  try{
+   if(!atlas){atlas=buffer(width,Math.min(maxHeight,Math.ceil(height/64)*64));ctx=atlas.getContext('2d',{willReadFrequently:true});}
+   if(atlas.height<height)atlas.height=Math.min(maxHeight,Math.ceil(height/64)*64);
+   ctx.clearRect(0,0,usedWidth,height);
+   for(const {c,x,y,w,h} of places)ctx.drawImage(c.surface,x,y,w,h);
+   raw=ctx.getImageData(0,0,usedWidth,height).data;
+  }catch{return separately(dirty);}
+  for(const {c,stamp,x,y,w,h} of places)copy(c,stamp,raw,usedWidth,x,y,w,h);
+ };
+}
 export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
  const authored=makeReferenceLight({buffer,waterClip,shorePoints});
  const images=casters.map(spec=>{
@@ -76,8 +119,8 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
 
   readback.samples++;
  }
- function opticalVisibility(point,direction){
-  let visible=1;
+ function opticalSamples(point,direction,dirty){
+  const samples=[];
   for(const c of images){
    const distance=(c.depth-point.y)/direction.y;
    if(distance<=0)continue;
@@ -85,14 +128,16 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
    const sx=projected.x-c.x,sy=projected.y-c.y;
    if(sx<0||sy<0||sx>=c.w||sy>=c.h)continue;
    const stamp=c.revision?.()??last;
-   if(c.alphaStamp!==stamp){
-    const a=c.alphaContext,{width:w,height:h}=c.alpha;
-    a.clearRect(0,0,w,h);a.drawImage(c.surface,0,0,w,h);
-    c.alphaMask=a.getImageData(0,0,w,h).data;c.alphaStamp=stamp;
-   }
+   if(c.alphaStamp!==stamp)dirty.set(c,stamp);
    const x=Math.min(c.alpha.width-1,Math.floor(sx/c.cell)),y=Math.min(c.alpha.height-1,Math.floor(sy/c.cell));
-   visible*=1-(c.shadowAlpha??1)*c.alphaMask[(y*c.alpha.width+x)*4+3]/255;
+   samples.push([c,y*c.alpha.width+x]);
   }
+  return samples;
+ }
+ const readMasks=makeAlphaMaskReader(buffer);
+ function opticalVisibility(samples){
+  let visible=1;
+  for(const [c,idx] of samples)visible*=1-(c.shadowAlpha??1)*c.alphaMask[idx]/255;
   return visible;
  }
  return {
@@ -115,14 +160,18 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
    if(!ms)return;
    let visible=0;
    const t=ms/1000;
-   ctx.save();
+   ctx.save();const emit=[],dirty=new Map();
    for(const [i,p] of dots.entries()){
     const x=p.x+Math.sin(t*.38+p.phase)*(18+p.d*6)+Math.sin(t*.09+i)*7;
     const y=p.y+Math.sin(t*.44+p.phase*2)*17,z=p.z+Math.sin(t*.43+p.phase)*9;
     const point={x,y,z};
     if(!sunVisibility(point,[roof])||traceSunBox(point,BATCH_CAMERA_RAY,roof))continue;
     const {direction}=rayToSun(point);
-    const prior=opticalVisibility(point,direction)*opticalVisibility(point,BATCH_CAMERA_RAY);
+    emit.push([p,x,y,z,opticalSamples(point,direction,dirty),opticalSamples(point,BATCH_CAMERA_RAY,dirty)]);
+   }
+   readMasks(dirty);
+   for(const [p,x,y,z,sun,eye] of emit){
+    const prior=opticalVisibility(sun)*opticalVisibility(eye);
     if(prior<.08)continue;
     const lane=Math.max(0,1-Math.abs((x-y*1.07)-173)/530);
     const sparkle=(Math.sin(t*.9+p.phase)+1)*.5;
