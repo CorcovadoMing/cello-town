@@ -32,7 +32,7 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 123');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 124');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
@@ -59,12 +59,16 @@ try{
   const rig=(await read()).windRig;
   assert.ok(rig.oakLeaves>=48&&rig.oakSprays>=10&&rig.hostaLeaves>=12);
   const wait=(fn)=>page.waitForFunction(fn,null,{timeout:14000});
+  const dapple=()=>pixels([296,405,162,71]),echo=()=>pixels([62,660,111,48]);
+  const firstDapple=await dapple(),firstEcho=await echo();
   const first=await region(),firstTree=await canopy(),firstTrunk=await trunk(),firstShore=await shore(),firstLily=await lily();
   const plantsBefore=await Promise.all([garden(),corner(),cottage(),leftBrush(),rightCover()]);
   await page.waitForTimeout(700);assert.notEqual(await region(),first);
   const plantsAfter=await Promise.all([garden(),corner(),cottage(),leftBrush(),rightCover()]);
   for(let i=0;i<plantsBefore.length;i++)assert.notEqual(plantsAfter[i],plantsBefore[i]);
   assert.notEqual(await canopy(),firstTree);
+  assert.notEqual(await dapple(),firstDapple,'real grass must receive moving shade');
+  assert.notEqual(await echo(),firstEcho,'water reflection must move away from pond floats');
   assert.ok((await trunk()).every((v,i)=>Math.abs(v-firstTrunk[i])<=2),'Bark must stay anchored; only faint underlying shade may vary');
   assert.notEqual(await shore(),firstShore);assert.notEqual(await lily(),firstLily);
   await tap(817,607);
@@ -78,8 +82,9 @@ try{
 
   assert.equal((await read()).waves.frames,0,'preview must not paint decorative floating strokes');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
-  const still=await region(),stillTree=await canopy();await page.waitForTimeout(450);
+  const still=await region(),stillTree=await canopy(),stillDapple=await dapple(),stillEcho=await echo();await page.waitForTimeout(450);
   assert.equal(await region(),still);assert.equal(await canopy(),stillTree);
+  assert.equal(await dapple(),stillDapple);assert.equal(await echo(),stillEcho);
   await canvas.screenshot({path:join(out,'outdoors-'+width+'.png')});
   await tap(328,325);
   await wait(()=>{const {x,y}=window.__townMotion().player;return Math.hypot(328-x,325-y)<8;});

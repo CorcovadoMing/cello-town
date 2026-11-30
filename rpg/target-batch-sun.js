@@ -23,21 +23,30 @@ export function makeBatchSun({buffer,casters,waterClip}){
  const images=casters.map(spec=>{
   const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
   const g=spec.raster?null:surface.getContext('2d');
+  const echoSurface=spec.paintEcho?buffer(spec.w,spec.h):null;
+  const echoContext=echoSurface?.getContext('2d');
   const cell=spec.w>900?6:4;
   const alpha=buffer(Math.max(1,Math.ceil(spec.w/cell)),Math.max(1,Math.ceil(spec.h/cell)));
-  return {...spec,surface,g,alpha,cell,alphaContext:alpha.getContext('2d',{willReadFrequently:true}),
+  return {...spec,surface,g,echoSurface,echoContext,alpha,cell,alphaContext:alpha.getContext('2d',{willReadFrequently:true}),
    shadow:groundShadowTransform(spec.depth),echo:waterReflectionTransform(spec.depth)};
  });
  const crownCaster=images.find(c=>c.ambientCrown);
- const foliar=crownCaster?buffer(322,94):null, fg=foliar?.getContext('2d');
+ const foliar=crownCaster?buffer(322,143):null, fg=foliar?.getContext('2d');
+ const transmitted=foliar?buffer(322,143):null,tx=transmitted?.getContext('2d');
  // Measure local soft occlusion from the leaf shapes, not from sky gaps.
- const occluder=foliar?buffer(322,94):null,ox=occluder?.getContext('2d');
- const penumbra=crownCaster?buffer(322,94):null,pg=penumbra?.getContext('2d');
+ const occluder=foliar?buffer(322,143):null,ox=occluder?.getContext('2d');
+ const penumbra=crownCaster?buffer(322,143):null,pg=penumbra?.getContext('2d');
+ const tile=foliar?buffer(160,120):null,tc=tile?.getContext('2d');
+ const tileFade=tc?.createRadialGradient(80,60,9,80,60,59);
+ if(tileFade){
+  tileFade.addColorStop(0,'rgba(0,0,0,1)');tileFade.addColorStop(.66,'rgba(0,0,0,1)');
+  tileFade.addColorStop(1,'rgba(0,0,0,0)');
+ }
  if(pg){
-  pg.save();pg.setTransform(1,0,0,.318,0,47);
-  const g=pg.createRadialGradient(158,0,9,158,0,145);
-  g.addColorStop(0,'rgba(18,41,27,.87)');g.addColorStop(.56,'rgba(18,41,27,.75)');
-  g.addColorStop(.81,'rgba(18,41,27,.31)');g.addColorStop(1,'rgba(18,41,27,0)');
+  pg.save();pg.setTransform(1,0,0,.47,0,71);
+  const g=pg.createRadialGradient(156,0,7,156,0,151);
+  g.addColorStop(0,'rgba(34,54,25,.84)');g.addColorStop(.56,'rgba(34,54,25,.72)');
+  g.addColorStop(.81,'rgba(34,54,25,.25)');g.addColorStop(1,'rgba(34,54,25,0)');
   pg.fillStyle=g;pg.fillRect(0,-148,322,296);pg.restore();
  }
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
@@ -50,7 +59,12 @@ export function makeBatchSun({buffer,casters,waterClip}){
  warmth.addColorStop(0,'rgba(0,0,0,.97)');warmth.addColorStop(.59,'rgba(0,0,0,.82)');warmth.addColorStop(1,'rgba(0,0,0,0)');
  trackLight.fillStyle=warmth;trackLight.fillRect(-151,-151,302,302);trackLight.restore();
  const reflected=buffer(WATER_W,WATER_H),r=reflected.getContext('2d');
+ const softEcho=buffer(WATER_W,WATER_H),se=softEcho.getContext('2d');
  const distorted=buffer(WATER_W,WATER_H),d=distorted.getContext('2d');
+ const reflectionFalloff=d.createLinearGradient(0,0,190,0);
+ reflectionFalloff.addColorStop(0,'rgba(0,0,0,.23)');
+ reflectionFalloff.addColorStop(.45,'rgba(0,0,0,.72)');
+ reflectionFalloff.addColorStop(1,'rgba(0,0,0,1)');
  const sprite=buffer(32,32),dotContext=sprite.getContext('2d');
  const glint=dotContext.createRadialGradient(16,16,0,16,16,16);
  glint.addColorStop(0,'rgb(251,228,168)');glint.addColorStop(.46,'rgba(248,219,155,.50)');glint.addColorStop(1,'rgba(244,213,148,0)');
@@ -77,28 +91,39 @@ export function makeBatchSun({buffer,casters,waterClip}){
 
   b.clearRect(0,0,blur.width,blur.height);b.filter='blur(2px)';
   b.drawImage(shadow,0,0);b.filter='none';
-  b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.42;b.drawImage(lowerTrack,0,0);b.restore();
+  b.save();b.globalCompositeOperation='destination-out';b.globalAlpha=.25;b.drawImage(lowerTrack,0,0);b.restore();
   b.save();b.scale(.5,.5);b.globalCompositeOperation='destination-out';b.fill(waterClip);b.restore();
 
   r.clearRect(0,0,WATER_W,WATER_H);
   for(const c of images){
    if(c.x>=WATER_W+35||c.depth*2<WATER_TOP)continue;
-   r.save();r.translate(0,-WATER_TOP);r.transform(...c.echo);r.drawImage(c.surface,c.x,c.y,c.w,c.h);r.restore();
+   if(c.echoContext){
+    const ec=c.echoContext;ec.setTransform(1,0,0,1,0,0);ec.clearRect(0,0,c.w,c.h);
+    ec.translate(-c.x,-c.y);c.paintEcho(ec,ms);
+   }
+   r.save();r.translate(0,-WATER_TOP);r.transform(...c.echo);
+   r.drawImage(c.echoSurface??c.surface,c.x,c.y,c.w,c.h);r.restore();
   }
-  r.globalCompositeOperation='source-atop';r.fillStyle='rgba(21,53,51,.54)';r.fillRect(0,0,WATER_W,WATER_H);
+  r.globalCompositeOperation='source-atop';r.fillStyle='rgba(21,57,47,.24)';r.fillRect(0,0,WATER_W,WATER_H);
   r.globalCompositeOperation='source-over';
+  se.clearRect(0,0,WATER_W,WATER_H);se.filter='blur(1.2px)';se.drawImage(reflected,0,0);
   d.clearRect(0,0,WATER_W,WATER_H);
   const t=ms/1000;
   for(let y=WATER_TOP;y<H;y+=6){
    const h=Math.min(H-y,6);
-   const normal=ms?{x:.0038*Math.sin(y*.057-t*2.4),y:.0022*Math.sin(y*.109+t*1.6),z:1}:undefined;
+   // Keep a gentle, non-flat resting water shape. Time advects the
+   // surface normals continuously without setting each strip's brightness.
+   const normal={x:.0077*Math.sin(y*.049-t*2.0)+.0034*Math.sin(y*.113+t*1.24),
+    y:.0031*Math.sin(y*.073+t*1.3),z:1};
    const hit=traceWaterReflection({x:190,y,z:0},mainDepth,undefined,undefined,normal);
    const bend=hit?190-hit.screen.x:0;
    const srcY=Math.max(WATER_TOP,Math.min(H-h,hit?mainDepth*2-hit.screen.y:y));
-   d.globalAlpha=.17+(Math.sin(y*.026-t*.7)+1)*.045;
-   d.drawImage(reflected,0,srcY-WATER_TOP,WATER_W,h,bend,y-WATER_TOP,WATER_W,h);
+   d.globalAlpha=.43;
+   d.drawImage(softEcho,0,srcY-WATER_TOP,WATER_W,h,bend,y-WATER_TOP,WATER_W,h);
   }
   d.globalAlpha=1;
+  d.globalCompositeOperation='destination-in';d.fillStyle=reflectionFalloff;d.fillRect(0,0,WATER_W,WATER_H);
+  d.globalCompositeOperation='source-over';
   // Cache just the soft sky term. Solid foliage, direct sun shadows
   // and water remain on the original frame path and resolution.
   const shadeTime=ms>0?Math.floor(ms/(1000/15))+1:0;
@@ -107,19 +132,36 @@ export function makeBatchSun({buffer,casters,waterClip}){
    const crown=crownCaster.surface;
    // Windows are in scene space. Moving the offscreen caster origin does
    // not move the soft ground patterns or change the sampled branches.
-   const foliarTile=(x,y,w,h,dx,dy,dw,dh)=>ox.drawImage(crown,x-crownCaster.x,y-crownCaster.y,w,h,dx,dy,dw,dh);
+   const foliarTile=(x,y,w,h,dx,dy,dw,dh)=>{
+    tc.clearRect(0,0,160,120);
+    tc.drawImage(crown,x-crownCaster.x,y-crownCaster.y,w,h,0,0,160,120);
+    // Fade source crop edges before composing; a translated rectangular
+    // sampling window must never become a rectangular shadow on the path.
+    tc.globalCompositeOperation='destination-in';tc.fillStyle=tileFade;tc.fillRect(0,0,160,120);
+    tc.globalCompositeOperation='source-over';ox.drawImage(tile,dx,dy,dw,dh);
+   };
    // Three points across actual boughs create distinct dapple regions.
    // Absence of leaf alpha lets light through; do not darken the sky holes.
-   ox.clearRect(0,0,322,94);
+   ox.clearRect(0,0,322,143);
+   ox.globalAlpha=.83;
+   foliarTile(10,50,218,204,-9,1,137,96);
+   foliarTile(328,48,196,210,61,17,174,109);
    ox.globalAlpha=.72;
-   foliarTile(65,32,165,190,7,1,101,75);
-   foliarTile(336,34,161,208,104,14,169,79);
-   ox.globalAlpha=.70;
-   foliarTile(200,106,172,90,147,18,174,65);
+   foliarTile(185,105,193,100,116,46,171,108);
+   foliarTile(34,36,218,152,141,67,182,101);
    ox.globalAlpha=1;
-   fg.clearRect(0,0,322,94);fg.drawImage(penumbra,0,0);
-   fg.globalCompositeOperation='destination-in';fg.drawImage(occluder,0,0);
-   fg.globalCompositeOperation='source-over';
+   // Dark leaf silhouettes soften slightly at the continuous boundary.
+   fg.clearRect(0,0,322,143);fg.drawImage(penumbra,0,0);
+   fg.globalCompositeOperation='destination-in';fg.filter='blur(.65px)';fg.drawImage(occluder,0,0);
+   fg.filter='none';fg.globalCompositeOperation='source-over';
+   // Light pools through the *same* live leaf openings. Blur the coverage
+   // envelope before subtracting its leaf silhouettes so bare ground
+   // beyond the canopy cannot gain a second arbitrary light pattern.
+   tx.clearRect(0,0,322,143);tx.filter='blur(6px)';tx.drawImage(occluder,0,0);tx.filter='none';
+   tx.globalCompositeOperation='destination-out';tx.drawImage(occluder,0,0);
+   tx.globalCompositeOperation='destination-in';tx.drawImage(penumbra,0,0);
+   tx.globalCompositeOperation='source-in';tx.fillStyle='#ffd689';tx.fillRect(0,0,322,143);
+   tx.globalCompositeOperation='source-over';
   }
   readback.samples++;
  }
@@ -150,7 +192,10 @@ export function makeBatchSun({buffer,casters,waterClip}){
    ctx.save();ctx.globalAlpha=.39;ctx.imageSmoothingEnabled=true;
    ctx.drawImage(blur,0,0,W,H);
    // A soft, local sky-visibility term, not a second direct solar shadow.
-   if(foliar){ctx.globalAlpha=.63;ctx.drawImage(foliar,171,275,493,184);}
+   if(foliar){
+    ctx.globalAlpha=.71;ctx.drawImage(foliar,113,271,608,308);
+    ctx.globalCompositeOperation='screen';ctx.globalAlpha=.72;ctx.drawImage(transmitted,113,271,608,308);
+   }
    ctx.restore();
   },
   paintWater(ctx,ms){

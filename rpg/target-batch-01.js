@@ -1,7 +1,7 @@
 import {makeBatchGarden} from './target-batch-garden.js?v=120';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=118';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=123';
-import {makeBatchSun} from './target-batch-sun.js?v=116b';
+import {makeBatchSun} from './target-batch-sun.js?v=124';
 import {makeFarBackground} from './target-batch-far.js?v=123';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=118';
@@ -79,7 +79,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,casters:[
-    {...oak.casterBounds,depth:oak.root.y,ambientCrown:true,paint(ctx,ms){oak.paint(ctx,ms);}},
+    {...oak.casterBounds,depth:oak.root.y,ambientCrown:true,paint(ctx,ms){oak.paint(ctx,ms);},paintEcho(ctx,ms){oak.paintCanopy(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
     ...plants.garden.casters,...plants.cottage.casters.map(c=>({...c,revision:c.frames,shadowAlpha:.72})),...plants.edge.casters,
    ]});
