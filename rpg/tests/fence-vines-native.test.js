@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {artwork,placements} from '../target-batch-01-fence-registered.js';
 import {batchShoreWind} from '../target-batch-shore.js';
 
-const vines=placements.filter(p=>!p.name.includes('-distal-'));
+const vines=placements.filter(p=>!p.name.includes('-distal-')&&!p.name.includes('-near-white-'));
 test('the four original fence vines are positioned by native pixels and retain independent rooted wind',()=>{
  assert.deepEqual(vines.map(p=>[p.name,p.x,p.y,p.anchorX,p.anchorY]),[
   ['fence-gate-ivy-climbers',913,182,1005,259],
@@ -31,6 +31,15 @@ test('the two distal sprays preserve distinct source coordinates, sizes and tran
   ['fence-distal-white-shrub',887,96,949,192,160,105],
  ]);
  for(const p of distal){
+  const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[p.w,p.h,6]);
+ }
+});
+
+test('the two small near white sprays occupy separate anchored world regions',()=>{
+ const tufts=placements.filter(p=>p.name.includes('-near-white-'));
+ assert.deepEqual(tufts.map(p=>[p.x,p.y,p.anchorX,p.anchorY]),[[763,255,789,287],[800,255,825,286]]);
+ for(const p of tufts){
   const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[p.w,p.h,6]);
  }

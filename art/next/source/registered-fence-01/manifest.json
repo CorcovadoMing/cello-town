@@ -52,5 +52,23 @@
     "w": 160,
     "x": 887,
     "y": 96
+  },
+  {
+    "name": "fence-near-white-tuft-west",
+    "x": 763,
+    "y": 255,
+    "w": 48,
+    "h": 35,
+    "anchorX": 789,
+    "anchorY": 287
+  },
+  {
+    "name": "fence-near-white-tuft-east",
+    "x": 800,
+    "y": 255,
+    "w": 49,
+    "h": 35,
+    "anchorX": 825,
+    "anchorY": 286
   }
 ]

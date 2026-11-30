@@ -2057,6 +2057,74 @@
         "width": 546,
         "height": 130
       }
+    },
+    {
+      "id": "fence-near-white-tuft-west",
+      "group": "outdoors",
+      "title": "fence-near-white-tuft-west｜欄前小白花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-near-white-tuft-west.png",
+      "qa": "只保留原圖花瓣和局部可辨的梗葉；原座標，花梗分別固定於草地。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 48,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 32
+        },
+        "topLeftInScenePx": {
+          "x": 763,
+          "y": 255
+        }
+      },
+      "targetPng": {
+        "width": 48,
+        "height": 35,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-near-white-tuft-east",
+      "group": "outdoors",
+      "title": "fence-near-white-tuft-east｜欄前小白花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-near-white-tuft-east.png",
+      "qa": "只保留原圖花瓣和局部可辨的梗葉；原座標，花梗分別固定於草地。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 49,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 31
+        },
+        "topLeftInScenePx": {
+          "x": 800,
+          "y": 255
+        }
+      },
+      "targetPng": {
+        "width": 49,
+        "height": 35,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
     }
   ],
   "scenes": {
