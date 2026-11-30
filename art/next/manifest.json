@@ -2819,6 +2819,36 @@
       }
     },
     {
+      "id": "cottage-white-west-stone-native",
+      "group": "outdoors",
+      "title": "屋旁白花左腳石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-white-west-stone-native.png",
+      "qa": "按原圖可見輪廓補回白花左側的接地石頭，置於動態花叢下方，未變更碰撞。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 65,
+          "height": 53
+        },
+        "pivotInBoxPx": {
+          "x": 32,
+          "y": 34
+        },
+        "topLeftInScenePx": {
+          "x": 856,
+          "y": 395
+        }
+      },
+      "targetPng": {
+        "width": 65,
+        "height": 53,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
