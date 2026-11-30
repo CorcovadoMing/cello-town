@@ -1,6 +1,6 @@
 // High-confidence visible source grass and footpath at their native world placement.
 export const exactOakGroundBounds=Object.freeze({x:73,y:280,w:764,h:350});
-const flecks=Object.freeze([[219,477,8,3],[365,463,8,4],[412,482,11,3],[487,508,11,4],[514,553,9,4],[788,541,10,4]]);
+const flecks=Object.freeze([[219,477,8,3],[365,463,8,4],[412,482,11,3],[487,508,11,4],[284,510,7,3],[345,520,7,3],[414,538,9,4],[459,552,8,4],[514,553,9,4],[788,541,10,4]]);
 const TAU=2*Math.PI;
 export function makeExactOakGround(image,buffer){
  const {x,y,w,h}=exactOakGroundBounds;
