@@ -37,12 +37,14 @@ const nearFoliage=[
 // a branch attachment, orientation, material and light exposure. Both
 // halves use the same tonal and leaf-size inventory, not mirrored shapes.
 const referenceBranches=[
- // Cool recessed foliage, interrupted at the middle fork.
+ // Cool recessed foliage stays continuous behind the middle fork.
  [104,46,127,-.27,0,2,-.42],[201,72,158,.37,0,2,-.37],
  [249,98,176,.28,0,2,-.34],[258,152,116,.26,0,2,-.43],
  [328,54,165,.07,1,2,-.36],[397,64,165,-.17,1,2,-.45],
  [438,114,166,-.26,1,2,-.38],[373,161,158,.15,1,2,-.44],
  [399,172,124,.24,1,2,-.34],[209,159,113,.12,0,2,-.27],
+ [235,92,143,.17,1,2,-.39,72],[398,108,151,-.14,0,2,-.42,73],
+ [287,151,125,.06,1,2,-.35,74],
  // The middle shoulders carry distinct shaded and sunlit green.
  [151,143,151,-.18,0,1,-.07],[189,173,141,-.23,0,1,.25],
  [224,136,159,.27,0,0,.04],[212,92,146,.44,0,1,.47],
@@ -50,6 +52,8 @@ const referenceBranches=[
  [308,35,153,.22,1,0,.28],[348,56,161,-.10,1,1,.11],
  [394,89,163,-.09,1,1,.37],[453,102,149,-.20,1,1,.57],
  [434,152,119,.14,1,0,.06],[361,174,141,.20,1,1,.25],
+ [343,121,142,-.17,0,1,-.07,75],[274,125,122,.13,1,1,.04,76],
+ [318,73,106,-.17,1,0,.10,77],
  // Shorter clusters overlap at the front, with staggered hanging tips.
  [194,189,118,-.35,0,0,.26],[209,210,106,-.26,0,1,.13],
  [258,198,86,.22,0,0,-.16],[298,191,82,.39,1,0,-.15],
@@ -158,7 +162,10 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    blit(p,tip,0,0,112,88);
    return {img,sx:0,sy:0,sw:112,sh:88};
   });
- const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip,kind=0,light=0],i)=>{
+ // Keep established leaf sizes and wind phases when inserting new layered branches.
+ let stableBranch=0;
+ const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip,kind=0,light=0,inserted])=>{
+  const i=inserted??stableBranch++;
   const wide=larger&&faithful&&kind===1,elseRight=faithful&&(flip||kind===2);
   const sprite=wide?larger:elseRight?right:left;
   const mirror=wide?!!flip:elseRight?!flip:!!flip;

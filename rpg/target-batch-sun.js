@@ -2,7 +2,7 @@ import {BATCH_SUN,groundShadowTransform,sunVisibility,rayToSun,projectBatchWorld
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
-import {makeReferenceLight} from './target-reference-light.js?v=155';
+import {makeReferenceLight} from './target-reference-light.js?v=156';
 const W=1672,H=941;
 const depthProjection=.8;
 const skyDistance=1e7;

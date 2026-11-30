@@ -1,4 +1,4 @@
-import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=155';
+import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=156';
 // Lighting-only coefficients sampled at 4 world pixels from the approved
 // grass and dirt colors versus the unlit authored plate. No source art pixels
 // or cropped background are rendered here. Neighboring values within

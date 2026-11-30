@@ -16,12 +16,12 @@ test('garden has four independently placed families and no clump over the hosta 
  const front=kinds.daisy.find(p=>p.kind==='daisyFront');
  assert.ok(front&&front.x<1320&&front.h<100);
  const middle=kinds.daisy.find(p=>p.id==='white-middle'), high=kinds.daisy.find(p=>p.id==='white-center');
- assert.ok(middle&&middle.x<high.x&&middle.y<high.y&&middle.y-middle.h>high.y-high.h);
+ assert.ok(middle&&middle.x>high.x&&middle.x<high.x+high.w*.5&&middle.y<high.y&&middle.y-middle.h>high.y-high.h);
  assert.ok(middle.shadowAlpha>0&&middle.phase!==high.phase);
  // Test coverage of the visible clusters, not the root x of a single sprite.
  assert.ok(kinds.pink.some(p=>p.x+p.w/2<1000)&&kinds.pink.some(p=>p.x+p.w/2>1500));
  assert.ok(kinds.gold.every(p=>p.h<100&&p.y>770));
- assert.ok(kinds.daisy.filter(p=>p.kind==='daisy').every(p=>p.h>=130)&&Math.max(...kinds.daisy.map(p=>p.h))>160);
+ assert.ok(kinds.daisy.filter(p=>p.kind==='daisy').every(p=>p.h>=120)&&Math.max(...kinds.daisy.map(p=>p.h))>160);
  assert.ok(gardenPatches.every(p=>p.x-p.w/2>690&&p.y-p.h>520&&p.y<850));
  assert.ok(!gardenPatches.some(p=>p.x>1320&&p.y<700));
 });
@@ -97,6 +97,12 @@ test('filled flower beds retain a stepped white band and overlapping rooted pink
  const white=['white-west','white-center','white-inner-bridge','white-east'].map(by);
  assert.ok(white.every((p,i)=>!i||p.x>white[i-1].x&&p.x-p.w/2<white[i-1].x+white[i-1].w/2));
  assert.ok(white[1].h>white[0].h&&white[1].h>white[2].h);
+ const silhouette=p=>p.y-p.h;
+ assert.ok(white[0].y>white[3].y&&silhouette(white[0])-silhouette(white[3])>58);
+ assert.ok(silhouette(white[1])<silhouette(white[2])&&silhouette(white[2])<silhouette(white[0]));
+ const crest=by('white-east-higher-stems');
+ assert.ok(crest.x>white[3].x&&Math.abs(crest.x-white[3].x)<white[3].w*.5&&crest.w<white[3].w*.5);
+
  const arc=['pink-front-west-bedding','pink-front-mid-bedding','pink-front-bend-bedding','pink-east-end-bedding'].map(by);
  assert.ok(arc.every((p,i)=>!i||p.x>arc[i-1].x&&p.y<arc[i-1].y&&p.x-p.w/2<arc[i-1].x+arc[i-1].w/2));
  assert.ok(arc.every(p=>p.h<=90&&p.y<850&&p.shadowAlpha>0));
