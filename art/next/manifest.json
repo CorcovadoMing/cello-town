@@ -2669,6 +2669,36 @@
       }
     },
     {
+      "id": "garden-outer-grass-native",
+      "group": "vegetation",
+      "title": "右下花圃外緣的原圖草地",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-outer-grass-native.png",
+      "qa": "只取花圃外圈可見草地及原圖斑駁紋理；露土和右下灌木分層保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 372,
+          "height": 140
+        },
+        "pivotInBoxPx": {
+          "x": 186,
+          "y": 139
+        },
+        "topLeftInScenePx": {
+          "x": 1300,
+          "y": 801
+        }
+      },
+      "targetPng": {
+        "width": 372,
+        "height": 140,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
