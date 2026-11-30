@@ -155,11 +155,12 @@ test('redrawn shaft stays cached, widens below the upper forks, and leaves crown
  assert.equal(next.scene.filter(x=>x[0]==='drawImage').length,2);
 });
 
-test('directional canopy pigment keeps the upper-left light and lower recess distinct without changing bark or alpha',()=>{
- const lit=oakDirectionalLeafLight(104,42),rightTip=oakDirectionalLeafLight(516,86);
- const transition=oakDirectionalLeafLight(415,169),recess=oakDirectionalLeafLight(510,205);
- assert.ok(lit>.78&&rightTip>.44&&rightTip<lit*.68);
- assert.ok(recess<-.35&&transition>recess+.12&&transition<rightTip);
+test('both crown shoulders have exposed tips and recessed greens without grading bark or alpha',()=>{
+ const lit=oakDirectionalLeafLight(125,52),rightTip=oakDirectionalLeafLight(484,52);
+ const leftRecess=oakDirectionalLeafLight(200,196,-.27),recess=oakDirectionalLeafLight(406,193,-.34);
+ assert.ok(lit>.68&&rightTip>.65&&Math.abs(rightTip-lit)<.12);
+ assert.ok(recess<-.35&&leftRecess<-.35&&Math.abs(recess-leftRecess)<.12);
+ assert.ok(oakDirectionalLeafLight(406,193,.25)>recess+.5);
  const base=[84,128,44,197],front=Uint8ClampedArray.from(base),behind=Uint8ClampedArray.from(base);
  gradeOakDirectionalPixel(front,0,lit);gradeOakDirectionalPixel(behind,0,recess);
  assert.ok(front[1]>base[1]&&behind[1]<base[1]);assert.equal(front[3],base[3]);assert.equal(behind[3],base[3]);
