@@ -1,10 +1,10 @@
 // Authored to the approved outdoor 1672×941 plate. Coordinates describe
 // where roots/stems meet the dirt (not a repeated decorative grid). This
 // module owns the mixed flower bed only; the right-side hosta is separate.
-const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72,lean=0)=>Object.freeze({id,kind,x,y,w,h,phase,mirror,shadowAlpha,lean});
+const patch=(id,kind,x,y,w,h,phase,mirror=false,shadowAlpha=.72,lean=0,depth=y)=>Object.freeze({id,kind,x,y,w,h,phase,mirror,shadowAlpha,lean,depth});
 export const gardenPatches=Object.freeze([
- patch('back-pink-ribbon','pink',849,734,213,69,.21,true,.55),
- patch('pink-white-transition','pink',923,743,130,63,1.78,false,.48),
+ // Source-sized alpha silhouettes replace the former broad pink carpet.
+ patch('back-cosmos-aligned','bedPinkExact',848,783,284,143,.90,false,.53,0,724),
  patch( 'white-west','daisy',994,724,158,122,5.17,true,.64,-5),
  patch('white-center','daisy',1096,712,167,164,1.24,false,.70,12),
  patch('white-east','daisy',1278,675,126,153,3.19,true,.66,8),
@@ -14,11 +14,9 @@ export const gardenPatches=Object.freeze([
  patch('white-east-higher-stems','daisyFront',1301,646,55,88,2.12,true,.38,-3),
  patch('back-white-east-lip','daisyFront',1272,683,106,70,2.74,true,.44),
  patch('white-forward-taper','daisyFront',1243,710,155,83,4.11,false,.55),
- patch('leaf-low-back','leaf',798,787,149,97,2.01,true,.64),
- patch('leaf-low-right','leaf',887,793,123,87,3.41,false,.65),
+ patch('broadleaf-heart-aligned','bedLeafExact',848,783,284,143,2.01,false,.59),
  patch('mid-low-leaf-link','leaf',1124,756,148,72,1.77,true,.51),
  patch('white-pink-underleaf','leaf',1192,758,119,64,.43,true,.45),
- patch('leaf-low-front','leaf',838,807,151,91,4.93,false,.69),
  patch('gold-rear','gold',1001,790,132,78,1.05,false,.58),
  patch('gold-front','goldWest',968,837,134,84,5.23,false,.67),
  patch('gold-rim-low','goldRim',967,843,130,61,4.15,false,.59),
@@ -72,11 +70,11 @@ export const peripheralFlowerPatches=Object.freeze([
 ]);
 const pad=6,N=14,TAU=Math.PI*2;
 const profiles={
- woodland:[134,125,.91],hedge:[155,113,.81],pink:[335,152,.89],cosmos:[385,174,.93],cosmosStem:[82,140,.72],ivy:[92,90,.72],pinkBank:[320,146,.89], gold:[152,106,.86], goldWest:[155,94,.86],goldRim:[162,70,.79], pinkTail:[276,109,.89], daisy:[169,150,1],daisyFront:[185,122,1],daisyMiddle:[162,92,1], leaf:[138,105,.72],
+ bedPinkExact:[284,143,.86],bedLeafExact:[284,143,.74],woodland:[134,125,.91],hedge:[155,113,.81],pink:[335,152,.89],cosmos:[385,174,.93],cosmosStem:[82,140,.72],ivy:[92,90,.72],pinkBank:[320,146,.89], gold:[152,106,.86], goldWest:[155,94,.86],goldRim:[162,70,.79], pinkTail:[276,109,.89], daisy:[169,150,1],daisyFront:[185,122,1],daisyMiddle:[162,92,1], leaf:[138,105,.72],
 };
-const motionRates={woodland:.225,hedge:.192,daisy:.28,daisyFront:.28,daisyMiddle:.27,pink:.22,pinkBank:.22,cosmos:.21,cosmosStem:.23,ivy:.19,pinkTail:.22,gold:.25,goldWest:.25,goldRim:.27,leaf:.20};
-const staging=Object.freeze(['pink','gold','daisy','leaf','goldWest','pinkTail','daisyFront','pinkBank','daisyMiddle','goldRim','cosmos','ivy','cosmosStem','woodland','hedge']);
-const families=new Set(gardenPatches.map(p=>(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind)).size;
+const motionRates={bedPinkExact:.22,bedLeafExact:.20,woodland:.225,hedge:.192,daisy:.28,daisyFront:.28,daisyMiddle:.27,pink:.22,pinkBank:.22,cosmos:.21,cosmosStem:.23,ivy:.19,pinkTail:.22,gold:.25,goldWest:.25,goldRim:.27,leaf:.20};
+const staging=Object.freeze(['pink','gold','daisy','leaf','goldWest','pinkTail','daisyFront','pinkBank','daisyMiddle','goldRim','cosmos','ivy','cosmosStem','woodland','hedge','bedPinkExact','bedLeafExact']);
+const families=new Set(gardenPatches.map(p=>p.kind==='bedPinkExact'?'pink':p.kind==='bedLeafExact'?'leaf':(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind)).size;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // Fractional cycle deliberately never snaps to a cached pose. The period,
 // offsets and deformation magnitudes are the same authored values.
@@ -175,18 +173,18 @@ function projection({p,source,buffer}){
   g.putImageData(output,0,0,0,0,w,dirtyH);art=surface;
   return art;
  }
- return {id:p.id,x,y,w,h,depth:p.y,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
+ return {id:p.id,x,y,w,h,depth:p.depth,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
   paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
 }
-export function makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,buffer}){
- const img={woodland:oakUnderstory,hedge:cornerGroundcover,pink:gardenPink,pinkTail:gardenPinkTail,pinkBank:gardenPinkBank,cosmos:gardenCosmos,cosmosStem:singleCosmos,ivy:fenceIvy,gold:gardenGold,goldWest:gardenGoldWest,goldRim:gardenGoldRim,daisy:gardenDaisy,daisyFront:gardenDaisyFront,daisyMiddle:gardenDaisyMiddle,leaf:gardenLeaf};
+export function makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,buffer}){
+ const img={bedPinkExact,bedLeafExact,woodland:oakUnderstory,hedge:cornerGroundcover,pink:gardenPink,pinkTail:gardenPinkTail,pinkBank:gardenPinkBank,cosmos:gardenCosmos,cosmosStem:singleCosmos,ivy:fenceIvy,gold:gardenGold,goldWest:gardenGoldWest,goldRim:gardenGoldRim,daisy:gardenDaisy,daisyFront:gardenDaisyFront,daisyMiddle:gardenDaisyMiddle,leaf:gardenLeaf};
  const used=[...new Set([...gardenPatches,...peripheralFlowerPatches].map(p=>p.kind))];
  const bases=Object.fromEntries(used.map(k=>{
   const [w,h]=profiles[k],c=buffer(w+pad*2,h+pad*2),b=c.getContext('2d');
-  b.imageSmoothingQuality='high';b.drawImage(img[k],...alphaBounds(img[k],buffer),pad,pad,w,h);
+  b.imageSmoothingQuality='high';b.drawImage(img[k],...(['bedPinkExact','bedLeafExact'].includes(k)?[0,0,w,h]:alphaBounds(img[k],buffer)),pad,pad,w,h);
   return [k,c];
  }));
- const layers=[...gardenPatches,...peripheralFlowerPatches].sort((a,b)=>a.y-b.y).map(p=>projection({p,source:bases[p.kind],buffer}));
+ const layers=[...gardenPatches,...peripheralFlowerPatches].sort((a,b)=>a.depth-b.depth).map(p=>projection({p,source:bases[p.kind],buffer}));
  return {
   casters:layers.filter(c=>c.shadowAlpha>0),count:layers.length,
   stats:()=>({patches:gardenPatches.length,peripheral:peripheralFlowerPatches.length,kinds:families,atlases:staging.length,warm:true,continuous:true}),

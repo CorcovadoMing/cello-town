@@ -7,6 +7,74 @@
   },
   "assets": [
     {
+      "id": "garden-broadleaf-aligned",
+      "group": "vegetation",
+      "title": "花圃左側心形闊葉｜原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-broadleaf-aligned.png",
+      "qa": "按原比例分離對應花瓣、莖或葉，不包括土壤與石頭。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 284,
+          "height": 143
+        },
+        "pivotInBoxPx": {
+          "x": 142,
+          "y": 143
+        },
+        "topLeftInScenePx": {
+          "x": 706,
+          "y": 640
+        }
+      },
+      "targetPng": {
+        "width": 284,
+        "height": 143,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 284,
+        "height": 143
+      }
+    },
+    {
+      "id": "garden-cosmos-aligned",
+      "group": "vegetation",
+      "title": "花圃後排直立波斯菊｜原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-cosmos-aligned.png",
+      "qa": "按原比例分離對應花瓣、莖或葉，不包括土壤與石頭。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 284,
+          "height": 143
+        },
+        "pivotInBoxPx": {
+          "x": 142,
+          "y": 143
+        },
+        "topLeftInScenePx": {
+          "x": 706,
+          "y": 640
+        }
+      },
+      "targetPng": {
+        "width": 284,
+        "height": 143,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 284,
+        "height": 143
+      }
+    },
+    {
       "id": "cottage-white-aligned",
       "group": "vegetation",
       "title": "小屋白花叢｜原圖獨立圖層",

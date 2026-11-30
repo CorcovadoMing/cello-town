@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {gardenPatches,peripheralFlowerPatches,gardenBend,gardenPoseIndex} from '../target-batch-garden.js';
 
 test('garden has four independently placed families and no clump over the hosta crown',()=>{
- const kinds=Object.groupBy(gardenPatches,p=>(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind);
+ const kinds=Object.groupBy(gardenPatches,p=>p.kind==='bedPinkExact'?'pink':p.kind==='bedLeafExact'?'leaf':(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind);
  assert.equal(Object.keys(kinds).length,4);
  assert.equal(kinds.gold.filter(p=>p.kind==='goldWest').length,1);
  assert.ok(!kinds.pink.some(p=>p.kind==='pinkTail'));
@@ -107,4 +107,14 @@ test('filled flower beds retain a stepped white band and overlapping rooted pink
  assert.ok(arc.every((p,i)=>!i||p.x>arc[i-1].x&&p.y<arc[i-1].y&&p.x-p.w/2<arc[i-1].x+arc[i-1].w/2));
  assert.ok(arc.every(p=>p.h<=90&&p.y<850&&p.shadowAlpha>0));
  assert.equal(new Set(arc.map(p=>p.phase)).size,arc.length);
+});
+
+
+test('the rear flowers and low heart-shaped leaves keep the native reference sheet, with elevation split',()=>{
+ const stems=gardenPatches.find(p=>p.kind==='bedPinkExact');
+ const leaf=gardenPatches.find(p=>p.kind==='bedLeafExact');
+ for(const p of [stems,leaf])assert.deepEqual([p.x-p.w/2,p.y-p.h,p.w,p.h],[706,640,284,143]);
+ assert.ok(stems.depth<leaf.depth);
+ assert.notEqual(stems.phase,leaf.phase);
+ assert.ok(!gardenPatches.some(p=>['back-pink-ribbon','pink-white-transition','leaf-low-back','leaf-low-front','leaf-low-right'].includes(p.id)));
 });
