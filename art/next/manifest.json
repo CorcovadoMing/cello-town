@@ -41,6 +41,40 @@
       }
     },
     {
+      "id": "fence-main-wood-aligned",
+      "group": "outdoors",
+      "title": "中央柵欄原圖木板與立柱",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-main-wood-aligned.png",
+      "qa": "對照原圖的可見木板、紋理、立柱；植物、孔洞及遮住的木材不算入此層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 546,
+          "height": 130
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 490,
+          "y": 166
+        }
+      },
+      "targetPng": {
+        "width": 546,
+        "height": 130,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
       "id": "oak-trunk-native-visible",
       "group": "vegetation",
       "title": "左橡樹原圖可見樹幹／根",

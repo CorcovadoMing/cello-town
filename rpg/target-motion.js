@@ -130,6 +130,7 @@ let treeMotionReduced=still.matches;
 function paintBatchGround(ms=0,doorFrame=0){
  batchOutdoors.edge.sample(ms);
  batchPlate.paint(cx,ms);
+ batch.paintFenceTimber(cx);
  if(batchSun){batchSun.paintGround(cx,ms);batchSun.paintWater(cx,ms);}
  else batchOak.paintShadow(cx,ms);
  batchOutdoors.garden.paintSoil(cx);
