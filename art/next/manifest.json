@@ -2699,6 +2699,36 @@
       }
     },
     {
+      "id": "far-fence-coral-shrub-native",
+      "group": "vegetation",
+      "title": "柵欄後原圖珊瑚紅花灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/far-fence-coral-shrub-native.png",
+      "qa": "只登記柵欄後方原圖可見的紅花與暗綠葉片，前方柵欄在獨立圖層覆蓋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 170,
+          "height": 83
+        },
+        "pivotInBoxPx": {
+          "x": 85,
+          "y": 73
+        },
+        "topLeftInScenePx": {
+          "x": 710,
+          "y": 125
+        }
+      },
+      "targetPng": {
+        "width": 170,
+        "height": 83,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
