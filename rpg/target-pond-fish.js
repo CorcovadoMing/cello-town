@@ -15,10 +15,39 @@ export function fishPose(ms,i){
  const vx=Math.cos(a), vy=-Math.sin(a);
  return {x,y,vx,vy,turn:Math.abs(vx),swim:t*(i?7.4:6.1)+i*1.25};
 }
-export function createPondFish(image,buffer){
+const contacts=Object.freeze([[8100,37100,64900],[22600,50600,82300]].map(Object.freeze));
+const surfaceCycle=97000,surfaceDuration=1620;
+export function fishSurfaceLift(ms,i){
+ const marks=contacts[i];
+ if(!marks||!Number.isFinite(ms)||ms<0)return 0;
+ const local=ms%surfaceCycle;
+ for(const lift of marks){
+  const delta=local-lift;
+  if(delta< -1300||delta>850)continue;
+  const ramp=1-Math.abs(delta)/(delta<0?1300:850);
+  return ramp*ramp*(3-2*ramp);
+ }
+ return 0;
+}
+export function fishSurfaceContact(ms){
+ if(!Number.isFinite(ms)||ms<0)return null;
+ const period=Math.floor(ms/surfaceCycle),local=ms-period*surfaceCycle;
+ for(let i=0;i<contacts.length;i++)for(const lift of contacts[i]){
+  const age=local-lift;
+  if(age<0||age>=surfaceDuration)continue;
+  const at=period*surfaceCycle+lift,p=fishPose(at,i);
+  const reach=(i===0?18:15)*(.66+.34*p.turn),x=p.x+Math.sign(p.vx)*reach,y=p.y-3;
+  if(!inPond(x,y))continue;
+  const progress=age/surfaceDuration;
+  return {i,x,y,age,progress,alpha:Math.sin(Math.PI*Math.min(1,progress/.16)*.5)*(1-progress)**1.6,
+   radius:3+29*(1-(1-progress)**1.45)};
+ }
+ return null;
+}
+export function createPondFish(image,buffer,{surface=false}={}){
  const sprite=shapes.map(({bounds:[x,y,w,h],clip})=>{
   const canvas=buffer(w,h),g=canvas.getContext('2d');
-  g.translate(-x,-y);g.clip(new Path2D(clip));g.filter="contrast(1.28) brightness(1.12)";g.drawImage(image,0,0);
+  g.translate(-x,-y);g.clip(new Path2D(clip));g.filter=surface?"contrast(1.38) brightness(1.29) saturate(1.11)":"contrast(1.28) brightness(1.12)";g.drawImage(image,0,0);
   return canvas;
  });
  let clock=980,frames=0;
@@ -31,14 +60,16 @@ export function createPondFish(image,buffer){
   paint(g){
    if(!clock)return;
    const visible=Math.min(1,clock/800);
+   const contact=surface?fishSurfaceContact(clock):null;
    g.save();g.clip(pond);
    for(let i=0;i<sprite.length;i++){
     const p=fishPose(clock,i);if(!inPond(p.x,p.y))continue;
     const c=sprite[i],s=shapes[i],w=s.size*(.64+.36*p.turn),h=w*c.height/c.width;
-    const depth=(.88+.12*Math.sin(clock*.0013+i*1.5));
-    g.save();g.translate(p.x,p.y);
+    const depth=(surface?.94:.88)+(surface?.06:.12)*Math.sin(clock*.0013+i*1.5);
+    const lift=surface?fishSurfaceLift(clock,i):0;
+    g.save();g.translate(p.x,p.y-3*lift);
     g.rotate((p.vx>0?1:-1)*p.vy*.29);g.scale(p.vx>0?-1:1,1);
-    g.globalAlpha=s.opacity*visible*depth*(.82+.18*p.turn);g.imageSmoothingEnabled=true;
+    g.globalAlpha=Math.min(1,s.opacity*visible*depth*(.82+.18*p.turn)+(surface?.07:0)+lift*.08);g.imageSmoothingEnabled=true;
     const stride=c.width/8;
     for(let k=0;k<8;k++){
      const f=k/8,tail=f*f*f;
@@ -48,8 +79,22 @@ export function createPondFish(image,buffer){
     }
     g.restore();
    }
+   if(contact){
+    // A brief mark at the fish's muzzle contact, not a ring that follows
+    // the fish or appears in response to a tap.
+    const {x,y,radius,alpha}=contact;
+    for(let ring=0;ring<2;ring++){
+     const r=radius-ring*7;
+     if(r<3)continue;
+     g.beginPath();g.ellipse(x,y,r,r*.39,-.08,0,Math.PI*2);
+     g.lineWidth=ring?.65:1.15;
+     g.strokeStyle=ring?'rgba(155,200,162,.62)':'rgba(244,241,185,.78)';
+     g.globalAlpha=alpha*(ring?.52:.76);
+     g.stroke();
+    }
+   }
    g.restore();
   },
-  stats:()=>({frames,clock,fish:shapes.length}),
+  stats:()=>({frames,clock,fish:shapes.length,surface:surface?fishSurfaceContact(clock):null}),
  };
 }

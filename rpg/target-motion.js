@@ -6,7 +6,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=087';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
 import {createTargetRoom} from './target-room.js?v=100';
-import {createPondFish} from './target-pond-fish.js?v=090';
+import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
 import {pondStoneArt} from './target-pond-stones-art.js?v=094';
@@ -63,7 +63,7 @@ const shorePlate=makeClearPondPlate(original,await image(pondStoneArt),buffer);
 const lilies=createSurfaceLife(original,buffer);
 const pondWaves=createPondWaves(),pondPixels=createPondPixelLayer(shorePlate,original,buffer);
 let pondWind=0;
-const fish=createPondFish(await image(pondFishArt),buffer);
+const fish=createPondFish(await image(pondFishArt),buffer,{surface:!!batch});
 const patio=bindPatioArtwork(await image(patioArt),{artParts:generatedPatioParts});
 const patioSeat=createPatioSeat();
 const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});

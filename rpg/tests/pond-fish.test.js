@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inPond} from '../target-ground.js';
-import {pondFishPatch,fishPose} from '../target-pond-fish.js';
+import {pondFishPatch,fishPose,fishSurfaceContact,fishSurfaceLift} from '../target-pond-fish.js';
 test('both fish stay under real water, avoid the protected lily region and differ in timing',()=>{
  for(let t=0;t<360000;t+=83){
   const a=fishPose(t,0),b=fishPose(t,1);
@@ -13,5 +13,20 @@ test('both fish stay under real water, avoid the protected lily region and diffe
    assert.ok(o.y+16<pondFishPatch.y+pondFishPatch.height);
   }
   assert.notEqual(a.swim,b.swim);
+ }
+});
+
+test('infrequent surface rings stay at the contact point and fade away',()=>{
+ assert.equal(fishSurfaceContact(0),null);
+ assert.equal(fishSurfaceContact(20000),null);
+ for(const [at,i] of [[8100,0],[22600,1],[37100,0],[50600,1],[105100,0]]){
+  assert.ok(fishSurfaceLift(at-640,i)>0);assert.equal(fishSurfaceLift(at,i),1);
+  assert.equal(fishSurfaceLift(at+900,i),0);
+  const near=fishSurfaceContact(at+110),mid=fishSurfaceContact(at+550),last=fishSurfaceContact(at+1500);
+  assert.equal(near.i,i);assert.ok(inPond(near.x,near.y));
+  assert.deepEqual([near.x,near.y],[last.x,last.y]);
+  assert.ok(near.radius<mid.radius&&mid.radius<last.radius);
+  assert.ok(mid.alpha>last.alpha&&last.alpha<.04);
+  assert.equal(fishSurfaceContact(at+1620),null);
  }
 });
