@@ -2459,6 +2459,36 @@
       }
     },
     {
+      "id": "sunny-path-fringe-native",
+      "group": "terrain",
+      "title": "小徑向陽碎草邊與泥土交界",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/sunny-path-fringe-native.png",
+      "qa": "只取原位路緣材質，軟化修補邊界且維持互動區、植栽及既有動態光線繪製順序。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 208,
+          "height": 234
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 575,
+          "y": 676
+        }
+      },
+      "targetPng": {
+        "width": 208,
+        "height": 234,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",

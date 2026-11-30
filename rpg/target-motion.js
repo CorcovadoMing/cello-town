@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=165-reference').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=167-reference').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -130,6 +130,7 @@ let treeMotionReduced=still.matches;
 function paintBatchGround(ms=0,doorFrame=0){
  batchOutdoors.edge.sample(ms);
  batchPlate.paint(cx,ms);
+ batch.paintGroundFringe(cx);
  batch.paintFenceTimber(cx);
  if(batchSun){batchSun.paintGround(cx,ms);batchSun.paintWater(cx,ms);}
  else batchOak.paintShadow(cx,ms);
