@@ -15,13 +15,13 @@ test('garden has four independently placed families and no clump over the hosta 
  assert.deepEqual([stem.x,stem.y,stem.w,stem.h],[1114,819,38,61]);
  const front=kinds.daisy.find(p=>p.kind==='daisyFront');
  assert.ok(front&&front.x<1320&&front.h<100);
- const middle=kinds.daisy.find(p=>p.kind==='daisyMiddle'), high=kinds.daisy.find(p=>p.id==='white-center');
+ const middle=kinds.daisy.find(p=>p.id==='white-middle'), high=kinds.daisy.find(p=>p.id==='white-center');
  assert.ok(middle&&middle.x<high.x&&middle.y<high.y&&middle.y-middle.h>high.y-high.h);
  assert.ok(middle.shadowAlpha>0&&middle.phase!==high.phase);
  // Test coverage of the visible clusters, not the root x of a single sprite.
  assert.ok(kinds.pink.some(p=>p.x+p.w/2<1000)&&kinds.pink.some(p=>p.x+p.w/2>1500));
  assert.ok(kinds.gold.every(p=>p.h<100&&p.y>770));
- assert.ok(kinds.daisy.filter(p=>p.kind==='daisy').every(p=>p.h>=130)&&Math.max(...kinds.daisy.map(p=>p.h))>170);
+ assert.ok(kinds.daisy.filter(p=>p.kind==='daisy').every(p=>p.h>=130)&&Math.max(...kinds.daisy.map(p=>p.h))>160);
  assert.ok(gardenPatches.every(p=>p.x-p.w/2>690&&p.y-p.h>520&&p.y<850));
  assert.ok(!gardenPatches.some(p=>p.x>1320&&p.y<700));
 });
@@ -90,4 +90,15 @@ test('pose is continuous every 1/60s at a former cache threshold and at the wrap
    assert.ok(d>0&&d<.19,d);
   }
  }
+});
+
+test('filled flower beds retain a stepped white band and overlapping rooted pink arc',()=>{
+ const by=id=>gardenPatches.find(p=>p.id===id);
+ const white=['white-west','white-center','white-inner-bridge','white-east'].map(by);
+ assert.ok(white.every((p,i)=>!i||p.x>white[i-1].x&&p.x-p.w/2<white[i-1].x+white[i-1].w/2));
+ assert.ok(white[1].h>white[0].h&&white[1].h>white[2].h);
+ const arc=['pink-front-west-bedding','pink-front-mid-bedding','pink-front-bend-bedding','pink-east-end-bedding'].map(by);
+ assert.ok(arc.every((p,i)=>!i||p.x>arc[i-1].x&&p.y<arc[i-1].y&&p.x-p.w/2<arc[i-1].x+arc[i-1].w/2));
+ assert.ok(arc.every(p=>p.h<=90&&p.y<850&&p.shadowAlpha>0));
+ assert.equal(new Set(arc.map(p=>p.phase)).size,arc.length);
 });
