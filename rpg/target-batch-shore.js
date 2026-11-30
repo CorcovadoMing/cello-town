@@ -3,12 +3,14 @@
 // rather than placing decorative grass throughout the pond.
 const patch=(id,kind,x,y,width,height,phase,mirror=false)=>({id,kind,x,y,width,height,phase,mirror});
 export const batchShorePatches=Object.freeze([
- patch('reed-west-behind-mossy-boulder','reed',96,547,154,119,.18),
- patch('white-west-between-rocks','flowers',171,598,68,62,1.48),
- patch('reed-bend-by-triangular-stone','reed',324,669,117,117,2.61,true),
- patch('white-middle-inland-edge','flowers',422,719,76,70,3.66),
- patch('white-front-behind-shore-stone','flowers',473,865,88,64,4.34,true),
- patch('reed-front-behind-corner-boulder','reed',422,923,139,119,5.59),
+ patch('reed-west-behind-mossy-boulder','reed',96,547,173,132,.18),
+ patch('white-west-between-rocks','flowers',171,598,86,73,1.48),
+ patch('reed-bend-by-triangular-stone','reed',324,669,133,127,2.61,true),
+ patch('white-middle-inland-edge','flowers',422,719,93,76,3.66),
+ patch('white-front-behind-shore-stone','flowers',473,865,100,70,4.34,true),
+ patch('small-reed-shoulder','reed',261,621,63,64,5.2,true),
+ patch('small-white-above-corner-stone','flowers',439,781,64,53,2.04,false),
+ patch('reed-front-behind-corner-boulder','reed',422,923,150,130,5.59),
 ]);
 const clamp=(x,n,m)=>Math.max(n,Math.min(m,x));
 export function batchShoreWind(ms,patch,u,v){

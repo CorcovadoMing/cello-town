@@ -35,13 +35,13 @@ test('independent alpha-backed draws and coherent caster raster cache',()=>{
  }
  const flowers=makeCottageFlowers({blueHydrangea:fake,lupin:fake,windowFlower:fake,white:fake,pink:fake,buffer});
  const ctx={save(){},restore(){},drawImage(image,x,y){draw.push([image,x,y]);}};
- flowers.paint(ctx,0);assert.equal(draw.length,8);
- assert.equal(flowers.stats().groups,8);assert.equal(flowers.stats().casts,6);
+ flowers.paint(ctx,0);assert.equal(draw.length,10);
+ assert.equal(flowers.stats().groups,10);assert.equal(flowers.stats().casts,8);
  assert.ok(draw.every(([,x,y])=>x>=800&&y>=260));
  assert.equal(flowers.stats().frames,0);
  flowers.paint(ctx,2222);assert.equal(flowers.stats().frames,1);
- assert.equal(flowers.casters[0].raster(2222),draw[8][0]);
+ assert.equal(flowers.casters[0].raster(2222),draw[10][0]);
  flowers.paint(ctx,2225);assert.equal(flowers.stats().frames,1);
  flowers.paint(ctx,2302);assert.equal(flowers.stats().frames,2);
- flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-8)[0]);
+ flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-10)[0]);
 });

@@ -6,12 +6,14 @@ const piece=(id,asset,x,y,width,height,phase,stiffness,lock=0,flip=false,shadow=
  Object.freeze({id,asset,x,y,width,height,phase,stiffness,lock,flip,shadow});
 
 export const cottageFlowerPins=Object.freeze([
- piece('lupins-left-of-hydrangeas','lupin',879,414,101,127,1,.96),
+ piece('lupins-left-of-hydrangeas','lupin',879,414,120,139,1,.96),
  piece('hydrangeas-below-lantern','blueHydrangea',1049,429,162,113,3,.58),
- piece('white-blossoms-rear','white',961,416,83,72,5,.71,0,true),
- piece('white-blossoms-west','white',918,422,70,57,6,.69),
- piece('white-blossoms-front','white',966,430,77,65,9,.78),
- piece('pink-blossoms-on-left-path-verge','pink',1117,448,86,39,11,.68),
+ piece('white-blossoms-rear','white',961,416,93,80,5,.71,0,true),
+ piece('white-blossoms-west','white',918,422,84,68,6,.69),
+ piece('white-blossoms-front','white',966,430,89,72,9,.78),
+ piece('pink-blossoms-on-left-path-verge','pink',1123,448,100,47,11,.68),
+ piece('lupin-young-shoots-near-stones','lupin',835,425,48,72,7,.80,0,true),
+ piece('pink-groundcover-beside-barrel','pink',1387,422,70,41,17,.67,0,false),
  // The barrel comes from the untouched prop on the plate, not this layer.
  piece('pink-blossoms-in-existing-barrel','pink',1371,393,72,59,14,.59,.07,true,false),
  // The bottom 43% of this generated image contains its terracotta pot.
