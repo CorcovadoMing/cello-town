@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-hydrangea-aligned",
+      "group": "vegetation",
+      "title": "小屋繡球花｜原圖座標獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/blue-hydrangea-aligned.png",
+      "qa": "原解析度描邊；只保留繡球花冠、花心、莖與闊葉。屋牆、鄰花、山石不在此圖層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 193,
+          "height": 139
+        },
+        "pivotInBoxPx": {
+          "x": 97,
+          "y": 139
+        },
+        "topLeftInScenePx": {
+          "x": 972,
+          "y": 302
+        }
+      },
+      "targetPng": {
+        "width": 193,
+        "height": 139,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 193,
+        "height": 139
+      }
+    },
+    {
       "id": "outdoor-backplate",
       "group": "outdoors",
       "title": "高清純背景",

@@ -1,7 +1,7 @@
 import {makeBatchGarden} from './target-batch-garden.js?v=156';
-import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=162';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=163';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=149';
-import {makeBatchSun} from './target-batch-sun.js?v=162';
+import {makeBatchSun} from './target-batch-sun.js?v=163';
 import {makeFarBackground} from './target-batch-far.js?v=157';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=118';
@@ -42,7 +42,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const outdoors=Promise.all([
   decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
   decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),
-  decode(import('./target-batch-01-blue-hydrangea.js')),decode(import('./target-batch-01-lupin.js')),
+  decode(import('./target-batch-01-blue-hydrangea-aligned.js')),decode(import('./target-batch-01-lupin.js')),
   decode(import('./target-batch-01-window-flower.js')),decode(import('./target-batch-01-right-trunk-forked.js')),decode(import('./target-batch-01-right-leaves.js')),
   decode(import('./target-batch-01-oak-edge-east-large.js')),decode(import('./target-batch-01-edge-oak-understory.js')),decode(import('./target-batch-01-edge-corner-groundcover.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-gold-rim.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-daisy-middle.js')),decode(import('./target-batch-01-garden-pink-bank.js')),decode(import('./target-batch-01-garden-cosmos.js')),decode(import('./target-batch-01-fence-ivy.js')),decode(import('./target-batch-01-garden-single-cosmos.js')),decode(import('./target-batch-01-edge-left-thicket-redrawn.js')),decode(import('./target-batch-01-edge-right-thicket-redrawn.js')),
  ]);

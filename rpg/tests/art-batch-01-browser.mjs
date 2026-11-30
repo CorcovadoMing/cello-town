@@ -32,15 +32,36 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 162');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 163');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
-  for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
+  for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','blue-hydrangea-aligned','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
   const pixels=(box)=>page.evaluate(b=>Array.from(document.querySelector('canvas').getContext('2d').getImageData(...b).data).reduce((sum,v,i)=>Math.imul(sum^v,16777619)+i|0,0),box);
   // Compare the hosta crown only. The independent pink bed begins at y=617.
   const region=()=>pixels([1430,553,102,50]);
+  if(width===1180){
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await page.waitForTimeout(220);
+   const aligned=await page.evaluate(async()=>{
+    const {source}=await import('/target-batch-01-blue-hydrangea-aligned.js'),img=new Image();
+    img.src=source;await img.decode();
+    if(img.width!==193||img.height!==139)return [0,0];
+    const c=document.createElement('canvas');c.width=193;c.height=139;
+    const g=c.getContext('2d');g.drawImage(img,0,0);
+    const a=g.getImageData(0,0,193,139).data;
+    const game=document.querySelector('canvas').getContext('2d').getImageData(972,302,193,139).data;
+    let exact=0,n=0;
+    for(let i=0;i<193*94*4;i+=4){
+     if(a[i+3]!==255||a[i+2]<=a[i+1]+12)continue;
+     n++;if(a[i]===game[i]&&a[i+1]===game[i+1]&&a[i+2]===game[i+2])exact++;
+    }
+    return [exact,n];
+   });
+   assert.ok(aligned[1]>3500&&aligned[0]/aligned[1]>.995,'The traced flower crowns are displayed at original world pixels without scaling');
+   await page.emulateMedia({reducedMotion:'no-preference'});
+  }
   const canopy=()=>pixels([60,20,410,130]);
   // The timber registration is fixed. Native art is 251–252/255 alpha
   // here, so stronger moving shade beneath can change a rounded channel.
@@ -59,7 +80,7 @@ try{
   const rig=(await read()).windRig;
   assert.ok(rig.oakLeaves>=48&&rig.oakSprays>=10&&rig.hostaLeaves>=12);
   const wait=(fn)=>page.waitForFunction(fn,null,{timeout:14000});
-  const dapple=()=>pixels([296,405,162,71]),echo=()=>pixels([62,660,111,48]);
+  const dapple=()=>pixels([296,405,163,71]),echo=()=>pixels([62,660,111,48]);
   const firstDapple=await dapple(),firstEcho=await echo();
   const first=await region(),firstTree=await canopy(),firstTrunk=await trunk(),firstShore=await shore(),firstLily=await lily();
   const plantsBefore=await Promise.all([garden(),corner(),cottage(),leftBrush(),rightCover()]);

@@ -33,8 +33,10 @@ test('ground paints only sampled reference and sparse dapple, with no full-frame
  const ground=makeCalibratedGround(buffer),a=fakeContext(),b=fakeContext();
  ground.paint(a,1150);ground.paint(b,1920);
  assert.deepEqual(a.draws.slice(0,2),[['multiply',.93,960,344,64,274],['screen',.93,960,344,64,274]]);
- assert.equal(a.draws.length,14);
- for(let i=2;i<a.draws.length;i++){
+ assert.deepEqual(a.draws.slice(2,4),[['multiply',1,212,54,76,340],['screen',1,212,54,76,340]]);
+ assert.deepEqual(a.draws.slice(0,4),b.draws.slice(0,4));
+ assert.equal(a.draws.length,16);
+ for(let i=4;i<a.draws.length;i++){
   assert.deepEqual(a.draws[i].slice(2),b.draws[i].slice(2));
   assert.notEqual(a.draws[i][1],b.draws[i][1]);
   assert.ok(a.draws[i][2]<=46&&a.draws[i][3]<=20);
