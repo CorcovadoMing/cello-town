@@ -37,7 +37,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batch=wantsBatch?await import('./target-batch-01.js?v=113').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batch=wantsBatch?await import('./target-batch-01.js?v=114').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  console.warn('First art batch unavailable',e);
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;

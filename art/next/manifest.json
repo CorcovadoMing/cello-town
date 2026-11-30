@@ -1801,12 +1801,12 @@
           },
           "registration": {
             "stageRootPx": [
-              1380,
-              772
+              1402,
+              766
             ],
             "drawBoxPx": [
-              283,
-              133
+              270,
+              129
             ],
             "windAtlasBodyPx": [
               320,
@@ -2245,6 +2245,88 @@
             "nativeHeight": 576,
             "nativeWidth": 1024,
             "sha256": "583db44fe06270ca9562af37ae7efefebc820f1cefef664010ea896b0d188638"
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "edge-oak-understory",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/edge-oak-understory.png",
+          "alphaPixels": {
+            "opaque": 299,
+            "partial": 649459,
+            "transparent": 923286
+          },
+          "bytes": 1463115,
+          "hasCutout": true,
+          "nativeHeight": 1402,
+          "nativeWidth": 1122,
+          "sha256": "b75603dc1f479ae616e62f63bbf13ce8ea80b66ecff7e7afd525746b107f39a0",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/edge-oak-understory.png",
+            "alphaPixels": {
+              "opaque": 174,
+              "partial": 133328,
+              "transparent": 194178
+            },
+            "bytes": 368563,
+            "hasCutout": true,
+            "nativeHeight": 640,
+            "nativeWidth": 512,
+            "sha256": "4eb28a3c5a425af5bfe7f5b7b66fc2697049052f8aa4581de7972526c247d68f"
+          },
+          "registration": {
+            "stageRootPx": [
+              25,
+              466
+            ],
+            "stageBoxPx": [
+              -34,
+              270,
+              166,
+              202
+            ]
+          }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "edge-corner-groundcover",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/edge-corner-groundcover.png",
+          "alphaPixels": {
+            "opaque": 619,
+            "partial": 541511,
+            "transparent": 1030398
+          },
+          "bytes": 1237704,
+          "hasCutout": true,
+          "nativeHeight": 1086,
+          "nativeWidth": 1448,
+          "sha256": "65ceb322ed5e10ad39434b90093ff29043e15faf972064ff59a6339518e97307",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/edge-corner-groundcover.png",
+            "alphaPixels": {
+              "opaque": 977,
+              "partial": 100933,
+              "transparent": 205290
+            },
+            "bytes": 295893,
+            "hasCutout": true,
+            "nativeHeight": 480,
+            "nativeWidth": 640,
+            "sha256": "f0d385a07dea738c9a8420783ef8649666842ad80e14e54e60215bf1f3ca0f71"
+          },
+          "registration": {
+            "stageRootPx": [
+              1625,
+              954
+            ],
+            "stageBoxPx": [
+              1480,
+              755,
+              214,
+              201
+            ]
           }
         }
       ],

@@ -9,18 +9,9 @@ export const edgeGroveRoots=Object.freeze({
 export const edgeGrovePlacement=Object.freeze({
  trunk:{x:1571,y:288,w:171,h:452},
  canopy:{x:1498,y:165,w:222,h:289},
- left:{x:-49,y:271,w:190,h:204},
- right:{x:1452,y:777,w:285,h:182},
+ left:{x:-34,y:270,w:166,h:202},
+ right:{x:1480,y:755,w:214,h:201},
 });
-const leftOutline=[
- [-47,282],[-8,281],[32,292],[56,314],[72,325],[87,337],[91,359],
- [111,368],[112,402],[133,422],[134,444],[101,449],[91,466],[45,469],[-49,467],
-];
-const rightOutline=[
- [1451,957],[1451,929],[1473,910],[1500,905],[1509,876],[1530,858],
- [1546,845],[1562,845],[1572,822],[1594,815],[1611,794],[1642,779],
- [1684,784],[1722,813],[1742,845],[1742,969],
-];
 const canopyOutline=[
  [1710,159],[1669,173],[1640,177],[1617,184],[1607,202],[1604,228],
  [1580,237],[1574,255],[1565,278],[1573,296],[1559,316],[1537,326],
@@ -66,16 +57,6 @@ function alphaCrop(img,buffer,fraction=[0,1]){
  l=Math.max(from,l-2);t=Math.max(0,t-2);r=Math.min(to-1,r+2);b=Math.min(fullH-1,b+2);
  return [l,t,r-l+1,b-t+1];
 }
-const components=[
- [[0,.52],leftOutline],[[.52,1],rightOutline],
-];
-function sourceSlice(img,buffer,j,box){
- const [fraction,outline]=j;
- const source=Array.isArray(img)?img[0]:img;
- const bounds=Array.isArray(img)?alphaCrop(source,buffer):alphaCrop(source,buffer,fraction);
- return {img:source,bounds,outline,box};
-}
-
 function createEdgePrefetch(){
  if(typeof Worker!=='function'||typeof document==='undefined')return null;
  let worker;
@@ -113,7 +94,8 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch}){
   // right crop, while the lower fork overlaps the static trunk.
   a.save();a.transform(1,-.19,0,1.145,0,2);
   a.drawImage(img,...bounds,0,0,w,h);a.restore();
- }else a.drawImage(img,...bounds,0,0,w,h);
+ }else if(dynamic) a.drawImage(img,...bounds,6,6,w-12,h-12);
+ else a.drawImage(img,...bounds,0,0,w,h);
  const source=a.getImageData(0,0,w,h),ink=source.data,active=[];
  const weight=new Uint8Array(w*h),zone=new Uint8Array(w*h),neighbor=new Uint8Array(w*h),blend=new Uint8Array(w*h);
  let paintedPixels=0;
@@ -121,21 +103,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch}){
   const row=k/w|0,col=k%w,alphaIndex=k*4+3;
   if(!ink[alphaIndex])continue;
   const wx=x+col+.5,wy=y+row+.5;
-  if(outline){
-   let v=polygonWeight(outline,wx,wy);
-   if(key==='left'||key==='right'){
-    // Cut source atlas at distinct, not duplicated positions; fade the
-    // shared cut edge into irregular original leaf silhouettes.
-    const outer=key==='left'?1-ease(w*.76,w-1,col):ease(0,w*.19,col);
-    v*=outer;
-    if(key==='left'){
-     ink[alphaIndex-3]*=.80;
-     ink[alphaIndex-2]*=.90;
-     ink[alphaIndex-1]*=.91;
-    }
-   }
-   ink[alphaIndex]*=v;
-  }
+  if(outline)ink[alphaIndex]*=polygonWeight(outline,wx,wy);
   if(ink[alphaIndex]>12)paintedPixels++;
  }
  a.putImageData(source,0,0);
@@ -189,15 +157,12 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch}){
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,edgePlant,buffer,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,oakUnderstory,cornerGroundcover,buffer,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:placement.trunk,dynamic:false});
  const canopy=rasterFor({buffer,key:'canopy',img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch});
- const plantSources=Array.isArray(edgePlant)?edgePlant.map(o=>[o]):[edgePlant,edgePlant];
- const [left,right]=components.map((n,i)=>{
-  const key=i?'right':'left';
-  return rasterFor({buffer,key,dynamic:true,prefetch,...sourceSlice(plantSources[i],buffer,n,placement[key])});
- });
+ const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
+ const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
  let selectedMs=0,selectedWind=0;
  function draw(ctx,entry,ms,bough){ctx.drawImage(entry.get(ms,bough),entry.box.x,entry.box.y);}
  function use(ms,bough){

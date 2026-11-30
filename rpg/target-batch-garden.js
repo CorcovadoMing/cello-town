@@ -17,9 +17,9 @@ export const gardenPatches=Object.freeze([
  patch('gold-front','goldWest',953,839,141,87,5.23,false,.67),
  patch('gold-east','gold',1067,813,91,70,2.91,true,.60),
  patch('pink-east-taper','pinkTail',1510,726,132,69,6.04,false,.50),
- patch('pink-high-right','pinkBank',1380,772,283,133,1.31,false,.63),
- patch('pink-diagonal-main','pink',1255,840,295,146,3.47,false,.70),
- patch('pink-low-left-tail','pink',1140,832,140,72,4.81,true,.63),
+ patch('pink-high-right','pinkBank',1402,766,270,129,1.31,false,.63),
+ patch('pink-diagonal-main','pink',1294,825,305,144,3.47,false,.70),
+ patch('pink-low-left-tail','pink',1149,820,118,69,4.81,true,.63),
 ]);
 // Small flowers in the distance should read as broken specks of color between
 // the leaf silhouettes, not a pasted full-size flowerbed or an even border.
