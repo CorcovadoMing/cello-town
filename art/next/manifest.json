@@ -2729,6 +2729,36 @@
       }
     },
     {
+      "id": "far-fence-teal-shrub-native",
+      "group": "vegetation",
+      "title": "柵欄後深青闊葉灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/far-fence-teal-shrub-native.png",
+      "qa": "僅登記左橡樹與柵欄之間可見的深青遠景闊葉，不含橡樹亮葉、木材或珊瑚紅花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 125,
+          "height": 114
+        },
+        "pivotInBoxPx": {
+          "x": 78,
+          "y": 87
+        },
+        "topLeftInScenePx": {
+          "x": 600,
+          "y": 91
+        }
+      },
+      "targetPng": {
+        "width": 125,
+        "height": 114,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "oak-west-upper-lip-native",
       "group": "vegetation",
       "title": "左橡樹左上暗葉輪廓",
