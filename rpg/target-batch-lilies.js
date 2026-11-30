@@ -52,7 +52,27 @@ function crop(img,buffer){
  a=Math.max(0,a-3);b=Math.max(0,b-3);
  return [a,b,Math.min(w,d+4)-a,Math.min(h,e+4)-b];
 }
-export function makeBatchLilies({bloom,pad,buffer}){
+function makeNativeLilies({image,parts}){
+ const padIndex=parts.findIndex(p=>p.id===flowerId),f=parts.find(p=>p.id==='bloom');
+ if(padIndex<0||!f||parts.length!==16)throw Error('Native lily atlas needs the pads and paired blossom');
+ const pads=parts.filter(p=>p!==f),poses=pads.map(()=>batchLilyPose(0));let stamp=null;
+ function sprite(ctx,p,x,y){ctx.drawImage(image,p.sx,p.sy,p.w,p.h,x,y,p.w,p.h);}
+ return {bounds:batchLilyBounds,stats:()=>({pads:pads.length,blossoms:1}),paint(ctx,ms=0){
+  if(stamp!==ms){stamp=ms;for(let i=0;i<poses.length;i++)poses[i]=batchLilyPose(ms,i);}
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  for(let i=0;i<pads.length;i++){
+   const p=pads[i],m=poses[i],cx=p.x+p.w/2,cy=p.y+p.h/2;
+   ctx.save();ctx.translate(cx+m.x,cy+m.y);ctx.rotate(m.angle);ctx.scale(1,m.scaleY);
+   sprite(ctx,p,-p.w/2,-p.h/2);
+   // Keep the bloom on the very same pad pivot, including during roll.
+   if(p.id===flowerId)sprite(ctx,f,f.x-cx,f.y-cy);
+   ctx.restore();
+  }
+  ctx.restore();
+ }};
+}
+export function makeBatchLilies({bloom,pad,buffer,native}){
+ if(native)return makeNativeLilies(native);
  const pr=crop(pad,buffer),br=crop(bloom,buffer);
  // Cache the calibrated colors and display scale before animation.
  const filters=['brightness(.80) saturate(.90)','brightness(.99) saturate(.86)',

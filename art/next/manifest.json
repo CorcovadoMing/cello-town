@@ -2397,6 +2397,38 @@
         "width": 375,
         "height": 358
       }
+    },
+    {
+      "id": "pond-lilies-native",
+      "group": "vegetation",
+      "title": "池塘原圖睡蓮與十五片浮葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-lilies-01/pond-lilies-native.png",
+      "qa": "獨立原圖浮葉、花瓣可動，剔除水與波紋。圖集獨立切片與原位錨定另存於 JSON。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 784,
+          "height": 256
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "positionMode": "actor-or-object-anchor"
+      },
+      "targetPng": {
+        "width": 784,
+        "height": 256,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 375,
+        "height": 358
+      },
+      "partsPlacement": "art/next/source/registered-lilies-01/pond-lilies-native.json"
     }
   ],
   "scenes": {

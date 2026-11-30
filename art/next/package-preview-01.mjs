@@ -40,3 +40,12 @@ const fenceCode='export const artwork=Object.freeze('+JSON.stringify(vineAssets)
 if(process.argv.includes('--check')){
  if(fs.readFileSync(fenceOutput,'utf8')!==fenceCode)throw Error('Stale source module: '+fileURLToPath(fenceOutput));
 }else fs.writeFileSync(fenceOutput,fenceCode);
+
+const lilyDir=new URL('./source/registered-lilies-01/',import.meta.url);
+const lilyRows=JSON.parse(fs.readFileSync(new URL('pond-lilies-native.json',lilyDir),'utf8'));
+const lilyOutput=new URL('../../rpg/target-batch-01-pond-lilies-native.js',import.meta.url);
+const lilyCode="export const source='data:image/png;base64,"+fs.readFileSync(new URL('pond-lilies-native.png',lilyDir)).toString('base64')+"';\n"
+ +'export const parts=Object.freeze('+JSON.stringify(lilyRows)+');\n';
+if(process.argv.includes('--check')){
+ if(fs.readFileSync(lilyOutput,'utf8')!==lilyCode)throw Error('Stale source module: '+fileURLToPath(lilyOutput));
+}else fs.writeFileSync(lilyOutput,lilyCode);
