@@ -29,7 +29,7 @@ const layout=[
  [1517,258,169,185,0,.97,.68],
 ];
 export const farTreeCount=layout.length;
-export const fenceUnderstoryBoxes=Object.freeze([[3,7,355,218],[181,24,275,200]].map(Object.freeze));
+export const fenceUnderstoryBoxes=Object.freeze([[43,45,323,177],[270,-3,205,200]].map(Object.freeze));
 export const farTreeLayoutSummary=Object.freeze(farTreeShapes.map((name,i)=>Object.freeze({name,count:layout.filter(row=>row[4]===i).length})));
 const smooth=(a,b,v)=>{const s=Math.min(1,Math.max(0,(v-a)/(b-a)));return s*s*(3-2*s);};
 export function farSkyOpacity(r,g,b){
@@ -271,8 +271,13 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
   return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:.94};
  });
  const lower=low.length?buffer(475,231):null,c=lower?.getContext('2d');
- let fenceMask;
- if(c){fenceMask=c.createLinearGradient(0,181,0,219);fenceMask.addColorStop(0,'#000');fenceMask.addColorStop(1,'transparent');}
+ let fenceMask,eaveMask;
+ if(c){
+  fenceMask=c.createLinearGradient(0,181,0,219);
+  fenceMask.addColorStop(0,'#000');fenceMask.addColorStop(1,'transparent');
+  eaveMask=c.createLinearGradient(414,0,439,0);
+  eaveMask.addColorStop(0,'#000');eaveMask.addColorStop(1,'transparent');
+ }
  const warming=[...atlases,...low.map(k=>k.atlas)];
  let stamp=-1,warmRound=0;
  function update(ms){
@@ -295,11 +300,14 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
   f.globalAlpha=1;f.globalCompositeOperation='destination-in';f.drawImage(stencil,0,0);f.restore();
   if(c){
    c.clearRect(0,0,lower.width,lower.height);c.imageSmoothingQuality='high';
-   for(const [i,{art,atlas,box,alpha}] of low.entries()){
+   for(let i=low.length-1;i>=0;i--){
+    const {art,atlas,box,alpha}=low[i]; // foreground coral overlaps the ivory foliage edge
     const {source,margin}=art,img=atlas.get(next?farPoseFrame(next*58,39+i):-1);
     c.globalAlpha=alpha;c.drawImage(img,margin,margin,source.width-margin*2,source.height-margin*2,...box);
    }
-   c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fenceMask;c.fillRect(0,0,lower.width,lower.height);c.globalCompositeOperation='source-over';
+   c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fenceMask;c.fillRect(0,0,lower.width,lower.height);
+   // The flowering bough belongs behind the cottage, never on its eave.
+   c.fillStyle=eaveMask;c.fillRect(0,0,lower.width,lower.height);c.globalCompositeOperation='source-over';
    f.drawImage(lower,604,0);
   }
  }
