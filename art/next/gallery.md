@@ -86,3 +86,5 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - [右側樹的新樹幹原稿](source/trunk-redraw-01/right-trunk-redrawn.png)。
 
 兩根樹幹分開重畫，不從舊立繪拉伸或重用同一本樹根；繼續接原樹冠與風動、真實投影。
+
+- [右樹再畫：斜伸的側枝與彎曲樹幹](source/trunk-redraw-01/right-trunk-forked.png) · 1024 × 1536 RGBA。保留前一批原稿作對照。

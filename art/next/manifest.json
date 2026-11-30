@@ -2919,6 +2919,47 @@
               452
             ]
           }
+        },
+        {
+          "asset": "woodland-back-canopy",
+          "part": "right-trunk-forked",
+          "usedReference": true,
+          "path": "art/next/source/trunk-redraw-01/right-trunk-forked.png",
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 278940,
+            "transparent": 1293924
+          },
+          "bytes": 1628837,
+          "hasCutout": true,
+          "nativeHeight": 1536,
+          "nativeWidth": 1024,
+          "sha256": "d2a4c6f32c04375f6ddc7b4dbe078cc4374fdd758b9cd5edf973d21b1992f044",
+          "export": {
+            "path": "art/next/export/trunk-redraw-01/right-trunk-forked.png",
+            "alphaPixels": {
+              "opaque": 1690,
+              "partial": 106966,
+              "transparent": 505744
+            },
+            "bytes": 315537,
+            "hasCutout": true,
+            "nativeHeight": 960,
+            "nativeWidth": 640,
+            "sha256": "50b8ae48c90cf01f7c3b1b7b1594c0b7e483069608cd02f2c0de6b62106d3097"
+          },
+          "registration": {
+            "stageRootPx": [
+              1662,
+              736
+            ],
+            "stageBoxPx": [
+              1504,
+              225,
+              240,
+              517
+            ]
+          }
         }
       ],
       "variants": [

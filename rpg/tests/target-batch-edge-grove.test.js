@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift} from '../target-batch-edge-grove.js';
+import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift,forkedTrunkBox,forkedTrunkShift} from '../target-batch-edge-grove.js';
 
 test('the right crown overlaps the upper trunk and stays out of the lawn and flower beds',()=>{
  const {canopy,trunk,left,right}=edgeGrovePlacement;
@@ -49,4 +49,12 @@ test('redrawn right shaft aligns its painted bend without changing canopy and ro
  assert.ok(redrawnEdgeTrunkShift(700)>-12);
  assert.equal(redrawnEdgeTrunkShift(edgeGroveRoots.tree.y)+0,0);
  assert.deepEqual(edgeGroveRoots.tree,{x:1662,y:736});
+});
+
+test('the forked art can reach up and left while its lower shaft and roots stay registered',()=>{
+ const {x,y,w,h}=forkedTrunkBox;
+ assert.ok(x<1530&&x+w>edgeGroveRoots.tree.x&&y<275&&y+h>=edgeGroveRoots.tree.y);
+ assert.equal(forkedTrunkShift(370)+0,0);
+ assert.ok(forkedTrunkShift(610)<-16);
+ assert.equal(forkedTrunkShift(edgeGroveRoots.tree.y)+0,0);
 });

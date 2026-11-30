@@ -15,6 +15,8 @@ export const edgeGrovePlacement=Object.freeze({
 // The isolated redraw is already thicker, not an enlarged former cutout.
 // Its painted shaft bends right; register that bend to the reference while
 // pinning the center root and canopy junction to their existing world lanes.
+export const forkedTrunkBox=Object.freeze({x:1504,y:225,w:240,h:517});
+export const forkedTrunkShift=y=>-17*ease(455,580,y)*(1-ease(628,736,y));
 const redrawnTrunkBox={x:1528,y:288,w:265,h:452};
 const redrawnTrunkLeft=1566,redrawnTrunkWidth=226;
 export function redrawnEdgeTrunkShift(y){
@@ -94,10 +96,18 @@ function createEdgePrefetch(){
  };
 }
 
-function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false}){
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
- if(key==='trunk'&&redrawn){
+ if(key==='trunk'&&forked){
+  const [sx,sy,sw,sh]=bounds;
+  for(let dy=0;dy<h;dy++){
+   const stageY=y+dy+.5;
+   // The diagonal limb is painted into this new silhouette; registration
+   // only bends the lower shaft lightly while keeping the bottom rooted.
+   a.drawImage(img,sx,sy+sh*dy/h,sw,sh/h,18+forkedTrunkShift(stageY),dy,222,1);
+  }
+ }else if(key==='trunk'&&redrawn){
   const [sx,sy,sw,sh]=bounds;
   for(let dy=0;dy<h;dy++){
    // Render new bark/roots once in native stage pixels with the original
@@ -178,8 +188,9 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
 }
 export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
- const trunkBox=redrawnTrunk?redrawnTrunkBox:placement.trunk;
- const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:redrawnTrunk});
+ const forked=redrawnTrunk==='forked';
+ const trunkBox=forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
+ const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:redrawnTrunk===true,forked});
  const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge});
  const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
