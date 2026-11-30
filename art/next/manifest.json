@@ -2363,6 +2363,40 @@
         "width": 73,
         "height": 61
       }
+    },
+    {
+      "id": "garden-lower-right-broadleaf-native",
+      "group": "vegetation",
+      "title": "右下角原圖深色闊葉群",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-lower-right-broadleaf-native.png",
+      "qa": "原圖只取右下角闊葉，剔除背景草地，依原位錨定葉柄並保留風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 247,
+          "height": 151
+        },
+        "pivotInBoxPx": {
+          "x": 200,
+          "y": 150
+        },
+        "topLeftInScenePx": {
+          "x": 1425,
+          "y": 790
+        }
+      },
+      "targetPng": {
+        "width": 247,
+        "height": 151,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 375,
+        "height": 358
+      }
     }
   ],
   "scenes": {
