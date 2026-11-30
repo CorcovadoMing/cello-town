@@ -10,3 +10,13 @@ for (const [dir,asset,module,tier="source"] of [...['garden-pink-front-aligned',
   if(fs.readFileSync(output,'utf8')!==line)throw Error('Stale source module: '+fileURLToPath(output));
  }else fs.writeFileSync(output,line);
 }
+
+const hostaDir=new URL('./source/registered-hosta-01/',import.meta.url);
+const leaves=JSON.parse(fs.readFileSync(new URL('manifest.json',hostaDir),'utf8'));
+const assets=Object.fromEntries(leaves.map(({name})=>[name,'data:image/png;base64,'+fs.readFileSync(new URL(name+'.png',hostaDir)).toString('base64')]));
+const hostaOutput=new URL('../../rpg/target-batch-01-hosta-registered.js',import.meta.url);
+const hostaCode='export const assets=Object.freeze('+JSON.stringify(assets)+');\n'
+ +'export const leaves=Object.freeze('+JSON.stringify(leaves)+');\n';
+if(process.argv.includes('--check')){
+ if(fs.readFileSync(hostaOutput,'utf8')!==hostaCode)throw Error('Stale source module: '+fileURLToPath(hostaOutput));
+}else fs.writeFileSync(hostaOutput,hostaCode);

@@ -1,3 +1,4 @@
+import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden} from './target-batch-garden.js?v=165-stones';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=165';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=149';
@@ -6,8 +7,6 @@ import {makeFarBackground} from './target-batch-far.js?v=157';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=165-native';
 import {makeBatchOak} from './target-batch-oak.js?v=156';
-import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=111';
-import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=118';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=138';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
@@ -17,8 +16,9 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  // only after the complete required group has decoded successfully.
  const base=Promise.all([
   decode(import('./target-batch-01-plate.js')),variant==='low'?
-   decode(import('./target-batch-01-plant.js')):decode(import('./target-batch-01-plant-ref.js'))
+   decode(import('./target-batch-01-plant.js')):null
  ]);
+ const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
   decode(import('./target-batch-01-outdoor-no-far-trees.js')),
   decode(import('./target-batch-01-far-tree-a.js')),
@@ -52,7 +52,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-patio-table-rustic.js')),
   decode(import('./target-batch-01-patio-seat-rustic.js'))
  ]).then(([table,seat])=>[table,seat,seat]).catch(e=>{console.warn('New patio unavailable',e);return null;});
- const [sceneImages,forestImages,oak,shoreImages,plants,furniture,understory,exactGround]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,understoryJob,exactGroundJob]);
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture,understory,exactGround,hosta]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,understoryJob,exactGroundJob,nativeHosta]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [bloom,pad,reed,flowers,registered]=shoreImages;
  const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,cottageWhite,rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket]=plants;
@@ -89,7 +89,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   },
   makePlant(buffer,box){
    if(variant==='low')return makeBatchPlant(plantImage,buffer,box);
-   const layer=makeBatchHostaRig({reference:plantImage,buffer,box:refHostaBox,root:refHostaRoot});
+   const layer=makeNativeHostaRig({parts:hosta,buffer});
    return variant==='still'?{caster:{...layer.caster,raster(){return layer.caster.raster(0);}},paint(ctx,_ms,ground=true){layer.paint(ctx,0,ground);}}:layer;
   }
  };

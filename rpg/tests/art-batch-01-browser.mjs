@@ -34,7 +34,7 @@ try{
   assert.equal((await read()).artBatch,'01');
   assert.equal((await page.locator('#version').innerText()).trim(),'Next 165');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
-  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
+  assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-hosta-registered.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','blue-hydrangea-aligned','lupin-aligned','white-aligned','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
   const canvas=page.locator('canvas'),b=await canvas.boundingBox();
   const tap=async(x,y)=>await (width===390?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse))(b.x+b.width*x/1672,b.y+b.height*y/941);
