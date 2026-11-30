@@ -16,10 +16,10 @@ export const cottageFlowerPins=Object.freeze([
  piece('pink-blossoms-on-left-path-verge','pink',1123,448,100,47,11,.68),
  piece('pink-groundcover-beside-barrel','pink',1387,422,70,41,17,.67,0,false),
  // The barrel comes from the untouched prop on the plate, not this layer.
- piece('pink-blossoms-in-existing-barrel','pink',1371,393,72,59,14,.59,.07,true,false),
- // The bottom 43% of this generated image contains its terracotta pot.
+ piece('pink-blossoms-in-existing-barrel','barrelFlower',1378,396,74,65,14,.59,.07,false,false),
+ // The bottom section contains the pot and its lowest leaves; keep both rooted.
  // That section is pinned completely to the original window sill.
- piece('window-pot-and-blossoms','windowFlower',1503,327,61,55,19,.49,.43,false,false),
+ piece('window-pot-and-blossoms','windowFlower',1502.5,329,73,61,19,.49,.43,false,false),
 ]);
 
 const clamp=(x,n=0,m=1)=>Math.min(m,Math.max(n,x));
@@ -117,9 +117,9 @@ function prepare(image,source,pin,buffer){
   paint(ctx,ms){ctx.drawImage(this.raster(ms),x,y);},
  };
 }
-export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,rearShrub,buffer}){
- const art={blueHydrangea,lupin,windowFlower,white,pink,rearShrub};
- const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,['blueHydrangea','white','lupin'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
+export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,buffer}){
+ const art={blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub};
+ const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,['blueHydrangea','white','lupin','windowFlower','barrelFlower'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
  const layers=cottageFlowerPins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>cottageFlowerPins[i].shadow);
  return {paint(ctx,ms=0){

@@ -41,6 +41,74 @@
       }
     },
     {
+      "id": "cottage-barrel-aligned",
+      "group": "vegetation",
+      "title": "門旁木桶粉花及枝葉｜原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-barrel-aligned.png",
+      "qa": "原位置分離花瓣、莖與葉；窗臺陶盆另以動畫根固定；除去非相連窗框及牆面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 74,
+          "height": 65
+        },
+        "pivotInBoxPx": {
+          "x": 37,
+          "y": 65
+        },
+        "topLeftInScenePx": {
+          "x": 1341,
+          "y": 331
+        }
+      },
+      "targetPng": {
+        "width": 74,
+        "height": 65,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 74,
+        "height": 65
+      }
+    },
+    {
+      "id": "cottage-window-aligned",
+      "group": "vegetation",
+      "title": "窗臺陶盆與粉花｜原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-aligned.png",
+      "qa": "原位置分離花瓣、莖與葉；窗臺陶盆另以動畫根固定；除去非相連窗框及牆面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 73,
+          "height": 61
+        },
+        "pivotInBoxPx": {
+          "x": 37,
+          "y": 61
+        },
+        "topLeftInScenePx": {
+          "x": 1466,
+          "y": 268
+        }
+      },
+      "targetPng": {
+        "width": 73,
+        "height": 61,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 73,
+        "height": 61
+      }
+    },
+    {
       "id": "garden-soil-aligned",
       "group": "outdoors",
       "title": "花圃可見土面｜原圖透明圖層",
