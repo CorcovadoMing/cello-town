@@ -1228,9 +1228,42 @@ const cells=[
  '////AAAA////AAAA',
 ].join('');
 const X=64,Y=274,COLS=240,ROWS=86,STEP=4,W=COLS*STEP,H=ROWS*STEP;
+// A single low-frequency shadow footprint from the oak root across the
+// clearing and under the patio. Vertices control the soft shade perimeter,
+// not separate patches. Local leaf apertures carve light out of this same mask.
+const canopyGroundProfile=[
+ [54,337,503],[111,307,531],[202,286,553],[284,280,570],
+ [366,289,586],[454,297,607],[548,302,631],[640,311,637],
+ [727,325,600],[814,344,537],[887,371,521],[956,414,477],
+];
+const clamp01=v=>Math.min(1,Math.max(0,v)),ease01=v=>{const p=clamp01(v);return p*p*(3-2*p);};
+export function continuousOakCoverage(x,y){
+ if(x<=54||x>=956||y<260||y>=650)return 0;
+ const n=canopyGroundProfile.findIndex(a=>a[0]>x);
+ const [x0,lo,hi]=canopyGroundProfile[n-1],[x1,L,H]=canopyGroundProfile[n];
+ const t=(x-x0)/(x1-x0),edgeWobble=Math.sin(x*.037)*4+Math.sin(x*.093)*2.3;
+ const y0=lo+(L-lo)*t+edgeWobble,y1=hi+(H-hi)*t+edgeWobble*.72;
+ return ease01((x-54)/105)*ease01((956-x)/132)*ease01((y-y0)/45)*ease01((y1-y)/54);
+}
+function makeUnifiedOakShadow(buffer){
+ const x0=48,y0=260,w=914,h=394,ink=buffer(Math.ceil(w/2),Math.ceil(h/2)),base=ink.getContext('2d');
+ const image=base.createImageData(ink.width,ink.height),d=image.data;
+ for(let j=0;j<ink.height;j++)for(let i=0;i<ink.width;i++){
+  const x=x0+i*2,y=y0+j*2,n=(j*ink.width+i)*4;
+  const grain=1+.08*Math.sin(x*.038+y*.059)+.045*Math.sin(x*.081-y*.073);
+  d[n]=43;d[n+1]=66;d[n+2]=42;d[n+3]=Math.round(255*.30*continuousOakCoverage(x,y)*grain);
+ }
+ base.putImageData(image,0,0);
+ const frame=buffer(ink.width,ink.height),g=frame.getContext('2d');
+ return {x0,y0,w,h,ink,frame,g};
+}
 // Fixed ground apertures; their outline reshapes under different leaves.
 // x / y is an anchor, never a position animated across the terrain.
 const sites=[
+ [155,355,17,7],[177,397,20,7],[222,425,16,7],[252,447,17,8],
+ [285,457,16,7],[305,482,19,6],[338,462,14,8],[374,475,17,6],
+ [417,481,21,8],[453,505,14,5],[504,511,17,7],[554,489,16,6],
+ [609,495,19,7],[659,482,16,7],[711,500,14,7],[760,473,13,6],
  [354,384,13,5],[382,418,17,7],[415,437,12,6],[453,397,15,6],[472,427,17,7],
  [505,448,19,6],[532,407,18,7],[548,423,18,7],[568,443,17,6],[595,462,12,5],
  [585,421,16,6],[613,424,18,7],[636,417,15,6],[661,427,16,5],[686,420,14,5],
@@ -1239,6 +1272,13 @@ const sites=[
  [723,465,18,7],[734,489,12,5],[753,447,17,7],[773,477,18,7],
  [791,500,17,6],[812,438,12,5],[824,466,20,7],[847,491,17,6],
  [871,448,16,7],[895,470,18,7],[923,490,16,6],[948,473,14,5],
+ [179,514,16,6],[216,522,13,5],[232,544,15,6],[285,540,13,5],
+ [342,556,16,7],[386,557,13,6],[457,566,12,5],[492,550,18,6],
+ [517,562,11,5],[557,578,14,6],[576,559,17,7],[613,579,10,5],
+ [635,554,13,6],[704,554,11,3],
+ [197,535,11,5],[245,520,9,5],[269,549,10,5],[297,525,13,4],
+ [330,532,15,5],[354,538,13,5],[401,547,11,6],[426,565,16,7],
+ [462,542,12,6],[485,581,12,4],[539,585,15,6],[581,579,15,5],
  [260,521,13,4],[318,535,17,6],[370,542,14,5],[423,552,15,6],
  [474,558,16,5],[532,569,14,5],[598,555,13,5],[625,566,11,5],
  [649,570,12,5],[674,568,12,4],[697,575,13,4],[721,570,10,4],
@@ -1249,19 +1289,23 @@ export function groundAperturePose(ms,id){
  const a=Math.sin(t*(1.08+id%5*.16)+phase);
  const b=Math.sin(t*(.82+id%7*.11)-phase*.68);
  return {wide:.89+.19*a+1.3*twig.rotation,high:.91+.19*b-.92*twig.rotation,
-  gap:.43+.26*a+.16*b,fold:.14+.11*b+branch.angle*.89,phase};
+  gap:.43+.26*a+.16*b,fold:.14+.11*b+branch.angle*.89,phase,twist:.21*b,
+  dx:ms>0?4.9*a+2.8*Math.sin(t*.51+phase*1.9)+branch.angle*7:0,
+  dy:ms>0?2.2*b+1.1*Math.sin(t*.82-phase)+twig.rotation*5:0};
 }
 const vertex=(j,p)=>{
- const a=j*Math.PI/4,r=.70+.17*Math.sin(p.phase+j*4.17)
+ const a=j*Math.PI/4+p.twist,r=.70+.17*Math.sin(p.phase+j*4.17)
   +p.fold*Math.sin(j*2.33+p.phase*.7);
  return [Math.cos(a)*r,Math.sin(a)*r];
 };
 export function makeCalibratedGround(buffer){
- const data=atob(cells);
+ const data=atob(cells),oakShadow=makeUnifiedOakShadow(buffer);
  const textures=['multiply','screen'].map((mode,i)=>{
   const grid=buffer(COLS,ROWS),g=grid.getContext('2d'),rgba=g.createImageData(COLS,ROWS);
   for(let j=0;j<COLS*ROWS;j++){
-   for(let c=0;c<3;c++)rgba.data[4*j+c]=data.charCodeAt(6*j+3*i+c);
+   const coverage=continuousOakCoverage(X+(j%COLS)*STEP,Y+Math.floor(j/COLS)*STEP);
+   const keep=1-coverage*.74,neutral=i?0:255;
+   for(let c=0;c<3;c++)rgba.data[4*j+c]=neutral+(data.charCodeAt(6*j+3*i+c)-neutral)*keep;
    rgba.data[4*j+3]=255;
   }
   g.putImageData(rgba,0,0);
@@ -1269,38 +1313,44 @@ export function makeCalibratedGround(buffer){
   ctx.imageSmoothingEnabled=true;ctx.drawImage(grid,0,0,W,H);
   return {mode,image};
  });
- // The two corrected color fields are cached at their fixed coordinates.
- // Rebuild only the leaf apertures, rather than shift the whole field.
- const fx=175,fy=360,fw=801,fh=240,aperture=buffer(fw,fh),a=aperture.getContext('2d');
+ // Keep the oak's overall footprint stationary, changing only sun holes.
+ const {x0,y0,w,h,ink,frame,g}=oakShadow;
+ const fx=115,fy=314,fw=861,fh=300,aperture=buffer(fw,fh),a=aperture.getContext('2d');
  let at=NaN;
+ function shape(ctx,x,y,w,h,p){
+  ctx.beginPath();
+  for(let j=0;j<8;j++){
+   const [vx,vy]=vertex(j,p),xx=x+p.dx+vx*w*p.wide,yy=y+p.dy+vy*h*p.high;
+   if(j)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+  }
+  ctx.closePath();ctx.fill();
+ }
  function updateApertures(ms){
   if(ms===at)return;
-  at=ms;a.clearRect(0,0,fw,fh);
-  if(!ms)return;
+  at=ms;a.clearRect(0,0,fw,fh);g.clearRect(0,0,frame.width,frame.height);g.drawImage(ink,0,0);
   a.save();a.translate(-fx,-fy);
+  g.save();g.scale(.5,.5);g.translate(-x0,-y0);g.globalCompositeOperation='destination-out';
   for(const [id,[x,y,w,h]] of sites.entries()){
-   const p=groundAperturePose(ms,id),alpha=.12+.17*p.gap;
-   a.fillStyle=`rgba(255,210,124,${alpha})`;
-   a.beginPath();
-   for(let j=0;j<8;j++){
-    const [vx,vy]=vertex(j,p),xx=x+vx*w*p.wide,yy=y+vy*h*p.high;
-    if(j)a.lineTo(xx,yy);else a.moveTo(xx,yy);
-   }
-   a.closePath();a.fill();
+   const p=groundAperturePose(ms,id),coverage=continuousOakCoverage(x,y);
+   const alpha=.68+.30*p.gap;
+   if(coverage>.06){g.fillStyle='rgba(0,0,0,'+alpha+')';shape(g,x,y,w*1.15,h*1.17,p);}
+   const onPath=y>=515;
+   const color=onPath?'216,165,115':'188,145,83';
+   a.fillStyle='rgba('+color+','+((onPath?.36:.31)+.30*p.gap)+')';
+   shape(a,x,y,w*(onPath?1.17:1.10),h*(onPath?1.25:1.10),p);
   }
-  a.restore();
+  g.restore();a.restore();
  }
+
  return {paint(ctx,ms){
   ctx.save();
   for(const {mode,image} of textures){
    ctx.globalCompositeOperation=mode;ctx.globalAlpha=.93;
    ctx.drawImage(image,X,Y);
   }
-  if(ms){
-   updateApertures(ms);
-   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.72;
-   ctx.drawImage(aperture,fx,fy);
-  }
+  updateApertures(ms);
+  ctx.globalCompositeOperation='multiply';ctx.globalAlpha=1;ctx.drawImage(frame,x0,y0,w,h);
+  ctx.globalCompositeOperation='screen';ctx.globalAlpha=.77;ctx.drawImage(aperture,fx,fy);
   ctx.restore();
  }};
 

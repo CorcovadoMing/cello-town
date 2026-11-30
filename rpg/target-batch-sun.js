@@ -2,7 +2,7 @@ import {BATCH_SUN,groundShadowTransform,sunVisibility,rayToSun,projectBatchWorld
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
-import {makeReferenceLight} from './target-reference-light.js?v=141';
+import {makeReferenceLight} from './target-reference-light.js?v=148';
 const W=1672,H=941;
 const depthProjection=.8;
 const skyDistance=1e7;
@@ -105,6 +105,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints}){
   s.clearRect(0,0,shadow.width,shadow.height);
   s.save();s.scale(.5,.5);
   for(const c of images){
+   if(c.authoredGround)continue; // Oak ground silhouette is authored as one continuous mask.
    s.save();s.globalAlpha=c.shadowAlpha??1;s.transform(...c.shadow);s.drawImage(c.surface,c.x,c.y,c.w,c.h);s.restore();
   }
   s.restore();
