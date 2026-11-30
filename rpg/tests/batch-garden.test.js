@@ -6,12 +6,12 @@ test('garden has four independently placed families and no clump over the hosta 
  const kinds=Object.groupBy(gardenPatches,p=>(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind);
  assert.equal(Object.keys(kinds).length,4);
  assert.equal(kinds.gold.filter(p=>p.kind==='goldWest').length,1);
- assert.equal(kinds.pink.filter(p=>p.kind==='pinkTail').length,1);
+ assert.ok(!kinds.pink.some(p=>p.kind==='pinkTail'));
  const cosmos=kinds.pink.filter(p=>p.kind==='cosmos'),crest=kinds.pink.find(p=>p.id==='pink-back-crest');
  assert.equal(cosmos.length,1);
  assert.deepEqual([cosmos[0].x,cosmos[0].y],[1208,830]);
  assert.ok(cosmos[0].h<crest.h&&cosmos[0].y>crest.y&&cosmos[0].phase!==crest.phase);
- const stem=kinds.pink.find(p=>p.kind==='cosmosStem');
+ const stem=kinds.pink.find(p=>p.id==='front-cosmos-stem');
  assert.deepEqual([stem.x,stem.y,stem.w,stem.h],[1114,819,38,61]);
  const front=kinds.daisy.find(p=>p.kind==='daisyFront');
  assert.ok(front&&front.x<1320&&front.h<100);
@@ -40,7 +40,7 @@ test('stems retain their root and their broad tops move independently',()=>{
 
 test('front flowers meet in bands without duplicating foreground daisies on the fence',()=>{
  assert.equal(peripheralFlowerPatches.filter(p=>p.y<200).length,0);
- const a=gardenPatches.find(p=>p.id==='back-white-east-lip'),b=gardenPatches.find(p=>p.id==='pink-east-taper'),c=gardenPatches.find(p=>p.id==='mid-low-leaf-link');
+ const a=gardenPatches.find(p=>p.id==='back-white-east-lip'),b=gardenPatches.find(p=>p.id==='pink-east-cosmos-rear'),c=gardenPatches.find(p=>p.id==='mid-low-leaf-link');
  assert.ok(a.x<b.x&&a.y<b.y&&c.y>a.y&&c.x<a.x);
  assert.equal(new Set(gardenPatches.map(p=>p.phase)).size,gardenPatches.length);
 });
@@ -52,4 +52,12 @@ test('independent fence ivy is registered below the central rail and anchored in
  const pose=gardenPoseIndex(2000,ivy[0]);
  assert.deepEqual(gardenBend('ivy',pose,.3,0).map(x=>Math.abs(x)),[0,0]);
  assert.notDeepEqual(gardenBend('ivy',pose,.24,.85),gardenBend('ivy',pose,.75,.85));
+});
+
+test('the pink right edge ends in separately rooted upright flowers, not one trailing patch',()=>{
+ const stems=gardenPatches.filter(p=>p.id.startsWith('pink-east-cosmos-'));
+ assert.equal(stems.length,3);
+ assert.equal(new Set(stems.map(p=>p.y)).size,3);
+ assert.ok(stems.every(p=>p.kind==='cosmosStem'&&p.h>p.w&&p.x+p.w/2<=1546));
+ assert.ok(stems.every(p=>p.shadowAlpha>0));
 });

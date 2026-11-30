@@ -1,4 +1,4 @@
-import {makeBatchGarden} from './target-batch-garden.js?v=116b';
+import {makeBatchGarden} from './target-batch-garden.js?v=117';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=116b';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=116b';
 import {makeBatchSun} from './target-batch-sun.js?v=116b';

@@ -19,8 +19,12 @@ export const gardenPatches=Object.freeze([
  patch('gold-front','goldWest',953,839,141,87,5.23,false,.67),
  patch('gold-rim-low','goldRim',957,845,147,54,4.15,false,.59),
  patch('gold-east','gold',1067,813,91,70,2.91,true,.60),
- patch('pink-east-taper','pinkTail',1508,738,146,81,6.04,false,.50),
- patch('pink-high-right','pinkBank',1402,766,270,129,1.31,false,.63),
+ // End the right edge with upright plants rooted in the same curved bed.
+ // A wide trailing clump made the pink silhouette look as if it stretched sideways.
+ patch('pink-east-cosmos-rear','cosmosStem',1511,731,36,56,6.04,false,.50),
+ patch('pink-east-cosmos-rim','cosmosStem',1531,736,30,46,4.28,true,.45,-3),
+ patch('pink-east-cosmos-foot','cosmosStem',1488,758,38,56,2.38,true,.49,4),
+ patch('pink-high-right','pinkBank',1405,770,256,130,1.31,false,.63),
  patch('pink-back-crest','pink',1294,825,305,144,3.47,false,.66),
  patch('pink-diagonal-main','cosmos',1208,830,186,101,2.16,true,.65),
  patch('pink-low-left-tail','pink',1180,822,128,64,4.81,true,.63),
