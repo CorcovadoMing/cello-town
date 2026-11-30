@@ -20,7 +20,10 @@ const canopyBodies=[
  [137,634,83,23,0],[172,648,64,28,1],[203,657,66,20,0],[217,676,66,27,1],
  [235,693,56,22,2],[178,681,52,29,1],[189,711,79,23,0],[220,718,72,26,1],
  [207,740,45,20,2],[133,682,47,21,0],[70,652,45,17,1],[91,665,51,16,2],
-];
+].map(([x,y,w,h,tone],i)=>({x,y,tone,vertices:Array.from({length:15},(_,j)=>{
+ const angle=j/15*2*PI,r=.56+.40*seeded(7+j,17+i);
+ return [w*r*.58*Math.cos(angle),h*r*.53*Math.sin(angle)];
+})}));
 const branches=[
  [35,592,73,613,97,629,5],[97,629,105,645,113,674,6],
  [132,607,147,627,176,644,7],[176,644,193,661,209,671,5],
@@ -43,10 +46,12 @@ const water=[
 // World anchors stay put: only the small horizontal crests slide.
 const ribbonColumns=[
  // x, y start/end, lean, broadest stroke, gap phase, sky or canopy
- [7,592,720,26,34,1,0],[27,594,734,15,35,4,0],[57,598,728,-2,34,7,0],
- [73,603,696,15,27,4,1],[97,609,754,24,36,1,1],[122,616,734,18,29,5,1],
- [150,628,780,3,29,3,1],[170,637,753,15,31,6,1],[193,651,755,-9,22,2,1],
+ [6,594,738,13,38,1,0],[26,598,741,10,39,4,0],[52,599,733,-6,31,7,0],
+ [73,603,734,14,30,4,1],[96,609,765,18,39,1,1],[119,616,755,16,34,5,1],
+ [150,629,779,3,31,3,1],[173,647,765,10,35,6,1],[197,661,762,-11,25,2,1],
  [216,671,752,-9,15,7,1],
+ [88,680,752,-7,26,2,0],[119,691,775,-10,19,3,0],
+ [227,699,773,5,25,9,1],[260,718,782,-16,20,6,1],
 ];
 const pools=[
  [103,642,161,45,'#465c33',.34],[185,653,246,68,'#234e3b',.42],
@@ -93,6 +98,13 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   [235,652],[215,667],[230,682],[213,690],[224,708],[251,722],[221,742],[237,751],
   [202,762],[192,786],[157,773],[142,744],[120,733],[115,710],[78,707],[58,679],[21,666],[-5,658]])p.lineTo(x,y);
  p.closePath();p.filter='blur(2px)';p.fill();p.restore();
+ // Exposed sky between the left edge of the frame and the reflected
+ // crown: a low-energy cyan base, overlaid by broken bright wave facets.
+ // It ends above the lily cluster instead of tinting the whole water plate.
+ p.save();p.translate(18,666-top);p.scale(50,89);
+ const sky=p.createRadialGradient(-.21,-.06,.09,0,0,1);
+ sky.addColorStop(0,'#85cbd965');sky.addColorStop(.54,'#76bed24f');
+ sky.addColorStop(1,'#5caec300');p.fillStyle=sky;p.fillRect(-1,-1,2,2);p.restore();
  const marks=water.flatMap(([x,y,dx,dy,count,kind],b)=>Array.from({length:count},(_,i)=>{
   const j=200*b+i,A=2*PI*seeded(j,1),radius=Math.sqrt(seeded(j,2));
   return {x:x+Math.cos(A)*dx*.53*radius,y:y+Math.sin(A)*dy*.61*radius,kind,phase:seeded(j,12)*2*PI,
@@ -104,8 +116,10 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   return {x:x+Math.cos(ang)*w*f*.55,y:y+Math.sin(ang)*h*f*.52,alpha,
     phase:seeded(k,3)*2*PI,w:8+seeded(k,8)*18,h:1.4+seeded(k,12)*5,kind:k%4};
  }));
+ const ribbonInk=[['#85cbdc','#a8e2ed','#d1eae4'],['#8c9e47','#b3c75d','#d9d874']];
  const ribbons=ribbonColumns.flatMap(([x,lo,hi,lean,width,phase,palette],i)=>{
-  const cells=Math.floor((hi-lo)/5.2),strokes=[];
+  const cells=Math.floor((hi-lo)/(palette?5.2:4.7)),strokes=[];
+  const attenuation=lo>=680&&!palette ? .79 : 1;
   for(let j=0;j<cells;j++){
    const u=j/(cells-1),k=i*113+j;
    const spacing=seeded(k,9),thin=seeded(k,18);
@@ -113,7 +127,7 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
    const edge=Math.sin(.32+u*2.68);
    strokes.push({x:x+u*lean+Math.sin(u*8.3+phase)*6+(spacing-.5)*11,
     y:lo+u*(hi-lo)+(thin-.5)*3, w:(.27+seeded(k,13)*.82)*width*edge,
-    h:1.05+seeded(k,5)*4.4,palette,id:k,fade:Math.min(1,(1-u)*3.2+.05)});
+    h:1.05+seeded(k,5)*4.4,palette,color:ribbonInk[palette][seeded(k,4)>.90?2:seeded(k,4)>.43?1:0],fade:attenuation*Math.min(1,(1-u)*3.2+.05)});
   }
   return strokes;
  });
@@ -125,15 +139,14 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   e.drawImage(painted,0,0);
   const t=ms/1000;
   const bodyTones=['#1c4838','#2a5235','#375835'];
-  for(const [i,[x,y,w,h,tone]] of canopyBodies.entries()){
+  for(const [i,{x,y,tone,vertices}] of canopyBodies.entries()){
    const wave=Math.sin(y*.036+t*1.5+i*.59);
    const drift=Math.sin(x*.049-t*1.3+i*.27);
    const cx=x+wave*2.8,cy=y-top+drift*.8;
    e.fillStyle=opacity(bodyTones[tone],.42+.15*wave);e.beginPath();
-   for(let j=0;j<15;j++){
-    const angle=j/15*2*PI,r=.56+.40*seeded(7+j,17+i);
-    const xx=cx+w*r*.58*Math.cos(angle),yy=cy+h*r*.53*Math.sin(angle);
-    if(!j)e.moveTo(xx,yy);else e.lineTo(xx,yy);
+   for(let j=0;j<vertices.length;j++){
+    const [x,y]=vertices[j];
+    if(!j)e.moveTo(cx+x,cy+y);else e.lineTo(cx+x,cy+y);
    }
    e.closePath();e.fill();
   }
@@ -165,14 +178,12 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
    e.quadraticCurveTo(x+ww*.71,y+hh*.23,x+ww*.24,y+hh*.57);
    e.quadraticCurveTo(x-ww*.31,y+hh*.58,x-ww*.48,y);e.fill();
   }
-  const ribbonInk=[['#79bed2','#9bdae0','#d1eae4'],['#8c9e47','#adc45d','#d9d874']];
   for(const m of ribbons){
    const wave=Math.sin(m.y*.093-t*2.1),drift=Math.sin(m.x*.067+m.y*.028-t*1.22);
    const strength=.67+.24*wave+.09*drift;
-   const c=ribbonInk[m.palette][seeded(m.id,4)>.90?2:seeded(m.id,4)>.43?1:0];
    const x=m.x+wave*2.4+drift*.85,y=m.y-top+drift*.33;
-   const w=m.w*(.80+.30*strength),h=m.h;
-   e.fillStyle=opacity(c,m.fade*strength*(m.palette?.92:.76));e.beginPath();
+   const w=m.w*(.80+.30*strength),h=m.h*(m.palette?1:1.20);
+   e.fillStyle=opacity(m.color,m.fade*strength*(m.palette?.97:.95));e.beginPath();
    e.moveTo(x-w*.53,y+h*.08);e.quadraticCurveTo(x-w*.32,y-h*.61,x+w*.09,y-h*.33);
    e.lineTo(x+w*.51,y-h*.37);e.quadraticCurveTo(x+w*.38,y+h*.43,x+w*.01,y+h*.39);
    e.quadraticCurveTo(x-w*.21,y+h*.68,x-w*.53,y+h*.08);e.fill();
