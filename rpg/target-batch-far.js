@@ -189,6 +189,24 @@ function restoreGroundTexture(ctx){
  ctx.putImageData(img,x0,y0);
 }
 
+// Match the native-sized reference's fine stone and grain contrast only on
+// the clean path material. No change to grass borders or to moving shadows.
+function restorePathGrain(ctx){
+ const x0=468,y0=537,w=244,h=404;
+ const result=ctx.getImageData(x0,y0,w,h),out=result.data,src=new Uint8ClampedArray(out);
+ const stride=w*4,luma=k=>.2126*src[k]+.7152*src[k+1]+.0722*src[k+2];
+ const dirt=k=>src[k]-src[k+1]>10&&src[k+1]-src[k+2]>18;
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const k=(y*w+x)*4;
+  if(!dirt(k)||!dirt(k-4)||!dirt(k+4)||!dirt(k-stride)||!dirt(k+stride))continue;
+  const edge=smooth(2,19,Math.min(x,w-x,y,h-y))*smooth(11,43,y);
+  const l=luma(k),center=l-(luma(k-4)+luma(k+4)+luma(k-stride)+luma(k+stride))*.25;
+  // A bounded contrast lift keeps light/fine pebbles, not coarse halos.
+  const gain=Math.max(-7,Math.min(7,center*.43))*edge;
+  for(let c=0;c<3;c++)out[k+c]=src[k+c]+gain;
+ }
+ ctx.putImageData(result,x0,y0);
+}
 export function makeFarBackground({previous,clean,treeAtlases,understory=[],buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
@@ -236,7 +254,7 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
   rg[i]=r*(1-strength*.65);rg[i+1]=g*(1-strength*.49);rg[i+2]=b*(1-strength*.61);
  }
  bg.putImageData(rails,0,0);
- restoreGroundTexture(bg);
+ restoreGroundTexture(bg);restorePathGrain(bg);
  for(let i=0;i<alpha.length;i+=4){
   const cell=i/4,y=Math.floor(cell/W),x=cell%W;
   const below=1-smooth(x>1641?277:246,x>1641?323:273,y);
