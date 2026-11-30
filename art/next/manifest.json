@@ -75,6 +75,40 @@
       }
     },
     {
+      "id": "garden-stones-aligned",
+      "group": "outdoors",
+      "title": "花圃西緣兩顆接地石｜原圖獨立遮擋圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-stones-aligned.png",
+      "qa": "沿原圖兩顆石頭外形和局部貼地細草，原尺寸不移動；不改場景碰撞。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 136,
+          "height": 63
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 741,
+          "y": 767
+        }
+      },
+      "targetPng": {
+        "width": 136,
+        "height": 63,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 136,
+        "height": 63
+      }
+    },
+    {
       "id": "garden-daisy-aligned",
       "group": "vegetation",
       "title": "花圃白色雛菊弧帶｜原圖透明圖層",
