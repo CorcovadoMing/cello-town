@@ -6,7 +6,7 @@ import {makeBatchSun} from './target-batch-sun.js?v=165-ground';
 import {makeFarBackground} from './target-batch-far.js?v=157';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=165-native';
-import {makeBatchOak} from './target-batch-oak.js?v=171-fork-shadow';
+import {makeBatchOak} from './target-batch-oak.js?v=172-clean-fork';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=138';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
@@ -28,8 +28,8 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-far-amber-loma.js'))
  ]);
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
- const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js'));
- const nativeEastCrownJob=decode(import('./target-batch-01-oak-east-crown-native.js'));
+ const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js?v=2'));
+ const nativeEastCrownJob=decode(import('./target-batch-01-oak-east-crown-native.js?v=2'));
  const nativeUpperBoughsJob=decode(import('./target-batch-01-oak-upper-boughs-native.js'));
  const forkShadeJob=decode(import('./target-batch-01-oak-fork-shadow-leaves-native.js'));
  const oakJob=Promise.all([

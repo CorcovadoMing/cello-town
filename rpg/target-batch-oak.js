@@ -265,6 +265,10 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  if(strayTrim){
   [[104,179],[127,166],[146,166],[155,175],[175,180],[201,195],[201,231],[168,246],[117,243],[98,222],[100,207]].forEach(([x,y],i)=>strayTrim[i?'lineTo':'moveTo'](x+edge,y+155));
   strayTrim.closePath();
+  // Old stock spray extended underneath the east bough into an open gap.
+  // Remove only that legacy foliage before the source layers are painted.
+  [[377,133],[399,118],[425,116],[460,111],[493,114],[517,129],[526,153],[518,170],[496,176],[468,179],[447,172],[420,167],[397,163],[381,169],[366,160]].forEach(([x,y],i)=>strayTrim[i?'lineTo':'moveTo'](x+edge,y+155));
+  strayTrim.closePath();
  }
  let paintedAt=null,shadowAt=null;
  const restLeaf={rotation:0,scale:1};
