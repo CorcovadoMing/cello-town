@@ -167,6 +167,28 @@ function makePoseAtlas(sprite,shape,buffer){
  }
  return {get,prepare,ready:()=>queuedAt>=phaseCount};
 }
+// The clean plate is already at world resolution. Recover fine edge
+// contrast only on grass and earth, keeping low-contrast gradients and
+// foliage/actors outside this cached plate untouched.
+function restoreGroundTexture(ctx){
+ const x0=70,y0=282,w=750,h=325;
+ const img=ctx.getImageData(x0,y0,w,h),d=img.data,src=new Uint8ClampedArray(d);
+ const L=i=>.2126*src[i]+.7152*src[i+1]+.0722*src[i+2];
+ const kind=i=>src[i+1]>=src[i]*.89&&src[i+1]>src[i+2]*1.13?1:
+  src[i]>src[i+1]*1.045&&src[i+1]>src[i+2]*1.10?2:0;
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const i=(y*w+x)*4,k=kind(i);
+  if(!k||(k===2&&y+y0<493)||(k===1&&y+y0>523))continue;
+  const neighbors=[i-8,i+8,i-w*8,i+w*8];
+  if(neighbors.some(j=>kind(j)!==k))continue;
+  const v=L(i), difference=v-neighbors.reduce((a,j)=>a+L(j),0)/4;
+  const edge=smooth(2,31,Math.min(x,y,w-x,h-y));
+  const delta=Math.max(-8,Math.min(8,difference*(k===1?.32:.41)))*edge;
+  for(let c=0;c<3;c++)d[i+c]=src[i+c]+delta;
+ }
+ ctx.putImageData(img,x0,y0);
+}
+
 export function makeFarBackground({previous,clean,treeAtlases,understory=[],buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
@@ -201,6 +223,7 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
   rg[i]=r*(1-strength*.65);rg[i+1]=g*(1-strength*.49);rg[i+2]=b*(1-strength*.61);
  }
  bg.putImageData(rails,0,0);
+ restoreGroundTexture(bg);
  for(let i=0;i<alpha.length;i+=4){
   const cell=i/4,y=Math.floor(cell/W),x=cell%W;
   const below=1-smooth(x>1641?277:246,x>1641?323:273,y);
