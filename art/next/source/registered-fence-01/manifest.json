@@ -34,5 +34,23 @@
     "w": 166,
     "x": 558,
     "y": 157
+  },
+  {
+    "anchorX": 804,
+    "anchorY": 194,
+    "h": 98,
+    "name": "fence-distal-coral-flowers",
+    "w": 128,
+    "x": 729,
+    "y": 112
+  },
+  {
+    "anchorX": 949,
+    "anchorY": 192,
+    "h": 105,
+    "name": "fence-distal-white-shrub",
+    "w": 160,
+    "x": 887,
+    "y": 96
   }
 ]

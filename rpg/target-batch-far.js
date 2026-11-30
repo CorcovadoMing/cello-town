@@ -217,7 +217,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,treeAtlases,understory=[],buffer,show=true}){
+export function makeFarBackground({previous,clean,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  // Only take the registered upper background and far right from the clean
@@ -290,9 +290,9 @@ export function makeFarBackground({previous,clean,treeAtlases,understory=[],buff
  // under the fence. The existing canopy alpha still supplies its pattern.
  const caster=show?{x:0,y:0,w:W,h,depth:251,shadowAlpha:.65,
   raster:local.raster,revision:local.revision,paint(ctx,ms){ctx.drawImage(local.raster(ms),0,0);}}:null;
- return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,understory:show?understory.length:0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
+ return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,understory:show?(understory.filter(Boolean).length+(nativeFar?.count??0)):0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
   ctx.drawImage(scene,0,0);
-  if(show)ctx.drawImage(local.raster(ms),0,0);
+  if(show){ctx.drawImage(local.raster(ms),0,0);nativeFar?.paint(ctx,ms);}
  }};
 }
 
@@ -301,10 +301,11 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  const trees=treeAtlases.map((tree,shape)=>cropTree(tree,buffer,shape));
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
  const low=understory.map((img,i)=>{
+  if(!img)return null;
   const shape=i===0?4:2,art=cropTree(img,buffer,shape,false);
   return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:i===2?.87:.94};
  });
- const lower=low.length?buffer(475,231):null,c=lower?.getContext('2d');
+ const lower=low.some(Boolean)?buffer(475,231):null,c=lower?.getContext('2d');
  let fenceMask,eaveMask;
  if(c){
   fenceMask=c.createLinearGradient(0,181,0,219);
@@ -314,8 +315,8 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  }
  // The original ivory silhouette is behind the new small flower spray,
  // while the separate coral cluster stays in front of both at their overlap.
- const lowBackToFront=[1,2,0].filter(i=>i<low.length);
- const warming=[...atlases,...low.map(k=>k.atlas)];
+ const lowBackToFront=[1,2,0].filter(i=>low[i]);
+ const warming=[...atlases,...low.filter(Boolean).map(k=>k.atlas)];
  let stamp=-1,warmRound=0;
  function update(ms){
   const next=ms?Math.floor(ms/58):0;if(next===stamp)return;

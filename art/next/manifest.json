@@ -1989,6 +1989,74 @@
         "width": 546,
         "height": 130
       }
+    },
+    {
+      "id": "fence-distal-coral-flowers",
+      "group": "outdoors",
+      "title": "fence-distal-coral-flowers｜欄後原圖花枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-distal-coral-flowers.png",
+      "qa": "原圖可見花枝與葉片的透明分離，固定原地支點，畫在欄木後方。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 128,
+          "height": 98
+        },
+        "pivotInBoxPx": {
+          "x": 75,
+          "y": 82
+        },
+        "topLeftInScenePx": {
+          "x": 729,
+          "y": 112
+        }
+      },
+      "targetPng": {
+        "width": 128,
+        "height": 98,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-distal-white-shrub",
+      "group": "outdoors",
+      "title": "fence-distal-white-shrub｜欄後原圖花枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-distal-white-shrub.png",
+      "qa": "原圖可見花枝與葉片的透明分離，固定原地支點，畫在欄木後方。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 160,
+          "height": 105
+        },
+        "pivotInBoxPx": {
+          "x": 62,
+          "y": 96
+        },
+        "topLeftInScenePx": {
+          "x": 887,
+          "y": 96
+        }
+      },
+      "targetPng": {
+        "width": 160,
+        "height": 105,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
     }
   ],
   "scenes": {

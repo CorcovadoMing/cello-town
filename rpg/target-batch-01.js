@@ -27,10 +27,6 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-far-cool-tall.js')),
   decode(import('./target-batch-01-far-amber-loma.js'))
  ]);
- const understoryJob=Promise.all([
-  decode(import('./target-batch-01-fence-coral-understory.js')),
-  decode(import('./target-batch-01-fence-star-understory.js'))
- ]);
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
  const oakJob=Promise.all([
   import('./target-batch-01-oak-trunk-native-visible.js'),import('./target-batch-01-oak-spray-left.js'),
@@ -55,7 +51,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-patio-table-rustic.js')),
   decode(import('./target-batch-01-patio-seat-rustic.js'))
  ]).then(([table,seat])=>[table,seat,seat]).catch(e=>{console.warn('New patio unavailable',e);return null;});
- const [sceneImages,forestImages,oak,shoreImages,plants,furniture,understory,exactGround,hosta,exactFence,nativeFork,fenceVines]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,understoryJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob]);
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [bloom,pad,reed,flowers,registered]=shoreImages;
  const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,barrelFlower,cottageWhite,rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket]=plants;
@@ -63,7 +59,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   plantVariant:variant,
   paintFenceTimber(ctx){for(const layer of exactFence)ctx.drawImage(layer,490,166);},
   makeOutdoorPlants(buffer){return {
-   fenceVines:makeBatchShore({registered:fenceVines,includeLegacy:false,buffer}),
+   fenceVines:makeBatchShore({registered:fenceVines.filter(p=>!p.name.includes('-distal-')),includeLegacy:false,buffer}),
    garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit:new Set(['fence-ivy-climb','fence-shade-low-west','rail-olive-center-foot'])}),
    cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,barrelFlower,white:cottageWhite,pink:gardenPink,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory:newLeftThicket,cornerGroundcover:newRightThicket,buffer,redrawnTrunk:'forked'}),
@@ -83,7 +79,10 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
     return [id,{image,src:{x,y,width,height},dest:{x:dest.x+(dest.width-w)/2,y:dest.y+dest.height-h,width:w,height:h}}];
    }))});
   },
-  makePlate(buffer){return makeFarBackground({previous:plateImage,clean,treeAtlases,understory:[...understory,gardenDaisyFront],buffer,show:showWoodland});},
+  makePlate(buffer){
+   const nativeFar=makeBatchShore({registered:fenceVines.filter(p=>p.name.includes('-distal-')),includeLegacy:false,buffer});
+   return makeFarBackground({previous:plateImage,clean,treeAtlases,understory:[null,null,gardenDaisyFront],nativeFar,buffer,show:showWoodland});
+  },
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants,shorePoints){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,shorePoints,exactGround,casters:[
