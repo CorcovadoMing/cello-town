@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {canopyWaterGlint} from '../target-batch-sun.js';
+import {makeEdgeFeather} from '../target-reference-light.js';
 
-test('reflected leaf facets need a visible leaf and remain local and time-dependent',()=>{
- let count=0,changed=0;
- for(let y=640;y<795;y+=4)for(let x=45;x<295;x+=4){
-  const a=canopyWaterGlint(162,187,63,101,x,y,0);
-  assert.ok(a>=0&&a<=.68);
-  assert.equal(canopyWaterGlint(162,187,63,0,x,y,0),0);
-  assert.equal(canopyWaterGlint(78,144,186,101,x,y,0),0);
-  if(a>.03)count++;
-  if(Math.abs(a-canopyWaterGlint(162,187,63,101,x,y,.7))>.035)changed++;
- }
- assert.ok(count>70&&count<700);
- assert.ok(changed>100);
- for(const [x,y] of [[12,690],[330,690],[80,615],[80,853]])
-  assert.equal(canopyWaterGlint(162,187,63,101,x,y,0),0);
+test('the reflection mask feathers the shore but not the frame boundaries',()=>{
+ class StubPath { vertices=[]; moveTo(...p){this.vertices.push(p);} lineTo(...p){this.vertices.push(p);} }
+ const old=globalThis.Path2D;globalThis.Path2D=StubPath;
+ const seen=[];
+ const ctx={save(){},translate(){},fill(clip){seen.push(clip);},stroke(p){seen.push(p);},restore(){}};
+ try{
+  const clip=new StubPath(),points=[[0,555],[120,599],[180,715],[135,941],[0,941]];
+  const result=makeEdgeFeather((width,height)=>({width,height,getContext:()=>ctx}),clip,points);
+  assert.equal(seen[0],clip);
+  assert.deepEqual(seen[1].vertices,points.slice(0,-1));
+  assert.equal(seen[1],seen[2]);
+  assert.equal(result.width,442);
+ }finally{globalThis.Path2D=old;}
 });
