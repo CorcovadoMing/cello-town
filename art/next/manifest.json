@@ -2519,6 +2519,36 @@
       }
     },
     {
+      "id": "oak-east-crown-native",
+      "group": "vegetation",
+      "title": "左橡樹東冠原圖受光及陰面葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-east-crown-native.png",
+      "qa": "沿核准圖分離左橡樹的右半葉群，不取背景、柵欄或樹皮，依原位繪製並以另一枝節隨風。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 355,
+          "height": 207
+        },
+        "pivotInBoxPx": {
+          "x": 95,
+          "y": 151
+        },
+        "topLeftInScenePx": {
+          "x": 315,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 355,
+        "height": 207,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",

@@ -139,7 +139,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,sprayLeftAnchor,sprayRightAnchor}){
  const nativeWood=trunkPlacement?.native===true;
  const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
@@ -253,6 +253,12 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   [[-12,-10],[278,-10],[284,19],[292,51],[316,73],[327,96],[329,127],[320,150],[291,164],[261,166],[227,163],[190,158],[163,156],[149,174],[127,206],[98,216],[66,209],[43,191],[31,176],[10,172],[-9,148]].forEach(([x,y],i)=>westTrim[i?'lineTo':'moveTo'](x+edge,y+155));
   westTrim.closePath();
  }
+ const eastTrim=nativeEastCrown?new Path2D():null;
+ if(eastTrim){
+  if(nativeEastCrown.naturalWidth!==355||nativeEastCrown.naturalHeight!==207)throw Error('Invalid native oak east crown registration');
+  [[310,-16],[677,-16],[689,45],[663,138],[640,178],[610,212],[574,215],[544,197],[505,181],[476,165],[456,147],[430,152],[398,147],[374,143],[350,132],[329,119],[318,93],[312,67]].forEach(([x,y],i)=>eastTrim[i?'lineTo':'moveTo'](x+edge,y+155));
+  eastTrim.closePath();
+ }
  let paintedAt=null,shadowAt=null;
  const restLeaf={rotation:0,scale:1};
  function sample(ms){
@@ -286,6 +292,12 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
     else blit(c,leafTones[p.shade],-p.w*.075,-p.h*.82,p.w,p.h);c.restore();
    }
    c.restore();
+  }
+  if(eastTrim){
+   c.save();c.globalCompositeOperation='destination-out';c.filter='blur(1.1px)';c.fill(eastTrim);c.restore();
+   const m=oakSprayPose(ms,47),pivotX=410,pivotY=151;
+   c.save();c.translate(edge+pivotX,155+pivotY);c.rotate(m.angle*.29);
+   c.drawImage(nativeEastCrown,315-pivotX,-pivotY);c.restore();
   }
   if(westTrim){
    c.save();c.globalCompositeOperation='destination-out';c.filter='blur(1.3px)';c.fill(westTrim);c.restore();
