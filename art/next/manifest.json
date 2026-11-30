@@ -2909,6 +2909,36 @@
       }
     },
     {
+      "id": "cottage-lupin-rear-olive-native",
+      "group": "outdoors",
+      "title": "屋旁紫花穗後方橄欖綠灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-lupin-rear-olive-native.png",
+      "qa": "保留參考圖紫花與白花後方可見的深綠枝葉；依原座標置於各株花後，不含花穗與白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 106,
+          "height": 94
+        },
+        "pivotInBoxPx": {
+          "x": 52,
+          "y": 84
+        },
+        "topLeftInScenePx": {
+          "x": 910,
+          "y": 288
+        }
+      },
+      "targetPng": {
+        "width": 106,
+        "height": 94,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-rear-shrub-native",
       "group": "outdoors",
       "title": "右橡樹分叉後方低灌木",
