@@ -41,6 +41,74 @@
       }
     },
     {
+      "id": "garden-daisy-aligned",
+      "group": "vegetation",
+      "title": "花圃白色雛菊弧帶｜原圖透明圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-daisy-aligned.png",
+      "qa": "逐朵圈出白花瓣、金黃花蕊及莖葉，保留固定視角原像素；不把整片泥土或小徑當植栽。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 388,
+          "height": 207
+        },
+        "pivotInBoxPx": {
+          "x": 194,
+          "y": 207
+        },
+        "topLeftInScenePx": {
+          "x": 930,
+          "y": 502
+        }
+      },
+      "targetPng": {
+        "width": 388,
+        "height": 207,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 388,
+        "height": 207
+      }
+    },
+    {
+      "id": "shore-rock-upper-occlusion",
+      "group": "outdoors",
+      "title": "池岸上游岸石｜草根遮擋圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-shore-01/shore-rock-upper-occlusion.png",
+      "qa": "原圖兩顆岸石各自輪廓疊合為獨立遮擋圖層，不變更碰撞。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 166,
+          "height": 141
+        },
+        "pivotInBoxPx": {
+          "x": 84,
+          "y": 115
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 445
+        }
+      },
+      "targetPng": {
+        "width": 166,
+        "height": 141,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 166,
+        "height": 141
+      }
+    },
+    {
       "id": "garden-broadleaf-aligned",
       "group": "vegetation",
       "title": "花圃左側心形闊葉｜原圖獨立圖層",

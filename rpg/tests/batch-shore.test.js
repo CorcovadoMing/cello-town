@@ -22,7 +22,7 @@ test('tip motion varies within and across patches but does not move roots',()=>{
  assert.equal(phases.size,batchShorePatches.length);
 });
 
-import {artwork,placements} from '../target-batch-01-shore-registered.js';
+import {artwork,placements,bankRock,bankRockSource} from '../target-batch-01-shore-registered.js';
 test('true shoreline has one independently anchored native crop per recognized plant',()=>{
  assert.equal(placements.length,8);
  assert.equal(new Set(placements.map(p=>p.name)).size,8);
@@ -36,4 +36,14 @@ test('true shoreline has one independently anchored native crop per recognized p
   assert.ok(p.y<=p.anchorY&&p.anchorY<p.y+p.h);
  }
  assert.deepEqual([...residualShoreIds],['small-reed-shoulder','small-white-above-corner-stone']);
+});
+
+test('the upper bank rock is a fixed native foreground layer over the rooted grasses',()=>{
+ const fan=placements.find(p=>p.name==='shore-fan-upper');
+ assert.deepEqual([bankRock.x,bankRock.y,bankRock.w,bankRock.h],[0,445,166,141]);
+ assert.ok(fan.anchorX>=bankRock.x&&fan.anchorX<bankRock.x+bankRock.w);
+ assert.ok(fan.anchorY>=bankRock.y&&fan.anchorY<bankRock.y+bankRock.h);
+ assert.match(bankRockSource,/^data:image\/png;base64,/);
+ const bytes=Buffer.from(bankRockSource.split(',')[1],'base64');
+ assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[166,141,6]);
 });
