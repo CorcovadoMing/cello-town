@@ -139,7 +139,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
  if(forkShade&&(forkShade.naturalWidth!==168||forkShade.naturalHeight!==163))throw Error('Invalid native fork shade registration');
  if(oakTips&&(oakTips.naturalWidth!==155||oakTips.naturalHeight!==106))throw Error('Invalid native pendant tips registration');
@@ -319,6 +319,12 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    const m=oakSprayPose(ms,43),pivotX=266,pivotY=151;
    c.save();c.translate(edge+pivotX,155+pivotY);c.rotate(m.angle*.26);
    c.drawImage(nativeWestCrown,-pivotX,-pivotY);c.restore();
+  }
+  if(oakWestLip){
+   // Backlit leaves at the left frame; dark blue woodland gaps stay transparent.
+   const m=oakSprayPose(ms,45),ax=53,ay=21;
+   c.save();c.translate(edge+ax,155+ay);c.rotate(m.angle*.34);
+   c.drawImage(oakWestLip,-ax,15-ay);c.restore();
   }
   if(forkShade){
    const m=oakSprayPose(ms,39),pivotX=313,pivotY=138;

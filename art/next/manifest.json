@@ -2729,6 +2729,36 @@
       }
     },
     {
+      "id": "oak-west-upper-lip-native",
+      "group": "vegetation",
+      "title": "左橡樹左上暗葉輪廓",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-west-upper-lip-native.png",
+      "qa": "原圖可見左上近景葉。青藍色林間葉縫保持透明；葉組從左上枝點小幅擺動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 109,
+          "height": 79
+        },
+        "pivotInBoxPx": {
+          "x": 53,
+          "y": 6
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 15
+        }
+      },
+      "targetPng": {
+        "width": 109,
+        "height": 79,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
