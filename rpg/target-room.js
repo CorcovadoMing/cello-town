@@ -262,7 +262,11 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
  }
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
- bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);bind(canvas,'blur',()=>keys.clear());
+ bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
+ // Like the outdoor route, browser focus loss may skip the matching keyup.
+ const releaseMoveKeys=()=>keys.clear();
+ bind(canvas,'blur',releaseMoveKeys);bind(window,'blur',releaseMoveKeys);
+ bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
  function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();}
  return {enter,exit,active:()=>inside,view,destroy,preload,goToObject};
 }

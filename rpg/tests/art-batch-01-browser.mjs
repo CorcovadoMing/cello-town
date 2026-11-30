@@ -32,7 +32,7 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 145');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 146');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
@@ -107,6 +107,18 @@ try{
   await tap(177,755);assert.equal((await read()).ripples,0);
   await tap(1301,120);await wait(()=>window.__townMotion().room.active);
   await canvas.screenshot({path:join(out,'room-'+width+'.png')});
+  // Indoor movement owns a separate held-key set from the outdoor map.
+  const insideStart=(await read()).room.player.x;
+  await canvas.focus();
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(x=>window.__townMotion().room.player.x>x+24,insideStart);
+  await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  const insideReleased=(await read()).room.player.x;
+  await wait(()=>!window.__townMotion().room.player.walking);
+  await page.waitForTimeout(180);
+  assert.ok(Math.abs((await read()).room.player.x-insideReleased)<5,'room holds no keyboard movement on window blur');
+  await page.keyboard.up('ArrowRight');
+
   await tap(135,576);await wait(()=>!window.__townMotion().room.active);
   assert.equal((await read()).generatedFurniture,true);
   await tap(820,509);
