@@ -63,7 +63,10 @@ const largeBlades=new Set([1,4,5,12,20,21,23,24,26,28,30,32]);
 export function oakDirectionalLeafLight(x,y,front=0){
  const key=1-ease(22,385,Math.hypot((x-92)*.82,(y-56)*1.42));
  const pocket=ease(124,340,x+.68*y) * (1-.34*ease(470,745,x));
- return Math.max(-1,Math.min(1,1.18*key-.66*pocket+front));
+ // The same overhead sunlight reaches a few exposed tips on the
+ // opposite spray. Keep the interior pocket but avoid a lime/dark split.
+ const rightOpening=1-ease(18,217,Math.hypot((x-516)*.9,(y-86)*1.57));
+ return Math.max(-1,Math.min(1,.96*key-.48*pocket+.57*rightOpening+front));
 }
 export function gradeOakDirectionalPixel(data,k,light){
  if(!data[k+3])return;
