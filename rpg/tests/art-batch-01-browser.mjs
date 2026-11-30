@@ -32,7 +32,7 @@ try{
   await page.goto(url);await ready();
   assert.equal(page.url(),url,'Next root must load the new scene without redirects');
   assert.equal((await read()).artBatch,'01');
-  assert.equal((await page.locator('#version').innerText()).trim(),'Next 163');
+  assert.equal((await page.locator('#version').innerText()).trim(),'Next 164');
   assert.equal(await page.getByRole('link').count(),0,'The public entry shows only game and version');
   assert.ok(requests.some(p=>p.includes('target-batch-01-plate.js'))&&requests.some(p=>p.includes('target-batch-01-plant-ref.js')));
   for(const stem of ['oak-fork-west-large','oak-edge-east-large','garden-gold-rim','garden-cosmos','fence-ivy','patio-table-rustic','patio-seat-rustic','garden-single-cosmos','edge-left-thicket-redrawn','edge-right-thicket-redrawn','oak-trunk-redrawn','right-trunk-forked','blue-hydrangea-aligned','pad-veined','petal-star'])assert.ok(requests.some(p=>p.includes('target-batch-01-'+stem+'.js')),stem);
@@ -80,7 +80,7 @@ try{
   const rig=(await read()).windRig;
   assert.ok(rig.oakLeaves>=48&&rig.oakSprays>=10&&rig.hostaLeaves>=12);
   const wait=(fn)=>page.waitForFunction(fn,null,{timeout:14000});
-  const dapple=()=>pixels([296,405,163,71]),echo=()=>pixels([62,660,111,48]);
+  const dapple=()=>pixels([296,405,164,71]),echo=()=>pixels([62,660,111,48]);
   const firstDapple=await dapple(),firstEcho=await echo();
   const first=await region(),firstTree=await canopy(),firstTrunk=await trunk(),firstShore=await shore(),firstLily=await lily();
   const plantsBefore=await Promise.all([garden(),corner(),cottage(),leftBrush(),rightCover()]);
