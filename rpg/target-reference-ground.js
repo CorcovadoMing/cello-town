@@ -5,6 +5,7 @@ import {oakLeafPose,oakSprayPose} from './target-batch-oak.js?v=133';
 // grass or earth define the contrast of the interleaved flecks and shade.
 // Each pair is multiply/screen RGB. Hidden starting-ground cells use
 // nearby matching path colors, not the photographed figure or its shadow.
+// Removed the small fixed cat-shadow imprint from calibrated light only.
 const cells=[
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
@@ -975,8 +976,8 @@ const cells=[
  '8vb/AAAG+///AAMR9vn/AAAN+P//AAAR+vz/AAAJ////Hxcf////CQsZ+Pr/AAAF3MzFAAAA9uzwAAAA6OjzAAAA19jnAAAA1M/ZAAAA3+LxAAAA7Pr/AAAO1Nz0AAAA2+T+AAAA',
  '4ODzAAAA5efzAAAA5uLqAAAA6uj3AAAA6ur7AAAA9///AAAT////MR4o////YzMu////AQEC/v//AAMM8vf/AAAJ8vj/AAAJ6u7/AAAC4eDsAAAA9u3qAAAA//TnCQAA//HhDAAA',
  '//ntHgAA////VBEB////bSUO////kTYW////qksl////ulsv////tlsy////zGM1////0mc4////jEUo////jEgr////vGE5////mE8v////lE4u////f0Up////pFYz////o1Uy',
- '////xWE8////tWI9////m2JH////qmBB////m1Y2////oFw8////5nhK////03BF////tmM+////s2A5////tWI4////vV81////wmI4////n1Yz////YDUf////EQkG////AAAA',
- '////AAAA////7HZQ////5nRM////sVAu////435U////xmxF////yWRB////0HRH////yG9F////x2A5////x3BF////zXhN////vnlS////i08y////fUUq////bTYg////cT0m',
+ '////xWE8////tWI9////m2JH////qmBB////m1Y2////oFw8////5nhK////03BF////tmM+////s2A5////tWI4////vV81////wmI4////n1Yz////YDUf////XTMd////x3FI',
+ '////pV47////7HZQ////5nRM////sVAu////435U////xmxF////yWRB////0HRH////yG9F////x2A5////x3BF////zXhN////vnlS////i08y////fUUq////bTYg////cT0m',
  '////ajsm////WzAf////VjIj////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
@@ -989,8 +990,8 @@ const cells=[
  '////ERMh////DxES+v//AAAV5eXxAAAA6Ov/AAAB8vP/AAAM////Bw4g////BxAc3uDsAAAA1dHYAAAA3NTZAAAA5+XrAAAA4uT2AAAA29z3AAAA1NztAAAA2+b8AAAA1eL3AAAA',
  '3e3/AAAJydnyAAAAws7hAAAAz9bkAAAAy87WAAAA1d7xAAAA5O7/AAAF5/f/AAAM6/X/AAAR7PH/AAAH5ev/AAAD7u7vAAAA6+z3AAAA3d7uAAAA6OXrAAAA////EwUF/fPsAAAA',
  '+ebTAAAA+efYAAAA////YiEL////9Xs8////+HQ4////YyIM//nrKQAA//ntJQAA////VxsL////VRgJ////RhQG////UhsM///7JgEA////PRAH//n2FgAA////RBwS////gEIs',
- '////h0Uu////qFQ0////sFs6////u2RA////u2ZB////2Ilc////7oxY////54RT////84RS////3nlL////v2hB////qVo1////umA2////4Ww7////3mw8////gUIm////IhEK',
- '////AAAA////AAAA5+//AAASsay9AAAAwbfNAAAAvbPDAAAAy7bHAAAA4LvFAAAA////lT0i////vGE6////0nRL////tl48////tF45////wnFH////vW9O////j081////mltA',
+ '////h0Uu////qFQ0////sFs6////u2RA////u2ZB////2Ilc////7oxY////54RT////84RS////3nlL////v2hB////qVo1////umA2////4Ww7////3mw8////gUIm////fkIi',
+ '////plkt////x3RE////l1c4////0WlB////pmRA////yWg7////oVk4////sFsx////lT0i////vGE6////0nRL////tl48////tF45////wnFH////vW9O////j081////mltA',
  '////i1U8////eEYv////YTQh////ZDck////WDUn////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
@@ -1004,7 +1005,7 @@ const cells=[
  '0NXfAAAAyMrZAAAAzNjqAAAAy9vvAAAAvcrdAAAA0uHvAAAAzt7uAAAA0Nz0AAAA1+n/AAAC3e7/AAARwMrhAAAAy9LqAAAA1dz4AAAAwcLTAAAA6eXjAAAA6ejqAAAA4tnWAAAA',
  '9N7DAAAA//fdEgAA///1LwYA///9NAoA////xWAw////kU8q////aysT//roKgAA++HLAAAA++LOAAAA/OXVAAAA//TqFwAA///5LwIA////VBoL////RRMI///+LAMA////OhEH',
  '////HAIB////IQYG////Xy0g////eD4s////mEwz////WzMm////02Mz////ymU9////z3NG////2HtP////7IVR////5nxJ////oVcz////pVIu////tl40////uF40////VjAc',
- '////HA8Id1FCAAAAgXWBAAAAtbeyAAAAuLTTAAAAnZmpAAAAraSvAAAAua6yAAAAvLK7AAAAu666AAAAzrzOAAAA////fTge////ymw7////v1oy////yG1I////ynVO////qF4+',
+ '////Nx0Q9ub0AAAA////jlg6////xm5C////wmQ5////xGlB////5HpO////2nZE////03Y5////tmlG////gEgw////hDwh////ymw7////v1oy////yG1I////ynVO////qF4+',
  '////hkAk////iEgr////f0Us////eUYu////Wi8d////Xzck////WTEg////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
@@ -1018,7 +1019,7 @@ const cells=[
  '////03FH////lE4y////FwkT4ef8AAAA4u7/AAAFyNPgAAAA3uv/AAAE8/z/AAAQ8/3/AAAO+P//AAYS8vn/AAAG9///AAMN6/D/AAAJ6PL/AAAG6fH/AAAL1dfkAAAAxsTNAAAA',
  '+ff2AAAA////XxIH/////1sn////sDoY////XhQC//zxLAAA//boGgAA//XnHQAA++TQAAAA/+fVAAAA/ebVAAAA//rvMAAA//fsHgAA/+7kBwAA/+3iBgAA//HmDQAA//fwGAAA',
  '//v0HgAA//74IgAA////vmc8/////5BR/////5RS////xmxC////USYe////KxcW39zxAAAA////ZyEa////dDYn//7/IAAC///+JQIA////OhIJ////Ow8F////iD0g////jUYn',
- '////TigW////EQgE5s7CAAAA2ca5AAAAy7KhAAAAyK2fAAAAwK6qAAAA0b69AAAA0b25AAAA////UBIN////fzoZ////nEkn////xm1E////1nNG////zG08////ymU5////v2hF',
+ '////TigW////EQgE5s7CAAAA8ODXAAAA//ryHgAA////YiwZ////slc/////umJC////13RB////5nA6////vWE3////wGU5////xm1E////1nNG////zG08////ymU5////v2hF',
  '////pFk5////lEsv////jUot////fT0j////gkkt////fEgx////ZDck////XzUh////WS8f////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
  '////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAA',
