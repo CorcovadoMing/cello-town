@@ -40,7 +40,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),
   decode(import('./target-batch-01-blue-hydrangea.js')),decode(import('./target-batch-01-lupin.js')),
   decode(import('./target-batch-01-window-flower.js')),decode(import('./target-batch-01-right-trunk.js')),
-  decode(import('./target-batch-01-right-leaves.js')),decode(import('./target-batch-01-edge-plant.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),
+  decode(import('./target-batch-01-right-leaves.js')),decode(import('./target-batch-01-edge-plant.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-pink-bank.js')),
  ]);
  const furnitureJob=Promise.all([
   import('./target-batch-01-table.js'),import('./target-batch-01-chair-west.js'),import('./target-batch-01-chair-east.js')
@@ -48,11 +48,11 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const [sceneImages,forestImages,oak,shoreImages,plants,furniture]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [bloom,pad,reed,flowers]=shoreImages;
- const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,blueHydrangea,lupin,windowFlower,rightTrunk,rightLeaves,edgePlant,gardenGoldWest,gardenPinkTail,gardenDaisyFront]=plants;
+ const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,blueHydrangea,lupin,windowFlower,rightTrunk,rightLeaves,edgePlant,gardenGoldWest,gardenPinkTail,gardenDaisyFront,gardenPinkBank]=plants;
  return {
   plantVariant:variant,
   makeOutdoorPlants(buffer){return {
-   garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenGold,gardenGoldWest,gardenDaisy,gardenDaisyFront,gardenLeaf,buffer}),
+   garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenGold,gardenGoldWest,gardenDaisy,gardenDaisyFront,gardenLeaf,buffer}),
    cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,white:flowers,pink:gardenPink,buffer}),
    edge:makeEdgeGrove({rightTrunk,rightLeaves,edgePlant,buffer}),
   };},

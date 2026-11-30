@@ -1773,6 +1773,49 @@
         },
         {
           "asset": "garden-flower-pink",
+          "part": "garden-pink-bank",
+          "path": "art/next/source/registered-outdoors-01/garden-pink-bank.png",
+          "usedReference": true,
+          "alphaPixels": {
+            "opaque": 0,
+            "partial": 1096056,
+            "transparent": 476808
+          },
+          "bytes": 1948980,
+          "hasCutout": true,
+          "nativeHeight": 1024,
+          "nativeWidth": 1536,
+          "sha256": "666ff0095da918240adcb4bbb6334f920a32433c5c2e33b4976ae4ea7f466815",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-pink-bank.png",
+            "alphaPixels": {
+              "opaque": 76,
+              "partial": 189424,
+              "transparent": 83140
+            },
+            "bytes": 288870,
+            "hasCutout": true,
+            "nativeHeight": 426,
+            "nativeWidth": 640,
+            "sha256": "3d15846148962e91057311dc15efc7eef0dfdbc4cf112577afaf4cca1be66613"
+          },
+          "registration": {
+            "stageRootPx": [
+              1380,
+              772
+            ],
+            "drawBoxPx": [
+              283,
+              133
+            ],
+            "windAtlasBodyPx": [
+              320,
+              146
+            ]
+          }
+        },
+        {
+          "asset": "garden-flower-pink",
           "part": "garden-pink-tail",
           "path": "art/next/source/registered-outdoors-01/garden-pink-tail.png",
           "usedReference": true,

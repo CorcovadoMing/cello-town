@@ -64,3 +64,4 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - [素材清單](manifest.json) 記錄原始與遊戲用檔案的實際尺寸及校驗碼。PNG 原稿與網頁用縮檔分開保留。這是可玩場景的重組，並非與原圖逐像素相同。
 - 花圃粉花右緣：[獨立原稿](source/registered-outdoors-01/garden-pink-tail.png)與[網頁用縮檔](export/registered-outdoors-01/garden-pink-tail.png)。在右緣補低矮花瓣，維持現有闊葉與粉花的前後關係。
 - 花圃白花前緣：[獨立原稿](source/registered-outdoors-01/garden-daisy-front.png)與[網頁用縮檔](export/registered-outdoors-01/garden-daisy-front.png)。補原圖白花斜帶轉向闊葉的低矮邊緣，沒有加一層固定花影。
+- 花圃後側粉花：[獨立原稿](source/registered-outdoors-01/garden-pink-bank.png)與[網頁用縮檔](export/registered-outdoors-01/garden-pink-bank.png)。替換右後方重複花叢，保留中央與右緣各自的葉片和枝條。
