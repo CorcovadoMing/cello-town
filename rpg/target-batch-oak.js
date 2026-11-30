@@ -38,7 +38,7 @@ const referenceBranches=[
  [112,130,148,-.12,0],[174,109,186,.04,0],[209,77,200,.20,0],[250,48,246,.16,0],
  [210,158,223,-.02,0],[170,165,191,-.14,0],[237,180,149,.22,0],
  [285,38,216,.22,1],[322,38,248,.14,1],[387,51,209,.01,1],
- [318,155,256,.04,1],[359,142,275,.02,1],[415,112,217,.06,1],
+ [318,155,256,.04,1],[359,142,275,.02,1],[415,112,229,.06,1],
  [433,73,232,-.20,1],[462,144,176,-.18,1],[308,133,166,.29,1],
  [343,76,133,.12,0],[391,176,104,.05,0],
  // Smaller foreground sprays attach to the two strong forks. They drop
@@ -55,6 +55,30 @@ const referenceBranches=[
  [261,153,89,-.16,1],[321,179,104,.22,0],[277,204,80,.22,1]
 
 ];
+// Front-facing agglomerations reuse the already authored broad leaves.
+// Their painted leaves support the bigger foreground blades rather than
+// adding a second opaque crown. Positions remain the established forks.
+const broadSprays=new Set([5,20,23]);
+const largeBlades=new Set([1,4,5,12,20,21,23,24,26,28,30,32]);
+export function oakDirectionalLeafLight(x,y,front=0){
+ const key=1-ease(22,385,Math.hypot((x-92)*.82,(y-56)*1.42));
+ const pocket=ease(124,340,x+.68*y) * (1-.34*ease(470,745,x));
+ return Math.max(-1,Math.min(1,1.18*key-.66*pocket+front));
+}
+export function gradeOakDirectionalPixel(data,k,light){
+ if(!data[k+3])return;
+ const r=data[k],g=data[k+1],b=data[k+2];
+ // Leaf pigments yield here. The orange-brown branch texture and alpha are
+ // untouched, so shadows see real foliage and bark at every actual pose.
+ const mask=ease(-8,14,g-r)*ease(9,36,g-b);
+ // Keep the painted tips luminous while letting darker leaf bases retain their pigment.
+ const tip=ease(103,164,g);
+ const sunny=Math.max(0,light)*mask*(.48+.52*tip)*(1-.5*ease(195,244,g));
+ const shade=Math.max(0,-light)*mask;
+ data[k]=r+26*sunny-18*shade;
+ data[k+1]=g+33*sunny-14*shade;
+ data[k+2]=b+9*sunny-3*shade;
+}
 const hash=(a,b)=>{const n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);};
 export function oakSprayPose(ms,index){
  const time=Math.max(0,ms)/1000,jitter=hash(index,11);
@@ -135,18 +159,21 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    return {img,sx:0,sy:0,sw:112,sh:88};
   });
  const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip],i)=>{
-  const wide=larger&&faithful&&i===5;
+  const wide=larger&&faithful&&broadSprays.has(i);
   const sprite=wide?larger:faithful&&flip?right:left;
   const mirror=!!flip&&!faithful;
   const pivot=wide?[.94,.74]:faithful&&flip?rightJoint:leftJoint;
   const h=w*Math.max(faithful?.40:.60,Math.min(1.04,sprite.sh/sprite.sw));
-  const points=Array.from({length:faithful?3:4},(_,j)=>({
-   // Leaf bases are on the moving spray; only each blade adds local flutter.
-   x:faithful?(flip?1:-1)*w*(.32+.28*hash(i+1,j+4)):-w*(.43+.39*hash(i+1,j+4)),
-   y:-h*(.31+.39*hash(i+4,j+2)),
-   angle:-.58+1.16*hash(j+23,i+4),w:(faithful?12:17)+hash(j+2,i+3)*(faithful?12:13)
-  }));
-  return {x,y,w,h,angle,mirror,pivot,sprite,points,i};
+  const points=Array.from({length:faithful?3:4},(_,j)=>{
+   // Two differently oriented blades complete the middle-high right bough.
+   const large=faithful&&((j===0&&largeBlades.has(i))||(i===12&&j===1));
+   // Keep the large blade bases near the branch’s painted leaf nodes.
+   const localX=faithful?(flip?1:-1)*w*(large?(i===12&&j===1?.54:.46):.32+.28*hash(i+1,j+4)):-w*(.43+.39*hash(i+1,j+4));
+   return {x:localX,y:-h*(large?(i===12&&j===1?.42:.54):.31+.39*hash(i+4,j+2)),
+    angle:(large&&flip?(i===12&&j===1?1.22:.62):large?1.94:0)-.58+1.16*hash(j+23,i+4),
+    w:(large?32:faithful?12:17)+hash(j+2,i+3)*(large?16:faithful?12:13),large};
+  });
+  return {x,y,w,h,angle,mirror,pivot,sprite,points,i,front:wide?.17:(i<=5?.03:-.02)};
  });
  const frontList=(faithful?[]:nearFoliage).map(([jointX,jointY,centerX,centerY,rx,ry,population],i)=>{
   const count=Math.round(population*.61);
@@ -177,14 +204,29 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  blit(trunkCtx,shapedWood,woodX,woodY,trunkWidth,trunkHeight);
  // Prefilter artwork at its actual world size once. Only orientation and
  // the tiny live leaf flex are sampled each frame, not the original atlas.
- function prefilter(sprite,w,h){
+ function prefilter(sprite,w,h,lightAt){
   const raster=buffer(Math.ceil(w),Math.ceil(h)),g=raster.getContext('2d');
   g.imageSmoothingQuality='high';blit(g,sprite,0,0,w,h);
+  if(lightAt){
+   const frame=g.getImageData(0,0,raster.width,raster.height),d=frame.data;
+   for(let y=0;y<raster.height;y++)for(let x=0;x<raster.width;x++){
+    const k=(y*raster.width+x)*4;if(!d[k+3])continue;
+    gradeOakDirectionalPixel(d,k,lightAt(x,y));
+   }
+   g.putImageData(frame,0,0);
+  }
   return raster;
  }
- for(const b of paintList)b.ready=prefilter(b.sprite,b.w,b.h);
- for(const b of paintList)for(const p of b.points){
-  p.h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));p.ready=prefilter(tip,p.w,p.h);
+ for(const b of paintList){
+  const cosine=Math.cos(b.angle),sine=Math.sin(b.angle);
+  const direction=(dx,dy,front=b.front)=>oakDirectionalLeafLight(
+   b.x+(b.mirror?-1:1)*(cosine*dx-sine*dy),b.y+sine*dx+cosine*dy,front);
+  b.ready=prefilter(b.sprite,b.w,b.h,faithful?(x,y)=>direction(x-b.w*b.pivot[0],y-b.h*b.pivot[1]):null);
+  for(const p of b.points){
+   p.h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));
+   const local=direction(p.x,p.y,p.large?.14:.02);
+   p.ready=prefilter(tip,p.w,p.h,faithful?()=>local:null);
+  }
  }
  for(const b of frontList)for(const p of b.points)p.ready=prefilter(leafTones[p.shade],p.w,p.h);
  for(const group of [...paintList,...frontList])for(const [j,point] of group.points.entries()){
@@ -200,14 +242,13 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   for(const b of paintList){
    const m=oakSprayPose(ms,b.i),x=b.x+edge+m.x,y=b.y+155+m.y;
    c.save();c.translate(x,y);c.scale(b.mirror?-1:1,1);c.rotate(b.angle+m.angle);
-   if(t)c.drawImage(b.ready,-b.w*b.pivot[0],-b.h*b.pivot[1]);
+   if(t||faithful)c.drawImage(b.ready,-b.w*b.pivot[0],-b.h*b.pivot[1]);
    else blit(c,b.sprite,-b.w*b.pivot[0],-b.h*b.pivot[1],b.w,b.h);
    for(const p of b.points){
     const k=t?leafPoseAt(t,p.phase,p.rate):restLeaf;
-    const h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));
     c.save();c.translate(p.x,p.y);c.rotate(p.angle+k.rotation);c.scale(1,k.scale);
-    c.globalAlpha=.91;if(t)c.drawImage(p.ready,-p.w*.08,-h*.83);
-    else blit(c,tip,-p.w*.08,-h*.83,p.w,h);c.restore();
+    c.globalAlpha=.91;if(t||faithful)c.drawImage(p.ready,-p.w*.08,-p.h*.83);
+    else blit(c,tip,-p.w*.08,-p.h*.83,p.w,p.h);c.restore();
    }
    c.restore();
   }

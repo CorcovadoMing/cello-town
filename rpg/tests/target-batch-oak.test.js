@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeBatchOak,oakLeafPose,oakRoot,oakSprayPose,oakWoodWidthAt} from '../target-batch-oak.js';
+import {makeBatchOak,oakLeafPose,oakRoot,oakSprayPose,oakWoodWidthAt,oakDirectionalLeafLight,gradeOakDirectionalPixel} from '../target-batch-oak.js';
 
 const recorder=id=>{
  const log=[];
@@ -64,13 +64,17 @@ test('matched branch render keeps left and right source sprites, not a mirror of
  const scene=recorder('scene');
  oak.paintShadow(scene.context,0);oak.paint(scene.context,0);
  const paint=channels[7].log;
- const branches=paint.filter(x=>x[0]==='drawImage'&&[3,5].includes(x[1].id));
+ const sourceId=x=>channels[x[1].id].log.find(y=>y[0]==='drawImage')?.[1]?.id;
+ const branches=paint.filter(x=>x[0]==='drawImage'&&[3,5].includes(sourceId(x)));
  assert.equal(branches.length,oak.sprayCount);
- const l=branches.find(x=>x[1].id===3),r=branches.find(x=>x[1].id===5);
+ const l=branches.find(x=>sourceId(x)===3),r=branches.find(x=>sourceId(x)===5);
  assert.ok(l&&r);
  assert.equal(channels[3].log.find(x=>x[0]==='drawImage')[1].id,'left');
  assert.equal(channels[5].log.find(x=>x[0]==='drawImage')[1].id,'right');
- assert.ok(l[6]<-l[8]*.7&&r[6]>-r[8]*.3);
+ assert.ok(l[2]<-l[1].width*.7&&r[2]>-r[1].width*.3);
+ const blades=paint.filter(x=>x[0]==='drawImage'&&sourceId(x)==='leaf');
+ assert.equal(blades.length,oak.leafCount);
+ assert.ok(blades.some(x=>x[1].width>=35)&&blades.some(x=>x[1].width<20));
  assert.equal(oak.root.y,438);
 });
 
@@ -149,4 +153,23 @@ test('redrawn shaft stays cached, widens below the upper forks, and leaves crown
  assert.equal(next.trunkRows[80][8],old.trunkRows[80][8]);
  assert.ok(next.trunkRows[309][8]>old.trunkRows[289][8]*1.18);
  assert.equal(next.scene.filter(x=>x[0]==='drawImage').length,2);
+});
+
+test('directional canopy pigment keeps the upper-left light and lower recess distinct without changing bark or alpha',()=>{
+ const lit=oakDirectionalLeafLight(104,42),recess=oakDirectionalLeafLight(415,169);
+ assert.ok(lit>.78&&recess<-.35);
+ const base=[84,128,44,197],front=Uint8ClampedArray.from(base),behind=Uint8ClampedArray.from(base);
+ gradeOakDirectionalPixel(front,0,lit);gradeOakDirectionalPixel(behind,0,recess);
+ assert.ok(front[1]>base[1]&&behind[1]<base[1]);assert.equal(front[3],base[3]);assert.equal(behind[3],base[3]);
+ const bark=[153,106,59,206],wood=Uint8ClampedArray.from(bark);
+ gradeOakDirectionalPixel(wood,0,lit);gradeOakDirectionalPixel(wood,0,recess);
+ assert.deepEqual([...wood],bark);
+});
+
+test('sunlit blade bases keep more pigment than naturally brighter tips',()=>{
+ const base=Uint8ClampedArray.from([65,110,39,190]);
+ const tip=Uint8ClampedArray.from([115,164,64,190]);
+ gradeOakDirectionalPixel(base,0,.93);gradeOakDirectionalPixel(tip,0,.93);
+ assert.ok(tip[1]-164>=base[1]-110+10);
+ assert.equal(base[3],tip[3]);
 });

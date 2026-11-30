@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift,forkedTrunkBox,forkedTrunkShift,forkedRightShaft,rightCrownInfill} from '../target-batch-edge-grove.js';
+import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift,forkedTrunkBox,forkedTrunkShift,forkedRightShaft,rightCrownInfill,rightForkBridges} from '../target-batch-edge-grove.js';
 
 test('the right crown overlaps the upper trunk and stays out of the lawn and flower beds',()=>{
  const {canopy,trunk,left,right}=edgeGrovePlacement;
@@ -69,4 +69,14 @@ test('right trunk and canopy gain density only in their registered right-edge si
   assert.ok(sprig.x>=canopy.x&&sprig.x+sprig.w<=canopy.x+canopy.w);
   assert.ok(sprig.y>=canopy.y&&sprig.y+sprig.h<=canopy.y+canopy.h);
  }
+});
+
+test('right fork closes gaps with several shaded branches, not one detached leaf sheet',()=>{
+ const {canopy}=edgeGrovePlacement;
+ assert.equal(rightForkBridges.length,5);
+ assert.ok(rightForkBridges.every(p=>p.x>1630&&p.x<1690&&p.y>413&&p.y<477&&p.y<canopy.y+canopy.h));
+ assert.ok(new Set(rightForkBridges.map(p=>p.y)).size>=4);
+ assert.ok(rightForkBridges.filter(p=>p.light<.80).length>=3);
+ assert.ok(rightForkBridges.some(p=>p.light>=1&&p.w<65));
+ assert.deepEqual(edgeGroveRoots.tree,{x:1662,y:736});
 });

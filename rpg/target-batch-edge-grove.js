@@ -8,7 +8,7 @@ export const edgeGroveRoots=Object.freeze({
 });
 export const edgeGrovePlacement=Object.freeze({
  trunk:{x:1571,y:288,w:171,h:452},
- canopy:{x:1498,y:165,w:222,h:289},
+ canopy:{x:1498,y:165,w:222,h:351},
  left:{x:-37,y:243,w:263,h:234},
  right:{x:1415,y:741,w:347,h:218},
 });
@@ -32,14 +32,14 @@ const canopyOutline=[
  [1710,159],[1669,173],[1640,177],[1617,184],[1607,202],[1604,228],
  [1580,237],[1574,255],[1565,278],[1573,296],[1559,316],[1537,326],
  [1516,340],[1505,351],[1503,373],[1511,388],[1541,396],[1544,418],
- [1564,437],[1583,437],[1605,423],[1622,421],[1637,393],[1650,375],
- [1675,369],[1709,382],
+ [1564,437],[1571,452],[1595,452],[1600,466],[1617,477],[1619,492],
+ [1633,502],[1651,504],[1659,492],[1678,480],[1691,476],[1709,481],
 ];
 // Distal attachments from the reference: high tips, three independent
 // middle forks and low hanging leaves. The trunk is never displaced.
 const joints=[
  [1660,204],[1678,242],[1647,261],[1633,286],[1654,322],[1612,346],
- [1632,372],[1574,369],[1602,411],
+ [1632,372],[1574,369],[1602,411],[1645,445],[1658,471],[1678,442],
 ];
 const ease=(a,b,p)=>{const t=Math.max(0,Math.min(1,(p-a)/(b-a)));return t*t*(3-2*t);};
 function polygonWeight(points,x,y){
@@ -105,11 +105,31 @@ function createEdgePrefetch(){
 import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
 // Stagger separate existing foliage art behind the prominent front
 // branch. All three use the same bounded joint field, not a whole-tree slide.
+const originalCrownHeight=289;
 export const rightCrownInfill=Object.freeze([
  {x:1580,y:219,w:124,h:97},
  {x:1537,y:293,w:155,h:113},
  {x:1558,y:340,w:125,h:99},
 ]);
+// The cutout's painted branch foot is at its lower right. Site the foot
+// directly at the registered visible wood, keeping dark branches inside and
+// lit tips facing the path. These grow into the fork at different heights,
+// rather than filling the triangular opening with one opaque shape.
+export const rightForkBridges=Object.freeze([
+ {name:'inner-back-bough',x:1674,y:443,w:103,h:71,angle:-.27,light:.64,sat:.81,alpha:.93},
+ {name:'middle-branch-overlap',x:1650,y:442,w:101,h:66,angle:.04,light:.71,sat:.86,alpha:1},
+ {name:'lower-inner-leaf-shelf',x:1663,y:470,w:88,h:58,angle:-.06,light:.75,sat:.88,alpha:.97},
+ {name:'turned-tip-near-fork',x:1653,y:442,w:61,h:41,angle:.20,light:.90,sat:.96,alpha:.92},
+ {name:'sun-edge-sprig',x:1636,y:417,w:62,h:43,angle:-.11,light:1.02,sat:1.00,alpha:.89},
+]);
+function paintForkBridge(a,art,part,x,y){
+ const {w,h}=part;
+ a.save();a.translate(part.x-x,part.y-y);a.rotate(part.angle);
+ a.globalAlpha=part.alpha;a.filter='brightness('+part.light+') saturate('+part.sat+')';
+ // Crop registration: wood meets the end of the twig, not its alpha box.
+ a.drawImage(art.img,...art.bounds,-w*.965,-h*.87,w,h);
+ a.restore();
+}
 function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false,shadeSprigs}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
@@ -137,8 +157,9 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
    a.save();a.filter='brightness(.89) saturate(.94)';
    for(const part of rightCrownInfill) a.drawImage(shadeSprigs.img,...shadeSprigs.bounds,part.x-x,part.y-y,part.w,part.h);
    a.restore();
+   for(const part of rightForkBridges)paintForkBridge(a,shadeSprigs,part,x,y);
   }
-  a.drawImage(img,...bounds,30,8,w-28,h-14);
+  a.drawImage(img,...bounds,30,8,w-28,Math.min(h,originalCrownHeight)-14);
  }else if(key==='canopy'){
   // Tipward upward registration: the original bough rises out of the
   // right crop, while the lower fork overlaps the static trunk.
