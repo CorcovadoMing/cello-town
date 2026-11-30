@@ -2879,6 +2879,36 @@
       }
     },
     {
+      "id": "right-oak-rear-rail-native",
+      "group": "outdoors",
+      "title": "右橡樹分叉後方橫欄",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-rear-rail-native.png",
+      "qa": "原圖可見的兩段背景橫欄；前景樹幹遮擋處保持透明，不推定被遮住的原圖內容。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 107,
+          "height": 48
+        },
+        "pivotInBoxPx": {
+          "x": 60,
+          "y": 37
+        },
+        "topLeftInScenePx": {
+          "x": 1541,
+          "y": 408
+        }
+      },
+      "targetPng": {
+        "width": 107,
+        "height": 48,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
