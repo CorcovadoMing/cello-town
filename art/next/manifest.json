@@ -41,6 +41,40 @@
       }
     },
     {
+      "id": "garden-soil-aligned",
+      "group": "outdoors",
+      "title": "花圃可見土面｜原圖透明圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-soil-aligned.png",
+      "qa": "沿原圖對齊中央裸土和外圍弧線；不包括花、葉、石頭，遮蔽處不宣稱原圖可還原。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 906,
+          "height": 280
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 710,
+          "y": 575
+        }
+      },
+      "targetPng": {
+        "width": 906,
+        "height": 280,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 906,
+        "height": 280
+      }
+    },
+    {
       "id": "garden-daisy-aligned",
       "group": "vegetation",
       "title": "花圃白色雛菊弧帶｜原圖透明圖層",

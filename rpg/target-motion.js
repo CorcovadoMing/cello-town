@@ -132,6 +132,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batchPlate.paint(cx,ms);
  if(batchSun){batchSun.paintGround(cx,ms);batchSun.paintWater(cx,ms);}
  else batchOak.paintShadow(cx,ms);
+ batchOutdoors.garden.paintSoil(cx);
  doorArt.paint(cx,doorFrame,false);
  batchFurniture?.paint(cx);
  batchPlant.paint(cx,ms,!batchSun);
