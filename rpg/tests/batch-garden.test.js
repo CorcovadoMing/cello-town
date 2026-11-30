@@ -2,24 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gardenPatches,peripheralFlowerPatches,gardenBend,gardenPoseIndex} from '../target-batch-garden.js';
 
-test('garden has four independently placed families and no clump over the hosta crown',()=>{
- const kinds=Object.groupBy(gardenPatches,p=>p.kind==='bedPinkExact'?'pink':p.kind==='bedLeafExact'?'leaf':(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle'||p.kind==='bedDaisyExact')?'daisy':p.kind);
- assert.equal(Object.keys(kinds).length,4);
- assert.equal(kinds.gold.filter(p=>p.kind==='goldWest').length,1);
- assert.ok(!kinds.pink.some(p=>p.kind==='pinkTail'));
- const cosmos=kinds.pink.filter(p=>p.kind==='cosmos'),crest=kinds.pink.find(p=>p.id==='pink-back-crest');
- assert.equal(cosmos.length,1);
- assert.deepEqual([cosmos[0].x,cosmos[0].y],[1204,839]);
- assert.ok(cosmos[0].h<crest.h&&cosmos[0].y>crest.y&&cosmos[0].phase!==crest.phase);
- const stem=kinds.pink.find(p=>p.id==='front-cosmos-stem');
- assert.deepEqual([stem.x,stem.y,stem.w,stem.h],[1114,819,38,61]);
- assert.deepEqual(kinds.daisy.map(p=>p.id),['white-arc-aligned']);
- // Test coverage of the visible clusters, not the root x of a single sprite.
- assert.ok(kinds.pink.some(p=>p.x+p.w/2<1000)&&kinds.pink.some(p=>p.x+p.w/2>1500));
- assert.ok(kinds.gold.every(p=>p.h<100&&p.y>770));
- assert.ok(kinds.daisy.filter(p=>p.kind==='daisy').every(p=>p.h>=120)&&Math.max(...kinds.daisy.map(p=>p.h))>160);
- assert.ok(gardenPatches.every(p=>p.x-p.w/2>690&&p.y-p.h>=502&&p.y<850));
- assert.ok(!gardenPatches.some(p=>p.x>1320&&p.y<700));
+test('the flowerbed stages all four original plant families without scaled duplicates',()=>{
+ const byId=Object.fromEntries(gardenPatches.map(p=>[p.id,p]));
+ const bounds=id=>{const p=byId[id];return [p.x-p.w/2,p.y-p.h,p.w,p.h];};
+ assert.equal(gardenPatches.length,5);
+ assert.deepEqual(bounds('white-arc-aligned'),[930,502,388,207]);
+ assert.deepEqual(bounds('gold-front-aligned'),[917,715,183,122]);
+ assert.deepEqual(bounds('pink-front-aligned'),[1078,628,492,215]);
+ assert.ok(byId['white-arc-aligned'].depth<byId['pink-front-aligned'].depth);
+ assert.equal(new Set(gardenPatches.map(p=>p.phase)).size,gardenPatches.length);
 });
 test('stems retain their root and their broad tops move independently',()=>{
  const phases=new Set();
@@ -31,15 +22,9 @@ test('stems retain their root and their broad tops move independently',()=>{
   assert.ok(Math.hypot(...gardenBend(p.kind,pose,.36,1))<4.5);
   assert.notDeepEqual(gardenBend(p.kind,pose,.24,1),gardenBend(p.kind,pose,.87,1));
  }
- assert.ok(phases.size>=7);
+ assert.ok(phases.size===gardenPatches.length);
 });
 
-test('front flowers meet in bands without duplicating foreground daisies on the fence',()=>{
- assert.equal(peripheralFlowerPatches.filter(p=>p.y<200).length,0);
- const a=gardenPatches.find(p=>p.id==='white-arc-aligned'),b=gardenPatches.find(p=>p.id==='pink-east-cosmos-rear'),c=gardenPatches.find(p=>p.id==='mid-low-leaf-link');
- assert.ok(a.x<b.x&&a.y<b.y&&c.y>a.y&&c.x<=a.x);
- assert.equal(new Set(gardenPatches.map(p=>p.phase)).size,gardenPatches.length);
-});
 
 test('independent fence ivy is registered below the central rail and anchored in wind',()=>{
  const ivy=peripheralFlowerPatches.filter(p=>p.id==='fence-ivy-climb');
@@ -50,21 +35,7 @@ test('independent fence ivy is registered below the central rail and anchored in
  assert.notDeepEqual(gardenBend('ivy',pose,.24,.85),gardenBend('ivy',pose,.75,.85));
 });
 
-test('the pink right edge ends in separately rooted upright flowers, not one trailing patch',()=>{
- const stems=gardenPatches.filter(p=>p.id.startsWith('pink-east-cosmos-'));
- assert.equal(stems.length,3);
- assert.equal(new Set(stems.map(p=>p.y)).size,3);
- assert.ok(stems.every(p=>p.kind==='cosmosStem'&&p.h>p.w&&p.x+p.w/2<=1546));
- assert.ok(stems.every(p=>p.shadowAlpha>0));
-});
 
-test('front pink arc drops toward the left without a straight edge or detached stems',()=>{
- const front=gardenPatches.filter(p=>p.id.startsWith('front-cosmos-arc-'));
- assert.equal(front.length,4);
- assert.ok(front.every((p,i)=>!i||p.x>front[i-1].x&&p.y<front[i-1].y));
- assert.ok(front.every(p=>p.kind==='cosmosStem'&&p.h>p.w&&p.shadowAlpha>0));
- assert.ok(front.every(p=>p.x+p.w/2<1460&&p.y<846));
-});
 
 test('shade border groups use different species, with roots outside the walking path',()=>{
  const oak=peripheralFlowerPatches.filter(p=>p.id.startsWith('oak-shade-'));
@@ -88,17 +59,6 @@ test('pose is continuous every 1/60s at a former cache threshold and at the wrap
  }
 });
 
-test('filled flower beds retain a stepped white band and overlapping rooted pink arc',()=>{
- const by=id=>gardenPatches.find(p=>p.id===id);
- const white=by('white-arc-aligned');
- assert.deepEqual([white.x-white.w/2,white.y-white.h,white.w,white.h],[930,502,388,207]);
- assert.equal(gardenPatches.filter(p=>p.kind.startsWith('daisy')||p.kind==='bedDaisyExact').length,1);
-
- const arc=['pink-front-west-bedding','pink-front-mid-bedding','pink-front-bend-bedding','pink-east-end-bedding'].map(by);
- assert.ok(arc.every((p,i)=>!i||p.x>arc[i-1].x&&p.y<arc[i-1].y&&p.x-p.w/2<arc[i-1].x+arc[i-1].w/2));
- assert.ok(arc.every(p=>p.h<=90&&p.y<850&&p.shadowAlpha>0));
- assert.equal(new Set(arc.map(p=>p.phase)).size,arc.length);
-});
 
 
 test('the rear flowers and low heart-shaped leaves keep the native reference sheet, with elevation split',()=>{

@@ -1,4 +1,4 @@
-import {makeBatchGarden} from './target-batch-garden.js?v=165-source-daisy';
+import {makeBatchGarden} from './target-batch-garden.js?v=165-flowerbands';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=165';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=149';
 import {makeBatchSun} from './target-batch-sun.js?v=165-ground';
@@ -42,7 +42,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  ]);
  const outdoors=Promise.all([
   decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
-  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js')),
+  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js')),decode(import('./target-batch-01-garden-gold-front-aligned.js')),decode(import('./target-batch-01-garden-pink-front-aligned.js')),
   decode(import('./target-batch-01-blue-hydrangea-aligned.js')),decode(import('./target-batch-01-lupin-aligned.js')),
   decode(import('./target-batch-01-window-flower.js')),decode(import('./target-batch-01-white-aligned.js')),decode(import('./target-batch-01-right-trunk-forked.js')),decode(import('./target-batch-01-right-leaves.js')),
   decode(import('./target-batch-01-oak-edge-east-large.js')),decode(import('./target-batch-01-edge-oak-understory.js')),decode(import('./target-batch-01-edge-corner-groundcover.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-gold-rim.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-daisy-middle.js')),decode(import('./target-batch-01-garden-pink-bank.js')),decode(import('./target-batch-01-garden-cosmos.js')),decode(import('./target-batch-01-fence-ivy.js')),decode(import('./target-batch-01-garden-single-cosmos.js')),decode(import('./target-batch-01-edge-left-thicket-redrawn.js')),decode(import('./target-batch-01-edge-right-thicket-redrawn.js')),
@@ -55,11 +55,11 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const [sceneImages,forestImages,oak,shoreImages,plants,furniture,understory,exactGround]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,understoryJob,exactGroundJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [bloom,pad,reed,flowers,registered]=shoreImages;
- const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,blueHydrangea,lupin,windowFlower,cottageWhite,rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket]=plants;
+ const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,blueHydrangea,lupin,windowFlower,cottageWhite,rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket]=plants;
  return {
   plantVariant:variant,
   makeOutdoorPlants(buffer){return {
-   garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,buffer}),
+   garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,buffer}),
    cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,white:cottageWhite,pink:gardenPink,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory:newLeftThicket,cornerGroundcover:newRightThicket,buffer,redrawnTrunk:'forked'}),
   };},

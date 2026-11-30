@@ -70,7 +70,7 @@ try{
   const lily=()=>pixels([31,760,128,84]);
   const pond=(await read()).pondPlants;
   const outside=(await read()).outdoorPlants;
-  assert.ok(outside.garden.patches>=13&&outside.garden.kinds===4&&outside.cottage.groups>=8&&outside.edge.casters>=3);
+  assert.ok(outside.garden.patches===5&&outside.garden.kinds===4&&outside.cottage.groups>=8&&outside.edge.casters>=3);
   const garden=()=>pixels([1130,698,184,106]),corner=()=>pixels([1545,216,118,152]),leftBrush=()=>pixels([0,274,92,154]),rightCover=()=>pixels([1556,793,109,147]),cottage=()=>pixels([963,306,149,130]);
   assert.ok(pond.pads>=12&&pond.blossoms===1&&pond.shore>=6);
   const lighting=(await read()).lighting;

@@ -75,6 +75,74 @@
       }
     },
     {
+      "id": "garden-gold-front-aligned",
+      "group": "vegetation",
+      "title": "花圃前排金黃花簇｜原圖透明圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-gold-front-aligned.png",
+      "qa": "沿原圖保留花瓣、花蕊、葉及莖，原尺寸、原位置；與草地和覆蓋層分離。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 183,
+          "height": 122
+        },
+        "pivotInBoxPx": {
+          "x": 92,
+          "y": 122
+        },
+        "topLeftInScenePx": {
+          "x": 917,
+          "y": 715
+        }
+      },
+      "targetPng": {
+        "width": 183,
+        "height": 122,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 183,
+        "height": 122
+      }
+    },
+    {
+      "id": "garden-pink-front-aligned",
+      "group": "vegetation",
+      "title": "花圃前排粉花弧帶｜原圖透明圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-pink-front-aligned.png",
+      "qa": "沿原圖保留花瓣、花蕊、葉及莖，原尺寸、原位置；與草地和覆蓋層分離。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 492,
+          "height": 215
+        },
+        "pivotInBoxPx": {
+          "x": 246.0,
+          "y": 215
+        },
+        "topLeftInScenePx": {
+          "x": 1078,
+          "y": 628
+        }
+      },
+      "targetPng": {
+        "width": 492,
+        "height": 215,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 492,
+        "height": 215
+      }
+    },
+    {
       "id": "shore-rock-upper-occlusion",
       "group": "outdoors",
       "title": "池岸上游岸石｜草根遮擋圖層",
