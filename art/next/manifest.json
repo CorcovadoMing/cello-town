@@ -1973,6 +1973,49 @@
           }
         },
         {
+          "asset": "garden-flower-pink",
+          "part": "garden-cosmos",
+          "usedReference": true,
+          "path": "art/next/source/registered-outdoors-01/garden-cosmos.png",
+          "alphaPixels": {
+            "opaque": 145,
+            "partial": 793279,
+            "transparent": 780114
+          },
+          "bytes": 2010493,
+          "hasCutout": true,
+          "nativeHeight": 887,
+          "nativeWidth": 1774,
+          "sha256": "6bf542ab7ace9d8b1100f3cbe88fa595729e0d5af5688e85890bcc414287c40a",
+          "export": {
+            "path": "art/next/export/registered-outdoors-01/garden-cosmos.png",
+            "alphaPixels": {
+              "opaque": 300,
+              "partial": 134737,
+              "transparent": 138763
+            },
+            "bytes": 404352,
+            "hasCutout": true,
+            "nativeHeight": 370,
+            "nativeWidth": 740,
+            "sha256": "c121e83d13af0754f2a653fadd87b28c315c5412275409ef7c7ed9d7a0ec68bb"
+          },
+          "registration": {
+            "stageRootPx": [
+              1208,
+              830
+            ],
+            "drawBoxPx": [
+              186,
+              101
+            ],
+            "windAtlasBodyPx": [
+              385,
+              174
+            ]
+          }
+        },
+        {
           "asset": "garden-daisy-white",
           "part": "garden-daisy",
           "path": "art/next/source/registered-outdoors-01/garden-daisy.png",
