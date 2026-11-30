@@ -29,18 +29,20 @@ try{
  };
  const ready=async()=>{
   await loader.waitFor({state:'hidden',timeout:60000});
-  assert.equal(await page.locator('#version').innerText(),'Next 130');
+  assert.equal(await page.locator('#version').innerText(),'Next 131');
   assert.ok(await canvas.evaluate(e=>!e.inert&&!e.hasAttribute('aria-busy')));
   assert.equal(await page.evaluate(()=>Boolean(window.__townMotion?.().ready)),true);
   const art=await canvas.evaluate(e=>Array.from(e.getContext('2d').getImageData(1200,150,1,1).data));
   assert.ok(art.slice(0,3).some(Boolean));
  };
- const a=gate(),ref=gate(),batch=gate();
- await page.route(/target-motion\.js\?v=130-startup$/,async route=>{await a.wait;await route.continue();});
+ const a=gate(),ref=gate(),batch=gate(),batchStarted=gate();
+ await page.route(/target-motion\.js\?v=131-startup$/,async route=>{await a.wait;await route.continue();});
  await page.route(/visual-target\.html\?/,async route=>{await ref.wait;await route.continue();});
- await page.route(/target-batch-01\.js\?/,async route=>{await batch.wait;await route.continue();});
+ await page.route(/target-batch-01\.js\?/,async route=>{batchStarted.open();await batch.wait;await route.continue();});
  await page.goto(url,{waitUntil:'commit'});await loading('connection',0);
- a.open();await loading('engine',1);ref.open();await loading('reference',2);batch.open();await ready();
+ a.open();await loading('engine',1);
+ await Promise.race([batchStarted.wait,new Promise((_,fail)=>setTimeout(()=>fail(Error('batch should start before the reference is unblocked')),7000))]);
+ ref.open();await loading('reference',2);batch.open();await ready();
  assert.equal(await loader.evaluate(e=>e.hidden),true);
  await canvas.focus();
  const x=await page.evaluate(()=>window.__townMotion().player.x);
@@ -64,7 +66,7 @@ try{
  await page.getByRole('button',{name:'重新載入'}).waitFor();
  assert.equal(await loader.getAttribute('data-stage'),'error');
  assert.equal(await canvas.evaluate(e=>e.inert),true);
- assert.equal(await page.locator('#version').innerText(),'Next 130');
+ assert.equal(await page.locator('#version').innerText(),'Next 131');
  await page.getByRole('button',{name:'重新載入'}).click();await ready();
  console.log('missing batch dependency triggers retry rather than displaying the old scene');
 

@@ -1,7 +1,7 @@
 import {makeBatchGarden} from './target-batch-garden.js?v=128';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=118';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=123';
-import {makeBatchSun} from './target-batch-sun.js?v=130';
+import {makeBatchSun} from './target-batch-sun.js?v=131';
 import {makeFarBackground} from './target-batch-far.js?v=123';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=118';
@@ -47,8 +47,9 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-oak-edge-east-large.js')),decode(import('./target-batch-01-edge-oak-understory.js')),decode(import('./target-batch-01-edge-corner-groundcover.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-gold-rim.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-daisy-middle.js')),decode(import('./target-batch-01-garden-pink-bank.js')),decode(import('./target-batch-01-garden-cosmos.js')),decode(import('./target-batch-01-fence-ivy.js')),decode(import('./target-batch-01-garden-single-cosmos.js')),decode(import('./target-batch-01-edge-left-thicket-redrawn.js')),decode(import('./target-batch-01-edge-right-thicket-redrawn.js')),
  ]);
  const furnitureJob=Promise.all([
-  import('./target-batch-01-patio-table-rustic.js'),import('./target-batch-01-patio-seat-rustic.js'),import('./target-batch-01-patio-seat-rustic.js')
- ]).then(all=>Promise.all(all.map(value=>image(value.source)))).catch(e=>{console.warn('New patio unavailable',e);return null;});
+  decode(import('./target-batch-01-patio-table-rustic.js')),
+  decode(import('./target-batch-01-patio-seat-rustic.js'))
+ ]).then(([table,seat])=>[table,seat,seat]).catch(e=>{console.warn('New patio unavailable',e);return null;});
  const [sceneImages,forestImages,oak,shoreImages,plants,furniture,understory]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,understoryJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [bloom,pad,reed,flowers]=shoreImages;

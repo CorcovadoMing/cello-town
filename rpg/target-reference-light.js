@@ -1,22 +1,10 @@
+import {makeCalibratedGround} from './target-reference-ground.js?v=131';
 // Authored against the approved 1672×941 frame; no source pixels or
 // arbitrary actual canopy ray are copied. Ripple flow decorrelates the
 // small groups, and painted depth keeps the fish and lily cluster legible.
 const PI=Math.PI;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const seeded=(i,k)=>{const v=Math.sin(i*67.19+k*21.371)*43758.763;return v-Math.floor(v);};
-const grounds=[
- // world x/y, width, height, strength, palette: 0 grass, 1 path
- [126,307,85,28,.92,0],[327,375,67,20,.94,0],[372,394,76,28,.88,0],[569,405,129,27,.92,0],[634,443,128,36,.97,0],[709,450,93,30,.87,0],[274,508,77,21,.98,1],[350,530,93,26,.90,1],[175,328,59,16,.62,0],[204,362,37,13,.65,0],
- [348,335,46,15,.48,0],[413,315,38,19,.52,0],[473,331,103,29,.96,0],
- [556,337,48,13,.66,0],[545,363,84,21,.78,0],[585,375,35,10,.48,0],[653,330,70,17,.56,0],
- [701,354,69,26,.58,0],[756,400,62,17,.49,0],[537,407,114,24,.86,0],
- [467,431,50,17,.66,0],[502,452,71,17,.61,0],[409,465,21,10,.49,0],
- [222,441,62,13,.47,0],[312,475,106,24,.77,0],[402,485,69,15,.70,0],[478,493,51,16,.70,0],
- [539,497,67,13,.62,0],[618,480,74,20,.55,0],[744,438,80,16,.64,0],
- [225,510,69,11,.70,1],[282,520,46,15,.88,1],[339,517,60,13,.94,1],
- [396,531,84,29,.96,1],[445,546,45,11,.74,1],[488,550,74,13,.98,1],
- [539,560,54,19,.82,1],[583,582,87,28,.91,1],[620,599,53,17,.65,1],
-];
 // Authored dark foliage volumes, not a blurred copy of the on-land tree.
 // The broken branches trace a readable silhouette around the brighter marks.
 const leafDepth=[
@@ -38,19 +26,6 @@ const branches=[
  [132,607,147,627,176,644,7],[176,644,193,661,209,671,5],
  [66,618,60,638,56,652,4],[173,665,183,692,209,709,5],
  [211,710,225,722,240,755,3],[123,659,137,686,143,714,3],
-];
-const grassShade=[
- [30,287,117,29,.43],[291,369,203,41,.58],[357,409,221,45,.63],[538,384,205,58,.59],[634,414,184,57,.64],[103,348,136,34,.37],[168,390,140,37,.45],
- [231,322,159,38,.48],[327,303,170,44,.42],[384,348,168,39,.51],
- [455,299,152,47,.46],[529,375,182,47,.60],[631,349,166,40,.47],
- [725,390,137,31,.51],[385,395,144,31,.43],[431,433,180,43,.61],
- [610,428,206,46,.52],[529,460,175,32,.48],[701,462,189,38,.36],
- [233,453,142,33,.39],[420,482,136,26,.45],[497,505,122,26,.32],
-];
-const trailShade=[
- [173,511,86,17,.39],[200,521,99,28,.66],[319,530,99,29,.62],[454,542,154,31,.62],[245,525,123,24,.41],[310,534,135,26,.44],
- [371,549,139,29,.46],[423,563,142,35,.42],[483,575,135,30,.41],
- [525,590,108,27,.38],[568,607,103,30,.38],[615,614,92,24,.31],
 ];
 const water=[
  // x/y, spread width/height, patch count, shade class
@@ -96,43 +71,8 @@ export function makeEdgeFeather(buffer,clip,points,{w=442,h=386,top=555,fade=20}
  g.lineWidth=3;g.globalAlpha=.68;g.stroke(bank);g.restore();
  return mask;
 }
-function glyph(buffer,k,kind){
- const c=buffer(60,35),g=c.getContext('2d');
- g.filter='blur(.50px)';
- for(let i=0;i<19;i++){
-  const x=5+seeded(i,k+1)*50,y=5+seeded(i,k+9)*25;
-  const w=1.8+seeded(i,k+7)*8.4,h=.7+seeded(i,k+14)*4.8;
-  g.fillStyle=opacity(kind?'#ffe0ae':'#fff3aa',.44+.54*seeded(i,k+3));
-  g.save();g.translate(x,y);g.rotate((seeded(i,k+2)-.5)*.74);g.beginPath();
-  g.moveTo(-w,0);g.quadraticCurveTo(-w*.73,-h,w*.16,-h*.7);
-  g.lineTo(w*.5,-h*.51);g.quadraticCurveTo(w*1.12,-h*.08,w*.37,h*.7);
-  g.lineTo(-w*.17,h*.46);g.quadraticCurveTo(-w*.86,h*.65,-w,0);g.fill();g.restore();
- }
- return c;
-}
-function shadeStamp(buffer,k,soil){
- const c=buffer(122,62),g=c.getContext('2d');
- g.fillStyle=soil?'#58452b':'#234427';
- g.filter='blur(1.55px)';
- g.beginPath();const cx=61,cy=31;
- for(let i=0;i<19;i++){
-  const a=i/19*2*PI,r=.48+seeded(i+4,k+17)*.47;
-  const x=cx+58*r*Math.cos(a),y=cy+27*r*Math.sin(a);
-  if(!i)g.moveTo(x,y);else g.lineTo(x,y);
- }
- g.closePath();g.fill();
- for(let j=0;j<6;j++){
-  const x=18+seeded(j,k+20)*88,y=12+seeded(j,k+28)*39;
-  g.globalAlpha=.48;g.beginPath();g.ellipse(x,y,8+seeded(j,k+34)*10,2+seeded(j,k+31)*5,.16,0,2*PI);g.fill();
- }
- return c;
-}
 export function makeReferenceLight({buffer,waterClip,shorePoints}){
- const world={x:55,y:265,w:790,h:357};
- const ground=buffer(world.w,world.h),g=ground.getContext('2d');
- const darkGround=buffer(world.w,world.h),dg=darkGround.getContext('2d');
- const stamps=[false,true].map(soil=>Array.from({length:5},(_,i)=>shadeStamp(buffer,i,soil)));
- const shapes=[0,1].map(kind=>Array.from({length:6},(_,i)=>glyph(buffer,i,kind)));
+ const calibrated=makeCalibratedGround(buffer);
  const w=442,top=555,h=386;
  const echo=buffer(w,h),e=echo.getContext('2d');
  const mask=makeEdgeFeather(buffer,waterClip,shorePoints,{w,h,top});
@@ -178,25 +118,7 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   return strokes;
  });
  const shadePalette=['#193f36','#305435','#234b34','#3d593a'];
- let landAt=-1,waterAt=-1;
- function updateGround(ms){
-  if(ms===landAt)return;
-  landAt=ms;g.clearRect(0,0,world.w,world.h);
-  for(const [i,[x,y,w,h,power,kind]] of grounds.entries()){
-   const m=paintedLightMotion(ms,seeded(i,3)*2*PI,kind?1.9:2.6);
-   g.save();g.globalAlpha=power*m.lit*(kind?.92:1);g.translate(x-world.x+m.x,y-world.y+m.y);
-   g.rotate((seeded(i,7)-.53)*.43);g.drawImage(shapes[kind][i%6],-w/2,-h/2,w,h);g.restore();
-  }
-  dg.clearRect(0,0,world.w,world.h);
-  for(const [type,list] of [grassShade,trailShade].entries())for(const [i,[x,y,w,h,alpha]] of list.entries()){
-   const m=paintedLightMotion(ms,seeded(i,33)*2*PI,1.5);
-   dg.save();dg.globalAlpha=alpha;dg.translate(x-world.x+m.x,y-world.y+m.y);
-   dg.rotate((seeded(i,27)-.5)*.39);dg.drawImage(stamps[type][i%5],-w/2,-h/2,w,h);dg.restore();
-  }
-  // The warm flecks are actual openings in the authored dark field.
-  dg.globalCompositeOperation='destination-out';dg.globalAlpha=.87;
-  dg.drawImage(ground,0,0);dg.globalCompositeOperation='source-over';dg.globalAlpha=1;
- }
+ let waterAt=-1;
  function updateWater(ms){
   if(ms===waterAt)return;
   waterAt=ms;e.clearRect(0,0,w,h);
@@ -258,10 +180,7 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   e.globalCompositeOperation='destination-in';e.drawImage(mask,0,0);e.globalCompositeOperation='source-over';
  }
  return {
-  paintGround(ctx,ms){updateGround(ms);ctx.save();
-   ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.81;ctx.drawImage(darkGround,world.x,world.y);
-   ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.72;ctx.drawImage(ground,world.x,world.y);
-   ctx.globalCompositeOperation='screen';ctx.globalAlpha=.46;ctx.drawImage(ground,world.x,world.y);ctx.restore();},
+  paintGround(ctx,ms){calibrated.paint(ctx,ms);},
   paintWater(ctx,ms){updateWater(ms);ctx.drawImage(echo,0,top);},
  };
 }

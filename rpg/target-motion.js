@@ -34,23 +34,25 @@ startupStage('engine');
 const initial={x:643,y:569},catHome={x:737,y:555};
 const image=async src=>{const i=new Image();i.src=src;await i.decode();return i;};
 // One published copy of the exact reference, shared by the still and motion previews.
-const html=await fetch('visual-target.html?v=076').then(r=>{if(!r.ok)throw Error('參考圖無法載入');return r.text();});
+const referenceJob=fetch('visual-target.html?v=076').then(r=>{if(!r.ok)throw Error('參考圖無法載入');return r.text();}).then(html=>{
 const reference=html.match(/id="target"[^>]*src="(data:image\/png;base64,[^"]+)"/)?.[1];
 if(!reference)throw Error('找不到原圖');
-const original=await image(reference);
-startupStage('reference');
+return image(reference);
+});
 const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batch=wantsBatch?await import('./target-batch-01.js?v=130').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=131').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
  console.warn('First art batch unavailable',e);
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;
-}):null;
+}):Promise.resolve(null);
+// Keep error handling attached to both concurrent jobs, and the progress UI ordered.
+const [original,batch]=await Promise.all([referenceJob.then(value=>{startupStage('reference');return value;}),batchJob]);
 startupStage('assets');
 if(batch){
  const artCurrent=document.querySelector('#art-current');
@@ -68,18 +70,19 @@ const activePatio=batch?previewPatioLayout.objects:undefined;
 const nav=createTargetNavigation(13,excludedBatchFootprints,activePatio);
 const buffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const batchPlant=batch?.makePlant(buffer,hostaBounds),batchFurniture=batch?.makeFurniture(buffer),batchOak=batch?.makeOak(buffer),batchPondPlants=batch?.makePondPlants(buffer),batchPlate=batch?.makePlate(buffer),batchOutdoors=batch?.makeOutdoorPlants(buffer);
+const [stoneImage,fishImage,patioImage,doorImage]=await Promise.all([pondStoneArt,pondFishArt,patioArt,cottageRetouchArtSrc].map(image));
 const hosta=makeAuthoredHosta(original,buffer);hosta.advance(0);
-const shorePlate=makeClearPondPlate(original,await image(pondStoneArt),buffer);
+const shorePlate=makeClearPondPlate(original,stoneImage,buffer);
 const lilies=createSurfaceLife(original,buffer);
 const pondWaves=createPondWaves(),pondPixels=createPondPixelLayer(shorePlate,original,buffer);
 let pondWind=0;
-const fish=createPondFish(await image(pondFishArt),buffer,{surface:!!batch});
-const patio=bindPatioArtwork(await image(patioArt),{artParts:generatedPatioParts});
+const fish=createPondFish(fishImage,buffer,{surface:!!batch});
+const patio=bindPatioArtwork(patioImage,{artParts:generatedPatioParts});
 const patioSeat=createPatioSeat();
 const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
 furniture.drawImage(shorePlate,0,0);patio.paint(furniture);
 
-const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,await image(cottageRetouchArtSrc));
+const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,doorImage);
 const roadRest=makeRoadDapple(furnished,buffer); let lastDoor=0;
 roadRest.render(0,null);
 cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
