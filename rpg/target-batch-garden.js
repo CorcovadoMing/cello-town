@@ -6,7 +6,7 @@ export const gardenPatches=Object.freeze([
  // Source-sized alpha silhouettes replace the former broad pink carpet.
  patch('back-cosmos-aligned','bedPinkExact',848,783,284,143,.90,false,.53,0,724),
  // Original diagonal: preserving the exact blossom centers, stems and contour.
- patch('white-arc-aligned','bedDaisyExact',1124,709,388,207,1.24,false,.49),
+ patch('white-arc-aligned','bedDaisyExact',1124,728,388,226,1.24,false,.49,0,709),
  patch('broadleaf-heart-aligned','bedLeafExact',848,783,284,143,2.01,false,.59),
  // Source cuts for the two front color bands replace the repeated copies.
  patch('gold-front-aligned','bedGoldExact',1008.5,837,183,122,5.23,false,.4),
@@ -37,7 +37,7 @@ export const peripheralFlowerPatches=Object.freeze([
 ]);
 const pad=6,N=14,TAU=Math.PI*2;
 const profiles={
- bedGoldExact:[183,122,.74],bedFrontPinkExact:[492,215,.79],bedDaisyExact:[388,207,.85],bedPinkExact:[284,143,.86],bedLeafExact:[284,143,.74],woodland:[134,125,.91],hedge:[155,113,.81],pink:[335,152,.89],cosmos:[385,174,.93],cosmosStem:[82,140,.72],ivy:[92,90,.72],pinkBank:[320,146,.89], gold:[152,106,.86], goldWest:[155,94,.86],goldRim:[162,70,.79], pinkTail:[276,109,.89], daisy:[169,150,1],daisyFront:[185,122,1],daisyMiddle:[162,92,1], leaf:[138,105,.72],
+ bedGoldExact:[183,122,.74],bedFrontPinkExact:[492,215,.79],bedDaisyExact:[388,226,.85],bedPinkExact:[284,143,.86],bedLeafExact:[284,143,.74],woodland:[134,125,.91],hedge:[155,113,.81],pink:[335,152,.89],cosmos:[385,174,.93],cosmosStem:[82,140,.72],ivy:[92,90,.72],pinkBank:[320,146,.89], gold:[152,106,.86], goldWest:[155,94,.86],goldRim:[162,70,.79], pinkTail:[276,109,.89], daisy:[169,150,1],daisyFront:[185,122,1],daisyMiddle:[162,92,1], leaf:[138,105,.72],
 };
 const motionRates={bedGoldExact:.25,bedFrontPinkExact:.21,bedDaisyExact:.28,bedPinkExact:.22,bedLeafExact:.20,woodland:.225,hedge:.192,daisy:.28,daisyFront:.28,daisyMiddle:.27,pink:.22,pinkBank:.22,cosmos:.21,cosmosStem:.23,ivy:.19,pinkTail:.22,gold:.25,goldWest:.25,goldRim:.27,leaf:.20};
 const staging=Object.freeze(['pink','gold','daisy','leaf','goldWest','pinkTail','daisyFront','pinkBank','daisyMiddle','goldRim','cosmos','ivy','cosmosStem','woodland','hedge','bedPinkExact','bedLeafExact','bedDaisyExact','bedGoldExact','bedFrontPinkExact']);

@@ -6,7 +6,7 @@ test('the flowerbed stages all four original plant families without scaled dupli
  const byId=Object.fromEntries(gardenPatches.map(p=>[p.id,p]));
  const bounds=id=>{const p=byId[id];return [p.x-p.w/2,p.y-p.h,p.w,p.h];};
  assert.equal(gardenPatches.length,5);
- assert.deepEqual(bounds('white-arc-aligned'),[930,502,388,207]);
+ assert.deepEqual(bounds('white-arc-aligned'),[930,502,388,226]);
  assert.deepEqual(bounds('gold-front-aligned'),[917,715,183,122]);
  assert.deepEqual(bounds('pink-front-aligned'),[1078,628,492,215]);
  assert.ok(byId['white-arc-aligned'].depth<byId['pink-front-aligned'].depth);

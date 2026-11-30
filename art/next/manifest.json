@@ -53,11 +53,11 @@
         "status": "fixed",
         "boxPx": {
           "width": 388,
-          "height": 207
+          "height": 226
         },
         "pivotInBoxPx": {
           "x": 194,
-          "y": 207
+          "y": 226
         },
         "topLeftInScenePx": {
           "x": 930,
@@ -66,12 +66,12 @@
       },
       "targetPng": {
         "width": 388,
-        "height": 207,
+        "height": 226,
         "basis": "per-image"
       },
       "sourceMinimumPx": {
         "width": 388,
-        "height": 207
+        "height": 226
       }
     },
     {
