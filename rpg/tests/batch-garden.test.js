@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import {gardenPatches,peripheralFlowerPatches,gardenBend,gardenPoseIndex} from '../target-batch-garden.js';
 
 test('garden has four independently placed families and no clump over the hosta crown',()=>{
- const kinds=Object.groupBy(gardenPatches,p=>p.kind==='goldWest'?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank')?'pink':p.kind==='daisyFront'?'daisy':p.kind);
+ const kinds=Object.groupBy(gardenPatches,p=>p.kind==='goldWest'?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind);
  assert.equal(Object.keys(kinds).length,4);
  assert.equal(kinds.gold.filter(p=>p.kind==='goldWest').length,1);
  assert.equal(kinds.pink.filter(p=>p.kind==='pinkTail').length,1);
  const front=kinds.daisy.find(p=>p.kind==='daisyFront');
  assert.ok(front&&front.x<1320&&front.h<100);
+ const middle=kinds.daisy.find(p=>p.kind==='daisyMiddle'), high=kinds.daisy.find(p=>p.id==='white-center');
+ assert.ok(middle&&middle.x<high.x&&middle.y<high.y&&middle.y-middle.h>high.y-high.h);
+ assert.ok(middle.shadowAlpha>0&&middle.phase!==high.phase);
  // Test coverage of the visible clusters, not the root x of a single sprite.
  assert.ok(kinds.pink.some(p=>p.x+p.w/2<1000)&&kinds.pink.some(p=>p.x+p.w/2>1500));
  assert.ok(kinds.gold.every(p=>p.h<100&&p.y>770));

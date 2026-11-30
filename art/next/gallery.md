@@ -65,3 +65,4 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - 花圃粉花右緣：[獨立原稿](source/registered-outdoors-01/garden-pink-tail.png)與[網頁用縮檔](export/registered-outdoors-01/garden-pink-tail.png)。在右緣補低矮花瓣，維持現有闊葉與粉花的前後關係。
 - 花圃白花前緣：[獨立原稿](source/registered-outdoors-01/garden-daisy-front.png)與[網頁用縮檔](export/registered-outdoors-01/garden-daisy-front.png)。補原圖白花斜帶轉向闊葉的低矮邊緣，沒有加一層固定花影。
 - 花圃後側粉花：[獨立原稿](source/registered-outdoors-01/garden-pink-bank.png)與[網頁用縮檔](export/registered-outdoors-01/garden-pink-bank.png)。替換右後方重複花叢，保留中央與右緣各自的葉片和枝條。
+- 花圃白花中後層：[獨立原稿](source/registered-outdoors-01/garden-daisy-middle.png)與[網頁用縮檔](export/registered-outdoors-01/garden-daisy-middle.png)。參考原圖補白花斜帶中後層的枝葉與小花，縮回東側過寬的輪廓。
