@@ -46,7 +46,7 @@ test('front flowers meet in bands without duplicating foreground daisies on the 
 });
 
 test('independent fence ivy is registered below the central rail and anchored in wind',()=>{
- const ivy=peripheralFlowerPatches.filter(p=>p.kind==='ivy');
+ const ivy=peripheralFlowerPatches.filter(p=>p.id==='fence-ivy-climb');
  assert.equal(ivy.length,1);assert.deepEqual([ivy[0].x,ivy[0].y],[581,270]);
  assert.ok(ivy[0].h<72&&ivy[0].shadowAlpha>0);
  const pose=gardenPoseIndex(2000,ivy[0]);
@@ -68,4 +68,14 @@ test('front pink arc drops toward the left without a straight edge or detached s
  assert.ok(front.every((p,i)=>!i||p.x>front[i-1].x&&p.y<front[i-1].y));
  assert.ok(front.every(p=>p.kind==='cosmosStem'&&p.h>p.w&&p.shadowAlpha>0));
  assert.ok(front.every(p=>p.x+p.w/2<1460&&p.y<846));
+});
+
+test('shade border groups use different species, with roots outside the walking path',()=>{
+ const oak=peripheralFlowerPatches.filter(p=>p.id.startsWith('oak-shade-'));
+ assert.equal(oak.length,3);
+ assert.equal(new Set(oak.map(p=>p.kind)).size,3);
+ assert.ok(oak.every(p=>p.y<433&&p.shadowAlpha>0));
+ const hedge=peripheralFlowerPatches.find(p=>p.id==='fence-shade-open-center');
+ assert.ok(hedge.kind==='hedge'&&hedge.y<303);
+ assert.deepEqual(gardenBend(hedge.kind,gardenPoseIndex(2000,hedge),.5,0).map(Math.abs),[0,0]);
 });

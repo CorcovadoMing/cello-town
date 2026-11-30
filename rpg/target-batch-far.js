@@ -29,7 +29,7 @@ const layout=[
  [1517,258,169,185,0,.97,.68],
 ];
 export const farTreeCount=layout.length;
-export const fenceUnderstoryBoxes=Object.freeze([[12,31,279,176],[186,59,242,153]].map(Object.freeze));
+export const fenceUnderstoryBoxes=Object.freeze([[10,19,324,193],[194,44,265,175]].map(Object.freeze));
 export const farTreeLayoutSummary=Object.freeze(farTreeShapes.map((name,i)=>Object.freeze({name,count:layout.filter(row=>row[4]===i).length})));
 const smooth=(a,b,v)=>{const s=Math.min(1,Math.max(0,(v-a)/(b-a)));return s*s*(3-2*s);};
 export function farSkyOpacity(r,g,b){
@@ -232,9 +232,9 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
   const shape=i===0?4:2,art=cropTree(img,buffer,shape);
   return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:.94};
  });
- const lower=low.length?buffer(461,220):null,c=lower?.getContext('2d');
+ const lower=low.length?buffer(475,231):null,c=lower?.getContext('2d');
  let fenceMask;
- if(c){fenceMask=c.createLinearGradient(0,179,0,212);fenceMask.addColorStop(0,'#000');fenceMask.addColorStop(1,'transparent');}
+ if(c){fenceMask=c.createLinearGradient(0,168,0,218);fenceMask.addColorStop(0,'#000');fenceMask.addColorStop(1,'transparent');}
  const warming=[...atlases,...low.map(k=>k.atlas)];
  let stamp=-1,warmRound=0;
  function update(ms){
