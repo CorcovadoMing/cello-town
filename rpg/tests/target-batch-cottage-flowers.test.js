@@ -13,6 +13,11 @@ test('cottage flowers register to exact owner art without crossing moving door',
  assert.ok(white.some(p=>p.y-p.height<=352)&&white.some(p=>p.y>=430));
  assert.ok(lupin.y-lupin.height>=285&&lupin.x+lupin.width/2<white.at(-1).x);
  assert.equal(new Set(white.map(p=>p.phase)).size,white.length);
+ const rear=pin('shaded-shrub-behind-blossoms');
+ assert.ok(cottageFlowerPins.indexOf(rear)<cottageFlowerPins.indexOf(blue)&&rear.x+rear.width/2<1060);
+ const under=cottageFlowerPins.filter(p=>p.asset==='underleaf');
+ assert.equal(under.length,2);
+ assert.ok(under.every(p=>cottageFlowerPins.indexOf(p)<cottageFlowerPins.indexOf(white[0])&&p.y>=425&&p.y<=434));
  const pot=pin('window-pot-and-blossoms'),barrel=pin('pink-blossoms-in-existing-barrel');
  assert.equal(pot.x,1503);assert.equal(pot.y,327);assert.equal(pot.asset,'windowFlower');
  assert.equal(barrel.asset,'pink');
@@ -37,15 +42,15 @@ test('independent alpha-backed draws and coherent caster raster cache',()=>{
    createImageData(){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(){},translate(){},scale(){}};
   return {width:w,height:h,getContext(){return g;}};
  }
- const flowers=makeCottageFlowers({blueHydrangea:fake,lupin:fake,windowFlower:fake,white:fake,pink:fake,buffer});
+ const flowers=makeCottageFlowers({blueHydrangea:fake,lupin:fake,windowFlower:fake,white:fake,pink:fake,underleaf:fake,rearShrub:fake,buffer});
  const ctx={save(){},restore(){},drawImage(image,x,y){draw.push([image,x,y]);}};
- flowers.paint(ctx,0);assert.equal(draw.length,12);
- assert.equal(flowers.stats().groups,12);assert.equal(flowers.stats().casts,10);
+ flowers.paint(ctx,0);assert.equal(draw.length,15);
+ assert.equal(flowers.stats().groups,15);assert.equal(flowers.stats().casts,13);
  assert.ok(draw.every(([,x,y])=>x>=800&&y>=260));
  assert.equal(flowers.stats().frames,0);
  flowers.paint(ctx,2222);assert.equal(flowers.stats().frames,1);
- assert.equal(flowers.casters[0].raster(2222),draw[12][0]);
+ assert.equal(flowers.casters[0].raster(2222),draw[15][0]);
  flowers.paint(ctx,2225);assert.equal(flowers.stats().frames,1);
  flowers.paint(ctx,2302);assert.equal(flowers.stats().frames,2);
- flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-12)[0]);
+ flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-15)[0]);
 });

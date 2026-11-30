@@ -1,5 +1,5 @@
 import {makeBatchGarden} from './target-batch-garden.js?v=156';
-import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=159';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=160';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=149';
 import {makeBatchSun} from './target-batch-sun.js?v=158';
 import {makeFarBackground} from './target-batch-far.js?v=157';
@@ -58,7 +58,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   plantVariant:variant,
   makeOutdoorPlants(buffer){return {
    garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,buffer}),
-   cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,white:flowers,pink:gardenPink,buffer}),
+   cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,white:flowers,pink:gardenPink,underleaf:gardenLeaf,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory:newLeftThicket,cornerGroundcover:newRightThicket,buffer,redrawnTrunk:'forked'}),
   };},
   makePondPlants(buffer){return {lilies:makeBatchLilies({bloom,pad,buffer}),shore:makeBatchShore({reed,flowers,buffer})};},

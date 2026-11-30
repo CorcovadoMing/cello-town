@@ -6,8 +6,14 @@ const piece=(id,asset,x,y,width,height,phase,stiffness,lock=0,flip=false,shadow=
  Object.freeze({id,asset,x,y,width,height,phase,stiffness,lock,flip,shadow});
 
 export const cottageFlowerPins=Object.freeze([
+ // Set the shaded shrub behind all blossoms; its footing is not the
+ // flower cushion footprint and it never covers the wall or the door.
+ piece('shaded-shrub-behind-blossoms','rearShrub',979,382,151,105,22,.47,0,true),
  piece('lupins-left-of-hydrangeas','lupin',866,410,111,121,1,.96),
  piece('hydrangeas-below-lantern','blueHydrangea',1049,429,162,113,3,.58),
+ // Two irregular attached leaf fans show below the white crowns.
+ piece('white-cushion-leaf-west','underleaf',927,426,79,50,23,.62,0,true),
+ piece('white-cushion-leaf-east','underleaf',967,433,77,57,27,.67),
  // The low white cushion is taller at its center. Offset the crowns
  // diagonally so the smaller blossoms overlap without mirroring in rows.
  piece('white-blossoms-rear','white',942,407,75,64,5,.71,0,true),
@@ -59,7 +65,15 @@ function prepare(image,source,pin,buffer){
  g.imageSmoothingQuality='high';
  if(pin.flip){g.translate(w,0);g.scale(-1,1);}
  g.drawImage(image,...source,margin,margin,width,height);
- const rgba=g.getImageData(0,0,w,h).data;
+ const sourcePixels=g.getImageData(0,0,w,h),rgba=sourcePixels.data;
+ if(pin.asset==='underleaf'||pin.asset==='rearShrub'){
+  // Leaves beneath the white crowns are cooler and darker, not sunlit
+  // yellow like the same foliage growing along the open garden edge.
+  for(let i=0;i<rgba.length;i+=4)if(rgba[i+3]){
+   rgba[i]*=.69;rgba[i+1]*=.80;rgba[i+2]*=.88;
+  }
+  g.putImageData(sourcePixels,0,0);
+ }
  const layer=buffer(w,h),dest=layer.getContext('2d');
  const imageData=dest.createImageData(w,h);
  const ns=new Uint16Array(w*h);let count=0;
@@ -100,8 +114,8 @@ function prepare(image,source,pin,buffer){
   paint(ctx,ms){ctx.drawImage(this.raster(ms),x,y);},
  };
 }
-export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,buffer}){
- const art={blueHydrangea,lupin,windowFlower,white,pink};
+export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub,buffer}){
+ const art={blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub};
  const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,transparentBounds(img,buffer)]));
  const layers=cottageFlowerPins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>cottageFlowerPins[i].shadow);
