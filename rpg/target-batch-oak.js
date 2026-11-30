@@ -95,25 +95,27 @@ export function oakWoodWidthAt(y){
  // then allow its real root extensions to flare out as they meet grass.
  return 1-.22*ease(192,330,y)+.075*ease(350,430,y);
 }
-function shapeWood(sprite,buffer,x,y,width,height){
+const redrawnOakWidthAt=y=>1-.12*ease(345,402,y);
+const redrawnOakCenterShift=y=>9*ease(204,279,y)*(1-ease(339,402,y));
+function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=>0){
  const out=buffer(Math.ceil(width),Math.ceil(height)),p=out.getContext('2d');
  const pin=oakRoot.x-x;
  p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';
  for(let dy=0;dy<out.height;dy++){
-  const w=oakWoodWidthAt(y+dy+.5),sy=sprite.sy+sprite.sh*dy/out.height,sh=sprite.sh/out.height;
-  p.drawImage(sprite.img,sprite.sx,sy,sprite.sw,sh,pin*(1-w),dy,width*w,1);
+  const w=shape(y+dy+.5),sy=sprite.sy+sprite.sh*dy/out.height,sh=sprite.sh/out.height;
+  p.drawImage(sprite.img,sprite.sx,sy,sprite.sw,sh,pin*(1-w)+shift(y+dy+.5),dy,width*w,1);
  }
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
  const wood=cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  const larger=largerFork?cropRGBA(largerFork,buffer):null;
  const faithful=!!sprayRight,right=faithful?cropRGBA(sprayRight,buffer):leaves;
- const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(faithful?406:419);
- const woodX=trunkPlacement?.x??oakRoot.x-(faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
- const woodShear=trunkPlacement?.shearY??(faithful?.16:0);
- const shapedWood=faithful?shapeWood(wood,buffer,woodX,woodY,trunkWidth,trunkHeight):wood;
+ const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(redrawnTrunk?426:faithful?406:419);
+ const woodX=trunkPlacement?.x??oakRoot.x-(redrawnTrunk?158:faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
+ const woodShear=trunkPlacement?.shearY??(redrawnTrunk?.13:faithful?.16:0);
+ const shapedWood=faithful?shapeWood(wood,buffer,woodX,woodY,trunkWidth,trunkHeight,redrawnTrunk?redrawnOakWidthAt:oakWoodWidthAt,redrawnTrunk?redrawnOakCenterShift:undefined):wood;
  const normalized=(s,raw,pivot)=>raw?[(raw[0]-s.sx)/s.sw,(raw[1]-s.sy)/s.sh]:pivot;
  const leftJoint=normalized(leaves,sprayLeftAnchor,faithful?[.84,.97]:[.98,.97]);
  const rightJoint=normalized(right,sprayRightAnchor,[.165,.87]);

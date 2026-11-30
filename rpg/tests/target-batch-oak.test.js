@@ -120,3 +120,26 @@ test('small leaves turn more gently than the previous rapid flutter',()=>{
   assert.ok(Math.abs(a.scale-b.scale)<.003);
  }
 });
+
+test('redrawn shaft stays cached, widens below the upper forks, and leaves crown/wind untouched',()=>{
+ function version(redrawnTrunk){
+  const channels=[];
+  const buffer=(width,height)=>{
+   const src=recorder(channels.length);channels.push(src);
+   return {width,height,id:src.id,getContext:()=>src.context};
+  };
+  const art=id=>({id,width:32,height:28});
+  const oak=makeBatchOak({trunk:art('trunk'),spray:art('left'),sprayRight:art('right'),leaf:art('leaf'),redrawnTrunk,buffer});
+  const scene=recorder('scene');
+  oak.paint(scene.context,1000);
+  const trunkRows=channels[4].log.filter(x=>x[0]==='drawImage');
+  return {scene:scene.log,oak,trunkRows};
+ }
+ const old=version(false),next=version(true);
+ assert.deepEqual(old.oak.root,next.oak.root);
+ assert.equal(next.oak.leafCount,old.oak.leafCount);
+ assert.equal(next.oak.sprayCount,old.oak.sprayCount);
+ assert.equal(next.trunkRows[80][8],old.trunkRows[80][8]);
+ assert.ok(next.trunkRows[309][8]>old.trunkRows[289][8]*1.18);
+ assert.equal(next.scene.filter(x=>x[0]==='drawImage').length,2);
+});
