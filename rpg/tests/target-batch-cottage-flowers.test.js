@@ -8,7 +8,11 @@ test('cottage flowers register to exact owner art without crossing moving door',
  assert.ok(lupin.x<blue.x&&blue.x===1049&&blue.y===429);
  assert.deepEqual([blue.width,blue.height],[162,113]);
  assert.ok(blue.x+blue.width/2<1190);
- assert.ok(cottageFlowerPins.filter(p=>p.asset==='white').every(p=>p.x>=880&&p.x<=1000));
+ const white=cottageFlowerPins.filter(p=>p.asset==='white');
+ assert.ok(white.every(p=>p.x-p.width/2>=885&&p.x+p.width/2<=1004&&p.y-p.height>=343));
+ assert.ok(white.some(p=>p.y-p.height<=352)&&white.some(p=>p.y>=430));
+ assert.ok(lupin.y-lupin.height>=285&&lupin.x+lupin.width/2<white.at(-1).x);
+ assert.equal(new Set(white.map(p=>p.phase)).size,white.length);
  const pot=pin('window-pot-and-blossoms'),barrel=pin('pink-blossoms-in-existing-barrel');
  assert.equal(pot.x,1503);assert.equal(pot.y,327);assert.equal(pot.asset,'windowFlower');
  assert.equal(barrel.asset,'pink');
@@ -35,13 +39,13 @@ test('independent alpha-backed draws and coherent caster raster cache',()=>{
  }
  const flowers=makeCottageFlowers({blueHydrangea:fake,lupin:fake,windowFlower:fake,white:fake,pink:fake,buffer});
  const ctx={save(){},restore(){},drawImage(image,x,y){draw.push([image,x,y]);}};
- flowers.paint(ctx,0);assert.equal(draw.length,10);
- assert.equal(flowers.stats().groups,10);assert.equal(flowers.stats().casts,8);
+ flowers.paint(ctx,0);assert.equal(draw.length,12);
+ assert.equal(flowers.stats().groups,12);assert.equal(flowers.stats().casts,10);
  assert.ok(draw.every(([,x,y])=>x>=800&&y>=260));
  assert.equal(flowers.stats().frames,0);
  flowers.paint(ctx,2222);assert.equal(flowers.stats().frames,1);
- assert.equal(flowers.casters[0].raster(2222),draw[10][0]);
+ assert.equal(flowers.casters[0].raster(2222),draw[12][0]);
  flowers.paint(ctx,2225);assert.equal(flowers.stats().frames,1);
  flowers.paint(ctx,2302);assert.equal(flowers.stats().frames,2);
- flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-10)[0]);
+ flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-12)[0]);
 });

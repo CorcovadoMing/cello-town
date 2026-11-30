@@ -6,13 +6,17 @@ const piece=(id,asset,x,y,width,height,phase,stiffness,lock=0,flip=false,shadow=
  Object.freeze({id,asset,x,y,width,height,phase,stiffness,lock,flip,shadow});
 
 export const cottageFlowerPins=Object.freeze([
- piece('lupins-left-of-hydrangeas','lupin',879,414,120,139,1,.96),
+ piece('lupins-left-of-hydrangeas','lupin',866,410,111,121,1,.96),
  piece('hydrangeas-below-lantern','blueHydrangea',1049,429,162,113,3,.58),
- piece('white-blossoms-rear','white',961,416,93,80,5,.71,0,true),
- piece('white-blossoms-west','white',918,422,84,68,6,.69),
- piece('white-blossoms-front','white',966,430,89,72,9,.78),
+ // The low white cushion is taller at its center. Offset the crowns
+ // diagonally so the smaller blossoms overlap without mirroring in rows.
+ piece('white-blossoms-rear','white',942,407,75,64,5,.71,0,true),
+ piece('white-blossoms-west','white',923,420,71,52,6,.69),
+ piece('white-blossoms-slope','white',968,414,66,58,13,.63),
+ piece('white-blossoms-front','white',944,434,74,57,9,.78,0,true),
+ piece('white-blossoms-east-toe','white',977,432,51,45,15,.60,0,true),
  piece('pink-blossoms-on-left-path-verge','pink',1123,448,100,47,11,.68),
- piece('lupin-young-shoots-near-stones','lupin',835,425,48,72,7,.80,0,true),
+ piece('lupin-young-shoots-near-stones','lupin',837,416,44,66,7,.80,0,true),
  piece('pink-groundcover-beside-barrel','pink',1387,422,70,41,17,.67,0,false),
  // The barrel comes from the untouched prop on the plate, not this layer.
  piece('pink-blossoms-in-existing-barrel','pink',1371,393,72,59,14,.59,.07,true,false),
