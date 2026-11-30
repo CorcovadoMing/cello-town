@@ -31,6 +31,19 @@ if(process.argv.includes('--check')){
  if(fs.readFileSync(forkOutput,'utf8')!==forkCode)throw Error('Stale source module: '+fileURLToPath(forkOutput));
 }else fs.writeFileSync(forkOutput,forkCode);
 
+const shoreDir=new URL('./source/registered-shore-01/',import.meta.url);
+const shorePlacements=JSON.parse(fs.readFileSync(new URL('manifest.json',shoreDir),'utf8'));
+const shoreArt=Object.fromEntries(shorePlacements.map(({name})=>[name,'data:image/png;base64,'+fs.readFileSync(new URL(name+'.png',shoreDir)).toString('base64')]));
+const shoreRock={x:0,y:445,w:166,h:141};
+const shoreOutput=new URL('../../rpg/target-batch-01-shore-registered.js',import.meta.url);
+const shoreCode='export const artwork=Object.freeze('+JSON.stringify(shoreArt)+');\n'
+ +'export const placements=Object.freeze('+JSON.stringify(shorePlacements)+');\n'
+ +'export const bankRock=Object.freeze('+JSON.stringify(shoreRock)+');\n'
+ +'export const bankRockSource='+JSON.stringify('data:image/png;base64,'+fs.readFileSync(new URL('shore-rock-upper-occlusion.png',shoreDir)).toString('base64'))+';\n';
+if(process.argv.includes('--check')){
+ if(fs.readFileSync(shoreOutput,'utf8')!==shoreCode)throw Error('Stale source module: '+fileURLToPath(shoreOutput));
+}else fs.writeFileSync(shoreOutput,shoreCode);
+
 const fenceDir=new URL('./source/registered-fence-01/',import.meta.url);
 const vines=JSON.parse(fs.readFileSync(new URL('manifest.json',fenceDir),'utf8'));
 const vineAssets=Object.fromEntries(vines.map(({name})=>[name,'data:image/png;base64,'+fs.readFileSync(new URL(name+'.png',fenceDir)).toString('base64')]));
