@@ -139,7 +139,8 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,sprayLeftAnchor,sprayRightAnchor}){
+ if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
  const nativeWood=trunkPlacement?.native===true;
  const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
@@ -332,6 +333,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  }
  function paintTrunk(ctx){
   ctx.drawImage(trunkCache,trunkX,trunkY);
+  if(nativeUpperBoughs)ctx.drawImage(nativeUpperBoughs,240,0);
  }
  function paintCanopy(ctx,ms=0){
   sample(ms);ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(canopy,-edge,-155);ctx.restore();

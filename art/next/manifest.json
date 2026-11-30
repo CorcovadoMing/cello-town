@@ -2549,6 +2549,36 @@
       }
     },
     {
+      "id": "oak-upper-boughs-native",
+      "group": "vegetation",
+      "title": "左橡樹冠中央原圖粗枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-upper-boughs-native.png",
+      "qa": "中央及右上木質分層，與獨立可動葉片分開，不附遠景與柵欄。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 302,
+          "height": 213
+        },
+        "pivotInBoxPx": {
+          "x": 88,
+          "y": 200
+        },
+        "topLeftInScenePx": {
+          "x": 240,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 302,
+        "height": 213,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
