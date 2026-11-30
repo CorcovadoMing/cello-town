@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {humanBoots,humanWalkSample,humanLegOffset,outdoorStepDistance,indoorStepDistance} from '../target-human-walk.js';
+import {humanBoots,humanWalkSample,humanPoseBlend,consumeWalkRoute,humanLegOffset,outdoorStepDistance,indoorStepDistance} from '../target-human-walk.js';
 test('both authored phases alternate the contact boot in every world heading',()=>{
  assert.equal(humanBoots.length,16);
  for(let h=0;h<8;h++){
@@ -54,4 +54,21 @@ test('midstance support follows off-axis routes indoors and outdoors without cha
  }
  const base=humanWalkSample(20,41,2,1);
  for(const dir of [null,{x:0,y:0},{x:NaN,y:.5}])assert.deepEqual(humanWalkSample(20,41,2,1,dir),base);
+});
+
+test('heel contact blends adjacent poses continuously without lifting or changing the step',()=>{
+ const d=outdoorStepDistance;
+ const a=humanPoseBlend(d*.99999,d,2,1),b=humanPoseBlend(d*1.00001,d,2,1);
+ assert.ok(Math.abs(a.mix-b.mix)<.001);
+ assert.deepEqual([a.from.pose,a.to.pose,b.from.pose,b.to.pose],[0,1,0,1]);
+ assert.ok(a.from.swingLift===0&&b.to.swingLift===0);
+ assert.equal(humanPoseBlend(d*.50,d,2,1),null);
+});
+test('route spends spare movement at waypoints, never through a blocked segment',()=>{
+ const queue=[2,4,13];let x=0;
+ const tryMove=(q,b)=>{const n=Math.min(q-x,b);x+=n;return {arrived:x===q,spent:n};};
+ assert.equal(consumeWalkRoute(queue,8,tryMove),false);
+ assert.equal(x,8);assert.deepEqual(queue,[13]);
+ assert.equal(consumeWalkRoute(queue,10,()=>({arrived:false,spent:0})),false);assert.equal(x,8);
+ assert.equal(consumeWalkRoute(queue,5,tryMove),true);assert.equal(x,13);
 });

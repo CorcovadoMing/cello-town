@@ -1,4 +1,4 @@
-import {humanWalkSample,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=121';
+import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
 import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {patch as plateSource} from './target-motion-assets.js?v=077';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=132').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=133').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -160,7 +160,8 @@ function paint(layer,actor,now){
  const zoom=Math.max(.82,Math.min(1.17,1+((actor.groundY??actor.y)-569)*.00065));
  const gait=seat==null&&step<0&&actor.walking&&!still.matches?
   (isPet?walkingGait(actor.travel,stride,span,true):humanWalkSample(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection)):null;
- if(isPet)petGait=gait;else heroGait=gait;
+ const blend=gait&&!isPet?humanPoseBlend(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection):null;
+ if(isPet)petGait=gait;else heroGait=gait?{...gait,transition:blend?.mix??null}:null;
  const pose=seat!=null?seatFrames[seat]:step>=0?petStretch[step]:gait
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span];
@@ -171,7 +172,7 @@ function paint(layer,actor,now){
  if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east')cx.scale(-1,1);
  cx.imageSmoothingEnabled=false;
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;
- if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span);}
+ if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span,blend,hero.steps);}
  else if(seat==null&&step<0&&actor.body&&actor.body.key!=='0'){
   paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body);
  }else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h,w,h);
@@ -277,8 +278,10 @@ function loop(t){
    const x=player.x,y=player.y;move({x:x+dx*22/l,y:y+dy*22/l},185*dt);
    if(dx&&dy&&player.x===x&&player.y===y){move({x:x+dx*22/l,y},185*dt);if(player.x===x)move({x,y:y+dy*22/l},185*dt);}
   }
- }else if(path.length&&move(path[0],185*dt)){
-  path.shift();
+ }else if(path.length&&consumeWalkRoute(path,185*dt,(q,budget)=>{
+  const before=player.travel,arrived=move(q,budget);
+  return {arrived,spent:player.travel-before};
+ })){
   if(!path.length&&door.state()==='approach')arriveCottage(t);
   if(!path.length&&patioSeat.arrive(t,player)){player.walking=false;status.textContent='你在庭院木椅上坐了一會。';}
   if(!path.length&&bench?.state==='approach'){

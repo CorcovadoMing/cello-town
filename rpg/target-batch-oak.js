@@ -173,6 +173,18 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  trunkCtx.translate(-trunkX,-trunkY);
  if(woodShear)trunkCtx.transform(1,woodShear,0,1,0,-oakRoot.x*woodShear);
  blit(trunkCtx,shapedWood,woodX,woodY,trunkWidth,trunkHeight);
+ // Prefilter artwork at its actual world size once. Only orientation and
+ // the tiny live leaf flex are sampled each frame, not the original atlas.
+ function prefilter(sprite,w,h){
+  const raster=buffer(Math.ceil(w),Math.ceil(h)),g=raster.getContext('2d');
+  g.imageSmoothingQuality='high';blit(g,sprite,0,0,w,h);
+  return raster;
+ }
+ for(const b of paintList)b.ready=prefilter(b.sprite,b.w,b.h);
+ for(const b of paintList)for(const p of b.points){
+  p.h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));p.ready=prefilter(tip,p.w,p.h);
+ }
+ for(const b of frontList)for(const p of b.points)p.ready=prefilter(leafTones[p.shade],p.w,p.h);
  for(const group of [...paintList,...frontList])for(const [j,point] of group.points.entries()){
   [point.phase,point.rate]=leafCoefficients(group.i,j);
  }
@@ -186,12 +198,14 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   for(const b of paintList){
    const m=oakSprayPose(ms,b.i),x=b.x+edge+m.x,y=b.y+155+m.y;
    c.save();c.translate(x,y);c.scale(b.mirror?-1:1,1);c.rotate(b.angle+m.angle);
-   blit(c,b.sprite,-b.w*b.pivot[0],-b.h*b.pivot[1],b.w,b.h);
+   if(t)c.drawImage(b.ready,-b.w*b.pivot[0],-b.h*b.pivot[1]);
+   else blit(c,b.sprite,-b.w*b.pivot[0],-b.h*b.pivot[1],b.w,b.h);
    for(const p of b.points){
     const k=t?leafPoseAt(t,p.phase,p.rate):restLeaf;
     const h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));
     c.save();c.translate(p.x,p.y);c.rotate(p.angle+k.rotation);c.scale(1,k.scale);
-    c.globalAlpha=.91;blit(c,tip,-p.w*.08,-h*.83,p.w,h);c.restore();
+    c.globalAlpha=.91;if(t)c.drawImage(p.ready,-p.w*.08,-h*.83);
+    else blit(c,tip,-p.w*.08,-h*.83,p.w,h);c.restore();
    }
    c.restore();
   }
@@ -204,7 +218,8 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
     // The source petiole lies near lower-left, so rotation starts from
     // its native direction rather than turning the blade from its center.
     c.rotate(p.orientation+.56+k.rotation);c.scale(1,(p.mirror?-1:1)*k.scale);
-    c.globalAlpha=.96;blit(c,leafTones[p.shade],-p.w*.075,-p.h*.82,p.w,p.h);c.restore();
+    c.globalAlpha=.96;if(t)c.drawImage(p.ready,-p.w*.075,-p.h*.82);
+    else blit(c,leafTones[p.shade],-p.w*.075,-p.h*.82,p.w,p.h);c.restore();
    }
    c.restore();
   }

@@ -37,6 +37,30 @@ export function humanWalkSample(travel,distance=outdoorStepDistance,heading=1,zo
  return {pose:index%2,progress:phase,dx,dy,bob:0,support:counter,swing:reach,
   supportX:dx*counter,supportY:dy*counter,swingX:dx*reach,swingY:dy*reach-4.15*passing,swingLift:-4.15*passing};
 }
+// Interpolate only the contact instant. Most of the step uses one
+// clear, grounded drawing; the transition doesn't alter travel or pace.
+export function humanPoseBlend(travel,distance,heading,zoom,direction){
+ const g=humanWalkSample(travel,distance,heading,zoom,direction);
+ const i=Math.floor(Math.max(0,travel)/distance),edge=.12;
+ if(g.progress<edge&&i>0){
+  return {from:humanWalkSample(i*distance-distance*1e-7,distance,heading,zoom,direction),
+   to:g,mix:smooth(-edge,edge,g.progress)};
+ }
+ if(g.progress>1-edge){
+  return {from:g,to:humanWalkSample((i+1)*distance,distance,heading,zoom,direction),
+   mix:smooth(-edge,edge,g.progress-1)};
+ }
+ return null;
+}
+export function consumeWalkRoute(path,budget,attempt){
+ while(path.length&&budget>1e-5){
+  const {arrived,spent}=attempt(path[0],budget);
+  if(!arrived)break;
+  path.shift();
+  budget-=Math.max(0,spent);
+ }
+ return path.length===0;
+}
 const PAD=22,lowerRows=45;
 // The soles reach full correction before the earliest authored sole level
 // (45-19=26), and turn off smoothly before the coat/skirt anchors.
@@ -52,6 +76,7 @@ export function humanLegOffset(localX,localY,rig,cycle){
 }
 export function makeHumanWalkPainter(buffer){
  const cache=new WeakMap();
+ const transitionBuffer=buffer(244,275),tc=transitionBuffer.getContext('2d');
  function bind(pose){
   let c=cache.get(pose);if(c)return c;
   const [sx,sy,w,h]=pose.rect,W=w+PAD*2,H=lowerRows+PAD*2;
@@ -60,7 +85,7 @@ export function makeHumanWalkPainter(buffer){
   c={image,g,W,H,src:g.getImageData(0,0,W,H).data,out:g.createImageData(W,H),last:''};
   cache.set(pose,c);return c;
  }
- return function paintHuman(ctx,pose,cycle,heading=1){
+ function paintHuman(ctx,pose,cycle,heading=1){
   const [sx,sy,w,h]=pose.rect,cut=h-lowerRows,rig=humanBoots[heading*2+cycle.pose]??humanBoots[2];
   ctx.drawImage(pose.sheet,sx,sy,w,cut,-pose.foot,-h,w,cut);
   const c=bind(pose),{src,out,W,H}=c,o=out.data;
@@ -108,5 +133,14 @@ export function makeHumanWalkPainter(buffer){
    c.g.putImageData(out,0,0);c.last=key;
   }
   ctx.drawImage(c.image,-pose.foot-PAD,-lowerRows-PAD);
+ };
+ return function paint(ctx,pose,cycle,heading=1,blend=null,poses=null){
+  if(!blend||!poses)return paintHuman(ctx,pose,cycle,heading);
+  const prev=poses[heading*2+blend.from.pose],next=poses[heading*2+blend.to.pose];
+  if(!prev||!next)return paintHuman(ctx,pose,cycle,heading);
+  tc.clearRect(0,0,244,275);tc.save();tc.translate(122,220);
+  tc.imageSmoothingEnabled=false;tc.globalAlpha=1-blend.mix;paintHuman(tc,prev,blend.from,heading);
+  tc.globalCompositeOperation='lighter';tc.globalAlpha=blend.mix;paintHuman(tc,next,blend.to,heading);
+  tc.restore();ctx.drawImage(transitionBuffer,-122,-220);
  };
 }

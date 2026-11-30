@@ -27,8 +27,13 @@ test('woody base stays anchored while branch and leaf samples vary independently
  assert.equal(wood.length,2);
  assert.deepEqual(wood[0].slice(2),wood[1].slice(2));
  assert.equal(wood[0][3]+wood[0][1].height,oakRoot.y);
- assert.equal(channels[4].log.filter(x=>x[0]==='drawImage'&&x[1].id===3).length,oak.sprayCount*2);
- assert.equal(channels[4].log.filter(x=>x[0]==='drawImage'&&(x[1].id==='leaf'||x[1].id>=6)).length,oak.leafCount*2);
+ const draws=channels[4].log.filter(x=>x[0]==='drawImage');
+ const total=oak.sprayCount+oak.leafCount;
+ assert.equal(draws.length,total*2);
+ assert.equal(draws.slice(0,total).filter(x=>x[1].id===3).length,oak.sprayCount);
+ const animated=draws.slice(total);
+ assert.ok(animated.every(x=>x.length===4&&typeof x[1].id==='number'));
+ assert.equal(animated.filter(x=>channels[x[1].id].log.some(y=>y[0]==='drawImage'&&y[1].id===3)).length,oak.sprayCount);
  assert.notDeepEqual(oakSprayPose(500,0),oakSprayPose(500,1));
  assert.notDeepEqual(oakLeafPose(500,0,0),oakLeafPose(500,0,1));
  assert.deepEqual(oakSprayPose(0,1),{angle:0,x:0,y:0});
