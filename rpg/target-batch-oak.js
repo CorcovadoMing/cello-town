@@ -55,12 +55,16 @@ export function oakSprayPose(ms,index){
  const flutter=Math.sin(time*(3.50+jitter*1.55)+index*.81);
  return {angle:.025*gust+.011*flutter,x:.38*gust,y:.27*flutter};
 }
+function leafCoefficients(index,twig){
+ return [hash(index,twig+9)*TAU,5.5+hash(index,twig+2)*4.5];
+}
+function leafPoseAt(time,phase,rate){
+ const flex=Math.sin(time*rate+phase),tremble=Math.sin(time*2.9+phase*.61);
+ return {rotation:.16*flex+.07*tremble,scale:1+.065*Math.sin(time*6.1+phase)};
+}
 export function oakLeafPose(ms,index,twig){
  if(!(ms>0))return {rotation:0,scale:1};
- const phase=hash(index,twig+9)*TAU,time=ms/1000;
- const flex=Math.sin(time*(5.5+hash(index,twig+2)*4.5)+phase);
- const tremble=Math.sin(time*2.9+phase*.61);
- return {rotation:.16*flex+.07*tremble,scale:1+.065*Math.sin(time*6.1+phase)};
+ return leafPoseAt(ms/1000,...leafCoefficients(index,twig));
 }
 function cropRGBA(img,buffer){
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
@@ -156,18 +160,22 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
  trunkCtx.translate(-trunkX,-trunkY);
  if(woodShear)trunkCtx.transform(1,woodShear,0,1,0,-oakRoot.x*woodShear);
  blit(trunkCtx,shapedWood,woodX,woodY,trunkWidth,trunkHeight);
- let paintedAt=null;
+ for(const group of [...paintList,...frontList])for(const [j,point] of group.points.entries()){
+  [point.phase,point.rate]=leafCoefficients(group.i,j);
+ }
+ let paintedAt=null,shadowAt=null;
+ const restLeaf={rotation:0,scale:1};
  function sample(ms){
   if(ms===paintedAt)return;
-  paintedAt=ms;
+  paintedAt=ms;const t=ms>0?ms/1000:0;
   c.clearRect(0,0,canopy.width,canopy.height);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   for(const b of paintList){
    const m=oakSprayPose(ms,b.i),x=b.x+edge+m.x,y=b.y+155+m.y;
    c.save();c.translate(x,y);c.scale(b.mirror?-1:1,1);c.rotate(b.angle+m.angle);
    blit(c,b.sprite,-b.w*b.pivot[0],-b.h*b.pivot[1],b.w,b.h);
-   for(const [j,p] of b.points.entries()){
-    const k=oakLeafPose(ms,b.i,j);
+   for(const p of b.points){
+    const k=t?leafPoseAt(t,p.phase,p.rate):restLeaf;
     const h=p.w*Math.max(.38,Math.min(.85,tip.sh/tip.sw));
     c.save();c.translate(p.x,p.y);c.rotate(p.angle+k.rotation);c.scale(1,k.scale);
     c.globalAlpha=.91;blit(c,tip,-p.w*.08,-h*.83,p.w,h);c.restore();
@@ -177,8 +185,8 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
   for(const pad of frontList){
    const m=oakSprayPose(ms,pad.i);
    c.save();c.translate(pad.jointX+edge+m.x,pad.jointY+155+m.y);c.rotate(.68*m.angle);
-   for(const [j,p] of pad.points.entries()){
-    const k=oakLeafPose(ms,pad.i,j);
+   for(const p of pad.points){
+    const k=t?leafPoseAt(t,p.phase,p.rate):restLeaf;
     c.save();c.translate(p.x,p.y);
     // The source petiole lies near lower-left, so rotation starts from
     // its native direction rather than turning the blade from its center.
@@ -187,6 +195,13 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
    }
    c.restore();
   }
+ }
+ function simpleShadowAt(ms){
+  sample(ms);
+  if(ms===shadowAt)return;
+  shadowAt=ms;
+  // In solar mode the actual posed oak already feeds the whole-scene light.
+  // Only create this distinct fallback silhouette if the fallback asks for it.
   g.clearRect(0,0,silhouette.width,silhouette.height);g.drawImage(canopy,0,0);
   g.globalCompositeOperation='source-in';g.fillStyle='#29301a';g.fillRect(0,0,silhouette.width,silhouette.height);
   g.globalCompositeOperation='source-over';
@@ -201,7 +216,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,buffer,trunkPlacement,
   paintTrunk,paintCanopy,
   bounds:{x:0,y:0,width:680,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
   paintShadow(ctx,ms=0){
-   sample(ms);
+   simpleShadowAt(ms);
    // Affine sunlight projection uses this frame's real foliage alpha.
    // No ground texture or source shadow is dragged with it.
    ctx.save();ctx.transform(.76,.045,-.25,-.34,171,527);

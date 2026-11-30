@@ -87,3 +87,20 @@ test('repeated depth and light trunk passes use one native blit with no draw-tim
  assert.equal(scene.log[0].length,4);
  assert.equal(channels[9].log.filter(x=>x[0]==='drawImage').length,1);
 });
+
+test('solar foliage draws do not build the separate fallback shadow and the fallback stays pose exact',()=>{
+ const {oak,channels}=setup(),scene=recorder('scene');
+ const paintCalls=()=>channels[3].log.filter(x=>x[0]==='drawImage').length;
+ const fallbackCalls=()=>channels[4].log.filter(x=>x[0]==='drawImage').length;
+ oak.paint(scene.context,300);
+ oak.paint(scene.context,400);
+ assert.equal(fallbackCalls(),0);
+ const before=paintCalls();
+ oak.paintShadow(scene.context,400);
+ oak.paintShadow(scene.context,400);
+ assert.equal(paintCalls(),before);
+ assert.equal(fallbackCalls(),1);
+ oak.paintShadow(scene.context,500);
+ assert.equal(fallbackCalls(),2);
+ assert.equal(paintCalls()-before,oak.sprayCount+oak.leafCount);
+});
