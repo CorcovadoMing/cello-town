@@ -9,7 +9,7 @@ test('garden has four independently placed families and no clump over the hosta 
  assert.ok(!kinds.pink.some(p=>p.kind==='pinkTail'));
  const cosmos=kinds.pink.filter(p=>p.kind==='cosmos'),crest=kinds.pink.find(p=>p.id==='pink-back-crest');
  assert.equal(cosmos.length,1);
- assert.deepEqual([cosmos[0].x,cosmos[0].y],[1208,830]);
+ assert.deepEqual([cosmos[0].x,cosmos[0].y],[1204,839]);
  assert.ok(cosmos[0].h<crest.h&&cosmos[0].y>crest.y&&cosmos[0].phase!==crest.phase);
  const stem=kinds.pink.find(p=>p.id==='front-cosmos-stem');
  assert.deepEqual([stem.x,stem.y,stem.w,stem.h],[1114,819,38,61]);
@@ -60,4 +60,12 @@ test('the pink right edge ends in separately rooted upright flowers, not one tra
  assert.equal(new Set(stems.map(p=>p.y)).size,3);
  assert.ok(stems.every(p=>p.kind==='cosmosStem'&&p.h>p.w&&p.x+p.w/2<=1546));
  assert.ok(stems.every(p=>p.shadowAlpha>0));
+});
+
+test('front pink arc drops toward the left without a straight edge or detached stems',()=>{
+ const front=gardenPatches.filter(p=>p.id.startsWith('front-cosmos-arc-'));
+ assert.equal(front.length,4);
+ assert.ok(front.every((p,i)=>!i||p.x>front[i-1].x&&p.y<front[i-1].y));
+ assert.ok(front.every(p=>p.kind==='cosmosStem'&&p.h>p.w&&p.shadowAlpha>0));
+ assert.ok(front.every(p=>p.x+p.w/2<1460&&p.y<846));
 });

@@ -25,10 +25,15 @@ export const gardenPatches=Object.freeze([
  patch('pink-east-cosmos-rim','cosmosStem',1531,736,30,46,4.28,true,.45,-3),
  patch('pink-east-cosmos-foot','cosmosStem',1488,758,38,56,2.38,true,.49,4),
  patch('pink-high-right','pinkBank',1405,770,256,130,1.31,false,.63),
- patch('pink-back-crest','pink',1294,825,305,144,3.47,false,.66),
- patch('pink-diagonal-main','cosmos',1208,830,186,101,2.16,true,.65),
- patch('pink-low-left-tail','pink',1180,822,128,64,4.81,true,.63),
+ patch('pink-back-crest','pink',1303,829,293,137,3.47,false,.66),
+ patch('pink-diagonal-main','cosmos',1204,839,174,112,2.16,true,.65),
+ patch('pink-low-left-tail','pink',1168,827,124,74,4.81,true,.63),
  patch('front-cosmos-stem','cosmosStem',1114,819,38,61,2.73,false,.48),
+ // Individual plants follow the lower arc, with foliage gaps where no root sits.
+ patch('front-cosmos-arc-west','cosmosStem',1160,840,31,57,.91,true,.44,6),
+ patch('front-cosmos-arc-center','cosmosStem',1251,824,38,65,3.03,false,.50,-4),
+ patch('front-cosmos-arc-east','cosmosStem',1351,812,35,66,1.92,true,.45,7),
+ patch('front-cosmos-arc-bend','cosmosStem',1438,787,34,54,5.59,false,.44,-4),
 ]);
 // Small flowers in the distance should read as broken specks of color between
 // the leaf silhouettes, not a pasted full-size flowerbed or an even border.
