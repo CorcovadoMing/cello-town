@@ -23,12 +23,12 @@ test('woody base stays anchored while branch and leaf samples vary independently
  const {oak,channels}=setup();
  const scene=recorder('scene');
  oak.paint(scene.context,0);oak.paint(scene.context,500);
- const wood=scene.log.filter(x=>x[0]==='drawImage'&&x[1].id===9);
+ const wood=scene.log.filter(x=>x[0]==='drawImage'&&x[1].id===10);
  assert.equal(wood.length,2);
  assert.deepEqual(wood[0].slice(2),wood[1].slice(2));
  assert.equal(wood[0][3]+wood[0][1].height,oakRoot.y);
- assert.equal(channels[3].log.filter(x=>x[0]==='drawImage'&&x[1].id==='spray').length,oak.sprayCount*2);
- assert.equal(channels[3].log.filter(x=>x[0]==='drawImage'&&(x[1].id==='leaf'||x[1].id>=5)).length,oak.leafCount*2);
+ assert.equal(channels[4].log.filter(x=>x[0]==='drawImage'&&x[1].id===3).length,oak.sprayCount*2);
+ assert.equal(channels[4].log.filter(x=>x[0]==='drawImage'&&(x[1].id==='leaf'||x[1].id>=6)).length,oak.leafCount*2);
  assert.notDeepEqual(oakSprayPose(500,0),oakSprayPose(500,1));
  assert.notDeepEqual(oakLeafPose(500,0,0),oakLeafPose(500,0,1));
  assert.deepEqual(oakSprayPose(0,1),{angle:0,x:0,y:0});
@@ -37,11 +37,11 @@ test('woody base stays anchored while branch and leaf samples vary independently
 test('shadow and visible canopy use one shared pose sample per time',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');
  oak.paintShadow(scene.context,1200);oak.paint(scene.context,1200);
- const sprites=()=>channels[3].log.filter(x=>x[0]==='drawImage').length;
+ const sprites=()=>channels[4].log.filter(x=>x[0]==='drawImage').length;
  assert.equal(sprites(),oak.sprayCount+oak.leafCount);
- const dark=channels[4].log.find(x=>x[0]==='drawImage');
- assert.equal(dark[1].id,3);
- assert.ok(scene.log.some(x=>x[0]==='drawImage'&&x[1].id===4));
+ const dark=channels[5].log.find(x=>x[0]==='drawImage');
+ assert.equal(dark[1].id,4);
+ assert.ok(scene.log.some(x=>x[0]==='drawImage'&&x[1].id===5));
  oak.paintShadow(scene.context,1201);
  assert.equal(sprites(),2*(oak.sprayCount+oak.leafCount));
 });
@@ -58,11 +58,13 @@ test('matched branch render keeps left and right source sprites, not a mirror of
  });
  const scene=recorder('scene');
  oak.paintShadow(scene.context,0);oak.paint(scene.context,0);
- const paint=channels[5].log;
- const branches=paint.filter(x=>x[0]==='drawImage'&&['left','right'].includes(x[1].id));
+ const paint=channels[7].log;
+ const branches=paint.filter(x=>x[0]==='drawImage'&&[3,5].includes(x[1].id));
  assert.equal(branches.length,oak.sprayCount);
- const l=branches.find(x=>x[1].id==='left'),r=branches.find(x=>x[1].id==='right');
+ const l=branches.find(x=>x[1].id===3),r=branches.find(x=>x[1].id===5);
  assert.ok(l&&r);
+ assert.equal(channels[3].log.find(x=>x[0]==='drawImage')[1].id,'left');
+ assert.equal(channels[5].log.find(x=>x[0]==='drawImage')[1].id,'right');
  assert.ok(l[6]<-l[8]*.7&&r[6]>-r[8]*.3);
  assert.equal(oak.root.y,438);
 });
@@ -72,7 +74,7 @@ test('depth can repaint the wind canopy without drawing wood, and taper leaves u
  oak.paintCanopy(scene.context,450);
  const calls=scene.log.filter(x=>x[0]==='drawImage');
  assert.equal(calls.length,1);
- assert.equal(calls[0][1].id,3);
+ assert.equal(calls[0][1].id,4);
  assert.equal(oakWoodWidthAt(170),1);
  assert.ok(oakWoodWidthAt(320)<.81);
  assert.ok(oakWoodWidthAt(432)>oakWoodWidthAt(320));
@@ -85,13 +87,13 @@ test('repeated depth and light trunk passes use one native blit with no draw-tim
  assert.deepEqual(scene.log[0],scene.log[1]);
  assert.equal(scene.log[0][0],'drawImage');
  assert.equal(scene.log[0].length,4);
- assert.equal(channels[9].log.filter(x=>x[0]==='drawImage').length,1);
+ assert.equal(channels[10].log.filter(x=>x[0]==='drawImage').length,1);
 });
 
 test('solar foliage draws do not build the separate fallback shadow and the fallback stays pose exact',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');
- const paintCalls=()=>channels[3].log.filter(x=>x[0]==='drawImage').length;
- const fallbackCalls=()=>channels[4].log.filter(x=>x[0]==='drawImage').length;
+ const paintCalls=()=>channels[4].log.filter(x=>x[0]==='drawImage').length;
+ const fallbackCalls=()=>channels[5].log.filter(x=>x[0]==='drawImage').length;
  oak.paint(scene.context,300);
  oak.paint(scene.context,400);
  assert.equal(fallbackCalls(),0);
@@ -132,7 +134,7 @@ test('redrawn shaft stays cached, widens below the upper forks, and leaves crown
   const oak=makeBatchOak({trunk:art('trunk'),spray:art('left'),sprayRight:art('right'),leaf:art('leaf'),redrawnTrunk,buffer});
   const scene=recorder('scene');
   oak.paint(scene.context,1000);
-  const trunkRows=channels[4].log.filter(x=>x[0]==='drawImage');
+  const trunkRows=channels[6].log.filter(x=>x[0]==='drawImage');
   return {scene:scene.log,oak,trunkRows};
  }
  const old=version(false),next=version(true);

@@ -4,7 +4,7 @@ import {batchLilyBounds,batchLilyPads,batchLilyPose,makeBatchLilies} from '../ta
 
 test('water pad composition follows the reference pool corner without a grid or unbounded travel',()=>{
  assert.equal(batchLilyPads.length,15);
- assert.equal(batchLilyPads.find(p=>p.id==='flower-pad').y,829);
+ assert.equal(batchLilyPads.find(p=>p.id==='flower-pad').y,827);
  assert.ok(new Set(batchLilyPads.map(p=>p.tone)).size>=4);
  assert.ok(new Set(batchLilyPads.map(p=>p.w/p.h)).size>=10);
  assert.ok(batchLilyPads.filter(p=>p.x-p.w/2<0).length>=2);
@@ -38,6 +38,6 @@ test('flower and carrier pad have the same transform at rest and in motion',()=>
   const i=out.findIndex(v=>v[0]===6);assert.ok(i>0);
   assert.deepEqual(out[i][1],out[i-1][1]);
   const o=batchLilyPose(time,11);
-  assert.deepEqual(out[i][1][0],['t',71+o.x,829+o.y]);
+  assert.deepEqual(out[i][1][0],['t',69+o.x,827+o.y]);
  }
 });

@@ -1,11 +1,11 @@
 import {makeBatchGarden} from './target-batch-garden.js?v=120';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=118';
-import {makeEdgeGrove} from './target-batch-edge-grove.js?v=122';
+import {makeEdgeGrove} from './target-batch-edge-grove.js?v=123';
 import {makeBatchSun} from './target-batch-sun.js?v=116b';
-import {makeFarBackground} from './target-batch-far.js?v=120';
-import {makeBatchLilies} from './target-batch-lilies.js?v=108';
+import {makeFarBackground} from './target-batch-far.js?v=123';
+import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=118';
-import {makeBatchOak} from './target-batch-oak.js?v=121';
+import {makeBatchOak} from './target-batch-oak.js?v=123';
 import {makeBatchHostaRig} from './target-batch-hosta-rig.js?v=111';
 import {refHostaBox,refHostaRoot} from './target-batch-registration.js?v=118';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=116b';
@@ -36,7 +36,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js'),import('./target-batch-01-oak-fork-west-large.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source))));
  const pond=Promise.all([
-  decode(import('./target-batch-01-pink-lily.js')),decode(import('./target-batch-01-round-pad.js')),
+  decode(import('./target-batch-01-petal-star.js')),decode(import('./target-batch-01-pad-veined.js')),
   decode(import('./target-batch-01-shore-reed.js')),decode(import('./target-batch-01-shore-daisies.js'))
  ]);
  const outdoors=Promise.all([

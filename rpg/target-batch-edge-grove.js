@@ -96,6 +96,7 @@ function createEdgePrefetch(){
  };
 }
 
+import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
 function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
@@ -135,6 +136,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
   if(outline)ink[alphaIndex]*=polygonWeight(outline,wx,wy);
   if(ink[alphaIndex]>12)paintedPixels++;
  }
+ if(key==='canopy')gradeCanopyInk(ink,1.16);
  a.putImageData(source,0,0);
  if(!dynamic)return {box,paintedPixels,get:()=>s,last:()=>0};
  const c=buffer(w,h),g=c.getContext('2d'),frame=g.createImageData(w,h);

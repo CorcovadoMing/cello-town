@@ -108,10 +108,12 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
+import {canopyArtwork} from './target-canopy-palette.js?v=123';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,sprayLeftAnchor,sprayRightAnchor}){
  const wood=cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
- const larger=largerFork?cropRGBA(largerFork,buffer):null;
- const faithful=!!sprayRight,right=faithful?cropRGBA(sprayRight,buffer):leaves;
+ function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
+ const larger=largerFork?shade(cropRGBA(largerFork,buffer)):null;
+ const faithful=!!sprayRight,left=shade(leaves),right=faithful?shade(cropRGBA(sprayRight,buffer)):left;
  const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(redrawnTrunk?426:faithful?406:419);
  const woodX=trunkPlacement?.x??oakRoot.x-(redrawnTrunk?158:faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
  const woodShear=trunkPlacement?.shearY??(redrawnTrunk?.13:faithful?.16:0);
@@ -124,7 +126,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  const silhouette=buffer(canopy.width,canopy.height),g=silhouette.getContext('2d');
  // Cache small light/shade impressions once, rather than flattening
  // the entire crown to the same bright leaf or filtering each animation stamp.
- const leafTones=['brightness(1.39) saturate(.70)','brightness(1.10) saturate(.90)',
+ const leafTones=['brightness(1.26) saturate(.72)','brightness(.96) saturate(.92)',
   'brightness(.84) hue-rotate(12deg) saturate(.84)','brightness(.68) hue-rotate(19deg) saturate(.68)'].map(filter=>{
    const img=buffer(112,88),p=img.getContext('2d');p.filter=filter;
    blit(p,tip,0,0,112,88);
@@ -132,7 +134,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   });
  const paintList=(faithful?referenceBranches:layout).map(([x,y,w,angle,flip],i)=>{
   const wide=larger&&faithful&&i===5;
-  const sprite=wide?larger:faithful&&flip?right:leaves;
+  const sprite=wide?larger:faithful&&flip?right:left;
   const mirror=!!flip&&!faithful;
   const pivot=wide?[.94,.74]:faithful&&flip?rightJoint:leftJoint;
   const h=w*Math.max(faithful?.40:.60,Math.min(1.04,sprite.sh/sprite.sw));

@@ -2960,6 +2960,88 @@
               517
             ]
           }
+        },
+        {
+          "asset": "pond-lily-leaves",
+          "part": "pad-veined",
+          "usedReference": true,
+          "path": "art/next/source/lilies-reference-01/pad-veined.png",
+          "alphaPixels": {
+            "opaque": 174,
+            "partial": 542886,
+            "transparent": 1028018
+          },
+          "bytes": 973752,
+          "hasCutout": true,
+          "nativeHeight": 809,
+          "nativeWidth": 1942,
+          "sha256": "961d6beafac2e6d15a5743f23990ad05b3c1dd12320ce01c292153027ba49d20",
+          "export": {
+            "path": "art/next/export/lilies-reference-01/pad-veined.png",
+            "alphaPixels": {
+              "opaque": 542,
+              "partial": 32262,
+              "transparent": 63196
+            },
+            "bytes": 67073,
+            "hasCutout": true,
+            "nativeHeight": 200,
+            "nativeWidth": 480,
+            "sha256": "35a044193d4c1f869441f9707fcd5aaf7b56c24547319b64d76e4cb29d354381"
+          },
+          "registration": {
+            "stageRootPx": [
+              69,
+              827
+            ],
+            "stageBoxPx": [
+              0,
+              719,
+              190,
+              155
+            ]
+          }
+        },
+        {
+          "asset": "pond-lily-bloom",
+          "part": "petal-star",
+          "usedReference": true,
+          "path": "art/next/source/lilies-reference-01/petal-star.png",
+          "alphaPixels": {
+            "opaque": 73,
+            "partial": 586402,
+            "transparent": 986005
+          },
+          "bytes": 1206153,
+          "hasCutout": true,
+          "nativeHeight": 1008,
+          "nativeWidth": 1560,
+          "sha256": "94176d4df922ba17cd8d1812acaebd83e78296edc30425b14b5d9180e8fdf1f2",
+          "export": {
+            "path": "art/next/export/lilies-reference-01/petal-star.png",
+            "alphaPixels": {
+              "opaque": 507,
+              "partial": 54326,
+              "transparent": 93967
+            },
+            "bytes": 127726,
+            "hasCutout": true,
+            "nativeHeight": 310,
+            "nativeWidth": 480,
+            "sha256": "a053b52c5633eef87f9f4db14125f4911f2e0a4fd1d6ef41e5e5f13ee298bc13"
+          },
+          "registration": {
+            "stageRootPx": [
+              79,
+              828
+            ],
+            "stageBoxPx": [
+              58,
+              801,
+              42,
+              28
+            ]
+          }
         }
       ],
       "variants": [

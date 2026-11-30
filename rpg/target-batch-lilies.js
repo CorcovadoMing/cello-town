@@ -3,21 +3,21 @@
 export const batchLilyBounds=Object.freeze({x:0,y:719,width:190,height:155});
 const refs=[
  // id, x, y, visible width/height, cut angle, ochre-light sample
- ['north',34,735,39,15,-.10,1],
- ['north-edge',17,754,43,14,.11,0],
- ['middle',71,769,45,16,-.07,1],
- ['middle-west',86,782,35,15,.15,0],
- ['middle-east',129,781,40,15,-.15,2],
- ['bronze-west',42,798,51,17,-.11,2],
- ['inner',88,798,50,18,.08,0],
- ['edge-middle',15,814,43,15,.04,1],
- ['bronze-east',160,801,43,16,-.08,3],
- ['lotus-back',52,804,40,17,.15,1],
- ['inner-east',115,810,51,19,-.11,0],
- ['flower-pad',71,829,84,24,.04,1],
- ['south-edge',18,843,48,18,-.09,0],
- ['southeast',126,839,59,23,.13,1],
- ['south',64,855,58,21,-.15,0]
+ ['north',32,734,40,13,-.02,2],
+ ['north-edge',17,753,43,14,-.05,0],
+ ['middle',69,768,41,15,-.05,1],
+ ['middle-west',88,781,37,13,.025,0],
+ ['middle-east',130,781,38,14,-.09,1],
+ ['bronze-west',41,796,47,18,-.06,2],
+ ['inner',87,796,48,16,-.06,0],
+ ['edge-middle',19,816,43,21,-.17,2],
+ ['bronze-east',158,801,42,15,-.06,3],
+ ['lotus-back',53,805,42,18,.14,0],
+ ['inner-east',116,810,48,21,-.02,1],
+ ['flower-pad',69,827,79,25,.04,0],
+ ['south-edge',17,840,51,22,-.10,1],
+ ['southeast',126,839,57,24,.06,1],
+ ['south',63,853,58,22,-.06,1]
 ];
 export const batchLilyPads=Object.freeze(refs.map(([id,x,y,w,h,angle,tone])=>Object.freeze({id,x,y,w,h,angle,tone})));
 const flowerId='flower-pad';
@@ -55,15 +55,15 @@ function crop(img,buffer){
 export function makeBatchLilies({bloom,pad,buffer}){
  const pr=crop(pad,buffer),br=crop(bloom,buffer);
  // Cache the calibrated colors and display scale before animation.
- const filters=['brightness(1.14) saturate(.87)','brightness(1.33) saturate(.77)',
-  'brightness(1.22) hue-rotate(-13deg) sepia(.11) saturate(.79)','brightness(1.16) hue-rotate(-34deg) sepia(.23) saturate(.79)'];
+ const filters=['brightness(.80) saturate(.90)','brightness(.99) saturate(.86)',
+  'brightness(1.10) hue-rotate(-12deg) saturate(.84)','brightness(1.02) hue-rotate(-34deg) sepia(.24) saturate(.76)'];
  const pads=filters.map(filter=>{
   const c=buffer(128,66),g=c.getContext('2d');
   g.filter=filter;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(pad,...pr,0,0,c.width,c.height);
   return c;
  });
- const c=buffer(108,98),g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const c=buffer(128,86),g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  g.drawImage(bloom,...br,0,0,c.width,c.height);
  const shade=buffer(pads[0].width,pads[0].height),s=shade.getContext('2d');
  s.drawImage(pads[0],0,0);s.globalCompositeOperation='source-in';s.fillStyle='#244748';s.fillRect(0,0,shade.width,shade.height);
@@ -80,10 +80,10 @@ export function makeBatchLilies({bloom,pad,buffer}){
    if(p.id!==flowerId&&(i%5===1||i%5===4))ctx.scale(-1,1);
    if(i%7===2)ctx.scale(1,-1);
    if(shadows){
-    ctx.globalAlpha*=.23;ctx.drawImage(shade,-p.w/2+.7,-p.h/2+1.4,p.w,p.h);
+    ctx.globalAlpha*=.37;ctx.drawImage(shade,-p.w/2+.6,-p.h/2+2.1,p.w,p.h);
    }else ctx.drawImage(pads[p.tone],-p.w/2,-p.h/2,p.w,p.h);
    ctx.restore();
-   if(!shadows&&p.id===flowerId)ctx.drawImage(c,-13,-31,41,31);
+   if(!shadows&&p.id===flowerId)ctx.drawImage(c,-11,-26,42,28);
    ctx.restore();
   }
   ctx.restore();

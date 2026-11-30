@@ -74,7 +74,8 @@ export function farCanopyWeights(shape,u,v){
  }
  return blend.sort((a,b)=>b[1]-a[1]).slice(0,2);
 }
-function cropTree(img,buffer,shape){
+import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
+function cropTree(img,buffer,shape,grade=true){
  const w=img.naturalWidth,h=img.naturalHeight;
  const check=buffer(w,h),g=check.getContext('2d',{willReadFrequently:true});
  g.drawImage(img,0,0);
@@ -111,6 +112,7 @@ function cropTree(img,buffer,shape){
   const [one,two=[-1,0]]=weights,a=one[1],b=two[1],scale=leaf/Math.max(1,a+b);
   active.push({x,y,x0:base,a:a*scale,b:b*scale,i:one[0],j:two[0]});
  }
+ if(grade){gradeCanopyInk(pixels,.83);p.putImageData(original,0,0);}
  return {source:src,original,active,margin};
 }
 const phaseCount=16,tau=Math.PI*2,zero=[0,0];
@@ -229,7 +231,7 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  const trees=treeAtlases.map((tree,shape)=>cropTree(tree,buffer,shape));
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
  const low=understory.map((img,i)=>{
-  const shape=i===0?4:2,art=cropTree(img,buffer,shape);
+  const shape=i===0?4:2,art=cropTree(img,buffer,shape,false);
   return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:.94};
  });
  const lower=low.length?buffer(475,231):null,c=lower?.getContext('2d');
