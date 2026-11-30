@@ -12,6 +12,14 @@ export const edgeGrovePlacement=Object.freeze({
  left:{x:-37,y:243,w:263,h:234},
  right:{x:1415,y:741,w:347,h:218},
 });
+// The isolated redraw is already thicker, not an enlarged former cutout.
+// Its painted shaft bends right; register that bend to the reference while
+// pinning the center root and canopy junction to their existing world lanes.
+const redrawnTrunkBox={x:1528,y:288,w:265,h:452};
+const redrawnTrunkLeft=1566,redrawnTrunkWidth=226;
+export function redrawnEdgeTrunkShift(y){
+ return -34*ease(317,466,y)*(1-ease(623,736,y));
+}
 const canopyOutline=[
  [1710,159],[1669,173],[1640,177],[1617,184],[1607,202],[1604,228],
  [1580,237],[1574,255],[1565,278],[1573,296],[1559,316],[1537,326],
@@ -86,10 +94,19 @@ function createEdgePrefetch(){
  };
 }
 
-function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false}){
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
- if(key==='canopy'&&broader){
+ if(key==='trunk'&&redrawn){
+  const [sx,sy,sw,sh]=bounds;
+  for(let dy=0;dy<h;dy++){
+   // Render new bark/roots once in native stage pixels with the original
+   // root anchor. All depth and sun passes get this same alpha surface.
+   const stageY=y+dy+.5,rootFlare=1-.11*ease(656,694,stageY)*(1-ease(702,732,stageY));
+   const anchoredLeft=edgeGroveRoots.tree.x+(redrawnTrunkLeft-edgeGroveRoots.tree.x)*rootFlare;
+   a.drawImage(img,sx,sy+sh*dy/h,sw,sh/h,anchoredLeft-x+redrawnEdgeTrunkShift(stageY),dy,redrawnTrunkWidth*rootFlare,1);
+  }
+ }else if(key==='canopy'&&broader){
   a.drawImage(img,...bounds,30,8,w-28,h-14);
  }else if(key==='canopy'){
   // Tipward upward registration: the original bough rises out of the
@@ -159,9 +176,10 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
- const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:placement.trunk,dynamic:false});
+ const trunkBox=redrawnTrunk?redrawnTrunkBox:placement.trunk;
+ const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:redrawnTrunk});
  const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge});
  const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
@@ -170,9 +188,9 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,
  function use(ms,bough){
   selectedMs=ms;selectedWind=Number.isFinite(bough)?bough:0;
  }
- const treeCasterBox={x:Math.min(placement.canopy.x,placement.trunk.x),y:Math.min(placement.canopy.y,placement.trunk.y)};
- treeCasterBox.w=Math.max(placement.canopy.x+placement.canopy.w,placement.trunk.x+placement.trunk.w)-treeCasterBox.x;
- treeCasterBox.h=Math.max(placement.canopy.y+placement.canopy.h,placement.trunk.y+placement.trunk.h)-treeCasterBox.y;
+ const treeCasterBox={x:Math.min(placement.canopy.x,trunkBox.x),y:Math.min(placement.canopy.y,trunkBox.y)};
+ treeCasterBox.w=Math.max(placement.canopy.x+placement.canopy.w,trunkBox.x+trunkBox.w)-treeCasterBox.x;
+ treeCasterBox.h=Math.max(placement.canopy.y+placement.canopy.h,trunkBox.y+trunkBox.h)-treeCasterBox.y;
  const tree=buffer(treeCasterBox.w,treeCasterBox.h),t=tree.getContext('2d');
  let lastCanopy,lastStamp=NaN,rev=0;
  function poseWind(ms){return ms===selectedMs?selectedWind:0;}

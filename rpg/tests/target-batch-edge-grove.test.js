@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove} from '../target-batch-edge-grove.js';
+import {edgeGrovePlacement,edgeGroveRoots,edgeGroveWind,makeEdgeGrove,redrawnEdgeTrunkShift} from '../target-batch-edge-grove.js';
 
 test('the right crown overlaps the upper trunk and stays out of the lawn and flower beds',()=>{
  const {canopy,trunk,left,right}=edgeGrovePlacement;
@@ -41,4 +41,12 @@ test('leaf deformation preserves parked pixels and uses the shared alpha-aware s
  assert.deepEqual(output.slice(0,24),ink.slice(0,24));
  assert.deepEqual(output.slice(28),ink.slice(28));
  assert.deepEqual(deformEdge(spec,output,0,.3),ink);
+});
+
+test('redrawn right shaft aligns its painted bend without changing canopy and root anchors',()=>{
+ assert.equal(redrawnEdgeTrunkShift(288)+0,0);
+ assert.ok(redrawnEdgeTrunkShift(500)<-30);
+ assert.ok(redrawnEdgeTrunkShift(700)>-12);
+ assert.equal(redrawnEdgeTrunkShift(edgeGroveRoots.tree.y)+0,0);
+ assert.deepEqual(edgeGroveRoots.tree,{x:1662,y:736});
 });
