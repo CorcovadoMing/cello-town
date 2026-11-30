@@ -64,13 +64,15 @@ const pad=6,N=14,TAU=Math.PI*2;
 const profiles={
  woodland:[134,125,.91],hedge:[155,113,.81],pink:[335,152,.89],cosmos:[385,174,.93],cosmosStem:[82,140,.72],ivy:[92,90,.72],pinkBank:[320,146,.89], gold:[152,106,.86], goldWest:[155,94,.86],goldRim:[162,70,.79], pinkTail:[276,109,.89], daisy:[169,150,1],daisyFront:[185,122,1],daisyMiddle:[162,92,1], leaf:[138,105,.72],
 };
+const motionRates={woodland:.225,hedge:.192,daisy:.28,daisyFront:.28,daisyMiddle:.27,pink:.22,pinkBank:.22,cosmos:.21,cosmosStem:.23,ivy:.19,pinkTail:.22,gold:.25,goldWest:.25,goldRim:.27,leaf:.20};
 const staging=Object.freeze(['pink','gold','daisy','leaf','goldWest','pinkTail','daisyFront','pinkBank','daisyMiddle','goldRim','cosmos','ivy','cosmosStem','woodland','hedge']);
 const families=new Set(gardenPatches.map(p=>(p.kind==='goldWest'||p.kind==='goldRim')?'gold':(p.kind==='pinkTail'||p.kind==='pinkBank'||p.kind==='cosmos'||p.kind==='cosmosStem')?'pink':(p.kind==='daisyFront'||p.kind==='daisyMiddle')?'daisy':p.kind)).size;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// Fractional cycle deliberately never snaps to a cached pose. The period,
+// offsets and deformation magnitudes are the same authored values.
 export function gardenPoseIndex(ms,p){
  if(!Number.isFinite(ms)||ms<=0)return -1;
- const rate={woodland:.225,hedge:.192,daisy:.28,daisyFront:.28,daisyMiddle:.27,pink:.22,pinkBank:.22,cosmos:.21,cosmosStem:.23,ivy:.19,pinkTail:.22,gold:.25,goldWest:.25,goldRim:.27,leaf:.20}[p.kind];
- return Math.floor(((ms/1000*rate+p.phase/TAU)%1)*N);
+ return ((ms/1000*motionRates[p.kind]+p.phase/TAU)%1)*N;
 }
 export function gardenBend(kind,pose,u,v){
  if(pose<0)return [0,0];
@@ -93,103 +95,91 @@ function alphaBounds(img,buffer){
  const box=[l,t,Math.min(W,r+3)-l,Math.min(H,b+3)-t];
  check.width=check.height=1;return box;
 }
-function atlas(kind,img,buffer){
- const [width,height]=profiles[kind],w=width+pad*2,h=height+pad*2;
- const base=buffer(w,h),g=base.getContext('2d',{willReadFrequently:true});
- g.imageSmoothingQuality='high';g.drawImage(img,...alphaBounds(img,buffer),pad,pad,width,height);
- const {data:rgba}=g.getImageData(0,0,w,h);
- const live=[];
- // Only resample the alpha and a narrow collar that can receive a moving
- // edge. Cached body/petiole pixels remain byte identical.
- for(let y=1;y<h-pad-1;y++)for(let x=1;x<w-1;x++){
-  const At=(xx,yy)=>rgba[(yy*w+xx)*4+3];
-  const reach=clamp((h-pad-y)/height,0,1);
-  if(reach<.04)continue;
-  if((At(x,y)|At(Math.max(0,x-3),y)|At(Math.min(w-1,x+3),y)|At(x,Math.max(0,y-2))|At(x,Math.min(h-1,y+2)))<8)continue;
-  live.push([x,y,(y*w+x)*4,(x-pad)/width,reach]);
- }
- const poses=Array(N),progressive=[0,7,3,11,5,9,1,13,2,4,6,8,10,12];
- let build=0;
- return {
-  base,
-  ready:()=>build>=N,
-  prepare(){
-   if(build>=N)return;
-   const phase=progressive[build++],surface=buffer(w,h),p=surface.getContext('2d'),output=p.createImageData(w,h),dst=output.data;
-   dst.set(rgba);
-   for(const [x,y,k,u,r] of live){
-    const [dx,dy]=gardenBend(kind,phase,u,r),sx=x-dx,sy=y-dy;
-    if(sx<0||sy<0||sx>=w-1||sy>=h-1)continue;
-    const xi=sx|0,yi=sy|0,fx=sx-xi,fy=sy-yi;
-    const a=(yi*w+xi)*4,b=a+4,c=a+w*4,e=c+4;
-    const A=rgba[a+3]*(1-fx)*(1-fy),B=rgba[b+3]*fx*(1-fy),C=rgba[c+3]*(1-fx)*fy,E=rgba[e+3]*fx*fy;
-    const alpha=A+B+C+E;dst[k+3]=alpha;
-    if(alpha>.01)for(let i=0;i<3;i++)dst[k+i]=(rgba[a+i]*A+rgba[b+i]*B+rgba[c+i]*C+rgba[e+i]*E)/alpha;
-    else dst[k]=dst[k+1]=dst[k+2]=0;
-   }
-   p.putImageData(output,0,0);poses[phase]=surface;
-  },
-  get(phase){
-   if(phase<0)return base;
-   if(poses[phase])return poses[phase];
-   for(let d=1;d<=N/2;d++){const a=poses[(phase+d)%N],b=poses[(phase+N-d)%N];if(a||b)return a??b;}
-   return base;
+// Crop the artwork once at its exact rest size, then render a single
+// inverse-deformed RGBA sample for each moving output pixel. In particular
+// we never blend two opaque pose silhouettes: alpha and shadow see the
+// same continuous transform even between former 14-pose boundaries.
+const smooth=(v)=>{const t=clamp(v,0,1);return t*t*(3-2*t);};
+function projection({p,source,buffer}){
+ const [sw,sh]=profiles[p.kind],sx=p.w/sw,sy=p.h/sh;
+ const inset=pad+Math.abs(p.lean),x=Math.round(p.x-p.w/2)-inset,y=p.y-p.h-pad,w=p.w+2*inset,h=p.h+2*pad;
+ const base=buffer(w,h),b=base.getContext('2d',{willReadFrequently:true});b.imageSmoothingQuality='high';
+ b.save();
+ if(p.lean)b.transform(1,0,-p.lean/p.h,1,p.lean*(p.h+pad)/p.h,0);
+ if(p.mirror){b.translate(w,0);b.scale(-1,1);}
+ b.drawImage(source,inset-pad*sx,pad-pad*sy,source.width*sx,source.height*sy);b.restore();
+ // Some of the larger plants have many transparent pixels. Precompute
+ // merged support from a small dilation so displaced silhouettes remain
+ // smooth, and exclude roots which never need to be repainted.
+ const rgba=b.getImageData(0,0,w,h).data,indices=[],ux=[],uy=[],xx=[],yy=[],left=[],phaseX=[],phaseY=[],phase2=[];
+ const taps=[[-4,0],[0,-3],[4,0],[0,3],[-2,-2],[2,-2],[-2,2],[2,2],[0,0]];
+ for(let j=1;j<h-1;j++){
+  const r=clamp((p.h+pad-j)/p.h,0,1);
+  if(r<=.25)continue;
+  const flex=smooth((r-.25)/.18)*profiles[p.kind][2]*r*r;
+  for(let i=1;i<w-1;i++){
+   const k=(j*w+i)*4;
+   if(!taps.some(([a,c])=>rgba[(clamp(j+c,0,h-1)*w+clamp(i+a,0,w-1))*4+3]>4))continue;
+   const raw=(i-inset-p.lean*r)/p.w,u=p.mirror?1-raw:raw;
+   indices.push(k);ux.push(i);uy.push(j);xx.push(flex*sx*(p.mirror?-1:1));yy.push(flex*sy*r);
+   left.push(1.53*((1+Math.cos(Math.PI*clamp(u,0,1)))*.5-.23));
+   phaseX.push(u*1.83);phaseY.push(.93+u*2.3);phase2.push(-u*4.31);
   }
- };
+ }
+ const count=indices.length,field=new Float32Array(count*8),where=new Uint32Array(count*2);
+ for(let i=0;i<count;i++){
+  // Precompute sin/cos coefficients. Runtime needs four trig calls per
+  // plant, not three per pixel, and exactly one inverse sample.
+  const q=i*8;
+  field[q]=xx[i]*2.82*Math.cos(phaseX[i]);field[q+1]=xx[i]*2.82*Math.sin(phaseX[i]);
+  field[q+2]=xx[i]*left[i]*Math.cos(phase2[i]);field[q+3]=xx[i]*left[i]*Math.sin(phase2[i]);
+  field[q+4]=yy[i]*1.1*Math.cos(phaseY[i]);field[q+5]=yy[i]*1.1*Math.sin(phaseY[i]);
+  field[q+6]=yy[i]*.54*Math.cos(phase2[i]);field[q+7]=yy[i]*.54*Math.sin(phase2[i]);
+  where[i*2]=indices[i];where[i*2+1]=(ux[i]<<16)|uy[i];
+ }
+ const surface=buffer(w,h),g=surface.getContext('2d'),output=g.createImageData(w,h),dst=output.data,stride=w*4;
+ dst.set(rgba);g.putImageData(output,0,0);
+ const dirtyH=Math.min(h,Math.ceil(p.h*.76+pad));
+ let last=NaN,revision=0,art=base;
+ function raster(ms){
+  const moving=Number.isFinite(ms)&&ms>0,time=moving?ms:0;
+  if(last===time)return art;
+  last=time;revision++;
+  if(!moving){art=base;return art;}
+  const t=gardenPoseIndex(ms,p)/N*TAU,s1=Math.sin(t),c1=Math.cos(t),s2=Math.sin(2*t),c2=Math.cos(2*t);
+  for(let q=0,k=0;q<field.length;q+=8,k+=2){
+   const i=where[k],packed=where[k+1],x=packed>>>16,y=packed&65535;
+   const dx=s1*field[q]+c1*field[q+1]+s2*field[q+2]+c2*field[q+3];
+   const dy=s1*field[q+4]+c1*field[q+5]+s2*field[q+6]+c2*field[q+7];
+   const sx=clamp(x-dx,0,w-1.001),sy=clamp(y-dy,0,h-1.001);
+   const ix=sx|0,iy=sy|0,fx=sx-ix,fy=sy-iy,a=(iy*w+ix)*4,b=a+4,c=a+stride,d=c+4;
+   const wa=rgba[a+3]*(1-fx)*(1-fy),wb=rgba[b+3]*fx*(1-fy),wc=rgba[c+3]*(1-fx)*fy,wd=rgba[d+3]*fx*fy;
+   const alpha=wa+wb+wc+wd;dst[i+3]=alpha;
+   if(alpha>.01){
+    const inv=1/alpha;
+    dst[i]=(rgba[a]*wa+rgba[b]*wb+rgba[c]*wc+rgba[d]*wd)*inv;
+    dst[i+1]=(rgba[a+1]*wa+rgba[b+1]*wb+rgba[c+1]*wc+rgba[d+1]*wd)*inv;
+    dst[i+2]=(rgba[a+2]*wa+rgba[b+2]*wb+rgba[c+2]*wc+rgba[d+2]*wd)*inv;
+   }else dst[i]=dst[i+1]=dst[i+2]=0;
+  }
+  g.putImageData(output,0,0,0,0,w,dirtyH);art=surface;
+  return art;
+ }
+ return {id:p.id,x,y,w,h,depth:p.y,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
+  paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
 }
 export function makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,buffer}){
  const img={woodland:oakUnderstory,hedge:cornerGroundcover,pink:gardenPink,pinkTail:gardenPinkTail,pinkBank:gardenPinkBank,cosmos:gardenCosmos,cosmosStem:singleCosmos,ivy:fenceIvy,gold:gardenGold,goldWest:gardenGoldWest,goldRim:gardenGoldRim,daisy:gardenDaisy,daisyFront:gardenDaisyFront,daisyMiddle:gardenDaisyMiddle,leaf:gardenLeaf};
- const atlasByKind=Object.fromEntries(staging.map(k=>[k,atlas(k,img[k],buffer)]));
- let timeKey=-1,turn=0;
- function warm(ms){
-  const k=Number.isFinite(ms)&&ms>0?Math.floor(ms/48):-1;
-  if(k<0||k===timeKey)return;
-  timeKey=k;
-  // At most one small stamp when a new scene frame is sampled. Unlike
-  // per-instance distortion, this is a capped boot cost, then only draws.
-  for(let n=0;n<staging.length;n++){
-   const prepared=atlasByKind[staging[(turn++)%staging.length]];
-   if(!prepared.ready()){prepared.prepare();break;}
-  }
- }
- const layers=[...gardenPatches,...peripheralFlowerPatches].sort((a,b)=>a.y-b.y).map(p=>{
-  const sprite=atlasByKind[p.kind],[sw,sh]=profiles[p.kind],sx=p.w/sw,sy=p.h/sh;
-  const inset=pad+Math.abs(p.lean),x=Math.round(p.x-p.w/2)-inset,y=p.y-p.h-pad,w=p.w+2*inset,h=p.h+2*pad;
-  const surface=buffer(w,h),g=surface.getContext('2d');let last,art,revision=0;
-  g.imageSmoothingQuality='high';
-  function paintPose(pose){
-   g.clearRect(0,0,w,h);g.save();
-   if(p.lean)g.transform(1,0,-p.lean/p.h,1,p.lean*(p.h+pad)/p.h,0);
-   if(p.mirror){g.translate(w,0);g.scale(-1,1);}
-   g.drawImage(pose,inset-pad*sx,pad-pad*sy,pose.width*sx,pose.height*sy);
-   g.restore();
-  }
-  const cache=new WeakMap();
-  function raster(ms){
-   const pose=sprite.get(gardenPoseIndex(ms,p));
-   if(last===pose)return art;
-   last=pose;revision++;
-   let stamp=cache.get(pose);
-   if(!stamp){
-    paintPose(pose);
-    // Cache frames as immutable bitmap snapshots once available:
-    // resizing each pin on every stage frame is expensive in Canvas 2D.
-    stamp={bitmap:null};cache.set(pose,stamp);
-    if(typeof createImageBitmap==='function')createImageBitmap(surface).then(img=>{
-     stamp.bitmap=img;if(last===pose){art=img;revision++;}
-    }).catch(()=>{});
-   }else if(!stamp.bitmap){
-    paintPose(pose);
-   }
-   art=stamp.bitmap??surface;
-   return art;
-  }
-  return {id:p.id,x,y,w,h,depth:p.y,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
-   paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
- });
+ const used=[...new Set([...gardenPatches,...peripheralFlowerPatches].map(p=>p.kind))];
+ const bases=Object.fromEntries(used.map(k=>{
+  const [w,h]=profiles[k],c=buffer(w+pad*2,h+pad*2),b=c.getContext('2d');
+  b.imageSmoothingQuality='high';b.drawImage(img[k],...alphaBounds(img[k],buffer),pad,pad,w,h);
+  return [k,c];
+ }));
+ const layers=[...gardenPatches,...peripheralFlowerPatches].sort((a,b)=>a.y-b.y).map(p=>projection({p,source:bases[p.kind],buffer}));
  return {
   casters:layers.filter(c=>c.shadowAlpha>0),count:layers.length,
-  stats:()=>({patches:gardenPatches.length,peripheral:peripheralFlowerPatches.length,kinds:families,atlases:staging.length,warm:staging.every(k=>atlasByKind[k].ready())}),
-  paint(ctx,ms){warm(ms);for(const c of layers)c.paint(ctx,ms);},
+  stats:()=>({patches:gardenPatches.length,peripheral:peripheralFlowerPatches.length,kinds:families,atlases:staging.length,warm:true,continuous:true}),
+  paint(ctx,ms){for(const c of layers)c.paint(ctx,ms);},
  };
 }

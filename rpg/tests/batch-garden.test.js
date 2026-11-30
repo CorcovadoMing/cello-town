@@ -79,3 +79,15 @@ test('shade border groups use different species, with roots outside the walking 
  assert.ok(hedge.kind==='hedge'&&hedge.y<303);
  assert.deepEqual(gardenBend(hedge.kind,gardenPoseIndex(2000,hedge),.5,0).map(Math.abs),[0,0]);
 });
+
+test('pose is continuous every 1/60s at a former cache threshold and at the wrapped cycle',()=>{
+ const p=gardenPatches.find(p=>p.id==='white-center');
+ const wrapped=(1-p.phase/(2*Math.PI))/.28*1000;
+ for(const base of [2067,wrapped-23]){
+  const samples=Array.from({length:6},(_,i)=>gardenBend(p.kind,gardenPoseIndex(base+i*1000/60,p),.57,.98));
+  for(let i=1;i<samples.length;i++){
+   const d=Math.hypot(samples[i][0]-samples[i-1][0],samples[i][1]-samples[i-1][1]);
+   assert.ok(d>0&&d<.19,d);
+  }
+ }
+});

@@ -44,7 +44,14 @@ const referenceBranches=[
  // Smaller foreground sprays attach to the two strong forks. They drop
  // over the wood at different heights; no change to the upper silhouette,
  // open area beneath the right limb, or bark/root contact below.
- [253,206,65,-.30,0],[278,215,67,.43,1]
+ [253,206,65,-.30,0],[278,215,67,.43,1],
+
+ // More generous branch tips at both sides, with a deeper lower shoulder.
+ // Grafts stay on the existing fork; the tree base and wood are unchanged.
+ [146,185,211,-.34,0],[180,202,213,-.29,0],[216,221,176,-.21,0],[254,220,157,-.24,0],
+ [318,188,211,.11,1],[342,207,214,.18,1],[394,170,268,.12,1],
+ [463,161,265,.10,1],[527,126,237,.05,1],[537,80,219,-.12,1],[415,58,283,-.08,1]
+
 ];
 const hash=(a,b)=>{const n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);};
 export function oakSprayPose(ms,index){
@@ -111,7 +118,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,trun
  const leftJoint=normalized(leaves,sprayLeftAnchor,faithful?[.84,.97]:[.98,.97]);
  const rightJoint=normalized(right,sprayRightAnchor,[.165,.87]);
  const edge=205;
- const canopy=buffer(885,445),c=canopy.getContext('2d');
+ const canopy=buffer(1005,482),c=canopy.getContext('2d');
  const silhouette=buffer(canopy.width,canopy.height),g=silhouette.getContext('2d');
  // Cache small light/shade impressions once, rather than flattening
  // the entire crown to the same bright leaf or filtering each animation stamp.
@@ -221,7 +228,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,trun
   h:Math.max(canopy.height-155,trunkBottom)-y});
  return {
   paintTrunk,paintCanopy,casterBounds,
-  bounds:{x:0,y:0,width:680,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
+  bounds:{x:0,y:0,width:800,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
   paintShadow(ctx,ms=0){
    simpleShadowAt(ms);
    // Affine sunlight projection uses this frame's real foliage alpha.
