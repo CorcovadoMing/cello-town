@@ -2489,6 +2489,36 @@
       }
     },
     {
+      "id": "oak-west-crown-native",
+      "group": "vegetation",
+      "title": "左橡樹西冠前層原圖大葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-west-crown-native.png",
+      "qa": "分離原圖的向陽大葉群，排除樹皮與背景；以枝節為旋轉點，保留東冠、木質和原有遮擋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 330,
+          "height": 198
+        },
+        "pivotInBoxPx": {
+          "x": 266,
+          "y": 151
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 330,
+        "height": 198,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
