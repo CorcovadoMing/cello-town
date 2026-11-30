@@ -60,7 +60,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   paintFenceTimber(ctx){for(const layer of exactFence)ctx.drawImage(layer,490,166);},
   makeOutdoorPlants(buffer){return {
    fenceVines:makeBatchShore({registered:fenceVines.filter(p=>!p.name.includes('-distal-')),includeLegacy:false,buffer}),
-   garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit:new Set(['fence-ivy-climb','fence-shade-low-west','rail-olive-center-foot','fence-low-white','rail-coral-bloom-foot','rail-white-east','fence-shade-ivory'])}),
+   garden:makeBatchGarden({gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit:new Set(['fence-ivy-climb','fence-shade-low-west','rail-olive-center-foot','fence-low-white','rail-coral-bloom-foot','rail-white-east','fence-shade-ivory','cottage-verge-leaf-shoulder'])}),
    cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,barrelFlower,white:cottageWhite,pink:gardenPink,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory:newLeftThicket,cornerGroundcover:newRightThicket,buffer,redrawnTrunk:'forked'}),
   };},

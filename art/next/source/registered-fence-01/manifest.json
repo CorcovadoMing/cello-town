@@ -70,5 +70,23 @@
     "h": 35,
     "anchorX": 825,
     "anchorY": 286
+  },
+  {
+    "name": "fence-verge-golden-main",
+    "x": 910,
+    "y": 255,
+    "w": 58,
+    "h": 82,
+    "anchorX": 952,
+    "anchorY": 335
+  },
+  {
+    "name": "fence-verge-golden-east",
+    "x": 960,
+    "y": 268,
+    "w": 51,
+    "h": 69,
+    "anchorX": 984,
+    "anchorY": 334
   }
 ]

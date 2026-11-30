@@ -2125,6 +2125,74 @@
         "width": 546,
         "height": 130
       }
+    },
+    {
+      "id": "fence-verge-golden-main",
+      "group": "outdoors",
+      "title": "fence-verge-golden-main｜欄旁向陽葉叢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-verge-golden-main.png",
+      "qa": "保留原圖迎光葉與可見葉柄，固定各株基點，置於屋旁花簇之後。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 58,
+          "height": 82
+        },
+        "pivotInBoxPx": {
+          "x": 42,
+          "y": 80
+        },
+        "topLeftInScenePx": {
+          "x": 910,
+          "y": 255
+        }
+      },
+      "targetPng": {
+        "width": 58,
+        "height": 82,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
+    },
+    {
+      "id": "fence-verge-golden-east",
+      "group": "outdoors",
+      "title": "fence-verge-golden-east｜欄旁向陽葉叢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-verge-golden-east.png",
+      "qa": "保留原圖迎光葉與可見葉柄，固定各株基點，置於屋旁花簇之後。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 51,
+          "height": 69
+        },
+        "pivotInBoxPx": {
+          "x": 24,
+          "y": 66
+        },
+        "topLeftInScenePx": {
+          "x": 960,
+          "y": 268
+        }
+      },
+      "targetPng": {
+        "width": 51,
+        "height": 69,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 546,
+        "height": 130
+      }
     }
   ],
   "scenes": {

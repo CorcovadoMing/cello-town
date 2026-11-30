@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {artwork,placements} from '../target-batch-01-fence-registered.js';
 import {batchShoreWind} from '../target-batch-shore.js';
 
-const vines=placements.filter(p=>!p.name.includes('-distal-')&&!p.name.includes('-near-white-'));
+const vines=placements.filter(p=>/-ivy-|ivy-/.test(p.name));
 test('the four original fence vines are positioned by native pixels and retain independent rooted wind',()=>{
  assert.deepEqual(vines.map(p=>[p.name,p.x,p.y,p.anchorX,p.anchorY]),[
   ['fence-gate-ivy-climbers',913,182,1005,259],
@@ -40,6 +40,15 @@ test('the two small near white sprays occupy separate anchored world regions',()
  const tufts=placements.filter(p=>p.name.includes('-near-white-'));
  assert.deepEqual(tufts.map(p=>[p.x,p.y,p.anchorX,p.anchorY]),[[763,255,789,287],[800,255,825,286]]);
  for(const p of tufts){
+  const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[p.w,p.h,6]);
+ }
+});
+
+test('the two golden verge clusters remain separate source-sized foreground assets',()=>{
+ const verge=placements.filter(p=>p.name.includes('-verge-golden-'));
+ assert.deepEqual(verge.map(p=>[p.x,p.y,p.w,p.h,p.anchorX,p.anchorY]),[[910,255,58,82,952,335],[960,268,51,69,984,334]]);
+ for(const p of verge){
   const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[p.w,p.h,6]);
  }
