@@ -131,6 +131,28 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   }
   return strokes;
  });
+ // Separate openings in the canopy reflection carry streaks of bright sky
+ // deeper into the pool. Each breaks at a different height, keeping the
+ // tree silhouette legible instead of scattering highlights uniformly.
+ const skyWindows=[
+  [39,597,725,16,23,.91,.3],
+  [90,652,718,-13,19,.86,2.1],
+  [147,666,771,24,28,.96,4.8],
+  [181,698,781,14,26,.91,7.3],
+  [200,723,781,3,19,.93,1.5],
+  [228,704,779,-7,27,.93,3.4],
+  [247,728,782,-6,16,.86,4.4],
+ ];
+ const windows=skyWindows.map(([x,lo,hi,lean,wide,alpha,phase],i)=>Array.from({length:Math.ceil((hi-lo)/4.6)},(_,j)=>{
+  const y=lo+j*4.6,k=203+i*181+j,u=(y-lo)/(hi-lo),r=seeded(k,4);
+  const notch=i===3 ? .42+.58*Math.min(1,Math.abs(y-741)/11) : 1;
+  const envelope=notch*Math.min(1,u*4+.25,(1-u)*4+.15);
+  if(r<.19||Math.sin(j*.47+phase)<-.39&&r<.68)return null;
+  return {x:x+u*lean+Math.sin(u*6.1+phase)*6,y:y+(r-.5)*2.7,
+   w:wide*(.32+.82*seeded(k,13))*envelope,
+   h:1.45+seeded(k,17)*4.25,phase,alpha:alpha*envelope,
+   tint:r>.78?'#c6e6ef':r>.33?'#9bd8e9':'#6db6cf'};
+ }).filter(Boolean)).flat();
  const shadePalette=['#193f36','#305435','#234b34','#3d593a'];
  let waterAt=-1;
  function updateWater(ms){
@@ -187,6 +209,14 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
    e.moveTo(x-w*.53,y+h*.08);e.quadraticCurveTo(x-w*.32,y-h*.61,x+w*.09,y-h*.33);
    e.lineTo(x+w*.51,y-h*.37);e.quadraticCurveTo(x+w*.38,y+h*.43,x+w*.01,y+h*.39);
    e.quadraticCurveTo(x-w*.21,y+h*.68,x-w*.53,y+h*.08);e.fill();
+  }
+  for(const m of windows){
+   const a=Math.sin(m.y*.091-t*2.02+m.phase),b=Math.sin(m.x*.072+t*1.47);
+   const x=m.x+a*2.6,y=m.y-top+b*.39,w=m.w*(.92+a*.13),h=m.h;
+   e.fillStyle=opacity(m.tint,m.alpha*(.78+a*.15+b*.07));
+   e.beginPath();e.moveTo(x-w*.48,y);e.quadraticCurveTo(x-w*.3,y-h*.56,x+w*.12,y-h*.32);
+   e.quadraticCurveTo(x+w*.57,y-h*.51,x+w*.50,y+h*.12);
+   e.quadraticCurveTo(x+w*.23,y+h*.49,x-w*.27,y+h*.35);e.closePath();e.fill();
   }
   e.globalCompositeOperation='destination-in';e.drawImage(mask,0,0);e.globalCompositeOperation='source-over';
  }
