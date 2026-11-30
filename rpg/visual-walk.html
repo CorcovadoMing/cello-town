@@ -4,21 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弓弦小鎮｜Next</title>
+<link rel="modulepreload" href="./target-motion.js?v=118-startup">
 <style>
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center}
-main{width:min(100vw,calc((100svh - 24px) * 1.77683),1672px)}
+main{position:relative;width:min(100vw,calc((100svh - 24px) * 1.77683),1672px)}
 canvas{display:block;width:100%;height:auto;aspect-ratio:1672/941;touch-action:manipulation}
 canvas:focus-visible{outline:1px solid #f2cf8b;outline-offset:-1px}
+canvas[inert]{visibility:hidden}
+#town-startup{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+#town-startup[hidden],#town-startup [hidden]{display:none}
+.town-startup-card{width:min(100%,264px);padding:18px;color:#f4eedf}
+.town-startup-card strong{display:block;font-size:clamp(1.03rem,4vw,1.4rem);font-weight:600;letter-spacing:.04em}
+#town-startup-message{margin:12px 0 10px;font-size:.86rem;color:#e4ddca}
+#town-startup-progress{width:100%;height:6px;display:block;accent-color:#d3c482}
+#town-startup-retry{background:#393f32;border:1px solid #9c9d82;border-radius:8px;color:#f4eedf;padding:0 12px;min-height:44px;font:inherit}
+#town-startup-retry:focus-visible{outline:2px solid #f2cf8b;outline-offset:3px}
 #version{display:block;text-align:right;font-size:10px;line-height:24px;color:#c4c3ad;padding-inline:8px;font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 dialog button{border:1px solid #969984;background:transparent;border-radius:10px;color:#f4eedf;font:inherit}
 </style>
 </head>
 <body data-town-art="batch-01"><main>
-<canvas width="1672" height="941" tabindex="0" aria-label="弓弦小鎮。點地面走路、點石屋進琴房、點門口離開。鍵盤用方向鍵、E 互動、Esc 離開琴房。"></canvas>
+<div id="town-startup" data-stage="connection">
+ <div class="town-startup-card">
+  <strong>弓弦小鎮</strong>
+  <p id="town-startup-message" role="status" aria-live="polite" aria-atomic="true">正在連線至小鎮…</p>
+  <progress id="town-startup-progress" max="4" value="0" aria-label="小鎮載入階段" aria-valuetext="尚未完成任何階段，共 4 個階段"></progress>
+  <button id="town-startup-retry" type="button" hidden>重新載入</button>
+  <noscript><p>請啟用 JavaScript 才能進入小鎮。</p></noscript>
+ </div>
+</div>
+<canvas inert aria-busy="true" width="1672" height="941" tabindex="0" aria-label="弓弦小鎮。點地面走路、點石屋進琴房、點門口離開。鍵盤用方向鍵、E 互動、Esc 離開琴房。"></canvas>
 <small id="version" aria-label="Next 版號 118">Next 118</small>
 <p id="status" class="sr-only" role="status"></p>
-</main><script type="module" src="target-motion.js?v=118"></script></body>
+</main>
+<script>
+ // Keep an error path even if the small startup module itself cannot load.
+ document.addEventListener('error', event => {
+   if(event.target.id !== 'town-startup-module')return;
+   document.querySelector('#town-startup').dataset.stage='error';
+   document.querySelector('#town-startup-message').textContent='這次沒能載入小鎮。你可以重新整理再試一次。';
+   document.querySelector('#town-startup-progress').hidden=true;
+   const retry=document.querySelector('#town-startup-retry');
+   retry.hidden=false;retry.addEventListener('click',()=>location.reload(),{once:true});
+ },true);
+</script>
+<script id="town-startup-module" type="module" src="target-startup.js?v=118-startup"></script></body>
 </html>
