@@ -22,6 +22,14 @@ export const oakFleckGroups=Object.freeze([
  [70,112,37,13,8],[111,117,54,13,11],[158,120,57,16,10],
  [209,113,53,15,9],[245,110,34,12,5]
 ]);
+// Lawn-only, broader directional pools under the left oak, behind the
+// roots where the reference shows a broken bright band. Road stays as is.
+const grassSunPools=Object.freeze([
+ [31,21,24,4],[65,13,33,5],[98,25,15,4],[150,31,24,6],
+ [40,43,31,5],[78,37,34,7],[127,48,30,7],[164,56,20,5],
+ [25,62,24,5],[69,59,31,6],[115,67,42,9],[154,71,30,8],
+ [211,46,30,6],[239,58,30,6],[192,78,25,6],[236,82,21,4],
+]);
 const mainDepth=438;
 const source=Object.freeze({position:sunPosition,direction:BATCH_SUN});
 const seed=(i,k)=>{
@@ -47,6 +55,7 @@ export function makeBatchSun({buffer,casters,waterClip}){
  const crownCaster=images.find(c=>c.ambientCrown);
  const foliar=crownCaster?buffer(322,143):null, fg=foliar?.getContext('2d');
  const transmitted=foliar?buffer(322,143):null,tx=transmitted?.getContext('2d');
+ const turf=foliar?buffer(322,143):null,tg=turf?.getContext('2d');
  const fleckShape=foliar?Array.from({length:5},(_,kind)=>{
   const c=buffer(26,22),g=c.getContext('2d');
   g.fillStyle='#fff1a8';g.filter='blur(.55px)';g.beginPath();
@@ -65,6 +74,19 @@ export function makeBatchSun({buffer,casters,waterClip}){
    width:6+seed(j,15)*19,height:4+seed(j,6)*7,angle:(seed(j,11)-.5)*.67,
    gain:.48+seed(j,8)*.49,source:[18+seed(j,17)*461,34+seed(j,19)*149]};
  })):null;
+ const grassPoolShape=foliar?Array.from({length:4},(_,kind)=>{
+  const c=buffer(44,24),g=c.getContext('2d');
+  g.fillStyle='#ffe98a';g.filter='blur(.82px)';
+  // Broken strokes of different lengths make a soft-edged beam rather
+  // than a sequence of uniformly round yellow spots.
+  for(let j=0;j<10;j++){
+   const x=3+seed(j+18,kind+5)*34,y=3+seed(j+1,kind+7)*17;
+   const w=5+seed(j+7,kind+4)*13,h=3+seed(j+3,kind+12)*8;
+   g.globalAlpha=.43+.55*seed(j+13,kind+2);
+   g.beginPath();g.ellipse(x,y,w*.5,h*.5,-.36+seed(j+9,kind+7)*.5,0,Math.PI*2);g.fill();
+  }
+  return c;
+ }):null;
  const crownRead=crownCaster?buffer(252,112):null,cr=crownRead?.getContext('2d',{willReadFrequently:true});
  // Measure local soft occlusion from the leaf shapes, not from sky gaps.
  const occluder=foliar?buffer(322,143):null,ox=occluder?.getContext('2d');
@@ -208,6 +230,14 @@ export function makeBatchSun({buffer,casters,waterClip}){
    }
    tx.clearRect(0,0,322,143);
    const time=ms/1000;
+   tg.clearRect(0,0,322,143);
+   for(const [i,[x,y,w,h]] of grassSunPools.entries()){
+    const sx=27+seed(i+14,8)*458,sy=32+seed(i+23,15)*149;
+    const gap=1-cover(sx,sy),m=ms?Math.sin(time*.82+i*.67):0;
+    tg.save();tg.globalAlpha=.56+gap*.39;
+    tg.translate(x+m*.85,y+m*.27);tg.rotate((seed(i,3)-.48)*.42);
+    tg.drawImage(grassPoolShape[i%4],-w*.62,-h*.72,w*1.24,h*1.44);tg.restore();
+   }
    for(const z of flecks){
     const [x,y]=z.source,m=ms?Math.sin(time*.97+z.phase):0;
     const aperture=(1-cover(x,y))*.58+(1-cover(x+3,y-2))*.42;
@@ -253,6 +283,8 @@ export function makeBatchSun({buffer,casters,waterClip}){
     // rather than replacing it with a uniform cream decal.
     ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.72;ctx.drawImage(transmitted,113,271,608,324);
     ctx.globalCompositeOperation='screen';ctx.globalAlpha=.19;ctx.drawImage(transmitted,113,271,608,324);
+    ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.94;ctx.drawImage(turf,113,271,608,324);
+    ctx.globalCompositeOperation='screen';ctx.globalAlpha=.43;ctx.drawImage(turf,113,271,608,324);
    }
    ctx.restore();
   },
