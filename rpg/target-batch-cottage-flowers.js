@@ -9,23 +9,11 @@ export const cottageFlowerPins=Object.freeze([
  // Set the shaded shrub behind all blossoms; its footing is not the
  // flower cushion footprint and it never covers the wall or the door.
  piece('shaded-shrub-behind-blossoms','rearShrub',979,382,151,105,22,.47,0,true),
- piece('lupins-left-of-hydrangeas','lupin',866,410,111,121,1,.96),
+ // Companion silhouettes keep the exact authored world registration.
+ piece('lupins-left-of-hydrangeas','lupin',914,438,194,158,1,.84,.12),
  piece('hydrangeas-below-lantern','blueHydrangea',1068.5,441,193,139,3,.58),
- // Two irregular attached leaf fans show below the white crowns.
- piece('white-cushion-leaf-west','underleaf',927,426,79,50,23,.62,0,true),
- piece('white-cushion-leaf-east','underleaf',967,433,77,57,27,.67),
- // The low white cushion is taller at its center. Offset the crowns
- // diagonally so the smaller blossoms overlap without mirroring in rows.
- piece('white-blossoms-rear','white',942,407,75,64,5,.71,0,true),
- piece('white-blossoms-west','white',923,420,71,52,6,.69),
- piece('white-blossoms-slope','white',968,414,66,58,13,.63),
- piece('white-blossoms-front','white',944,434,74,57,9,.78,0,true),
- // Wider open ivory petals face the viewer above the foliage skirt.
- piece('white-open-west','ivoryDaisy',929,419,85,64,25,.65,0,true),
- piece('white-open-east','ivoryDaisy',969,431,79,55,29,.73),
- piece('white-blossoms-east-toe','white',977,432,51,45,15,.60,0,true),
+ piece('white-blossoms-aligned','white',914,438,194,158,9,.71,.09),
  piece('pink-blossoms-on-left-path-verge','pink',1123,448,100,47,11,.68),
- piece('lupin-young-shoots-near-stones','lupin',837,416,44,66,7,.80,0,true),
  piece('pink-groundcover-beside-barrel','pink',1387,422,70,41,17,.67,0,false),
  // The barrel comes from the untouched prop on the plate, not this layer.
  piece('pink-blossoms-in-existing-barrel','pink',1371,393,72,59,14,.59,.07,true,false),
@@ -74,7 +62,7 @@ function prepare(image,source,pin,buffer){
  if(pin.flip){g.translate(w,0);g.scale(-1,1);}
  g.drawImage(image,...source,margin,margin,width,height);
  const sourcePixels=g.getImageData(0,0,w,h),rgba=sourcePixels.data;
- if(pin.asset==='underleaf'||pin.asset==='rearShrub'){
+ if(pin.asset==='rearShrub'){
   // Leaves beneath the white crowns are cooler and darker, not sunlit
   // yellow like the same foliage growing along the open garden edge.
   for(let i=0;i<rgba.length;i+=4)if(rgba[i+3]){
@@ -129,9 +117,9 @@ function prepare(image,source,pin,buffer){
   paint(ctx,ms){ctx.drawImage(this.raster(ms),x,y);},
  };
 }
-export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub,ivoryDaisy,buffer}){
- const art={blueHydrangea,lupin,windowFlower,white,pink,underleaf,rearShrub,ivoryDaisy};
- const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,k==='blueHydrangea'?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
+export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,white,pink,rearShrub,buffer}){
+ const art={blueHydrangea,lupin,windowFlower,white,pink,rearShrub};
+ const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,['blueHydrangea','white','lupin'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
  const layers=cottageFlowerPins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>cottageFlowerPins[i].shadow);
  return {paint(ctx,ms=0){

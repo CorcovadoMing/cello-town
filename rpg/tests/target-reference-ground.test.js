@@ -35,9 +35,10 @@ test('ground paints only sampled reference and sparse dapple, with no full-frame
  assert.deepEqual(a.draws.slice(0,2),[['multiply',.93,960,344,64,274],['screen',.93,960,344,64,274]]);
  assert.deepEqual(a.draws.slice(2,4),[['multiply',1,212,54,76,340],['screen',1,212,54,76,340]]);
  assert.deepEqual(a.draws.slice(4,6),[['multiply',1,380,116,111,347],['screen',1,380,116,111,347]]);
- assert.deepEqual(a.draws.slice(0,6),b.draws.slice(0,6));
- assert.equal(a.draws.length,18);
- for(let i=6;i<a.draws.length;i++){
+ assert.deepEqual(a.draws[6],['source-over',1,430,140,65,319]);
+ assert.deepEqual(a.draws.slice(0,7),b.draws.slice(0,7));
+ assert.equal(a.draws.length,19);
+ for(let i=7;i<a.draws.length;i++){
   assert.deepEqual(a.draws[i].slice(2),b.draws[i].slice(2));
   assert.notEqual(a.draws[i][1],b.draws[i][1]);
   assert.ok(a.draws[i][2]<=46&&a.draws[i][3]<=20);

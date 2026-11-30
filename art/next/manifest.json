@@ -7,6 +7,74 @@
   },
   "assets": [
     {
+      "id": "cottage-white-aligned",
+      "group": "vegetation",
+      "title": "小屋白花叢｜原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/white-aligned.png",
+      "qa": "保留原圖的花瓣、花莖與葉片比例，透明去除周邊石頭及地面，按原座標疊回。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 194,
+          "height": 158
+        },
+        "pivotInBoxPx": {
+          "x": 97,
+          "y": 158
+        },
+        "topLeftInScenePx": {
+          "x": 817,
+          "y": 280
+        }
+      },
+      "targetPng": {
+        "width": 194,
+        "height": 158,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 194,
+        "height": 158
+      }
+    },
+    {
+      "id": "cottage-lupin-aligned",
+      "group": "vegetation",
+      "title": "小屋紫色花穗｜原圖獨立圖層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/lupin-aligned.png",
+      "qa": "保留原圖的花瓣、花莖與葉片比例，透明去除周邊石頭及地面，按原座標疊回。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 194,
+          "height": 158
+        },
+        "pivotInBoxPx": {
+          "x": 97,
+          "y": 158
+        },
+        "topLeftInScenePx": {
+          "x": 817,
+          "y": 280
+        }
+      },
+      "targetPng": {
+        "width": 194,
+        "height": 158,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 194,
+        "height": 158
+      }
+    },
+    {
       "id": "cottage-hydrangea-aligned",
       "group": "vegetation",
       "title": "小屋繡球花｜原圖座標獨立圖層",
