@@ -24,6 +24,7 @@ export function forkedRightShaft(y){
  return {scale:1+.30*reach,x:-12*reach};
 }
 export const nativeRightOakBox=Object.freeze({x:1510,y:185,w:162,h:567});
+export const nativeRightOakCanopy=Object.freeze({x:1508,y:170,w:164,h:312});
 const redrawnTrunkBox={x:1528,y:288,w:265,h:452};
 const redrawnTrunkLeft=1566,redrawnTrunkWidth=226;
 export function redrawnEdgeTrunkShift(y){
@@ -131,10 +132,12 @@ function paintForkBridge(a,art,part,x,y){
  a.drawImage(art.img,...art.bounds,-w*.965,-h*.87,w,h);
  a.restore();
 }
-function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false,shadeSprigs}){
+function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=false,redrawn=false,forked=false,native=false,shadeSprigs}){
  const {x,y,w,h}=box,s=buffer(w,h),a=s.getContext('2d',{willReadFrequently:true});
  a.imageSmoothingQuality='high';
- if(key==='trunk'&&forked){
+ if(native){
+  a.drawImage(img,0,0);
+ }else if(key==='trunk'&&forked){
   const [sx,sy,sw,sh]=bounds;
   for(let dy=0;dy<h;dy++){
    const stageY=y+dy+.5;
@@ -178,7 +181,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
   if(outline)ink[alphaIndex]*=polygonWeight(outline,wx,wy);
   if(ink[alphaIndex]>12)paintedPixels++;
  }
- if(key==='canopy')gradeCanopyInk(ink,1.16);
+ if(key==='canopy'&&!native)gradeCanopyInk(ink,1.16);
  a.putImageData(source,0,0);
  if(!dynamic)return {box,paintedPixels,get:()=>s,last:()=>0};
  const c=buffer(w,h),g=c.getContext('2d'),frame=g.createImageData(w,h);
@@ -230,13 +233,17 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const forked=!nativeTrunk&&redrawnTrunk==='forked';
  const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
  if(nativeTrunk&&(rightTrunk.naturalWidth!==trunkBox.w||rightTrunk.naturalHeight!==trunkBox.h))throw Error('Right oak native trunk dimensions disagree');
  const trunk=rasterFor({buffer,key:'trunk',img:rightTrunk,bounds:nativeTrunk?[0,0,trunkBox.w,trunkBox.h]:alphaCrop(rightTrunk,buffer),box:trunkBox,dynamic:false,redrawn:!nativeTrunk&&redrawnTrunk===true,forked});
- const canopy=rasterFor({buffer,key:'canopy',img:broaderEdge??rightLeaves,bounds:alphaCrop(broaderEdge??rightLeaves,buffer),box:placement.canopy,outline:canopyOutline,dynamic:true,prefetch,broader:!!broaderEdge,shadeSprigs:broaderEdge&&rightLeaves?{img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer)}:null});
+ const crownBox=nativeCanopy?nativeRightOakCanopy:placement.canopy;
+ if(nativeCanopy&&(nativeCanopy.naturalWidth!==crownBox.w||nativeCanopy.naturalHeight!==crownBox.h))throw Error('Right oak native canopy dimensions disagree');
+ const crownArt=nativeCanopy??broaderEdge??rightLeaves;
+ const canopy=rasterFor({buffer,key:'canopy',img:crownArt,bounds:nativeCanopy?[0,0,crownBox.w,crownBox.h]:alphaCrop(crownArt,buffer),box:crownBox,
+  outline:nativeCanopy?null:canopyOutline,dynamic:true,prefetch,native:!!nativeCanopy,broader:!!broaderEdge,shadeSprigs:!nativeCanopy&&broaderEdge&&rightLeaves?{img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer)}:null});
  const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:alphaCrop(oakUnderstory,buffer),box:placement.left,dynamic:true,prefetch});
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:alphaCrop(cornerGroundcover,buffer),box:placement.right,dynamic:true,prefetch});
  let selectedMs=0,selectedWind=0;
@@ -244,9 +251,9 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,oakUnderstory,
  function use(ms,bough){
   selectedMs=ms;selectedWind=Number.isFinite(bough)?bough:0;
  }
- const treeCasterBox={x:Math.min(placement.canopy.x,trunkBox.x),y:Math.min(placement.canopy.y,trunkBox.y)};
- treeCasterBox.w=Math.max(placement.canopy.x+placement.canopy.w,trunkBox.x+trunkBox.w)-treeCasterBox.x;
- treeCasterBox.h=Math.max(placement.canopy.y+placement.canopy.h,trunkBox.y+trunkBox.h)-treeCasterBox.y;
+ const treeCasterBox={x:Math.min(crownBox.x,trunkBox.x),y:Math.min(crownBox.y,trunkBox.y)};
+ treeCasterBox.w=Math.max(crownBox.x+crownBox.w,trunkBox.x+trunkBox.w)-treeCasterBox.x;
+ treeCasterBox.h=Math.max(crownBox.y+crownBox.h,trunkBox.y+trunkBox.h)-treeCasterBox.y;
  const tree=buffer(treeCasterBox.w,treeCasterBox.h),t=tree.getContext('2d');
  let lastCanopy,lastStamp=NaN,rev=0;
  function poseWind(ms){return ms===selectedMs?selectedWind:0;}

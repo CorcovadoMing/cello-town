@@ -2295,6 +2295,40 @@
         "width": 375,
         "height": 358
       }
+    },
+    {
+      "id": "right-oak-native-canopy",
+      "group": "vegetation",
+      "title": "右橡樹迎光原生樹冠",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-native-canopy.png",
+      "qa": "原圖分離的葉團，保留葉間空隙，以原座標及既有枝節風場擺動，不含前景木幹和屋瓦。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 164,
+          "height": 312
+        },
+        "pivotInBoxPx": {
+          "x": 126,
+          "y": 202
+        },
+        "topLeftInScenePx": {
+          "x": 1508,
+          "y": 170
+        }
+      },
+      "targetPng": {
+        "width": 164,
+        "height": 312,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 375,
+        "height": 358
+      }
     }
   ],
   "scenes": {
