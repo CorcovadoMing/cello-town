@@ -139,9 +139,10 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,sprayLeftAnchor,sprayRightAnchor}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
  if(forkShade&&(forkShade.naturalWidth!==168||forkShade.naturalHeight!==163))throw Error('Invalid native fork shade registration');
+ if(oakTips&&(oakTips.naturalWidth!==155||oakTips.naturalHeight!==106))throw Error('Invalid native pendant tips registration');
  const nativeWood=trunkPlacement?.native===true;
  const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
@@ -323,6 +324,11 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    const m=oakSprayPose(ms,39),pivotX=313,pivotY=138;
    c.save();c.translate(edge+pivotX,155+pivotY);c.rotate(m.angle*.2);
    c.drawImage(forkShade,243-pivotX,-pivotY);c.restore();
+  }
+  if(oakTips){
+   const m=oakSprayPose(ms,49),ax=578,ay=124;
+   c.save();c.translate(edge+ax,155+ay);c.rotate(m.angle*.30);
+   c.drawImage(oakTips,515-ax,105-ay);c.restore();
   }
   if(nativeFork){
    // Clear only the old canopy in this traced fork region. The wood, fence

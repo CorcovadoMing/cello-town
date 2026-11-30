@@ -2609,6 +2609,36 @@
       }
     },
     {
+      "id": "oak-pendant-tips-native",
+      "group": "vegetation",
+      "title": "左橡樹右冠垂葉尖",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-pendant-tips-native.png",
+      "qa": "取右冠下緣的原圖尖葉與葉脈，排除遠景灌木、白花和柵欄。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 155,
+          "height": 106
+        },
+        "pivotInBoxPx": {
+          "x": 63,
+          "y": 19
+        },
+        "topLeftInScenePx": {
+          "x": 515,
+          "y": 105
+        }
+      },
+      "targetPng": {
+        "width": 155,
+        "height": 106,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-lilies-native",
       "group": "vegetation",
       "title": "池塘原圖睡蓮與十五片浮葉",
