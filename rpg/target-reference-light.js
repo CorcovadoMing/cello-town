@@ -17,6 +17,41 @@ const grounds=[
  [396,531,84,29,.96,1],[445,546,45,11,.74,1],[488,550,74,13,.98,1],
  [539,560,54,19,.82,1],[583,582,87,28,.91,1],[620,599,53,17,.65,1],
 ];
+// Authored dark foliage volumes, not a blurred copy of the on-land tree.
+// The broken branches trace a readable silhouette around the brighter marks.
+const leafDepth=[
+ [14,604,49,27,.65,13],[43,618,62,32,.68,18],[87,610,54,28,.71,18],
+ [111,623,73,40,.74,24],[150,635,66,44,.67,20],[187,633,53,30,.76,15],
+ [190,659,62,34,.74,21],[224,671,48,38,.73,16],[251,693,42,25,.66,12],
+ [180,700,61,44,.72,19],[213,711,63,27,.67,20],[265,731,48,36,.72,13],
+ [201,742,57,40,.68,17],[145,717,49,35,.55,16],[66,675,40,29,.60,12],
+ [45,641,42,31,.67,14],[100,652,49,41,.63,15],[240,754,57,40,.63,15],
+];
+const canopyBodies=[
+ [10,599,44,13,0],[44,607,63,21,1],[70,622,68,19,0],[104,619,61,22,2],
+ [137,634,83,23,0],[172,648,64,28,1],[203,657,66,20,0],[217,676,66,27,1],
+ [235,693,56,22,2],[178,681,52,29,1],[189,711,79,23,0],[220,718,72,26,1],
+ [207,740,45,20,2],[133,682,47,21,0],[70,652,45,17,1],[91,665,51,16,2],
+];
+const branches=[
+ [35,592,73,613,97,629,5],[97,629,105,645,113,674,6],
+ [132,607,147,627,176,644,7],[176,644,193,661,209,671,5],
+ [66,618,60,638,56,652,4],[173,665,183,692,209,709,5],
+ [211,710,225,722,240,755,3],[123,659,137,686,143,714,3],
+];
+const grassShade=[
+ [30,287,117,29,.43],[103,348,136,34,.37],[168,390,140,37,.45],
+ [231,322,159,38,.48],[327,303,170,44,.42],[384,348,168,39,.51],
+ [455,299,152,47,.46],[529,375,182,47,.60],[631,349,166,40,.47],
+ [725,390,137,31,.51],[385,395,144,31,.43],[431,433,180,43,.61],
+ [610,428,206,46,.52],[529,460,175,32,.48],[701,462,189,38,.36],
+ [233,453,142,33,.39],[420,482,136,26,.45],[497,505,122,26,.32],
+];
+const trailShade=[
+ [173,511,86,17,.39],[245,525,123,24,.41],[310,534,135,26,.44],
+ [371,549,139,29,.46],[423,563,142,35,.42],[483,575,135,30,.41],
+ [525,590,108,27,.38],[568,607,103,30,.38],[615,614,92,24,.31],
+];
 const water=[
  // x/y, spread width/height, patch count, shade class
  [17,607,34,38,15,0],[43,630,41,53,26,1],[70,658,58,52,23,1],
@@ -24,6 +59,9 @@ const water=[
  [45,655,28,84,22,1],[96,667,38,81,26,1],[154,680,43,58,24,1],[58,696,47,46,25,0],[116,696,69,40,24,2],[166,708,64,38,26,1],
  [200,732,88,32,29,2],[140,746,43,28,19,0],[234,743,58,31,21,1],
  [252,779,74,37,25,2],[211,806,63,37,18,0],[310,794,49,30,10,0],
+ [14,624,28,38,16,3],[27,658,34,53,19,3],[15,703,27,59,18,3],
+ [64,638,29,41,18,4],[109,663,42,52,24,4],[158,687,47,62,22,4],
+ [121,717,53,32,17,4],[176,723,48,35,13,4],
 ];
 const pools=[
  [103,642,161,45,'#465c33',.34],[185,653,246,68,'#234e3b',.42],
@@ -62,9 +100,28 @@ function glyph(buffer,k,kind){
  }
  return c;
 }
+function shadeStamp(buffer,k,soil){
+ const c=buffer(122,62),g=c.getContext('2d');
+ g.fillStyle=soil?'#58452b':'#234427';
+ g.filter='blur(1.55px)';
+ g.beginPath();const cx=61,cy=31;
+ for(let i=0;i<19;i++){
+  const a=i/19*2*PI,r=.48+seeded(i+4,k+17)*.47;
+  const x=cx+58*r*Math.cos(a),y=cy+27*r*Math.sin(a);
+  if(!i)g.moveTo(x,y);else g.lineTo(x,y);
+ }
+ g.closePath();g.fill();
+ for(let j=0;j<6;j++){
+  const x=18+seeded(j,k+20)*88,y=12+seeded(j,k+28)*39;
+  g.globalAlpha=.48;g.beginPath();g.ellipse(x,y,8+seeded(j,k+34)*10,2+seeded(j,k+31)*5,.16,0,2*PI);g.fill();
+ }
+ return c;
+}
 export function makeReferenceLight({buffer,waterClip,shorePoints}){
  const world={x:55,y:265,w:790,h:357};
  const ground=buffer(world.w,world.h),g=ground.getContext('2d');
+ const darkGround=buffer(world.w,world.h),dg=darkGround.getContext('2d');
+ const stamps=[false,true].map(soil=>Array.from({length:5},(_,i)=>shadeStamp(buffer,i,soil)));
  const shapes=[0,1].map(kind=>Array.from({length:6},(_,i)=>glyph(buffer,i,kind)));
  const w=442,top=555,h=386;
  const echo=buffer(w,h),e=echo.getContext('2d');
@@ -91,7 +148,13 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   return {x:x+Math.cos(A)*dx*.53*radius,y:y+Math.sin(A)*dy*.61*radius,kind,phase:seeded(j,12)*2*PI,
    w:3+seeded(j,3)*12,h:.45+seeded(j,4)*2.0,s:seeded(j,5)};
  }));
- const pigment=[['#669767','#86a173','#c2d79e'],['#839e49','#bec75e','#f1d775'],['#3b7660','#6caa89','#a2c799']];
+ const pigment=[['#669767','#86a173','#c2d79e'],['#839e49','#bec75e','#f1d775'],['#3b7660','#6caa89','#a2c799'],['#4e9dac','#77c9d5','#c4e9e2'],['#90a54a','#cbd367','#f6d969']];
+ const leafSplotches=leafDepth.flatMap(([x,y,w,h,alpha,count],b)=>Array.from({length:count},(_,i)=>{
+  const k=b*91+i,ang=seeded(k,4)*2*PI,f=Math.sqrt(seeded(k,22));
+  return {x:x+Math.cos(ang)*w*f*.55,y:y+Math.sin(ang)*h*f*.52,alpha,
+    phase:seeded(k,3)*2*PI,w:8+seeded(k,8)*18,h:1.4+seeded(k,12)*5,kind:k%4};
+ }));
+ const shadePalette=['#193f36','#305435','#234b34','#3d593a'];
  let landAt=-1,waterAt=-1;
  function updateGround(ms){
   if(ms===landAt)return;
@@ -101,21 +164,58 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
    g.save();g.globalAlpha=power*m.lit*(kind?.92:1);g.translate(x-world.x+m.x,y-world.y+m.y);
    g.rotate((seeded(i,7)-.53)*.43);g.drawImage(shapes[kind][i%6],-w/2,-h/2,w,h);g.restore();
   }
+  dg.clearRect(0,0,world.w,world.h);
+  for(const [type,list] of [grassShade,trailShade].entries())for(const [i,[x,y,w,h,alpha]] of list.entries()){
+   const m=paintedLightMotion(ms,seeded(i,33)*2*PI,1.5);
+   dg.save();dg.globalAlpha=alpha;dg.translate(x-world.x+m.x,y-world.y+m.y);
+   dg.rotate((seeded(i,27)-.5)*.39);dg.drawImage(stamps[type][i%5],-w/2,-h/2,w,h);dg.restore();
+  }
+  // The warm flecks are actual openings in the authored dark field.
+  dg.globalCompositeOperation='destination-out';dg.globalAlpha=.87;
+  dg.drawImage(ground,0,0);dg.globalCompositeOperation='source-over';dg.globalAlpha=1;
  }
  function updateWater(ms){
   if(ms===waterAt)return;
   waterAt=ms;e.clearRect(0,0,w,h);
   e.drawImage(painted,0,0);
   const t=ms/1000;
+  const bodyTones=['#1c4838','#2a5235','#375835'];
+  for(const [i,[x,y,w,h,tone]] of canopyBodies.entries()){
+   const wave=Math.sin(y*.036+t*1.5+i*.59);
+   const drift=Math.sin(x*.049-t*1.3+i*.27);
+   const cx=x+wave*2.8,cy=y-top+drift*.8;
+   e.fillStyle=opacity(bodyTones[tone],.42+.15*wave);e.beginPath();
+   for(let j=0;j<15;j++){
+    const angle=j/15*2*PI,r=.56+.40*seeded(7+j,17+i);
+    const xx=cx+w*r*.58*Math.cos(angle),yy=cy+h*r*.53*Math.sin(angle);
+    if(!j)e.moveTo(xx,yy);else e.lineTo(xx,yy);
+   }
+   e.closePath();e.fill();
+  }
+  for(const [x0,y0,x1,y1,x2,y2,wide] of branches){
+   e.lineWidth=wide;e.lineCap='round';e.strokeStyle='#264f3bd9';e.globalAlpha=.52;
+   const a=Math.sin(y0*.037-t*1.5),b=Math.sin(y2*.048+t*1.4);
+   e.beginPath();e.moveTo(x0+a*2,y0-top);e.quadraticCurveTo(x1+b*2.6,y1-top,x2+b*2,y2-top);
+   e.stroke();
+  }
+  e.globalAlpha=1;
+  for(const m of leafSplotches){
+   const delta=Math.sin(m.x*.056+m.y*.043-t*1.82),cross=Math.sin(m.y*.082-m.x*.047+t*1.37+m.phase*.15);
+   const x=m.x+delta*3.4+cross*1.1,y=m.y-top+.58*cross,w=m.w,h=m.h;
+   e.fillStyle=opacity(shadePalette[m.kind],m.alpha*(.48+.32*delta));e.beginPath();
+   e.moveTo(x-w*.50,y);e.quadraticCurveTo(x-w*.19,y-h*.68,x+w*.31,y-h*.43);
+   e.lineTo(x+w*.47,y+h*.09);e.quadraticCurveTo(x+w*.15,y+h*.51,x-w*.32,y+h*.32);e.fill();
+  }
   for(const m of marks){
    const roll=Math.sin(m.x*.047+m.y*.055-t*1.87),cross=Math.sin(m.x*.073-m.y*.071+t*1.53+m.phase*.12);
    const drift=roll*(1.0+m.s*3.0)+cross*1.6;
-   const shown=clamp(.66+.52*roll+.25*cross,.10,1);
-   const tones=pigment[m.kind],c=tones[m.s>.86?2:m.s>.39?1:0];
-   e.fillStyle=opacity(c,shown*(.32+.56*m.s)); e.beginPath();
+   const side=m.kind===3,crest=m.kind===4;
+   const shown=clamp((side?.60:.66)+.52*roll+.25*cross,.10,1);
+   const tones=pigment[m.kind],c=tones[m.s>(crest?.72:.86)?2:m.s>.39?1:0];
+   e.fillStyle=opacity(c,shown*(side?.22+.53*m.s:crest?.42+.51*m.s:.32+.56*m.s)); e.beginPath();
    // Short asymmetric shapes lie flat on the water and split, rather than
    // looking like lines added across the whole pool.
-   const x=m.x+drift,y=m.y-top+.52*cross,ww=m.w*(.65+.44*shown),hh=m.h;
+   const x=m.x+drift,y=m.y-top+.52*cross,ww=m.w*(.65+.44*shown)*(side?1.17:1),hh=m.h*(side?.83:1);
    e.moveTo(x-ww*.48,y);e.quadraticCurveTo(x-ww*.13,y-hh,x+ww*.40,y-hh*.20);
    e.quadraticCurveTo(x+ww*.71,y+hh*.23,x+ww*.24,y+hh*.57);
    e.quadraticCurveTo(x-ww*.31,y+hh*.58,x-ww*.48,y);e.fill();
@@ -123,8 +223,10 @@ export function makeReferenceLight({buffer,waterClip,shorePoints}){
   e.globalCompositeOperation='destination-in';e.drawImage(mask,0,0);e.globalCompositeOperation='source-over';
  }
  return {
-  paintGround(ctx,ms){updateGround(ms);ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.69;ctx.drawImage(ground,world.x,world.y);
-   ctx.globalCompositeOperation='screen';ctx.globalAlpha=.33;ctx.drawImage(ground,world.x,world.y);ctx.restore();},
+  paintGround(ctx,ms){updateGround(ms);ctx.save();
+   ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.73;ctx.drawImage(darkGround,world.x,world.y);
+   ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.72;ctx.drawImage(ground,world.x,world.y);
+   ctx.globalCompositeOperation='screen';ctx.globalAlpha=.40;ctx.drawImage(ground,world.x,world.y);ctx.restore();},
   paintWater(ctx,ms){updateWater(ms);ctx.drawImage(echo,0,top);},
  };
 }
