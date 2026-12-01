@@ -3213,6 +3213,36 @@
       }
     },
     {
+      "id": "right-oak-root-narrowleaf-native",
+      "group": "outdoors",
+      "title": "右橡樹根前的狹葉叢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-root-narrowleaf-native.png",
+      "qa": "只保留這株可見的長葉與莖，樹皮、草地和後方葉片分開，定點覆蓋樹根前緣。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 82,
+          "height": 105
+        },
+        "pivotInBoxPx": {
+          "x": 47,
+          "y": 74
+        },
+        "topLeftInScenePx": {
+          "x": 1589,
+          "y": 659
+        }
+      },
+      "targetPng": {
+        "width": 82,
+        "height": 105,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-rear-rail-native",
       "group": "outdoors",
       "title": "右橡樹分叉後方橫欄",

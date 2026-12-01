@@ -151,6 +151,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batchOutdoors.cottage.paint(cx,ms);
  batch.paintRearOakShrub(cx,ms);
  batchOutdoors.edge.paintTrunk(cx);
+ batch.paintRightRootLeaf(cx,ms);
  batchOutdoors.edge.paintPlants(cx,ms);
 }
 let batchLast=-Infinity;
