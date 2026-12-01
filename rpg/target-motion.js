@@ -13,7 +13,7 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=217-no-ground-squash';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=244-native-bench-loaf';
 import {createTargetRoom} from './target-room.js?v=243-sill-touch';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -629,7 +629,7 @@ function loop(t){
  lastCat=c;c.heading=c.placeAboveBench?1:catHeading;
  const groomingAllowed=wake&&!c.walking&&!catDeparting&&!still.matches&&!document.hidden&&companion.behavior().mode==='follow';
  const frontRoom=!!standingStretch&&c.heading===1&&nav.lineClear(c,{x:c.x+25,y:c.y});
- c.loafCel=lap?-1:restCel;
+ c.loafCel=lap?(lap.loafCel??-1):restCel;
  const standingAllowed=stretchRecovery<0&&restCel<0&&groomingAllowed&&!pauseForGroom&&c.heading===1;
  const standAction=catStandChoice.sample(standingAllowed,frontRoom,!!standingAlert,t);
  const wasStandingIdle=catStretchIdle.active()||catAlertIdle.active();

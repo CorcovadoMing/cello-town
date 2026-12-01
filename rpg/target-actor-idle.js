@@ -201,6 +201,16 @@ export function makeActorIdlePainter(buffer){
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=p=>({x:p.x,y:p.y});
 const blend=(a,b,q)=>({x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q});
+// The lap supports the very same native loaf atlas as the lawn. Choose
+// fixed cels at contact, not a transformed standing silhouette.
+const lapSettle=[1,2,3,4,5],lapBreathe=[5,6,7,8,7,9,6,5],lapPrepare=[5,11,3,12];
+export function catLapLoafCel(phase,elapsed){
+ if(!Number.isFinite(elapsed)||elapsed<0)return -1;
+ if(phase==='settle')return lapSettle[Math.min(lapSettle.length-1,Math.floor(elapsed/(780/lapSettle.length)))];
+ if(phase==='lap')return lapBreathe[Math.floor(elapsed/420)%lapBreathe.length];
+ if(phase==='prep-down')return lapPrepare[Math.min(lapPrepare.length-1,Math.floor(elapsed/(235/lapPrepare.length)))];
+ return -1;
+}
 export function createCatLap({navigation,seed=0x6b312d,pace=112}){
  const random=rng(seed);
  let state=null,readyAt=null,attempted=false,prev=null;
@@ -208,7 +218,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
   airborne:['hop-up','hop-down'].includes(state.name),airborneGroundY:state.groundY,
   placeAboveBench:['hop-up','settle','lap','prep-down','hop-down'].includes(state.name),
   canStand:false,travel:state.travel,walking:state.name==='approach',
-  body:state.body??neutralIdle}:null;
+  body:state.body??neutralIdle,loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
  function startPhase(name,now){state.name=name;state.at=now;}
  function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap}){
   const dt=prev===null?0:clamp((now-prev)*.001,0,.08);prev=now;

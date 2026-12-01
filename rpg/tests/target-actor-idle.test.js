@@ -97,3 +97,11 @@ test('native outdoor suppresses only the inherited ground rest, never squashing 
  assert.ok(suppressed>100,'exercise more than one old ambient rest');
  assert.ok(catLoaf(1).loaf>0,'bench lap still has its explicit pose');
 });
+
+test('bench contact uses native curled poses only after landing, with breathing and a short release',async()=>{
+ const {catLapLoafCel}=await import('../target-actor-idle.js');
+ assert.deepEqual([0,180,330,510,760].map(t=>catLapLoafCel('settle',t)),[1,2,3,4,5]);
+ assert.deepEqual([0,440,870,1300,3210,3360].map(t=>catLapLoafCel('lap',t)),[5,6,7,8,5,5]);
+ assert.deepEqual([0,60,130,200].map(t=>catLapLoafCel('prep-down',t)),[5,11,3,12]);
+ for(const phase of ['approach','anticipate','hop-up','hop-down','land','release'])assert.equal(catLapLoafCel(phase,100),-1);
+});
