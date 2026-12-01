@@ -1,0 +1,43 @@
+// Seated action scheduler. A request to leave stops the grooming and plays
+// a planted recovery before normal navigation is allowed to advance.
+const waitForRepeat=8400;
+const recovery=[[15,90],[16,95],[17,75],[18,115],[19,95],[20,70]];
+export function createCatGroomIdle(seed=0xb87c28){
+ let idleSince=null,next=0,started=null,state=seed>>>0,phase='idle',at=0,sequence=recovery,cel=-1;
+ const vary=(base,range)=>{
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  return base+state/4294967296*range;
+ };
+ const reset=()=>{idleSince=started=null;next=0;phase='idle';cel=-1;};
+ function leave(now){
+  const latest=cel;
+  if(latest<=0){reset();return;}
+  // If a stroke is interrupted, retain the exact current cel briefly, then
+  // fold the paw down. Seated cats with both paws down can rise directly.
+  sequence=latest>=4&&latest<=12?[[latest,55],...recovery]:
+    latest===1||latest===2?recovery.slice(3):recovery.slice(2);
+  at=now;phase='recover';
+ }
+ return {
+  reset,active:()=>phase!=='idle',
+  sample(now,{eligible,heading,departure=false,hardReset=false},frame){
+   if(hardReset||!Number.isFinite(now)||typeof frame!=='function'){reset();return -1;}
+   if(phase!=='idle'&&phase!=='recover'&&(departure||heading!==1))leave(now);
+   if(phase==='recover'){
+    let elapsed=now-at;
+    for(const [index,hold] of sequence){if(elapsed<hold){cel=index;return cel;}elapsed-=hold;}
+    reset();next=now+waitForRepeat;return -1;
+   }
+   if(phase==='seated'){cel=14;return cel;}
+   if(phase==='action'){
+    cel=frame(now-started);
+    if(cel<0){phase='seated';cel=14;}
+    return cel;
+   }
+   if(!eligible||departure||heading!==1){idleSince=null;return -1;}
+   if(idleSince===null||now<idleSince){idleSince=now;next=Math.max(next,now+vary(2360,575));}
+   if(now<next)return -1;
+   started=now;phase='action';cel=0;return 0;
+  },
+ };
+}

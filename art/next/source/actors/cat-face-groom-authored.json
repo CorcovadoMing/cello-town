@@ -1,0 +1,332 @@
+[
+  {
+    "rect": [
+      0,
+      0,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 100,
+    "cel": "00-standing",
+    "seated": false,
+    "paw": null
+  },
+  {
+    "rect": [
+      45,
+      0,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 105,
+    "cel": "01-shift-weight",
+    "seated": false,
+    "paw": null
+  },
+  {
+    "rect": [
+      90,
+      0,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 115,
+    "cel": "02-haunches-down",
+    "seated": false,
+    "paw": null
+  },
+  {
+    "rect": [
+      135,
+      0,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 220,
+    "cel": "03-seated",
+    "seated": true,
+    "paw": null
+  },
+  {
+    "rect": [
+      180,
+      0,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 120,
+    "cel": "04-lift-fold",
+    "seated": true,
+    "paw": [
+      23,
+      46
+    ]
+  },
+  {
+    "rect": [
+      225,
+      0,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 135,
+    "cel": "05-paw-near-mouth",
+    "seated": true,
+    "paw": [
+      28,
+      38
+    ]
+  },
+  {
+    "rect": [
+      0,
+      51,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 105,
+    "cel": "06-nose-dip",
+    "seated": true,
+    "paw": [
+      31,
+      35
+    ]
+  },
+  {
+    "rect": [
+      45,
+      51,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 150,
+    "cel": "07-lick",
+    "seated": true,
+    "paw": [
+      32.2,
+      33
+    ]
+  },
+  {
+    "rect": [
+      90,
+      51,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 95,
+    "cel": "08-curl-in",
+    "seated": true,
+    "paw": [
+      30.5,
+      31
+    ]
+  },
+  {
+    "rect": [
+      135,
+      51,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 125,
+    "cel": "09-cheek-sweep",
+    "seated": true,
+    "paw": [
+      27.2,
+      29.1
+    ]
+  },
+  {
+    "rect": [
+      180,
+      51,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 95,
+    "cel": "10-cheek-follow",
+    "seated": true,
+    "paw": [
+      28.6,
+      30.5
+    ]
+  },
+  {
+    "rect": [
+      225,
+      51,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 100,
+    "cel": "11-open-wrist",
+    "seated": true,
+    "paw": [
+      29.9,
+      34
+    ]
+  },
+  {
+    "rect": [
+      0,
+      102,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 110,
+    "cel": "12-release-paw",
+    "seated": true,
+    "paw": [
+      26.7,
+      41
+    ]
+  },
+  {
+    "rect": [
+      45,
+      102,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 120,
+    "cel": "13-place-paw",
+    "seated": true,
+    "paw": [
+      23,
+      46
+    ]
+  },
+  {
+    "rect": [
+      90,
+      102,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 210,
+    "cel": "14-seated-rest",
+    "seated": true,
+    "paw": null
+  },
+  {
+    "rect": [
+      135,
+      102,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 90,
+    "cel": "15-exit-recenter",
+    "seated": true,
+    "paw": [
+      27.2,
+      41
+    ]
+  },
+  {
+    "rect": [
+      180,
+      102,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 90,
+    "cel": "16-exit-paw-down",
+    "seated": true,
+    "paw": [
+      23,
+      46
+    ]
+  },
+  {
+    "rect": [
+      225,
+      102,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 75,
+    "cel": "17-exit-seated",
+    "seated": true,
+    "paw": null
+  },
+  {
+    "rect": [
+      0,
+      153,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 115,
+    "cel": "18-exit-rise",
+    "seated": false,
+    "paw": null
+  },
+  {
+    "rect": [
+      45,
+      153,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 95,
+    "cel": "19-exit-weight-forward",
+    "seated": false,
+    "paw": null
+  },
+  {
+    "rect": [
+      90,
+      153,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 70,
+    "cel": "20-exit-standing",
+    "seated": false,
+    "paw": null
+  }
+]

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createCatGroomIdle} from '../target-cat-groom-idle.js';
+import {catFaceGroomFrame,catFaceGroomDuration} from '../target-authored-cat-groom.js';
+const yes={eligible:true,heading:1};
+const start=()=>{
+ const c=createCatGroomIdle();c.sample(10,yes,catFaceGroomFrame);
+ assert.equal(c.sample(3100,yes,catFaceGroomFrame),0);return c;
+};
+test('fixed seated rest follows the groom and stays down until a departure',()=>{
+ const c=start();
+ assert.equal(c.sample(3100+catFaceGroomDuration,yes,catFaceGroomFrame),14);
+ assert.equal(c.sample(25000,yes,catFaceGroomFrame),14);
+ assert.equal(c.sample(25016,{...yes,departure:true},catFaceGroomFrame),17);
+ assert.equal(c.sample(25200,{...yes,departure:true},catFaceGroomFrame),18);
+ assert.equal(c.sample(25800,{...yes,departure:true},catFaceGroomFrame),-1);
+});
+test('interrupting a raised paw keeps the contact original, lowers paw, then rises',()=>{
+ const c=start();
+ const before=c.sample(3900,yes,catFaceGroomFrame);
+ assert.ok(before>=4&&before<=12);
+ const interrupt={...yes,departure:true};
+ assert.equal(c.sample(3950,interrupt,catFaceGroomFrame),before);
+ assert.equal(c.sample(4010,interrupt,catFaceGroomFrame),15);
+ assert.equal(c.sample(4100,interrupt,catFaceGroomFrame),16);
+ assert.equal(c.sample(4210,interrupt,catFaceGroomFrame),17);
+ assert.equal(c.sample(4300,interrupt,catFaceGroomFrame),18);
+ assert.equal(c.sample(4510,interrupt,catFaceGroomFrame),20);
+ assert.equal(c.sample(4600,interrupt,catFaceGroomFrame),-1);
+});
+test('reduced motion skips transitions, and absent asset or wrong heading never starts',()=>{
+ const c=start();
+ assert.equal(c.sample(3800,{...yes,hardReset:true},catFaceGroomFrame),-1);
+ assert.equal(c.active(),false);
+ assert.equal(c.sample(3801,{...yes,heading:2},catFaceGroomFrame),-1);
+ assert.equal(c.sample(8100,yes,null),-1);
+});

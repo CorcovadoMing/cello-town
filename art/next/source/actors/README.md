@@ -16,3 +16,13 @@
 ### 步伐校準
 
 依 [Cornell 遊戲設計課的 traversal step](https://www.cs.cornell.edu/courses/cs5152/2025sp/labs/design1/#part-ii-the-traversal-step)，比對同一隻支撐腳從落地到移步在畫格裡退了幾個像素，再用角色實際走過的距離決定換格，而不是用固定時間或統一每格距離。水平向的接地錨點由目前原圖量出，斜向與正面仍是依透視給的起點。轉向只換朝向，不跳到另一隻腳的相位；縮放依場景深度換算。不要移動碰撞點或靠拉伸素材掩飾。若原畫兩格的落腳本身錯誤，改原圖，不擴大時間／距離矯正。
+
+### 橘白貓坐姿洗臉（逐格素材）
+
+`cat-face-groom-authored.png` 含就坐、舔濕前爪、順著同側臉頰擦拭、放爪後繼續坐著，以及有移動或呼喚意圖才走的起身影格。原始東南向站姿於首尾逐像素保留；中間使用一次完整繪製的貓咪姿勢稿，以整個身體接觸點校準，頭、肩、前爪及臀部共同移動，固定原爪的地面錨點 x=22、y=51。影片只用來觀察動作，沒有取用其任何像素。
+
+行為參考：[Learnerktm, Cat behaviour – self-grooming（CC BY 4.0）](https://commons.wikimedia.org/wiki/File:Cat_behaviour_-_self-grooming.webm)。17.6–17.8 秒舔彎曲的爪子，18.0 秒頭向下，18.2–18.6 秒前爪由同側臉頰擦過，之後放低爪子，臀部與另一隻腳維持支撐。32–34 秒回到坐直，沒有立刻起身。另照 [tracy 的姿勢照片（CC BY 2.0）](https://commons.wikimedia.org/wiki/File:Cat_washing_-_by_tracy.jpg) 確認支撐點與前爪關節；素材不是描摹影片或照片。
+
+2D 分格參考：[Elthen 的 32px 貓咪](https://elthen.itch.io/2d-pixel-art-cat-sprites)。作者 GIF 中兩種清潔各以 100ms 短格表達，嘴舌接觸和向上擦各有清楚關鍵格，臀部與另一隻爪留在地線。我們只參考節奏及剪影可讀性，沒有引用其像素。原片逐時確認 17.6–17.8 秒以靠鏡頭的同一隻前爪承接嘴部；18.2–18.6 秒轉到同側臉頰，另一側前腳仍支撐。新版每格手調同一個肩、前肘與腕部的接觸控制點，保留已確認的坐姿與起身來源。
+
+重建：`python3 art/next/draw-cat-groom.py`，原始六格整身姿勢稿存於 `cat-seated-acting-guide.png`。檢查 PNG、接地錨點和內嵌模組是否可重建：`python3 art/next/draw-cat-groom.py --check`，可加 `--contact /tmp/cat-groom-frames.png` 輸出編號接觸表。

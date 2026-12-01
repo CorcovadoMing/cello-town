@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {catFaceGroom,catFaceGroomDuration,catFaceGroomFrame} from '../target-authored-cat-groom.js';
+const source=n=>readFileSync(new URL('../../art/next/source/actors/cat-face-groom-authored.'+n,import.meta.url));
+test('authored PNG has twenty-one anchored individual cels matching the runtime export',()=>{
+ const png=source('png');
+ assert.ok(png.equals(Buffer.from(catFaceGroom.source.split(',')[1],'base64')));
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[270,204]);
+ assert.deepEqual(catFaceGroom.frames,JSON.parse(source('json')));
+ assert.equal(new Set(catFaceGroom.frames.map(f=>f.cel)).size,21);
+ assert.ok(catFaceGroom.frames.slice(3,15).every(f=>f.seated));
+ assert.ok(catFaceGroom.frames.every(f=>f.ground===51&&f.rect[3]===51&&f.foot===22));
+});
+test('the one-shot timing respects actual poses, never jumps to a new loop',()=>{
+ let t=0;
+ for(const [i,{holdMs}] of catFaceGroom.frames.slice(0,15).entries()){
+  assert.equal(catFaceGroomFrame(t),i);
+  t+=holdMs; assert.equal(catFaceGroomFrame(t-.01),i);
+ }
+ assert.equal(t,catFaceGroomDuration);
+ for(const dt of [-1,t,t+1,Infinity,NaN])assert.equal(catFaceGroomFrame(dt),-1);
+});
+
+import {decodePng} from '../../art/next/scene-png.mjs';
+const sample=(im,x,y)=>im.pixels.subarray((y*im.width+x)*im.bpp,(y*im.width+x+1)*im.bpp);
+const asset=(name)=>readFileSync(new URL('../../art/next/source/actors/'+name+'.png',import.meta.url));
+test('whole-body seated cels retain one connected outline and the grounded support',()=>{
+ const base=decodePng(asset('cat-walk-authored')),groom=decodePng(asset('cat-face-groom-authored'));
+ const frames=catFaceGroom.frames;
+ for(const [x,y] of [frames[0].rect,frames[20].rect]){
+  for(let j=0;j<51;j++)for(let i=0;i<45;i++)
+   assert.deepEqual(sample(groom,x+i,y+j),sample(base,93+i,15+j));
+ }
+ for(const f of frames){
+  const [x,y,w,h]=f.rect;
+  const [foot,floor]=f.paw?[29,47]:[f.foot,50];
+  assert.ok(sample(groom,x+foot,y+floor)[3]>100,f.cel);
+  const body=new Set();
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(sample(groom,x+i,y+j)[3]>160)body.add(j*w+i);
+  const all=body.size,visited=[floor*w+foot];
+  body.delete(visited[0]);
+  for(let k=0;k<visited.length;k++)
+   for(const n of [visited[k]-1,visited[k]+1,visited[k]-w,visited[k]+w])
+    if(body.delete(n))visited.push(n);
+  assert.ok(visited.length>=all*.97,f.cel+' has disconnected shape');
+ }
+});
+
+test('near paw licks and wipes without swapping and the other leg remains planted byte-for-byte',()=>{
+ const g=decodePng(asset('cat-face-groom-authored')),frames=catFaceGroom.frames;
+ const [px,py]=frames[3].rect;
+ for(const f of frames.filter(f=>f.paw)){
+  const [x,y]=f.rect;
+  for(let j=44;j<50;j++)for(let i=27;i<34;i++)
+   assert.deepEqual(sample(g,x+i,y+j),sample(g,px+i,py+j),f.cel);
+  assert.equal(sample(g,x+Math.round(f.paw[0]),y+Math.round(f.paw[1]))[3],255,f.cel);
+ }
+ assert.ok(frames[7].paw[0]>frames[9].paw[0],'lick near nose then sweep toward its own cheek');
+ assert.ok(frames[7].paw[1]>frames[9].paw[1],'contact arcs upward from lick to cheek');
+});
