@@ -188,3 +188,22 @@ test('NW moving forearm cannot reveal the scene through the underlying jacket',a
  }
  for(let y=101;y<=120;y++)for(let x=66;x<=68;x++)assert.equal(alpha(5,x,y),alpha(0,x,y));
 });
+
+test('NE has a solid bodice between the body and lifted forearm, not a background slit',async()=>{
+ const {heroStrapByFacing}=await import('../target-authored-hero-strap.js');
+ const {heroCleanBodyByFacing}=await import('../target-hero-carry-preview-art.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const read=a=>decodePng(Buffer.from(a.source.split(',')[1],'base64'));
+ const a=read(heroStrapByFacing[3]),body=read(heroCleanBodyByFacing[3]);
+ const alpha=(s,f,x,y)=>s.pixels[(y*s.width+152*f+x)*4+3];
+ for(let y=95;y<=116;y++){
+  // The same body column is opaque at neutral. The sleeve can move on
+  // either side without exposing the town or room within this opaque torso.
+  assert.ok(alpha(a,0,91,y)>=230);
+  assert.equal(alpha(a,5,91,y),alpha(a,0,91,y));
+  for(const f of [1,2,3,4]){
+   assert.ok(alpha(a,f,91,y)>=230,`NE cel ${f} opens bodice at ${y}`);
+   assert.ok(alpha(body,f,91,y)>=230,`NE cel ${f} bodice wasn't filled on the actor layer`);
+  }
+ }
+});

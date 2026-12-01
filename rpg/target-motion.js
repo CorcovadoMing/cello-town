@@ -88,13 +88,13 @@ const outdoorCaseAnchor={x:670,y:596,scale:1};
 let strapJob=null;
 function warmHeroStrap(){
  if(!strapJob){
-  strapJob=import('./target-authored-hero-strap.js?v=232-idle-wrists')
+  strapJob=import('./target-authored-hero-strap.js?v=235-ne-bodice')
    .then(async m=>{
     await Promise.all(Object.entries(m.heroStrapByFacing).map(async ([heading,asset])=>{
      const frames=await prepareAtlas(asset);if(frames.length===seCarry.frameCount)heroStrapAtlases[heading]=frames;
     }));
     if(carryMode!=='attached'){
-     const demo=await import('./target-hero-carry-preview-art.js?v=232');
+     const demo=await import('./target-hero-carry-preview-art.js?v=235');
      await Promise.all(Object.entries(demo.heroCleanBodyByFacing).map(async ([heading,asset])=>{carryPreview.body[heading]=await prepareAtlas(asset);}));
      if(carryMode==='parked')carryPreview.parked=(await prepareAtlas(demo.heroCaseDetachedSE))[0];
     }
