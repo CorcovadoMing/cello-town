@@ -31,3 +31,19 @@ export function benchPose(elapsed,reducedMotion=false){
  if(reducedMotion)return 2;
  return elapsed<108?0:elapsed<254?1:2;
 }
+
+// Front-leg ground contacts measured in the existing 150×70 transparent
+// wood artwork. This is render depth only; the navigation footprint remains
+// unchanged. The right-hand foot is farther toward the camera.
+export const benchWood = Object.freeze({x:1402,y:399,leftX:1416,leftDepth:454,rightX:1518,rightDepth:469});
+export function benchWoodForeground(actor,width=150){
+ if(!actor||!Number.isFinite(actor.y)||!Number.isFinite(actor.x)||actor.seat!=null||actor.placeAboveBench||
+    actor.x+65<benchWood.x||actor.x-65>benchWood.x+width)return null;
+ const y=actor.groundY??actor.y;
+ if(y>=benchWood.rightDepth)return null;
+ if(y<benchWood.leftDepth)return {sx:0,width};
+ const crossing=benchWood.leftX+(y-benchWood.leftDepth)*(benchWood.rightX-benchWood.leftX)/
+  (benchWood.rightDepth-benchWood.leftDepth);
+ const sx=Math.max(0,Math.min(width,Math.floor(crossing-benchWood.x)+1));
+ return sx<width?{sx,width:width-sx}:null;
+}

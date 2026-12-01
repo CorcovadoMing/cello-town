@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {townBench,benchApproach,benchFeet,benchPose,benchTapHit} from '../target-bench.js';
+import {townBench,benchApproach,benchFeet,benchPose,benchTapHit,benchWoodForeground} from '../target-bench.js';
 import {objectAt,createTargetNavigation} from '../target-ground.js';
 test('playable bench has a blocked seat and a reachable stand-up point based on its footprint',()=>{
  const nav=createTargetNavigation();
@@ -21,4 +21,19 @@ test('bench taps reach the visible seat top without changing ground collision or
  assert.equal(benchTapHit({x:1548,y:418}),true);
  assert.equal(benchTapHit({x:1262,y:310}),false);
  assert.equal(benchTapHit({x:1480,y:475}),false);
+});
+
+test('the bench reveals only the right-side wood in front of a ground actor at the east seat edge',()=>{
+ assert.deepEqual(benchWoodForeground({x:1566,y:460}),{sx:55,width:95});
+ assert.deepEqual(benchWoodForeground({x:1570,y:446}),{sx:0,width:150});
+ assert.equal(benchWoodForeground({x:1576,y:493}),null);
+ assert.equal(benchWoodForeground({x:1200,y:430}),null);
+});
+test('sit, stand and above-bench cat use their support layer, not the projected sprite feet',()=>{
+ assert.equal(benchWoodForeground({x:1476,y:410,groundY:490}),null);
+ for(const seat of [0,1,2])
+  assert.equal(benchWoodForeground({x:1476,y:446,groundY:490,seat}),null);
+ assert.equal(benchWoodForeground({x:1479,y:432,groundY:491,placeAboveBench:true}),null);
+ // A normal floor actor at that same projected depth is not exempt.
+ assert.deepEqual(benchWoodForeground({x:1479,y:432}),{sx:0,width:150});
 });

@@ -1,3 +1,4 @@
+import {benchWood,benchWoodForeground} from './target-bench.js?v=245-local-depth';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden} from './target-batch-garden.js?v=232-rooted-breeze';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=207-barrel';
@@ -178,7 +179,12 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   paintEaveRim(ctx){ctx.drawImage(eaveRim,1414,149);},
   paintCottagePorch(ctx){ctx.drawImage(porchStone,1170,338);},
   paintWindowMortar(ctx){ctx.drawImage(windowMortar,1426,337);ctx.drawImage(leftMasonryCourses,1064,233);ctx.drawImage(windowLintel,1335,168);ctx.drawImage(atticWindow,1204,81);},
-  paintCottageBench(ctx){ctx.drawImage(cottageBench,1402,399);},
+  paintCottageBench(ctx){ctx.drawImage(cottageBench,benchWood.x,benchWood.y);},
+  occludeCottageBench(ctx,actor){
+   const cut=benchWoodForeground(actor,cottageBench.width);
+   if(cut)ctx.drawImage(cottageBench,cut.sx,0,cut.width,cottageBench.height,
+    benchWood.x+cut.sx,benchWood.y,cut.width,cottageBench.height);
+  },
   paintRightRootLawn(ctx){ctx.drawImage(rightRootLawn,1526,747);},
   paintRightRootLeaf(ctx,ms){
    ctx.save();ctx.translate(1589,733);ctx.transform(1,0,.009*Math.sin(ms/1010),1,0,0);
