@@ -28,12 +28,16 @@ export const roomObjects=[
  prop('music-chair','琴椅',[688,464],[[704,296],[734,290],[766,321],[819,371],[820,458],[737,469],[704,438]],[[706,412],[763,405],[817,431],[824,461],[721,478],[705,449]],470,['琴椅','椅墊上還有淡淡的松香味。她拉開一點距離，給右手留出運弓的位置。']),
  prop('stand','譜架',[853,458],[[807,281],[875,286],[884,327],[867,425],[837,444],[802,431]],[[815,406],[864,405],[877,425],[842,446],[807,431]],440,['譜架','攤開的是一頁練習曲，其中兩小節用鉛筆圈了起來。和書桌上的舊譜不是同一首。']),
  prop('cello','大提琴',[898,500],[[978,232],[1009,239],[1004,330],[1017,388],[977,449],[878,470],[882,374],[924,292]],[[887,416],[960,408],[990,442],[975,472],[904,484],[880,453]],468,['大提琴','她伸手輕碰琴緣，沒有拿起琴弓。尾針下的小墊子還留在地板上。']),
- prop('chest','窗邊木箱',[899,532],[[919,493],[1003,477],[1079,465],[1080,608],[917,608]],[[920,527],[1080,493],[1080,608],[920,608]],608,['窗邊木箱','一疊書壓著花布，抽屜裡傳來乾木和紙張的氣味。']),
+ prop('chest','窗邊木箱',[899,532],[[919,493],[1003,477],[1079,465],[1080,608],[917,608]],[[919,501],[1003,479],[1079,468],[1080,608],[917,608]],608,['窗邊木箱','一疊書壓著花布，抽屜裡傳來乾木和紙張的氣味。']),
  prop('door-flowers','門邊花盆',[282,466],[[171,344],[230,341],[258,384],[249,448],[195,463],[178,427]],[[182,420],[224,410],[254,432],[246,452],[206,466],[181,447]],462,['門邊花盆','午後的光落在繡球上，背光的花瓣看起來有點紫。']),
 ];
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
 const rightDesk=shape([[663,319],[758,318],[767,333],[757,353],[669,351]]);
+// The writing desk is one obstacle despite its leg gap: the heroine with a
+// cello case cannot stand beneath the low center apron. Preserve the aisle
+// in front and the separate chair/inspection hit targets.
+const deskApron=shape([[540,321],[668,320],[672,349],[640,352],[540,349]]);
 function contains(list,x,y){
  let hit=false;
  for(let i=0,j=list.length-1;i<list.length;j=i++){
@@ -55,7 +59,7 @@ export function createRoomNavigation(radius=10){
  const solid=new Uint8Array(cols*rows);
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=(i+.5)*stride,y=(j+.5)*stride;
-  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||contains(rightDesk,x+a,y+b)||roomObjects.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
+  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomObjects.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
  }
  return createNavigation({width,height,tileSize:30,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }

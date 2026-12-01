@@ -38,3 +38,17 @@ test('room keeps its approved walk speed and shares the outdoor 1.6x run ratio',
  assert.ok(Math.abs(roomLocomotionSpeed('run')-350.4)<1e-9);
  assert.equal(roomLocomotionSpeed('unknown'),219);
 });
+
+test('chest return and desk center apron stop a ground traverse without blocking the aisles',()=>{
+ const probes=[
+  {from:p(894,510),to:p(950,510),solid:p(930,510)},
+  {from:p(650,388),to:p(650,346),solid:p(650,351)},
+ ];
+ for(const {from,to,solid} of probes){
+  assert.ok(n.isWalkable(from.x,from.y));
+  assert.equal(n.isWalkable(solid.x,solid.y),false);
+  assert.equal(n.lineClear(from,to),false);
+ }
+ assert.ok(n.lineClear(p(640,383),p(681,383)));
+ assert.ok(n.lineClear(p(892,510),p(899,532)));
+});
