@@ -4203,6 +4203,36 @@
       }
     },
     {
+      "id": "pond-north-moss-toe-native",
+      "group": "vegetation",
+      "title": "池塘左上原岸石下方的薄層水影",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-north-moss-toe-native.png",
+      "qa": "只重現岸石水下細碎橄欖灰的深度過渡，保留乾石、苔蘚和獨立波紋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 54,
+          "height": 21
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 7
+        },
+        "topLeftInScenePx": {
+          "x": 25,
+          "y": 570
+        }
+      },
+      "targetPng": {
+        "width": 54,
+        "height": 21,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-bend-contact-native",
       "group": "vegetation",
       "title": "池岸轉角石旁的淺水折射",
