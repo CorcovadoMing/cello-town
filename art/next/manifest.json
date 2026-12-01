@@ -4867,6 +4867,40 @@
       }
     },
     {
+      "id": "fence-west-opening-inner-contact-native",
+      "group": "architecture",
+      "title": "柵欄西中段開口內的陰影接縫",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/fence-west-opening-inner-contact-native.png",
+      "qa": "只校正開口底部淺色接縫為原圖陰影，保留木條、近景枝葉與遠方動態，不新增複製植物。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 28,
+          "height": 8
+        },
+        "pivotInBoxPx": {
+          "x": 14,
+          "y": 4
+        },
+        "topLeftInScenePx": {
+          "x": 548,
+          "y": 228
+        }
+      },
+      "targetPng": {
+        "width": 28,
+        "height": 8,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 201,
+        "height": 83
+      }
+    },
+    {
       "id": "fence-center-east-foot-contact-native",
       "group": "architecture",
       "title": "中央偏東柵欄下方的遠景接縫",
