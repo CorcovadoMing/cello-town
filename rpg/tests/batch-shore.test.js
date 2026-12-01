@@ -35,7 +35,12 @@ test('true shoreline has one independently anchored native crop per recognized p
   assert.ok(p.x<=p.anchorX&&p.anchorX<p.x+p.w);
   assert.ok(p.y<=p.anchorY&&p.anchorY<p.y+p.h);
  }
- assert.deepEqual([...residualShoreIds],['small-reed-shoulder','small-white-above-corner-stone']);
+});
+test('native lower daisies replace the legacy spray that overlapped the shore stone',()=>{
+ const legacy='small-white-above-corner-stone';
+ assert.ok(batchShorePatches.some(p=>p.id===legacy),'unregistered fallback remains available');
+ assert.ok(placements.some(p=>p.name==='shore-daisies-lower'));
+ assert.deepEqual([...residualShoreIds],['small-reed-shoulder']);
 });
 
 test('the upper bank rock is a fixed native foreground layer over the rooted grasses',()=>{

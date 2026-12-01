@@ -88,7 +88,9 @@ function render(o,ms){
  }
  paint.putImageData(buf,0,0);
 }
-export const residualShoreIds=new Set(['small-reed-shoulder','small-white-above-corner-stone']);
+// The legacy white spray lands on exposed rock in the registered view.
+// Keep the fallback profile, but let the native lower daisies supply this bank.
+export const residualShoreIds=new Set(['small-reed-shoulder']);
 function prepRegistered(a,i,buffer) {
  const p={id:a.name,kind:/fan|seam/.test(a.name)?'reed':'flowers',
   x:a.anchorX,y:a.anchorY,x0:a.x,y0:a.y,rootLocalY:a.anchorY-a.y,
