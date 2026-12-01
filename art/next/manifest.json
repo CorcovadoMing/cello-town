@@ -3063,6 +3063,36 @@
       }
     },
     {
+      "id": "garden-west-stone-grass-native",
+      "group": "vegetation",
+      "title": "花圃西緣石腳前的短草",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-west-stone-grass-native.png",
+      "qa": "只取西緣兩顆石腳前可見的細短草；石頭、前排花葉和花床土保留在各自圖層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 174,
+          "height": 57
+        },
+        "pivotInBoxPx": {
+          "x": 86,
+          "y": 31
+        },
+        "topLeftInScenePx": {
+          "x": 706,
+          "y": 813
+        }
+      },
+      "targetPng": {
+        "width": 174,
+        "height": 57,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
