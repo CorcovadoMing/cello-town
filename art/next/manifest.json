@@ -2853,6 +2853,36 @@
       }
     },
     {
+      "id": "oak-path-shade-seam-native",
+      "group": "vegetation",
+      "title": "左樹小徑原位暗影銜接",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-path-shade-seam-native.png",
+      "qa": "只取原圖可見路面及光隙的交界；不含原人的接地影、樹、草或任何前景物。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 204,
+          "height": 50
+        },
+        "pivotInBoxPx": {
+          "x": 103,
+          "y": 28
+        },
+        "topLeftInScenePx": {
+          "x": 475,
+          "y": 612
+        }
+      },
+      "targetPng": {
+        "width": 204,
+        "height": 50,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "far-fence-upper-leaf-native",
       "group": "vegetation",
       "title": "柵欄後上層原位枝葉",

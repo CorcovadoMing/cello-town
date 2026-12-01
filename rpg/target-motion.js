@@ -133,7 +133,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batch.paintFarGap(cx);
  batch.paintGroundFringe(cx);
  batch.paintFenceTimber(cx);
- if(batchSun){batchSun.paintGround(cx,ms);batchSun.paintWater(cx,ms);}
+ if(batchSun){batchSun.paintGround(cx,ms);batch.paintPathShadeSeam(cx);batchSun.paintWater(cx,ms);}
  else batchOak.paintShadow(cx,ms);
  batchOutdoors.garden.paintSoil(cx);
  batch.paintGardenHeartLow(cx,ms);
