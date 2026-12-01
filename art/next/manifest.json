@@ -2873,6 +2873,10 @@
           "width": 84,
           "height": 100
         },
+        "pivotInBoxPx": {
+          "x": 42,
+          "y": 100
+        },
         "topLeftInScenePx": {
           "x": 0,
           "y": 251
