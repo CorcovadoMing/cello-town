@@ -3489,6 +3489,36 @@
       }
     },
     {
+      "id": "shore-foreground-main-boulder-native",
+      "group": "outdoors",
+      "title": "池岸最前景大石的獨立外露輪廓",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-foreground-main-boulder-native.png",
+      "qa": "用獨立輪廓重建大石外露面、石頂和苔痕；保留流水、右側伴石和前景岸草。原圖被裁切與遮擋部位不臆繪。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 180,
+          "height": 123
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 270,
+          "y": 818
+        }
+      },
+      "targetPng": {
+        "width": 180,
+        "height": 123,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-foreground-companion-stone-native",
       "group": "outdoors",
       "title": "池岸最前景大石右側的伴石",
