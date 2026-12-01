@@ -24,3 +24,21 @@
 例如純背景的替換輸出為 **1672 × 941 px**；首株右側大葉植物輸出 **620 × 418 px**，在場景占 **310 × 209 px**，葉柄錨點是場景的 **(1441, 654)**。有既有實作依據的規格標成 `fixed`；未進場或未核定構圖的尺寸標成 `draft`，先提供生成目標，不假裝已驗收。保留現有源檔的原生尺寸，輸出不同規格時另存。
 
 [已生成圖庫](gallery.md)會在每批加入原檔時同步更新，可直接在 GitHub 點開查看。圖庫不列出不存在的預覽。
+
+## 按物件查詢與抽換
+
+在 GitHub 先開 [場景素材索引](scene-index.md)，再點選原檔。索引涵蓋這個目錄的 PNG、遊戲引用的內嵌 PNG、以及合成底圖與程式圖層。找「木屋」時，會分開看到門扇、室內門洞、外燈和燈後石牆，而不是只找到整張背景。原生 Atlas 的每格有自己的查詢 ID；資料包含取樣矩形、定位與原圖連結。
+
+```sh
+node art/next/scene-assets.mjs list lantern
+node art/next/scene-assets.mjs show cottage-lantern-native
+node art/next/scene-assets.mjs export cottage-lantern-native /tmp/lantern.png
+node art/next/scene-assets.mjs export atlas:pond-lilies:bloom /tmp/bloom.png
+node art/next/scene-assets.mjs replace cottage-lantern-native /tmp/edited.png
+node art/next/scene-assets.mjs replace cottage-lantern-native /tmp/edited.png --write
+node art/next/scene-assets.mjs write-index
+```
+
+- `show` 列出實際原檔的尺寸、SHA-256、放置位置、執行模組和引用處。`export` 複製獨立素材原始位元，或無重採樣裁出已註冊的圖集格，並另存 JSON。匯出不覆寫既有路徑。
+- `replace` 預設預檢不寫入；`--write` 僅接受獨立、已接線且有固定定位的同尺寸透明 PNG，只更新該 PNG 及封裝它的程式檔，檢查封裝失敗會復原。先用獨立 Git 分支，實際走進場景驗收遮擋、邊緣和動態，再提交兩者。更換素材不會自動發布，也不代表已通過美術驗收。
+- 合成地形、道路、房體和池底仍不能當作透明元件直接抽換。索引給出定位區域與存放底圖；需先分出獨立素材，清除原底圖留下的物件，再實拍開啟與隱藏圖層。圖集部件可抽查，不能以單張直接寫回；角色步態依自己的方向／畫格規格管理。影片和非 PNG 素材需用對應流程。

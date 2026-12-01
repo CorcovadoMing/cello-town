@@ -95,3 +95,5 @@ Next 111 保留倒影、魚和浮葉，試玩水面不另疊手畫的漂浮亮�
 - [Pale pink star blossom](source/lilies-reference-01/petal-star.png) · [480 × 310 runtime PNG](export/lilies-reference-01/petal-star.png)
 
 Independent transparent artwork, registered and colored against the lower-left pond in the approved reference. The pad carrying the flower and the petals share exactly the same motion.
+
+[依物件搜尋、抽出與替換](scene-index.md)

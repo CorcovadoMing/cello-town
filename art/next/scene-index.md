@@ -1,0 +1,321 @@
+# Next｜場景素材索引
+
+由 [scene-assets.mjs](scene-assets.mjs) 掃描產生。使用 GitHub 搜尋元件、地名或 ID；要讀座標、遮罩、使用模組及校驗碼請見 [使用說明](README.md#按物件查詢與抽換)。
+
+## 可獨立替換的素材
+
+以同尺寸透明 PNG 替換；原定位及錨點保留。
+
+- `cottage-barrel-aligned` · 門旁木桶粉花及枝葉｜原圖獨立圖層 · 74×65 · [檔案](source/reference-match-01/cottage-barrel-aligned.png)
+- `cottage-bench-wood-native` · 石屋長凳的坐板與木腳 · 150×70 · [檔案](source/reference-match-01/cottage-bench-wood-native.png)
+- `cottage-blue-hydrangea-interleaf-native` · 藍繡球花球間的前景葉 · 50×38 · [檔案](source/reference-match-01/cottage-blue-hydrangea-interleaf-native.png)
+- `cottage-door-ajar-native` · 石屋半開門扇｜獨立活動鉸鏈 · 53×182 · [檔案](source/reference-match-01/cottage-door-ajar-native.png)
+- `cottage-door-recess-native` · 木屋門洞後方｜譜架、書櫃與室內可見部分 · 85×170 · [檔案](source/reference-match-01/cottage-door-recess-native.png)
+- `cottage-eave-rim-native` · 木屋右側瓦檐下緣四片瓦唇 · 142×48 · [檔案](source/reference-match-01/cottage-eave-rim-native.png)
+- `cottage-hydrangea-aligned` · 小屋繡球花｜原圖座標獨立圖層 · 193×139 · [檔案](source/reference-match-01/blue-hydrangea-aligned.png)
+- `cottage-hydrangea-foot-stone-native` · 藍繡球下方的露面灰石 · 64×46 · [檔案](source/reference-match-01/cottage-hydrangea-foot-stone-native.png)
+- `cottage-hydrangea-pink-native` · 屋前繡球下的原圖粉花 · 113×58 · [檔案](source/reference-match-01/cottage-hydrangea-pink-native.png)
+- `cottage-lantern-native` · 木屋外燈｜燈罩、支架與玻璃 · 70×88 · [檔案](source/reference-match-01/cottage-lantern-native.png)
+- `cottage-lantern-wall-native` · 木屋外燈後方｜無舊燈石牆 · 70×88 · [檔案](source/reference-match-01/cottage-lantern-wall-native.png)
+- `cottage-lupin-aligned` · 小屋紫色花穗｜原圖獨立圖層 · 194×158 · [檔案](source/reference-match-01/lupin-aligned.png)
+- `cottage-lupin-gap-shadow-native` · 屋旁兩支紫花穗之間的暗綠底 · 112×94 · [檔案](source/reference-match-01/cottage-lupin-gap-shadow-native.png)
+- `cottage-lupin-rear-olive-native` · 屋旁紫花穗後方橄欖綠灌木 · 106×94 · [檔案](source/reference-match-01/cottage-lupin-rear-olive-native.png)
+- `cottage-roof-west-foliage-native` · 屋頂左後方亮綠樹葉 · 72×54 · [檔案](source/reference-match-01/cottage-roof-west-foliage-native.png)
+- `cottage-wall-vine-native` · 門燈上方原圖白花攀藤 · 156×157 · [檔案](source/reference-match-01/cottage-wall-vine-native.png)
+- `cottage-white-aligned` · 小屋白花叢｜原圖獨立圖層 · 194×158 · [檔案](source/reference-match-01/white-aligned.png)
+- `cottage-white-rear-stem-native` · 屋旁白花後方的枝葉 · 62×51 · [檔案](source/reference-match-01/cottage-white-rear-stem-native.png)
+- `cottage-white-west-stone-native` · 屋旁白花左腳石 · 65×53 · [檔案](source/reference-match-01/cottage-white-west-stone-native.png)
+- `cottage-window-aligned` · 窗臺陶盆與粉花｜原圖獨立圖層 · 73×61 · [檔案](source/reference-match-01/cottage-window-aligned.png)
+- `cottage-window-mortar-native` · 石屋右窗下方的石磚和灰縫 · 96×53 · [檔案](source/reference-match-01/cottage-window-mortar-native.png)
+- `cottageside-far-gold-shoot-native` · 石屋旁欄後的遠景黃綠新梢 · 47×58 · [檔案](source/reference-match-01/cottageside-far-gold-shoot-native.png)
+- `far-fence-cool-underleaf-native` · 柵欄後低處冷綠枝葉 · 91×89 · [檔案](source/reference-match-01/far-fence-cool-underleaf-native.png)
+- `far-fence-coral-shrub-native` · 柵欄後原圖珊瑚紅花灌木 · 170×83 · [檔案](source/reference-match-01/far-fence-coral-shrub-native.png)
+- `far-fence-teal-shrub-native` · 柵欄後深青闊葉灌木 · 125×114 · [檔案](source/reference-match-01/far-fence-teal-shrub-native.png)
+- `far-fence-upper-leaf-native` · 柵欄後上層原位枝葉 · 130×108 · [檔案](source/reference-match-01/far-fence-upper-leaf-native.png)
+- `far-woodland-white-gap-native` · 橡樹縫後原圖遠景白花 · 207×107 · [檔案](source/reference-match-01/far-woodland-white-gap-native.png)
+- `fence-distal-coral-flowers` · fence-distal-coral-flowers｜欄後原圖花枝 · 128×98 · [檔案](source/registered-fence-01/fence-distal-coral-flowers.png)
+- `fence-distal-white-shrub` · fence-distal-white-shrub｜欄後原圖花枝 · 160×105 · [檔案](source/registered-fence-01/fence-distal-white-shrub.png)
+- `fence-front-rail-sprig-native` · 柵欄前層的淺綠藤芽 · 58×65 · [檔案](source/reference-match-01/fence-front-rail-sprig-native.png)
+- `fence-gate-ivy-climbers` · fence-gate-ivy-climbers｜原圖攀藤動態層 · 151×88 · [檔案](source/registered-fence-01/fence-gate-ivy-climbers.png)
+- `fence-ivy-central-arch` · fence-ivy-central-arch｜原圖攀藤動態層 · 166×122 · [檔案](source/registered-fence-01/fence-ivy-central-arch.png)
+- `fence-ivy-middle-ribbon` · fence-ivy-middle-ribbon｜原圖攀藤動態層 · 182×112 · [檔案](source/registered-fence-01/fence-ivy-middle-ribbon.png)
+- `fence-ivy-west` · fence-ivy-west｜原圖攀藤動態層 · 185×112 · [檔案](source/registered-fence-01/fence-ivy-west.png)
+- `fence-main-openings-aligned` · 中央柵欄縫隙可見遠景｜原圖獨立層 · 546×130 · [檔案](source/reference-match-01/fence-main-openings-aligned.png)
+- `fence-main-wood-aligned` · 中央柵欄原圖木板與立柱 · 546×130 · [檔案](source/reference-match-01/fence-main-wood-aligned.png)
+- `fence-near-white-tuft-east` · fence-near-white-tuft-east｜欄前小白花 · 49×35 · [檔案](source/registered-fence-01/fence-near-white-tuft-east.png)
+- `fence-near-white-tuft-west` · fence-near-white-tuft-west｜欄前小白花 · 48×35 · [檔案](source/registered-fence-01/fence-near-white-tuft-west.png)
+- `fence-verge-golden-east` · fence-verge-golden-east｜欄旁向陽葉叢 · 51×69 · [檔案](source/registered-fence-01/fence-verge-golden-east.png)
+- `fence-verge-golden-main` · fence-verge-golden-main｜欄旁向陽葉叢 · 58×82 · [檔案](source/registered-fence-01/fence-verge-golden-main.png)
+- `fence-verge-shadow-leaves` · fence-verge-shadow-leaves｜東欄遮蔭灌木 · 88×86 · [檔案](source/registered-fence-01/fence-verge-shadow-leaves.png)
+- `fence-verge-white-branch` · fence-verge-white-branch｜東欄遮蔭灌木 · 84×82 · [檔案](source/registered-fence-01/fence-verge-white-branch.png)
+- `garden-broadleaf-aligned` · 花圃左側心形闊葉｜原圖獨立圖層 · 284×143 · [檔案](source/reference-match-01/garden-broadleaf-aligned.png)
+- `garden-cosmos-aligned` · 花圃後排直立波斯菊｜原圖獨立圖層 · 284×143 · [檔案](source/reference-match-01/garden-cosmos-aligned.png)
+- `garden-daisy-aligned` · 花圃白色雛菊弧帶｜原圖透明圖層 · 388×226 · [檔案](source/reference-match-01/garden-daisy-aligned.png)
+- `garden-daisy-west-pair-native` · 白雛菊後排左緣的兩朵花 · 52×34 · [檔案](source/reference-match-01/garden-daisy-west-pair-native.png)
+- `garden-gold-front-aligned` · 花圃前排金黃花簇｜原圖透明圖層 · 183×122 · [檔案](source/reference-match-01/garden-gold-front-aligned.png)
+- `garden-gold-grass-fringe-native` · 黃花前的低草地邊 · 210×129 · [檔案](source/reference-match-01/garden-gold-grass-fringe-native.png)
+- `garden-heart-low-leaves-native` · 花圃石旁闊葉下層 · 112×66 · [檔案](source/reference-match-01/garden-heart-low-leaves-native.png)
+- `garden-lower-right-broadleaf-native` · 右下角原圖深色闊葉群 · 247×151 · [檔案](source/reference-match-01/garden-lower-right-broadleaf-native.png)
+- `garden-outer-grass-native` · 右下花圃外緣的原圖草地 · 372×140 · [檔案](source/reference-match-01/garden-outer-grass-native.png)
+- `garden-pink-front-aligned` · 花圃前排粉花弧帶｜原圖透明圖層 · 492×215 · [檔案](source/reference-match-01/garden-pink-front-aligned.png)
+- `garden-soil-aligned` · 花圃可見土面｜原圖透明圖層 · 906×280 · [檔案](source/reference-match-01/garden-soil-aligned.png)
+- `garden-stones-aligned` · 花圃西緣兩顆接地石｜原圖獨立遮擋圖層 · 136×63 · [檔案](source/reference-match-01/garden-stones-aligned.png)
+- `garden-west-stone-grass-native` · 花圃西緣石腳前的短草 · 174×57 · [檔案](source/reference-match-01/garden-west-stone-grass-native.png)
+- `left-oak-root-teal-leaves-native` · 左橡樹右根側青綠地被 · 76×58 · [檔案](source/reference-match-01/left-oak-root-teal-leaves-native.png)
+- `left-oak-root-teal-tips-native` · 左橡樹右根側青綠地被的兩片外葉 · 20×22 · [檔案](source/reference-match-01/left-oak-root-teal-tips-native.png)
+- `oak-east-crown-native` · 左橡樹東冠原圖受光及陰面葉 · 355×207 · [檔案](source/reference-match-01/oak-east-crown-native.png)
+- `oak-fork-backing-native` · 左橡樹分枝間的遠林陰面 · 178×138 · [檔案](source/reference-match-01/oak-fork-backing-native.png)
+- `oak-fork-shadow-leaves-native` · 左橡樹中央枝叉的暗葉 · 168×163 · [檔案](source/reference-match-01/oak-fork-shadow-leaves-native.png)
+- `oak-left-understory-native` · 左樹下原圖灌木與紫花序 · 188×222 · [檔案](source/reference-match-01/oak-left-understory-native.png)
+- `oak-path-shade-seam-native` · 左樹小徑原位暗影銜接 · 204×50 · [檔案](source/reference-match-01/oak-path-shade-seam-native.png)
+- `oak-pendant-tips-native` · 左橡樹右冠垂葉尖 · 155×106 · [檔案](source/reference-match-01/oak-pendant-tips-native.png)
+- `oak-trunk-native-visible` · 左橡樹原圖可見樹幹／根 · 375×358 · [檔案](source/reference-match-01/oak-trunk-native-visible.png)
+- `oak-upper-boughs-native` · 左橡樹冠中央原圖粗枝 · 302×213 · [檔案](source/reference-match-01/oak-upper-boughs-native.png)
+- `oak-west-crown-native` · 左橡樹西冠前層原圖大葉 · 330×198 · [檔案](source/reference-match-01/oak-west-crown-native.png)
+- `oak-west-ground-exact` · 橡樹下地面／小徑｜可見原圖獨立圖層 · 764×350 · [檔案](source/reference-match-01/oak-west-ground.png)
+- `oak-west-upper-lip-native` · 左橡樹左上暗葉輪廓 · 109×79 · [檔案](source/reference-match-01/oak-west-upper-lip-native.png)
+- `pond-bend-ripple-trace-native` · 池岸轉角大石旁的水面細紋 · 62×64 · [檔案](source/reference-match-01/pond-bend-ripple-trace-native.png)
+- `pond-oak-reflection-glints-native` · 池面原圖橡樹金綠倒影亮紋 · 243×179 · [檔案](source/reference-match-01/pond-oak-reflection-glints-native.png)
+- `pond-oak-reflection-shadow-native` · 池面原圖深色樹影 · 210×180 · [檔案](source/reference-match-01/pond-oak-reflection-shadow-native.png)
+- `pond-oak-reflection-sky-native` · 池左原圖青藍天光缺口 · 107×140 · [檔案](source/reference-match-01/pond-oak-reflection-sky-native.png)
+- `pond-upper-rock-ripples-native` · 池岸上游接水的冷色碎波 · 108×26 · [檔案](source/reference-match-01/pond-upper-rock-ripples-native.png)
+- `right-oak-native-bark` · 右橡樹露出的木幹跟斜枝｜原圖獨立層 · 162×567 · [檔案](source/reference-match-01/right-oak-native-bark.png)
+- `right-oak-native-canopy` · 右橡樹迎光原生樹冠 · 164×312 · [檔案](source/reference-match-01/right-oak-native-canopy.png)
+- `right-oak-rear-rail-native` · 右橡樹分叉後方橫欄 · 107×48 · [檔案](source/reference-match-01/right-oak-rear-rail-native.png)
+- `right-oak-rear-shrub-native` · 右橡樹分叉後方低灌木 · 62×53 · [檔案](source/reference-match-01/right-oak-rear-shrub-native.png)
+- `right-oak-root-lawn-fringe-native` · 右樹腳前景灌木後的短草過渡 · 78×64 · [檔案](source/reference-match-01/right-oak-root-lawn-fringe-native.png)
+- `right-oak-root-narrowleaf-native` · 右橡樹根前的狹葉叢 · 82×105 · [檔案](source/reference-match-01/right-oak-root-narrowleaf-native.png)
+- `shore-bend-main-stone-native` · 池岸轉彎的原位大石 · 135×133 · [檔案](source/reference-match-01/shore-bend-main-stone-native.png)
+- `shore-daisy-front-sedge-native` · 池岸上游白花前的草葉 · 50×49 · [檔案](source/registered-shore-01/shore-daisy-front-sedge-native.png)
+- `shore-fan-bank-earth-native` · 窄葉根後的岸土 · 118×80 · [檔案](source/reference-match-01/shore-fan-bank-earth-native.png)
+- `shore-fan-foot-rock-native` · 窄葉根右側的小石輪廓 · 118×80 · [檔案](source/reference-match-01/shore-fan-foot-rock-native.png)
+- `shore-fan-middle-native` · 池岸上彎石縫的整株窄葉 · 136×122 · [檔案](source/registered-shore-01/shore-fan-middle.png)
+- `shore-fan-shallow-water-native` · 窄葉根前的淺水底色 · 118×80 · [檔案](source/reference-match-01/shore-fan-shallow-water-native.png)
+- `shore-middle-rock-native` · 池岸中段原圖卵石 · 86×58 · [檔案](source/reference-match-01/shore-middle-rock-native.png)
+- `shore-rock-upper-occlusion` · 池岸上游岸石｜草根遮擋圖層 · 166×141 · [檔案](source/registered-shore-01/shore-rock-upper-occlusion.png)
+- `source/registered-hosta-01/blue-east-bow.png` · blue-east-bow · 82×39 · [檔案](source/registered-hosta-01/blue-east-bow.png)
+- `source/registered-hosta-01/central-heart.png` · central-heart · 57×41 · [檔案](source/registered-hosta-01/central-heart.png)
+- `source/registered-hosta-01/deep-root-leaves.png` · deep-root-leaves · 271×112 · [檔案](source/registered-hosta-01/deep-root-leaves.png)
+- `source/registered-hosta-01/east-descender.png` · east-descender · 63×52 · [檔案](source/registered-hosta-01/east-descender.png)
+- `source/registered-hosta-01/eastern-lime-hook.png` · eastern-lime-hook · 51×32 · [檔案](source/registered-hosta-01/eastern-lime-hook.png)
+- `source/registered-hosta-01/front-heart-deep.png` · front-heart-deep · 55×49 · [檔案](source/registered-hosta-01/front-heart-deep.png)
+- `source/registered-hosta-01/front-southwest.png` · front-southwest · 51×41 · [檔案](source/registered-hosta-01/front-southwest.png)
+- `source/registered-hosta-01/front-west-fan.png` · front-west-fan · 74×40 · [檔案](source/registered-hosta-01/front-west-fan.png)
+- `source/registered-hosta-01/left-under-face.png` · left-under-face · 62×35 · [檔案](source/registered-hosta-01/left-under-face.png)
+- `source/registered-hosta-01/pale-middle-cup.png` · pale-middle-cup · 63×25 · [檔案](source/registered-hosta-01/pale-middle-cup.png)
+- `source/registered-hosta-01/rear-east-wing.png` · rear-east-wing · 71×31 · [檔案](source/registered-hosta-01/rear-east-wing.png)
+- `source/registered-hosta-01/rear-left-upright.png` · rear-left-upright · 71×40 · [檔案](source/registered-hosta-01/rear-left-upright.png)
+- `source/registered-hosta-01/rear-lime-cup.png` · rear-lime-cup · 83×70 · [檔案](source/registered-hosta-01/rear-lime-cup.png)
+- `source/registered-hosta-01/rear-west-shadow.png` · rear-west-shadow · 74×33 · [檔案](source/registered-hosta-01/rear-west-shadow.png)
+- `source/registered-hosta-01/silver-fold.png` · silver-fold · 70×31 · [檔案](source/registered-hosta-01/silver-fold.png)
+- `source/registered-shore-01/shore-daisies-lower.png` · shore-daisies-lower · 143×107 · [檔案](source/registered-shore-01/shore-daisies-lower.png)
+- `source/registered-shore-01/shore-daisies-middle.png` · shore-daisies-middle · 160×126 · [檔案](source/registered-shore-01/shore-daisies-middle.png)
+- `source/registered-shore-01/shore-daisies-upper.png` · shore-daisies-upper · 113×89 · [檔案](source/registered-shore-01/shore-daisies-upper.png)
+- `source/registered-shore-01/shore-fan-lower.png` · shore-fan-lower · 128×100 · [檔案](source/registered-shore-01/shore-fan-lower.png)
+- `source/registered-shore-01/shore-fan-upper.png` · shore-fan-upper · 124×121 · [檔案](source/registered-shore-01/shore-fan-upper.png)
+- `source/registered-shore-01/shore-small-path-seam.png` · shore-small-path-seam · 95×87 · [檔案](source/registered-shore-01/shore-small-path-seam.png)
+- `source/registered-shore-01/shore-yellow-broadleaf-middle.png` · shore-yellow-broadleaf-middle · 160×126 · [檔案](source/registered-shore-01/shore-yellow-broadleaf-middle.png)
+- `sunny-path-fringe-native` · 小徑向陽碎草邊與泥土交界 · 208×234 · [檔案](source/reference-match-01/sunny-path-fringe-native.png)
+
+## 已登記圖集部件
+
+可抽出獨立畫格，整張索引圖不當作單件替換。
+
+- `atlas:oak-fork:east-pair` · east-pair · 182×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+- `atlas:oak-fork:inner-left` · inner-left · 182×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+- `atlas:oak-fork:lower-east-branch` · lower-east-branch · 182×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+- `atlas:oak-fork:lower-hanging` · lower-hanging · 182×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+- `atlas:oak-fork:mid-top` · mid-top · 182×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+- `atlas:oak-fork:west-tip` · west-tip · 182×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+- `atlas:pond-lilies:back-central` · back-central · 45×23 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:bloom` · bloom · 46×33 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:bronze-right` · bronze-right · 50×20 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:center-east` · center-east · 45×24 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:flower-pad` · flower-pad · 84×32 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:left-mid` · left-mid · 39×29 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:lower` · lower · 65×26 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:lower-east` · lower-east · 65×28 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:lower-edge` · lower-edge · 42×26 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:mid` · mid · 46×18 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:north` · north · 45×16 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:north-edge` · north-edge · 43×20 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:petal-back-pad` · petal-back-pad · 45×28 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:rose-pad` · rose-pad · 49×25 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:small-east` · small-east · 44×18 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `atlas:pond-lilies:small-west` · small-west · 59×18 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+
+## 合成與程式圖層
+
+查下方來源或程式接線；不可誤當獨立物件。
+
+- `composite:cottage-shell` · 木屋本體與石牆 · [底圖 1](source/preview-01/outdoor-backplate.png)、[底圖 2](source/far-woodland-01/outdoor-no-far-trees.png)
+- `composite:fence-backbone` · 柵欄與近地面 · [底圖 1](source/preview-01/outdoor-backplate.png)、[底圖 2](source/far-woodland-01/outdoor-no-far-trees.png)
+- `composite:outdoor-terrain` · 草地與地表 · [底圖 1](source/preview-01/outdoor-backplate.png)、[底圖 2](source/far-woodland-01/outdoor-no-far-trees.png)
+- `composite:outdoor-trails` · 小徑與庭院地面 · [底圖 1](source/preview-01/outdoor-backplate.png)、[底圖 2](source/far-woodland-01/outdoor-no-far-trees.png)
+- `composite:pond-basin` · 池底與岸線 · [底圖 1](source/preview-01/outdoor-backplate.png)、[底圖 2](source/far-woodland-01/outdoor-no-far-trees.png)
+- `pond-lilies-native` · 池塘原圖睡蓮與十五片浮葉 · 784×256 · [檔案](source/registered-lilies-01/pond-lilies-native.png)
+- `procedural:edge-wind` · 近景樹與地被風動 · [檔案](../../rpg/target-batch-edge-grove.js)
+- `procedural:fish-motion` · 池魚動作 · [檔案](../../rpg/target-pond-fish.js)
+- `procedural:furniture-depth` · 桌椅遮擋 · [檔案](../../rpg/target-patio.js)
+- `procedural:ground-light-water` · 地面光影與水面倒影 · [檔案](../../rpg/target-reference-light.js)
+- `procedural:terrain-shadow-layout` · 地面光影基準 · [檔案](../../rpg/target-reference-ground.js)
+- `procedural:wind` · 枝葉風動 · [檔案](../../rpg/target-batch-oak.js)
+- `source/far-woodland-01/outdoor-no-far-trees.png` · outdoor-no-far-trees · 1672×941 · [檔案](source/far-woodland-01/outdoor-no-far-trees.png)
+- `source/preview-01/outdoor-backplate.png` · outdoor-backplate · 1672×941 · [檔案](source/preview-01/outdoor-backplate.png)
+- `source/registered-oak-fork-01/oak-fork-native.png` · oak-fork-native · 1092×112 · [檔案](source/registered-oak-fork-01/oak-fork-native.png)
+
+## 其他已有來源／執行素材
+
+含候選、共用來源與尚未接線的圖；都不由工具單獨替換。
+
+- `export/lilies-reference-01/pad-veined.png` · pad-veined · 480×200 · [檔案](export/lilies-reference-01/pad-veined.png)
+- `export/lilies-reference-01/petal-star.png` · petal-star · 480×310 · [檔案](export/lilies-reference-01/petal-star.png)
+- `export/registered-outdoors-01/blue-hydrangea.png` · blue-hydrangea · 640×426 · [檔案](export/registered-outdoors-01/blue-hydrangea.png)
+- `export/registered-outdoors-01/edge-corner-groundcover.png` · edge-corner-groundcover · 640×480 · [檔案](export/registered-outdoors-01/edge-corner-groundcover.png)
+- `export/registered-outdoors-01/edge-oak-understory.png` · edge-oak-understory · 512×640 · [檔案](export/registered-outdoors-01/edge-oak-understory.png)
+- `export/registered-outdoors-01/edge-plant.png` · edge-plant · 1024×576 · [檔案](export/registered-outdoors-01/edge-plant.png)
+- `export/registered-outdoors-01/fence-coral-understory.png` · fence-coral-understory · 690×493 · [檔案](export/registered-outdoors-01/fence-coral-understory.png)
+- `export/registered-outdoors-01/fence-ivy.png` · fence-ivy · 550×407 · [檔案](export/registered-outdoors-01/fence-ivy.png)
+- `export/registered-outdoors-01/fence-star-understory.png` · fence-star-understory · 690×475 · [檔案](export/registered-outdoors-01/fence-star-understory.png)
+- `export/registered-outdoors-01/garden-cosmos.png` · garden-cosmos · 740×370 · [檔案](export/registered-outdoors-01/garden-cosmos.png)
+- `export/registered-outdoors-01/garden-daisy-front.png` · garden-daisy-front · 640×426 · [檔案](export/registered-outdoors-01/garden-daisy-front.png)
+- `export/registered-outdoors-01/garden-daisy-middle.png` · garden-daisy-middle · 640×320 · [檔案](export/registered-outdoors-01/garden-daisy-middle.png)
+- `export/registered-outdoors-01/garden-daisy.png` · garden-daisy · 640×426 · [檔案](export/registered-outdoors-01/garden-daisy.png)
+- `export/registered-outdoors-01/garden-gold-rim.png` · garden-gold-rim · 650×216 · [檔案](export/registered-outdoors-01/garden-gold-rim.png)
+- `export/registered-outdoors-01/garden-gold-west.png` · garden-gold-west · 640×353 · [檔案](export/registered-outdoors-01/garden-gold-west.png)
+- `export/registered-outdoors-01/garden-gold.png` · garden-gold · 640×426 · [檔案](export/registered-outdoors-01/garden-gold.png)
+- `export/registered-outdoors-01/garden-leaf.png` · garden-leaf · 640×426 · [檔案](export/registered-outdoors-01/garden-leaf.png)
+- `export/registered-outdoors-01/garden-pink-bank.png` · garden-pink-bank · 640×426 · [檔案](export/registered-outdoors-01/garden-pink-bank.png)
+- `export/registered-outdoors-01/garden-pink-tail.png` · garden-pink-tail · 640×352 · [檔案](export/registered-outdoors-01/garden-pink-tail.png)
+- `export/registered-outdoors-01/garden-pink.png` · garden-pink · 640×320 · [檔案](export/registered-outdoors-01/garden-pink.png)
+- `export/registered-outdoors-01/garden-single-cosmos.png` · garden-single-cosmos · 300×480 · [檔案](export/registered-outdoors-01/garden-single-cosmos.png)
+- `export/registered-outdoors-01/lupin.png` · lupin · 640×595 · [檔案](export/registered-outdoors-01/lupin.png)
+- `export/registered-outdoors-01/oak-edge-east-large.png` · oak-edge-east-large · 830×553 · [檔案](export/registered-outdoors-01/oak-edge-east-large.png)
+- `export/registered-outdoors-01/oak-fork-west-large.png` · oak-fork-west-large · 830×553 · [檔案](export/registered-outdoors-01/oak-fork-west-large.png)
+- `export/registered-outdoors-01/patio-seat-rustic.png` · patio-seat-rustic · 740×493 · [檔案](export/registered-outdoors-01/patio-seat-rustic.png)
+- `export/registered-outdoors-01/patio-table-rustic.png` · patio-table-rustic · 740×493 · [檔案](export/registered-outdoors-01/patio-table-rustic.png)
+- `export/registered-outdoors-01/right-leaves.png` · right-leaves · 1024×591 · [檔案](export/registered-outdoors-01/right-leaves.png)
+- `export/registered-outdoors-01/right-trunk.png` · right-trunk · 682×1024 · [檔案](export/registered-outdoors-01/right-trunk.png)
+- `export/registered-outdoors-01/window-flower.png` · window-flower · 640×584 · [檔案](export/registered-outdoors-01/window-flower.png)
+- `export/trunk-redraw-01/oak-trunk-redrawn.png` · oak-trunk-redrawn · 820×820 · [檔案](export/trunk-redraw-01/oak-trunk-redrawn.png)
+- `export/trunk-redraw-01/right-trunk-forked.png` · right-trunk-forked · 640×960 · [檔案](export/trunk-redraw-01/right-trunk-forked.png)
+- `export/trunk-redraw-01/right-trunk-redrawn.png` · right-trunk-redrawn · 590×885 · [檔案](export/trunk-redraw-01/right-trunk-redrawn.png)
+- `export/understory-redraw-01/edge-left-thicket-redrawn.png` · edge-left-thicket-redrawn · 640×427 · [檔案](export/understory-redraw-01/edge-left-thicket-redrawn.png)
+- `export/understory-redraw-01/edge-right-thicket-redrawn.png` · edge-right-thicket-redrawn · 720×405 · [檔案](export/understory-redraw-01/edge-right-thicket-redrawn.png)
+- `hosta-east` · 右側大葉植物 · 1527×1030 · [檔案](source/vegetation/hosta-east.png)
+- `runtime:3D/rural-window.webp` · 琴房 3D 窗景 · [檔案](../../3D/rural-window.webp)
+- `runtime:rpg/target-cottage-retouch-art.js:0` · target-cottage-retouch-art #0 · 176×182 · [檔案](../../rpg/target-cottage-retouch-art.js)
+- `runtime:rpg/target-motion-assets.js:0` · target-motion-assets #0 · 223×181 · [檔案](../../rpg/target-motion-assets.js)
+- `runtime:rpg/target-motion-assets.js:1` · target-motion-assets #1 · 392×57 · [檔案](../../rpg/target-motion-assets.js)
+- `runtime:rpg/target-motion-assets.js:2` · target-motion-assets #2 · 548×158 · [檔案](../../rpg/target-motion-assets.js)
+- `runtime:rpg/target-patio-art.js:0` · target-patio-art #0 · 582×194 · [檔案](../../rpg/target-patio-art.js)
+- `runtime:rpg/target-pond-bed-art.js:0` · target-pond-bed-art #0 · 103×184 · [檔案](../../rpg/target-pond-bed-art.js)
+- `runtime:rpg/target-pond-fish-art.js:0` · target-pond-fish-art #0 · 180×104 · [檔案](../../rpg/target-pond-fish-art.js)
+- `runtime:rpg/target-room-art.png` · 琴房合成底圖 · 1672×941 · [檔案](../../rpg/target-room-art.png)
+- `source/drafts/hosta-east-reference-pass.png` · hosta-east-reference-pass · 1536×1024 · [檔案](source/drafts/hosta-east-reference-pass.png)
+- `source/drafts/hosta-leaf-alpha-test.png` · hosta-leaf-alpha-test · 1254×1254 · [檔案](source/drafts/hosta-leaf-alpha-test.png)
+- `source/drafts/outdoor-backplate-reference-pass.png` · outdoor-backplate-reference-pass · 1672×941 · [檔案](source/drafts/outdoor-backplate-reference-pass.png)
+- `source/drafts/outdoor-backplate-test.png` · outdoor-backplate-test · 1674×940 · [檔案](source/drafts/outdoor-backplate-test.png)
+- `source/far-woodland-01/far-tree-a.png` · far-tree-a · 1024×1536 · [檔案](source/far-woodland-01/far-tree-a.png)
+- `source/far-woodland-01/far-tree-b.png` · far-tree-b · 1035×1520 · [檔案](source/far-woodland-01/far-tree-b.png)
+- `source/far-woodland-02/far-amber-loma.png` · far-amber-loma · 1536×1024 · [檔案](source/far-woodland-02/far-amber-loma.png)
+- `source/far-woodland-02/far-cool-tall.png` · far-cool-tall · 1024×1536 · [檔案](source/far-woodland-02/far-cool-tall.png)
+- `source/far-woodland-02/far-warm-low.png` · far-warm-low · 1619×972 · [檔案](source/far-woodland-02/far-warm-low.png)
+- `source/furniture-trial-01/patio-chair-east.png` · patio-chair-east · 1065×1477 · [檔案](source/furniture-trial-01/patio-chair-east.png)
+- `source/furniture-trial-01/patio-chair-west.png` · patio-chair-west · 1024×1536 · [檔案](source/furniture-trial-01/patio-chair-west.png)
+- `source/furniture-trial-01/patio-table.png` · patio-table · 1672×941 · [檔案](source/furniture-trial-01/patio-table.png)
+- `source/lilies-reference-01/pad-veined.png` · pad-veined · 1942×809 · [檔案](source/lilies-reference-01/pad-veined.png)
+- `source/lilies-reference-01/petal-star.png` · petal-star · 1560×1008 · [檔案](source/lilies-reference-01/petal-star.png)
+- `source/preview-01/hosta-east.png` · hosta-east · 1536×1024 · [檔案](source/preview-01/hosta-east.png)
+- `source/registered-outdoors-01/blue-hydrangea.png` · blue-hydrangea · 1536×1024 · [檔案](source/registered-outdoors-01/blue-hydrangea.png)
+- `source/registered-outdoors-01/edge-corner-groundcover.png` · edge-corner-groundcover · 1448×1086 · [檔案](source/registered-outdoors-01/edge-corner-groundcover.png)
+- `source/registered-outdoors-01/edge-oak-understory.png` · edge-oak-understory · 1122×1402 · [檔案](source/registered-outdoors-01/edge-oak-understory.png)
+- `source/registered-outdoors-01/edge-plant.png` · edge-plant · 1671×941 · [檔案](source/registered-outdoors-01/edge-plant.png)
+- `source/registered-outdoors-01/fence-coral-understory.png` · fence-coral-understory · 1484×1060 · [檔案](source/registered-outdoors-01/fence-coral-understory.png)
+- `source/registered-outdoors-01/fence-ivy.png` · fence-ivy · 1457×1080 · [檔案](source/registered-outdoors-01/fence-ivy.png)
+- `source/registered-outdoors-01/fence-star-understory.png` · fence-star-understory · 1510×1041 · [檔案](source/registered-outdoors-01/fence-star-understory.png)
+- `source/registered-outdoors-01/garden-cosmos.png` · garden-cosmos · 1774×887 · [檔案](source/registered-outdoors-01/garden-cosmos.png)
+- `source/registered-outdoors-01/garden-daisy-front.png` · garden-daisy-front · 1536×1024 · [檔案](source/registered-outdoors-01/garden-daisy-front.png)
+- `source/registered-outdoors-01/garden-daisy-middle.png` · garden-daisy-middle · 1774×887 · [檔案](source/registered-outdoors-01/garden-daisy-middle.png)
+- `source/registered-outdoors-01/garden-daisy.png` · garden-daisy · 1536×1024 · [檔案](source/registered-outdoors-01/garden-daisy.png)
+- `source/registered-outdoors-01/garden-gold-rim.png` · garden-gold-rim · 2172×724 · [檔案](source/registered-outdoors-01/garden-gold-rim.png)
+- `source/registered-outdoors-01/garden-gold-west.png` · garden-gold-west · 1687×932 · [檔案](source/registered-outdoors-01/garden-gold-west.png)
+- `source/registered-outdoors-01/garden-gold.png` · garden-gold · 1536×1024 · [檔案](source/registered-outdoors-01/garden-gold.png)
+- `source/registered-outdoors-01/garden-leaf.png` · garden-leaf · 1536×1024 · [檔案](source/registered-outdoors-01/garden-leaf.png)
+- `source/registered-outdoors-01/garden-pink-bank.png` · garden-pink-bank · 1536×1024 · [檔案](source/registered-outdoors-01/garden-pink-bank.png)
+- `source/registered-outdoors-01/garden-pink-tail.png` · garden-pink-tail · 1691×930 · [檔案](source/registered-outdoors-01/garden-pink-tail.png)
+- `source/registered-outdoors-01/garden-pink.png` · garden-pink · 1774×887 · [檔案](source/registered-outdoors-01/garden-pink.png)
+- `source/registered-outdoors-01/garden-single-cosmos.png` · garden-single-cosmos · 992×1586 · [檔案](source/registered-outdoors-01/garden-single-cosmos.png)
+- `source/registered-outdoors-01/lupin.png` · lupin · 1300×1210 · [檔案](source/registered-outdoors-01/lupin.png)
+- `source/registered-outdoors-01/oak-edge-east-large.png` · oak-edge-east-large · 1536×1024 · [檔案](source/registered-outdoors-01/oak-edge-east-large.png)
+- `source/registered-outdoors-01/oak-fork-west-large.png` · oak-fork-west-large · 1536×1024 · [檔案](source/registered-outdoors-01/oak-fork-west-large.png)
+- `source/registered-outdoors-01/patio-seat-rustic.png` · patio-seat-rustic · 1536×1024 · [檔案](source/registered-outdoors-01/patio-seat-rustic.png)
+- `source/registered-outdoors-01/patio-table-rustic.png` · patio-table-rustic · 1536×1024 · [檔案](source/registered-outdoors-01/patio-table-rustic.png)
+- `source/registered-outdoors-01/right-leaves.png` · right-leaves · 1651×953 · [檔案](source/registered-outdoors-01/right-leaves.png)
+- `source/registered-outdoors-01/right-trunk.png` · right-trunk · 1024×1536 · [檔案](source/registered-outdoors-01/right-trunk.png)
+- `source/registered-outdoors-01/window-flower.png` · window-flower · 1313×1198 · [檔案](source/registered-outdoors-01/window-flower.png)
+- `source/shoreline-trial-01/pink-lily.png` · pink-lily · 1492×1054 · [檔案](source/shoreline-trial-01/pink-lily.png)
+- `source/shoreline-trial-01/round-pad.png` · round-pad · 1536×1024 · [檔案](source/shoreline-trial-01/round-pad.png)
+- `source/shoreline-trial-01/shore-daisies.png` · shore-daisies · 1380×1140 · [檔案](source/shoreline-trial-01/shore-daisies.png)
+- `source/shoreline-trial-01/shore-reed.png` · shore-reed · 1422×1106 · [檔案](source/shoreline-trial-01/shore-reed.png)
+- `source/trunk-redraw-01/oak-trunk-redrawn.png` · oak-trunk-redrawn · 1254×1254 · [檔案](source/trunk-redraw-01/oak-trunk-redrawn.png)
+- `source/trunk-redraw-01/right-trunk-forked.png` · right-trunk-forked · 1024×1536 · [檔案](source/trunk-redraw-01/right-trunk-forked.png)
+- `source/trunk-redraw-01/right-trunk-redrawn.png` · right-trunk-redrawn · 1024×1536 · [檔案](source/trunk-redraw-01/right-trunk-redrawn.png)
+- `source/understory-redraw-01/edge-left-thicket-redrawn.png` · edge-left-thicket-redrawn · 1536×1024 · [檔案](source/understory-redraw-01/edge-left-thicket-redrawn.png)
+- `source/understory-redraw-01/edge-right-thicket-redrawn.png` · edge-right-thicket-redrawn · 1672×941 · [檔案](source/understory-redraw-01/edge-right-thicket-redrawn.png)
+- `source/wind-trial-01/hosta-leaf.png` · hosta-leaf · 1024×1536 · [檔案](source/wind-trial-01/hosta-leaf.png)
+- `source/wind-trial-01/oak-leaf.png` · oak-leaf · 1536×1024 · [檔案](source/wind-trial-01/oak-leaf.png)
+- `source/wind-trial-01/oak-spray.png` · oak-spray · 1536×1024 · [檔案](source/wind-trial-01/oak-spray.png)
+- `source/wind-trial-01/oak-trunk.png` · oak-trunk · 1151×1367 · [檔案](source/wind-trial-01/oak-trunk.png)
+- `source/wind-trial-02/oak-leaf-registered.png` · oak-leaf-registered · 1536×1024 · [檔案](source/wind-trial-02/oak-leaf-registered.png)
+- `source/wind-trial-02/oak-spray-left.png` · oak-spray-left · 1448×1086 · [檔案](source/wind-trial-02/oak-spray-left.png)
+- `source/wind-trial-02/oak-spray-right.png` · oak-spray-right · 1774×887 · [檔案](source/wind-trial-02/oak-spray-right.png)
+- `source/wind-trial-02/oak-trunk-registered.png` · oak-trunk-registered · 1292×1218 · [檔案](source/wind-trial-02/oak-trunk-registered.png)
+
+## 待製作規格
+
+有 ID 與尺寸規格但尚無原檔；並不表示對應輪廓未出現在合成底圖。
+
+- `bench-cat` · 長椅貓 · 無原檔
+- `cello-and-bow` · 琴房大提琴 · 無原檔
+- `cello-bow` · 琴弓 · 無原檔
+- `companion-cat` · 跟隨主角的橘白貓 · 無原檔
+- `cottage-border-white` · 屋旁白色小花 · 無原檔
+- `cottage-climbing-vine` · 石屋攀緣花葉 · 無原檔
+- `cottage-hydrangea` · 屋旁藍色繡球 · 無原檔
+- `door-panel` · 石屋門板 · 無原檔
+- `floor-mirror` · 帶腳架全身鏡 · 無原檔
+- `found-manuscript` · 泛黃手寫舊譜 · 無原檔
+- `garden-cat` · 花圃貓 · 無原檔
+- `garden-daisy-white` · 花圃白色雛菊 · 無原檔
+- `garden-flower-gold` · 花圃黃色小花 · 無原檔
+- `garden-flower-pink` · 花圃粉色花 · 無原檔
+- `garden-visitor` · 花圃來訪者 · 無原檔
+- `music-teacher` · 音樂老師 · 無原檔
+- `oak-east-canopy` · 右側橡樹樹冠 · 無原檔
+- `oak-east-trunk` · 右側橡樹樹幹與根 · 無原檔
+- `oak-west-canopy` · 左側橡樹樹冠 · 無原檔
+- `oak-west-trunk` · 左側橡樹樹幹與根 · 無原檔
+- `observer-backplate` · 定點觀景高清純背景 · 無原檔
+- `outdoor-backplate` · 高清純背景 · 無原檔
+- `outfit-bottom` · 下身衣物系列 · 無原檔
+- `outfit-shoes` · 鞋子系列 · 無原檔
+- `outfit-top` · 上身衣物系列 · 無原檔
+- `patio-chair` · 中央木椅 · 無原檔
+- `patio-table` · 中央木桌 · 無原檔
+- `performance-seat` · 拉琴座椅 · 無原檔
+- `player-hero` · 主角 · 無原檔
+- `pond-fish` · 池魚 · 無原檔
+- `pond-lily-bloom` · 睡蓮花 · 無原檔
+- `pond-lily-leaves` · 睡蓮浮葉 · 無原檔
+- `practice-stand` · 戶外練習譜架 · 無原檔
+- `room-backplate` · 琴房高清純背景 · 無原檔
+- `room-curtain` · 窗簾 · 無原檔
+- `room-plant` · 琴房盆栽 · 無原檔
+- `score-desk` · 放舊譜的書桌 · 無原檔
+- `shore-reeds` · 池邊蘆葦與草 · 無原檔
+- `town-dog` · 小鎮狗 · 無原檔
+- `wardrobe` · 衣櫃 · 無原檔
+- `window-clear-landscape` · 窗外遠景 · 無原檔
+- `wood-bench` · 戶外木長椅 · 無原檔
+- `woodland-back-canopy` · 柵欄後樹冠 · 無原檔
