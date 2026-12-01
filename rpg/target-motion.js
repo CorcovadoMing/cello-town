@@ -614,10 +614,12 @@ function loop(t){
   snap:still.matches||document.hidden||!!lap||pettingCat,
  });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
- const catWalkingFree=!bench&&!stretch&&!roomIntent&&!patioSeat.phase();
+ const patioPhase=patioSeat.phase();
+ const catMayYield=!bench&&!stretch&&!roomIntent&&(!patioPhase||patioPhase==='approach');
+ const catWalkingFree=catMayYield&&!patioPhase;
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||manual||!wake)c=companion.view();
-  else c=(catWalkingFree?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
+  else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
    companion.follow(player,dt,{roamAllowed:catWalkingFree&&!path.length&&!keys.size&&!still.matches});
  }
  if(c.walking){
