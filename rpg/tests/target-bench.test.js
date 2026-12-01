@@ -37,3 +37,17 @@ test('sit, stand and above-bench cat use their support layer, not the projected 
  // A normal floor actor at that same projected depth is not exempt.
  assert.deepEqual(benchWoodForeground({x:1479,y:432}),{sx:0,width:150});
 });
+
+test('arrivals turn through adjacent native standing bearings before the southeast sitting pose',async()=>{
+ const {benchTurnHeadings,benchTurnStepMs}=await import('../target-bench.js');
+ assert.deepEqual(benchTurnHeadings(6),[6,7,0,1]);
+ assert.deepEqual(benchTurnHeadings(2),[2,1]);
+ assert.deepEqual(benchTurnHeadings(1),[]);
+ assert.deepEqual(benchTurnHeadings(-1),[]);
+ for(let h=0;h<8;h++){
+  const path=benchTurnHeadings(h);
+  assert.ok(path.length*benchTurnStepMs<=320);
+  if(path.length)assert.equal(path.at(-1),1);
+  for(let i=1;i<path.length;i++)assert.ok([1,7].includes((path[i]-path[i-1]+8)%8));
+ }
+});

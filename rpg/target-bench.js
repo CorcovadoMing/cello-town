@@ -47,3 +47,12 @@ export function benchWoodForeground(actor,width=150){
  const sx=Math.max(0,Math.min(width,Math.floor(crossing-benchWood.x)+1));
  return sx<width?{sx,width:width-sx}:null;
 }
+
+// Three-quarter seated art faces SE. Use the actual standing facings
+// before lowering instead of changing by up to four angles in one frame.
+export const benchTurnStepMs=64;
+export function benchTurnHeadings(from,to=1){
+ if(!Number.isInteger(from)||from<0||from>7||!Number.isInteger(to)||to<0||to>7)return [];
+ const d=(to-from+8)%8,step=d<=4?1:-1,n=Math.min(d,8-d);
+ return n?Array.from({length:n+1},(_,i)=>(from+i*step+8)%8):[];
+}

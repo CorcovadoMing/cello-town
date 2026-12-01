@@ -27,7 +27,7 @@ import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=227-seat-intent';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=239-root-footprint';
-import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit} from './target-bench.js?v=245-local-depth';
+import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
 import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=100';
 import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
@@ -457,6 +457,7 @@ function usePatio(object,now,mode=()=> 'walk'){
 }
 function useBench(now,mode=()=> 'walk'){
  leavePatio(now);
+ if(bench?.state==='turning')return true;
  if(bench?.state==='seated'&&!bench.exit){
   stopBench(now);return true;
  }
@@ -466,8 +467,14 @@ function useBench(now,mode=()=> 'walk'){
  if(!path.length){seatBench(now);return true;}
  bench={state:'approach'};status.textContent=player.locomotionMode==='run'?'跑向長椅。':'走到長椅坐一會。';return true;
 }
-function seatBench(now){
- bench={state:'seated',at:now};player.walking=false;player.heading=1;
+function seatBench(now,aligned=false){
+ player.walking=false;
+ const turn=aligned||still.matches||!hero.authored?[]:benchTurnHeadings(player.heading);
+ if(turn.length){
+  bench={state:'turning',at:now,turn};
+  return;
+ }
+ bench={state:'seated',at:now};player.heading=1;
  status.textContent='坐一下，橘白貓在旁邊陪你。';
 }
 function stopBench(now){
@@ -477,7 +484,7 @@ function stopBench(now){
   }else{bench={state:'standing',at:now};status.textContent='你從長椅站起來。';}
  }
  else if(bench?.state==='standing')bench.reseat=false;
- else if(bench?.state==='approach')bench=null;
+ else if(bench?.state==='approach'||bench?.state==='turning')bench=null;
 }
 function benchFigure(t){
  if(bench?.state!=='seated'&&bench?.state!=='standing')return player;
@@ -533,8 +540,13 @@ function loop(t){
   const reseat=bench.reseat;bench=null;
   if(reseat){if(path.length)bench={state:'approach'};else seatBench(t);}
  }
+ if(bench?.state==='turning'){
+  const i=Math.max(0,Math.floor((t-bench.at)/benchTurnStepMs));
+  if(still.matches||i>=bench.turn.length)seatBench(t,true);
+  else player.heading=bench.turn[i];
+ }
  patioSeat.figure(t,player,still.matches);
- if(bench?.state==='seated'||bench?.state==='standing'||['seated','standing'].includes(patioSeat.phase())){
+ if(bench?.state==='turning'||bench?.state==='seated'||bench?.state==='standing'||['seated','standing'].includes(patioSeat.phase())){
   // Ground pose stays at the reachable spot; the actor visually settles on
   // the seat without violating the collider or moving the companion anchor.
  }else if(!strapRelease&&!noticeRelease&&keys.size){
@@ -617,7 +629,7 @@ function loop(t){
   if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches}))status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }
  heroPetPose=heroPet.sample(t,figure,c,{clear:petClear,reduced:still.matches||document.hidden});
- const idleEligible=!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
+ const idleEligible=bench?.state!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
  const nearbyCat=heroNoticeTarget(figure,c);
