@@ -11,19 +11,47 @@ export function strapFrameAt(elapsed){
  }
  return -1;
 }
+// Zero-based cels in the original approved action: 0/5 neutral, 1/2
+// reach, 3 grip, 4 release. Early interrupts reverse an incomplete reach;
+// from the held pose, finish the existing hand-release (4) then settle (5).
+const recoveries=[
+ [[0,40]], [[1,45],[0,45]], [[2,45],[1,55],[0,45]],
+ [[3,48],[4,85],[5,58]], [[4,62],[5,50]], [[5,45]],
+];
 export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800}={}){
- let started=null,last=null,due=0;
- const reset=()=>{started=last=null;due=0;};
+ let started=null,last=null,due=0,lastFrame=-1,recovery=null;
+ const reset=()=>{started=last=null;due=0;lastFrame=-1;recovery=null;};
+ const body=(frame,releasing=false)=>({key:'strap:'+frame,action:'strap',frame,...(releasing?{releasing}:null)});
  return {reset,
+  active:()=>lastFrame>=0||!!recovery,
+  recover(now,{requested=false,snap=false}={}){
+   if(snap||!Number.isFinite(now)){reset();return null;}
+   if(!recovery){
+    if(!requested||lastFrame<0)return null;
+    if(last===null||now<last||now-last>maxTick){reset();return null;}
+    recovery={plan:recoveries[lastFrame],step:0,at:now};started=null;
+   }
+   if(now<recovery.at||now-recovery.at>maxTick){reset();return null;}
+   const {plan}=recovery;
+   if(now-recovery.at>=plan[recovery.step][1]){
+    // At most one cel per display tick: a lost frame cannot jump from a
+    // closed grip directly to walking without ever showing the release.
+    recovery.step++;recovery.at=now;
+   }
+   if(recovery.step>=plan.length){
+    recovery=null;lastFrame=-1;last=now;due=now+cooldown;return null;
+   }
+   return body(plan[recovery.step][0],true);
+  },
   sample(now,{eligible=false,heading=null}={}){
    if(!eligible||heading!==strapHeading||!Number.isFinite(now)){reset();return null;}
-   if(last===null||now<last||now-last>maxTick){started=null;due=now+delay;}
+   if(last===null||now<last||now-last>maxTick){started=null;lastFrame=-1;due=now+delay;}
    last=now;
    if(started===null&&now>=due)started=now;
    if(started===null)return null;
    const frame=strapFrameAt(now-started);
-   if(frame<0){started=null;due=now+cooldown;return null;}
-   return {key:'strap:'+frame,action:'strap',frame};
+   if(frame<0){started=null;lastFrame=-1;due=now+cooldown;return null;}
+   lastFrame=frame;return body(frame);
   }
  };
 }

@@ -1,5 +1,5 @@
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=219-long-pet';
-import {createHeroStrapIdle,strapHeading} from './target-hero-idle-action.js?v=215';
+import {createHeroStrapIdle,strapHeading} from './target-hero-idle-action.js?v=218-strap-release';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
@@ -175,7 +175,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;throw error;
  });
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   touchRoute.reset();strapIdle.reset();cancelPet();heroStride=catStride=catSupport=strapBody=null;
@@ -293,7 +293,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const dt=last?Math.min(.04,(t-last)*.001):0;last=t;
   const prev={x:actor.x,y:actor.y,walking:actor.walking,heading:actor.heading};
   actor.walking=false;
-  if(!root?.d.open&&dt>0){
+  const strapRelease=strapIdle.recover(t,{requested:!!(route.length||keys.size||pending),
+   snap:media.matches||document.hidden||!!root?.d.open||touchPet.active()});
+  if(!strapRelease&&!root?.d.open&&dt>0){
    if(keys.size){
     let x=0,y=0;for(const k of keys){x+=controls[k][0];y+=controls[k][1];}
     const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
@@ -317,7 +319,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const strapEligible=!petApproach&&!touchPet.active()&&authoredHero&&!actor.walking&&!keys.size&&!route.length&&!pending&&!root?.d.open
     &&!media.matches&&!document.hidden&&actor.heading===strapHeading;
   if(strapEligible&&!strapAtlas)strapAtlas=strapFrames();
-  strapBody=strapIdle.sample(t,{eligible:strapEligible&&!!strapAtlas,heading:actor.heading});
+  strapBody=strapRelease??strapIdle.sample(t,{eligible:strapEligible&&!!strapAtlas,heading:actor.heading});
 
   // The approved painted cat stays where it is until an actual walk,
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
@@ -340,7 +342,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(touchPet.begin(t,actor,cat,{clear:petClear,reduced:media.matches}))setStatus('你輕輕摸了摸橘白貓的額頭。');
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
-  if(petPose)strapBody=null;
+  if(petPose){strapIdle.reset();strapBody=null;}
   const key=[petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catAwake,media.matches,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
