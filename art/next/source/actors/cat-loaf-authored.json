@@ -1,0 +1,172 @@
+[
+  {
+    "rect": [
+      0,
+      0,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "seated"
+  },
+  {
+    "rect": [
+      53,
+      0,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "wake-down"
+  },
+  {
+    "rect": [
+      106,
+      0,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "fold-far-wrist"
+  },
+  {
+    "rect": [
+      159,
+      0,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "fold-near-wrist"
+  },
+  {
+    "rect": [
+      212,
+      0,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "settle-on-chest"
+  },
+  {
+    "rect": [
+      265,
+      0,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "tucked"
+  },
+  {
+    "rect": [
+      0,
+      51,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-inhale-one"
+  },
+  {
+    "rect": [
+      53,
+      51,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-inhale-two"
+  },
+  {
+    "rect": [
+      106,
+      51,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-inhale-three"
+  },
+  {
+    "rect": [
+      159,
+      51,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-exhale"
+  },
+  {
+    "rect": [
+      212,
+      51,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "head-up"
+  },
+  {
+    "rect": [
+      265,
+      51,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "far-foot-under"
+  },
+  {
+    "rect": [
+      0,
+      102,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "front-paws-plant"
+  },
+  {
+    "rect": [
+      53,
+      102,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "shoulders-rise"
+  },
+  {
+    "rect": [
+      106,
+      102,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "ready-sit"
+  },
+  {
+    "rect": [
+      159,
+      102,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "stand-weight-forward"
+  },
+  {
+    "rect": [
+      212,
+      102,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "stand"
+  }
+]

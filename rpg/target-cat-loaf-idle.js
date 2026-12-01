@@ -1,0 +1,46 @@
+const fold=[[0,90],[1,150],[2,160],[3,165],[4,175],[5,175]];
+const breathing=[[5,550],[6,245],[7,230],[8,680],[7,255],[9,310],[6,280],[5,490]];
+const rise=[[10,62],[11,58],[12,59],[13,63],[14,48],[15,69],[16,45]];
+const upright=rise.slice(-3);
+const total=sequence=>sequence.reduce((t,[,ms])=>t+ms,0);
+function cue(sequence,time){
+ for(const [frame,hold] of sequence){if(time<hold)return frame;time-=hold;}
+ return -1;
+}
+export function createCatLoafIdle({wait=1800,cooldown=65000,rest=11200,seed=0x5e1a39}={}){
+ let phase='idle',quiet=null,at=0,available=0,frame=-1,exit=rise,wakeAt=0,state=seed>>>0;
+ function reset(){phase='idle';quiet=null;at=available=0;frame=-1;exit=rise;}
+ return {
+  reset,active:()=>phase!=='idle',phase:()=>phase,
+  sample(now,{seated=false,departing=false,hardReset=false}={}){
+   if(hardReset||!Number.isFinite(now)){reset();return -1;}
+   if(phase==='idle'){
+    if(!seated||departing){quiet=null;return -1;}
+    quiet??=now;
+    if(now<available||now-quiet<wait)return -1;
+    phase='fold';at=now;frame=0;
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    wakeAt=now+total(fold)+rest+(state%1800);
+   }
+   if(departing&&phase!=='rise'){
+    // React to the *current* weight pose; do not teleport from a partial
+    // tuck to chest-down, or reverse the entire breathing cycle to stand.
+    const early=frame<4;
+    exit=early?[...fold.slice(1,Math.max(1,frame)).reverse().map(([i])=>[i,55]),...upright]:rise;
+    phase='rise';at=now;
+   }
+   if(phase==='fold'){
+    frame=cue(fold,now-at);
+    if(frame>=0)return frame;
+    phase='rest';at+=total(fold);
+   }
+   if(phase==='rest'){
+    if(now<wakeAt){frame=cue(breathing,(now-at)%total(breathing));return frame;}
+    phase='rise';exit=rise;at=now;
+   }
+   frame=cue(exit,now-at);
+   if(frame<0){reset();available=now+cooldown;}
+   return frame;
+  },
+ };
+}

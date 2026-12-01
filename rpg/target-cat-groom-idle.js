@@ -22,7 +22,11 @@ export function createCatGroomIdle(seed=0xb87c28){
   at=now;phase='recover';
  }
  return {
-  reset,active:()=>phase!=='idle',
+  reset,active:()=>phase!=='idle',seated:()=>phase==='seated',
+  handOffSeated(now){
+   if(phase!=='seated')return false;
+   reset();next=now+waitForRepeat;return true;
+  },
   sample(now,{eligible,heading,departure=false,hardReset=false},frame){
    if(hardReset||!Number.isFinite(now)||typeof frame!=='function'){reset();return -1;}
    if(phase!=='idle'&&phase!=='recover'&&(departure||heading!==1))leave(now);
