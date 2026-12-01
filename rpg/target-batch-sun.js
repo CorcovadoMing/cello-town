@@ -70,6 +70,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
   return {...spec,surface,g,alpha,cell,alphaContext:alpha.getContext('2d',{willReadFrequently:true}),
    shadow:groundShadowTransform(spec.depth)};
  });
+ const onlyAttenuates=images.every(c=>c.shadowAlpha==null||(c.shadowAlpha>=0&&c.shadowAlpha<=1));
  const landClip=new Path2D();landClip.rect(0,0,W,H);landClip.addPath(waterClip);
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
  const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
@@ -167,18 +168,22 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    for(const [i,p] of dots.entries()){
     const x=p.x+Math.sin(t*.38+p.phase)*(18+p.d*6)+Math.sin(t*.09+i)*7;
     const y=p.y+Math.sin(t*.44+p.phase*2)*17,z=p.z+Math.sin(t*.43+p.phase)*9;
+    const lane=Math.max(0,1-Math.abs((x-y*1.07)-173)/530);
+    const sparkle=(Math.sin(t*.9+p.phase)+1)*.5;
+    const alphaBase=lane*(.04+.31*sparkle);
+    // Ray transmission only attenuates a mote. If the unoccluded
+    // upper bound is already invisible, no mask can make it visible.
+    if(onlyAttenuates&&alphaBase<.035)continue;
     const point={x,y,z};
     if(!sunVisibility(point,[roof])||traceSunBox(point,BATCH_CAMERA_RAY,roof))continue;
     const {direction}=rayToSun(point);
-    emit.push([p,x,y,z,opticalSamples(point,direction,dirty),opticalSamples(point,BATCH_CAMERA_RAY,dirty)]);
+    emit.push([p,x,y,z,alphaBase,opticalSamples(point,direction,dirty),opticalSamples(point,BATCH_CAMERA_RAY,dirty)]);
    }
    readMasks(dirty);
-   for(const [p,x,y,z,sun,eye] of emit){
+   for(const [p,x,y,z,alphaBase,sun,eye] of emit){
     const prior=opticalVisibility(sun)*opticalVisibility(eye);
     if(prior<.08)continue;
-    const lane=Math.max(0,1-Math.abs((x-y*1.07)-173)/530);
-    const sparkle=(Math.sin(t*.9+p.phase)+1)*.5;
-    const alpha=lane*(.04+.31*sparkle)*prior;
+    const alpha=alphaBase*prior;
     if(alpha<.035)continue;
     const sy=y-z*depthProjection,rr=(.65+p.d*.31)*2.6;
     ctx.globalAlpha=alpha;
