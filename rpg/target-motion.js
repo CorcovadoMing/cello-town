@@ -287,7 +287,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx){
  batchPlant.paint(ground,ms,!batchSun);
  batchOutdoors.garden.paintBehind(ground,ms,batchOak.root.y);
  batchOutdoors.fenceVines.paint(ground,ms);
- batch.paintFrontRailSprig(ground);
+ batch.paintFrontRailSprig(ground,ms);
  batchOak.paintTrunk(ground);
  batch.paintOakRootLeaves(ground,ms);
  batchPondPlants.shore.paint(ground,ms);

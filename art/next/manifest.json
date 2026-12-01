@@ -5375,6 +5375,36 @@
       }
     },
     {
+      "id": "fence-west-rail-descending-leaf-native",
+      "group": "outdoors",
+      "title": "西段木欄前跨過下橫木的一枝葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-west-rail-descending-leaf-native.png",
+      "qa": "只取跨越下橫木到草地的深橄欖葉，保留木材、遠景和相鄰葉；根部定位而嫩尖才隨風。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 24,
+          "height": 36
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 34
+        },
+        "topLeftInScenePx": {
+          "x": 442,
+          "y": 225
+        }
+      },
+      "targetPng": {
+        "width": 24,
+        "height": 36,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-front-rail-sprig-native",
       "group": "outdoors",
       "title": "柵欄前層的淺綠藤芽",
