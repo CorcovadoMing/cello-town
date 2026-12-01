@@ -2,12 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTouchRoute,touchLocomotionSpeed} from '../target-touch-route.js';
 const p=(t,x=30,y=30,id=1,primary=true)=>({clientX:x,clientY:y,timeStamp:t,pointerId:id,isPrimary:primary,pointerType:'touch'});
-test('first touch immediately walks; a same-cluster second accelerates only that trip',()=>{
+test('first touch immediately walks; every further rapid tap sustains the same-target run',()=>{
  const r=createTouchRoute();
  assert.equal(r.destination(p(50)),'walk');
  assert.equal(r.destination(p(120,42,45)),'run');
- assert.equal(r.destination(p(170)),'walk');
- assert.equal(r.destination(p(190)),'walk');
+ assert.equal(r.destination(p(170)),'run');
+ assert.equal(r.destination(p(190)),'run');
  assert.equal(r.destination(p(491)),'walk');
  assert.equal(r.destination(p(560)),'run');
  assert.deepEqual(['walk','run',null].map(touchLocomotionSpeed),[185,296,185]);
@@ -38,7 +38,7 @@ test('interactions pair by object, without joining a nearby seat or ground tap',
  const r=createTouchRoute();
  assert.equal(r.destination(p(10,11,12),'cottage'),'walk');
  assert.equal(r.destination(p(100,64,80),'cottage'),'run');
- assert.equal(r.destination(p(140,62,80),'cottage'),'walk');
+ assert.equal(r.destination(p(140,62,80),'cottage'),'run');
  assert.equal(r.destination(p(170,63,81),'patio-chair-west'),'walk');
  assert.equal(r.destination(p(200,63,82),'patio-chair-east'),'walk');
  assert.equal(r.destination(p(240,63,80),'patio-chair-east'),'run');
@@ -60,4 +60,15 @@ test('scene handoff still rejects a long hold, drag, and multiple pointers',()=>
  r.begin(p(400),true);r.move(p(410,60));r.interrupt();assert.equal(r.end(p(500,60),true),false);
  r.begin(p(550),true);r.begin(p(560,30,30,2,false),true);r.interrupt();
  assert.equal(r.end(p(610),true),false);assert.equal(r.end(p(620,30,30,2,false),true),false);
+});
+
+
+test('four rapid object taps run until target changes or the actual 300 millisecond gap ends',()=>{
+ const r=createTouchRoute(),target='bench';
+ assert.deepEqual([10,80,160,240,540].map(t=>r.destination(p(t),target)),['walk','run','run','run','run']);
+ assert.equal(r.destination(p(841),target),'walk');
+ assert.equal(r.destination(p(850),'cottage'),'walk');
+ assert.equal(r.destination(p(880),'cottage'),'run');
+ r.interrupt();
+ assert.equal(r.destination(p(900),'cottage'),'walk');
 });

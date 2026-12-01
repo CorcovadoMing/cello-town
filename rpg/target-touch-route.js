@@ -1,12 +1,12 @@
-// Classifies only completed outdoor ground and interaction taps. Route replacement itself is synchronous.
+// Classifies only completed canvas ground and interaction taps. Route replacement itself is synchronous.
 import {heroLocomotionSpeed} from './target-authored-walk.js?v=212-registered-stride';
 export const touchLocomotionSpeed=mode=>mode==='run'?heroLocomotionSpeed.run:heroLocomotionSpeed.walk;
 const DOUBLE_MS=300, DOUBLE_RADIUS=24, HOLD_MS=340, DRAG_RADIUS=11;
 const at=e=>({x:e.clientX,y:e.clientY,t:e.timeStamp});
 const near=(a,b,r)=>((a.x-b.x)**2+(a.y-b.y)**2)<=r*r;
 export function createTouchRoute(){
- let contact=null,prior=null,consumed=null;
- const clearPair=()=>{prior=consumed=null;};
+ let contact=null,prior=null;
+ const clearPair=()=>{prior=null;};
  const touches=new Set();
  return {
   begin(e,eligible){
@@ -35,11 +35,11 @@ export function createTouchRoute(){
   destination(e,target=null){
    const p={...at(e),target};
    const rapid=q=>q&&p.target===q.target&&p.t>=q.t&&p.t-q.t<=DOUBLE_MS&&(target!==null||near(p,q,DOUBLE_RADIUS));
-   // A third nearby tap is a fresh walk, not a second double. Keep its
-   // cluster consumed until it goes quiet or the user taps another spot.
-   if(rapid(consumed)){consumed=p;return 'walk';}
-   if(rapid(prior)){consumed=p;prior=null;return 'run';}
-   consumed=null;prior=p;return 'walk';
+   // Each accepted tap extends the same-target burst. No cooldown or
+   // second-tap consumption: the latest intent runs until the burst goes
+   // quiet, targets another object, or a non-tap clears the pairing.
+   const mode=rapid(prior)?'run':'walk';
+   prior=p;return mode;
   }
  };
 }

@@ -5,7 +5,7 @@ import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=237-idle-anchor';
@@ -373,6 +373,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const onCat=catAwake&&Math.abs(p.x-cat.x)<25*z&&p.y<=cat.y+7*z&&p.y>=cat.y-48*z;
   if(touchPet.active()){
    if(!hit&&onCat){touchRoute.interrupt();touchPet.queue(performance.now(),null);return;}
+   if(!navigation.findPath(actor,hit?.approach??p)){touchRoute.interrupt();return;}
    const intent=touch?touchRoute.destination(e,hit?.id??null):'walk';
    touchPet.queue(performance.now(),()=>destination(e,touch,intent));return;
   }
@@ -383,7 +384,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(onCat&&(cancelledPet||tryPet(performance.now()))){touchRoute.interrupt();return;}
   const next=navigation.findPath(actor,p);
   if(next){
-   route=next;keys.clear();pending=null;actor.locomotionMode=chooseMode(null);
+   route=Math.hypot(actor.x-p.x,actor.y-p.y)>.05?next:[];
+   keys.clear();pending=null;
+   if(!route.length){touchRoute.interrupt();actor.locomotionMode='walk';return;}
+   actor.locomotionMode=chooseMode(null);
    setStatus(actor.locomotionMode==='run'?'你朝新地點跑去。':'琴房裡只聽見木地板的腳步。');
   }else{touchRoute.interrupt();setStatus('這裡走不到。試試點空地板。');}
  }

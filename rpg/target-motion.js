@@ -5,7 +5,7 @@ import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
 import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=219-long-pet';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
@@ -744,9 +744,10 @@ function routeOutdoor(e,touch,queuedMode=null){
  const doorHit=cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
  if(heroPet.active()){
-  if((onCat&&!goal)||inPond(p.x,p.y)){
-   touchRoute.interrupt();heroPet.queue(performance.now(),null);return;
-  }
+  if(inPond(p.x,p.y)){touchRoute.interrupt();return;}
+  if(onCat&&!goal){touchRoute.interrupt();heroPet.queue(performance.now(),null);return;}
+  const approach=furnitureHit?.approach??(benchHit?benchApproach:doorHit?cottageStep:p);
+  if(!nav.findPath(player,approach)){touchRoute.interrupt();return;}
   const mode=touch?touchRoute.destination(e,goal):'walk';
   heroPet.queue(performance.now(),()=>routeOutdoor(e,touch,mode));return;
  }
@@ -779,7 +780,9 @@ function routeOutdoor(e,touch,queuedMode=null){
  }
  const next=nav.findPath(player,p);
  if(!next){interrupt();status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
- cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();path=next;
+ cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();
+ path=Math.hypot(player.x-p.x,player.y-p.y)>.05?next:[];
+ if(!path.length){interrupt();player.locomotionMode='walk';return;}
  player.locomotionMode=chooseMode(null);
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';
 }
