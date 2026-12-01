@@ -7,6 +7,36 @@
   },
   "assets": [
     {
+      "id": "cottage-east-chimney-hooked-sprig-native",
+      "group": "outdoors",
+      "title": "煙囪右後方的鉤形嫩葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-chimney-hooked-sprig-native.png",
+      "qa": "定位在瓦背，根固定、上端局部微擺；不含煙囪、瓦、天空或林地底色。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 25,
+          "height": 25
+        },
+        "pivotInBoxPx": {
+          "x": 11,
+          "y": 24
+        },
+        "topLeftInScenePx": {
+          "x": 1535,
+          "y": 29
+        }
+      },
+      "targetPng": {
+        "width": 25,
+        "height": 25,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-east-hanging-leaf-native",
       "group": "vegetation",
       "title": "石屋右上方自畫面上緣垂下的三片葉",
