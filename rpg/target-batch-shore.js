@@ -105,15 +105,16 @@ function render(o,ms){
 // Keep the fallback profile, but let the native lower daisies supply this bank.
 export const residualShoreIds=new Set(['small-reed-shoulder']);
 function prepRegistered(a,i,buffer) {
- const p={id:a.name,kind:/fan|seam/.test(a.name)?'reed':'flowers',
+ const p={id:a.name,kind:/fan|seam|shoulder/.test(a.name)?'reed':'flowers',
   x:a.anchorX,y:a.anchorY,x0:a.x,y0:a.y,rootLocalY:a.anchorY-a.y,
-  width:a.w,height:a.h,phase:i*1.57,paintDepth:a.paintDepth};
+  width:a.w,height:a.h,phase:a.name==='shore-sedge-shoulder-native'?5.2:i*1.57,paintDepth:a.paintDepth};
  if(a.image.naturalWidth!==a.w||a.image.naturalHeight!==a.h) throw Error('Registered shore dimensions disagree');
  return prep(p,a.image,[0,0,a.w,a.h],buffer);
 }
 export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,bendStone,daisyUpperStone,daisyLowerStone,fanFootRock,buffer,includeLegacy=true}){
  const sprites={reed,flowers},sources=includeLegacy?{reed:crop(reed,buffer),flowers:crop(flowers,buffer)}:{};
- const layers=batchShorePatches.filter(p=>includeLegacy&&(!registered.length||residualShoreIds.has(p.id)))
+ const hasNativeShoulder=registered.some(a=>a.name==='shore-sedge-shoulder-native');
+ const layers=batchShorePatches.filter(p=>includeLegacy&&(!registered.length||(!hasNativeShoulder&&residualShoreIds.has(p.id))))
   .map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
  layers.push(...registered.map((a,i)=>prepRegistered(a,i,buffer)));
  layers.sort((a,b)=>(a.p.paintDepth??a.p.y)-(b.p.paintDepth??b.p.y));

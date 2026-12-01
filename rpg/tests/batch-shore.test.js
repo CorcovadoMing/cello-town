@@ -24,8 +24,8 @@ test('tip motion varies within and across patches but does not move roots',()=>{
 
 import {artwork,placements,bankRock,bankRockSource} from '../target-batch-01-shore-registered.js';
 test('true shoreline has one independently anchored native crop per recognized plant',()=>{
- assert.equal(placements.length,9);
- assert.equal(new Set(placements.map(p=>p.name)).size,9);
+ assert.equal(placements.length,10);
+ assert.equal(new Set(placements.map(p=>p.name)).size,10);
  assert.ok(placements.some(p=>p.name==='shore-yellow-broadleaf-middle'));
  for(const p of placements){
   assert.match(artwork[p.name],/^data:image\/png;base64,/);

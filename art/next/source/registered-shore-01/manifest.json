@@ -80,5 +80,14 @@
     "x": 146,
     "y": 546,
     "paintDepth": 594
+  },
+  {
+    "anchorX": 261,
+    "anchorY": 621,
+    "h": 65,
+    "name": "shore-sedge-shoulder-native",
+    "w": 63,
+    "x": 230,
+    "y": 557
   }
 ]
