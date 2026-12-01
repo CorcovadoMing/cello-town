@@ -16,3 +16,16 @@ test('each direction has its own idle and four cyclic walking rectangles per act
   assert.equal(all.size,40);
  }
 });
+
+test('contact frames use different travel lengths and turning preserves foot phase',async()=>{
+ const {advanceAuthoredStride,walkTraversal,stableWalkHeading,frameFromStride}=await import('../target-authored-walk.js');
+ const east=advanceAuthoredStride(null,0,2,'hero');
+ assert.equal(advanceAuthoredStride(east,20.5,2,'hero').frame,0);
+ assert.equal(advanceAuthoredStride(east,26,2,'hero').frame,1);
+ const pause=advanceAuthoredStride(east,10,2,'hero'), turn=advanceAuthoredStride(pause,10,3,'hero');
+ assert.equal(pause.frame,turn.frame);assert.equal(pause.fraction,turn.fraction);
+ assert.notEqual(frameFromStride(2,pause,true),frameFromStride(3,turn,true));
+ assert.notEqual(walkTraversal.hero[2][0],walkTraversal.cat[2][0]);
+ assert.equal(stableWalkHeading(3,1,-.43,2),2);
+ assert.equal(stableWalkHeading(3,1,-1,2),3);
+});

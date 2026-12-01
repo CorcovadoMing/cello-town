@@ -9,3 +9,38 @@ export function authoredPoseIndex(heading,travel,cycleDistance,walking=true){
  const phase=Math.floor(Math.max(0,travel)/cycleDistance*authoredWalkFrames)%authoredWalkFrames;
  return (phase+1)*authoredHeadings+h;
 }
+
+// Native pixels of advance inside each authored image interval. Contact →
+// passing values for E/W come from aligning the same visible sole/paw in
+// the PNG; the other values are camera-projected starting points.
+// These positions are renderer pacing only, never collision coordinates.
+export const walkTraversal=Object.freeze({
+ hero:Object.freeze([[12,16,13,16],[8,19,7,19],[26,14,21,14],[14,17,15,17],[12,15,12,15],[9,18,9,18],[26,14,20,14],[9,18,8,18]].map(Object.freeze)),
+ cat:Object.freeze([[9,13,9,12],[7,14,7,14],[14,15,8,15],[8,14,10,14],[9,12,8,13],[8,14,8,13],[16,13,6,14],[8,14,8,13]].map(Object.freeze)),
+});
+export function stableWalkHeading(heading,dx,dy,previous,margin=Math.PI/24){
+ const a=Math.atan2(dy,dx),base=[Math.PI*.5,Math.PI*.25,0,-Math.PI*.25,-Math.PI*.5,-Math.PI*.75,Math.PI,Math.PI*.75][previous];
+ if(!(Math.hypot(dx,dy)>1e-5)||base===undefined)return heading;
+ const distance=Math.abs(Math.atan2(Math.sin(a-base),Math.cos(a-base)));
+ return distance<=Math.PI/8+margin?previous:heading;
+}
+export function outdoorActorScale(y){return Math.max(.82,Math.min(1.17,1+(y-569)*.00065));}
+export function advanceAuthoredStride(previous,travel,heading,kind,scale=1){
+ const t=Number.isFinite(travel)?travel:0;
+ const distance=walkTraversal[kind]?.[heading]??walkTraversal.hero[1];
+ let frame=previous?.frame??0, fraction=previous?.fraction??0;
+ // Keep the same foot phase when turning. Recomputing travel%cycle for a
+ // different direction can skip straight to an unrelated support leg.
+ let left=Math.max(0,t-(previous?.travel??t))/Math.max(.72,Number.isFinite(scale)?scale:1);
+ left%=distance.reduce((a,b)=>a+b,0);
+ for(let i=0;i<=4&&left>1e-8;i++){
+  const remainder=distance[frame]*(1-fraction);
+  if(left+1e-8<remainder){fraction+=left/distance[frame];break;}
+  left-=remainder;frame=(frame+1)%4;fraction=0;
+ }
+ return {frame,fraction,travel:t};
+}
+export function frameFromStride(heading,stride,moving){
+ const h=Number.isInteger(heading)&&heading>=0&&heading<8?heading:1;
+ return moving&&stride?(stride.frame+1)*8+h:h;
+}
