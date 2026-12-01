@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-lantern-wall-native",
+      "group": "outdoors",
+      "title": "木屋外燈後方｜無舊燈石牆",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-lantern-wall-native.png",
+      "qa": "清除原底圖燈具在新燈輪廓外的殘影；可見牆面依參考圖，燈具遮住的石牆只作底層補面，不計入一致率。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 70,
+          "height": 88
+        },
+        "pivotInBoxPx": {
+          "x": 37,
+          "y": 14
+        },
+        "topLeftInScenePx": {
+          "x": 1095,
+          "y": 203
+        }
+      },
+      "targetPng": {
+        "width": 70,
+        "height": 88,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 70,
+        "height": 88
+      }
+    },
+    {
       "id": "cottage-lantern-native",
       "group": "prop",
       "title": "木屋外燈｜燈罩、支架與玻璃",
