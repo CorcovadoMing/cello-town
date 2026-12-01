@@ -30,6 +30,10 @@ POSES=[
  ('ready-sit',0,0,0,0,0),
  ('stand-weight-forward',-1,0,0,0,0),
  ('stand',-2,0,0,0,0),
+ ('load-front-soles',-3,0,0,0,0),
+ ('hips-start-rising',-4,0,0,0,0),
+ ('rear-joints-open',-5,0,0,0,0),
+ ('shift-load-to-all-paws',-6,0,0,0,0),
 ]
 def groom_cel(i):
  folder=HERE/'source/actors'
@@ -39,11 +43,11 @@ def groom_cel(i):
  for j in range(h):cel.buf[j*w*4:(j+1)*w*4]=rgba[((y+j)*sw+x)*4:((y+j)*sw+x+w)*4]
  return cel
 
-def paint(base,key,rise,standing):
+def paint(base,key,rise,standing,extra=None):
  _,drop,fold,breath,roll,eyes=key
  out=Cel(W,H)
  if drop<=0:
-  out.paste(standing if drop==-2 else rise if drop==-1 else base,LEFT,0)
+  out.paste(extra[drop] if drop<-2 else standing if drop==-2 else rise if drop==-1 else base,LEFT,0)
   return out
  def joint(x,y):
   head=smooth(13,21,x)*(1-smooth(33,46,y))
@@ -94,10 +98,41 @@ def paint(base,key,rise,standing):
     cel.buf[q:q+4]=bytes(c+[round(a+rem)])
  return cel
 
+def register_rise(seat,brace,t):
+ # Landmarks of the two actual released endpoints. The pupils and both ear
+ # bases are separate correspondences so the same face turns once, never
+ # half-dissolves over an unmatched pupil. Rear pelvis follows shoulders.
+ src=[(8,10),(13,23),(19,5),(37,4),(20,15),(35,16),(28,22),
+  (37,21),(35,27),(33,31),(25,36),(12,38),(11,46),(22,50),(31,47)]
+ end=[(8,10),(12,23),(21,5),(39,3),(21,15),(36,15),(29,21),
+  (38,21),(36,26),(34,30),(26,35),(11,34),(10,45),(22,50),(31,46)]
+ marks=[]
+ for i,((x,y),(u,v)) in enumerate(zip(src,end)):
+  step=t*t if i in (11,12) else t
+  marks.append((x+(u-x)*step,y+(v-y)*step))
+ out=Cel(45,51); sample=gro['premul']
+ for y in range(51):
+  for x in range(45):
+   ax=ay=bx=by=ws=0
+   for (mx,my),(sx,sy),(tx,ty) in zip(marks,src,end):
+    w=1/(1+(mx-x)**2+(my-y)**2)**2
+    ax+=(sx-mx)*w;ay+=(sy-my)*w;bx+=(tx-mx)*w;by+=(ty-my)*w;ws+=w
+   ground=max(0,min(1,(50-y)/4))
+   ar,aa=sample(seat,x+ax/ws*ground,y+ay/ws*ground)
+   br,ba=sample(brace,x+bx/ws*ground,y+by/ws*ground)
+   alpha=(1-t)*aa+t*ba
+   if alpha<2:continue
+   q=(y*45+x)*4
+   out.buf[q:q+4]=bytes([round(((1-t)*c+t*d)/alpha) for c,d in zip(ar,br)]+[round(alpha)])
+ return out
+
 def main():
- atlas=Cel(W*6,H*3); base=groom_cel(14);rise=groom_cel(19);standing=source_cel();frames=[]
+ atlas=Cel(W*6,H*4); base=groom_cel(14);rise=groom_cel(19);standing=source_cel();frames=[]
+ # Both original endpoints stay unchanged; only the formerly abrupt
+ # transition between fully seated and the near-standing key is rebuilt.
+ extra={-i:register_rise(base,rise,t) for i,t in zip(range(3,7),(.18,.36,.57,.79))}
  for i,key in enumerate(POSES):
-  cel=paint(base,key,rise,standing);x=i%6*W;y=i//6*H;atlas.paste(cel,x,y)
+  cel=paint(base,key,rise,standing,extra);x=i%6*W;y=i//6*H;atlas.paste(cel,x,y)
   frames.append(dict(rect=[x,y,W,H],foot=FOOT,phase=key[0]))
  d=HERE/'source/actors';png=d/'cat-loaf-authored.png';atlas.png(png)
  (d/'cat-loaf-authored.json').write_text(json.dumps(frames,indent=2)+'\n')

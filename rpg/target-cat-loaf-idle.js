@@ -1,7 +1,9 @@
 const fold=[[0,90],[1,150],[2,160],[3,165],[4,175],[5,175]];
 const breathing=[[5,550],[6,245],[7,230],[8,680],[7,255],[9,310],[6,280],[5,490]];
-const rise=[[10,62],[11,58],[12,59],[13,63],[14,48],[15,69],[16,45]];
-const upright=rise.slice(-3);
+const rise=[[10,61],[11,57],[12,60],[13,63],[14,31],
+ [17,61],[18,57],[19,56],[20,45],[15,45],[16,43]];
+const shortRise=rise.map(([i,hold])=>[i,Math.round(hold*.72)]);
+const upright=shortRise.slice(4);
 const total=sequence=>sequence.reduce((t,[,ms])=>t+ms,0);
 function cue(sequence,time){
  for(const [frame,hold] of sequence){if(time<hold)return frame;time-=hold;}
@@ -26,7 +28,7 @@ export function createCatLoafIdle({wait=1800,cooldown=65000,rest=11200,seed=0x5e
     // React to the *current* weight pose; do not teleport from a partial
     // tuck to chest-down, or reverse the entire breathing cycle to stand.
     const early=frame<4;
-    exit=early?[...fold.slice(1,Math.max(1,frame)).reverse().map(([i])=>[i,55]),...upright]:rise;
+    exit=early?[...fold.slice(1,Math.max(1,frame)).reverse().map(([i])=>[i,55]),...upright]:shortRise;
     phase='rise';at=now;
    }
    if(phase==='fold'){

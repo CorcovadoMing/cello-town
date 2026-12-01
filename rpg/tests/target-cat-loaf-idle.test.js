@@ -42,13 +42,13 @@ test('handoff has no authority to terminate an active groom',()=>{
  assert.equal(g.active(),false);
  assert.equal(g.sample(6000,eligible,started),-1);
 });
-test('17 native cels retain byte-exact approved seated/standing endpoints and a continuous planted resting outline',()=>{
+test('21 native cels retain byte-exact approved seated/standing endpoints and a continuous planted resting outline',()=>{
  const root=new URL('../../art/next/source/actors/',import.meta.url);
  const source=Buffer.from(catLoafAsset.source.split(',')[1],'base64');
  assert.ok(source.equals(readFileSync(new URL('cat-loaf-authored.png',root))));
  const rest=decodePng(source), seat=decodePng(readFileSync(new URL('cat-face-groom-authored.png',root)));
  const stand=decodePng(readFileSync(new URL('cat-walk-authored.png',root)));
- assert.equal(catLoafAsset.frames.length,17);
+ assert.equal(catLoafAsset.frames.length,21);
  const pixel=(im,x,y)=>im.pixels.subarray((y*im.width+x)*4,(y*im.width+x+1)*4);
  for(const [i,original,ox,oy] of [[0,seat,90,102],[14,seat,90,102],[16,stand,93,15]]){
   const [x,y]=catLoafAsset.frames[i].rect;
@@ -75,8 +75,26 @@ test('a settled cat wakes and releases the stationary hold without input; cooldo
   if(f<0){finish=t;break;}
  }
  assert.ok(riseAt>=12300&&riseAt<=14200,riseAt);
- assert.ok(finish>riseAt&&finish-riseAt<430);
+ assert.ok(finish>riseAt&&finish-riseAt>=540&&finish-riseAt<630);
  assert.equal(rest.active(),false);
  assert.equal(rest.sample(17500,{seated:true}),-1);
  assert.equal(rest.sample(19500,{seated:true}),-1);
+});
+test('new rise frames divide the former one-cel outline jump while keeping the forepaw planted',()=>{
+ const atlas=decodePng(Buffer.from(catLoafAsset.source.split(',')[1],'base64'));
+ const pixel=(i,x,y)=>{
+  const [l,t]=catLoafAsset.frames[i].rect;
+  return atlas.pixels.subarray(((t+y)*atlas.width+l+x)*4,((t+y)*atlas.width+l+x)*4+4);
+ };
+ const overlap=(a,b)=>{
+  let d=0;
+  for(let y=0;y<51;y++)for(let x=0;x<53;x++)d+=(pixel(a,x,y)[3]>150)!==(pixel(b,x,y)[3]>150);
+  return d;
+ };
+ const oldJump=overlap(14,15);
+ const poses=[14,17,18,19,20,15,16];
+ assert.ok(oldJump>200);
+ for(let j=1;j<poses.length;j++)assert.ok(overlap(poses[j-1],poses[j])<oldJump*.5);
+ for(const cel of poses)
+  assert.ok(pixel(cel,26,50)[3]>100,'same source load-bearing toe stays on its ground pixel');
 });

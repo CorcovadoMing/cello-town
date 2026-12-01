@@ -1,5 +1,5 @@
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js';
-import {createCatLoafIdle} from './target-cat-loaf-idle.js';
+import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=220-load-soles';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice} from './target-cat-stretch-idle.js?v=214-alert-choice';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
@@ -221,7 +221,7 @@ if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  import('./target-authored-cat-alert.js').then(async ({catAlert})=>{
   standingAlert={poses:await prepareAtlas(catAlert),timing:catStretchTiming(catAlert.frames)};
  }).catch(()=>{/* Existing standing actions remain available. */});
- import('./target-authored-cat-loaf.js').then(async ({catLoafAsset})=>{
+ import('./target-authored-cat-loaf.js?v=220-load-soles').then(async ({catLoafAsset})=>{
   loafArt=await prepareAtlas(catLoafAsset);
  }).catch(()=>{/* The scene can still play every other idle without it. */});
 },450));

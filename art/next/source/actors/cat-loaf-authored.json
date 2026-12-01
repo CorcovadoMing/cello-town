@@ -168,5 +168,45 @@
     ],
     "foot": 26,
     "phase": "stand"
+  },
+  {
+    "rect": [
+      265,
+      102,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "load-front-soles"
+  },
+  {
+    "rect": [
+      0,
+      153,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "hips-start-rising"
+  },
+  {
+    "rect": [
+      53,
+      153,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "rear-joints-open"
+  },
+  {
+    "rect": [
+      106,
+      153,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "shift-load-to-all-paws"
   }
 ]

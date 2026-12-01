@@ -37,4 +37,4 @@
 
 `cat-alert-authored.png` 使用同一東南向原稿做 13 格聽聲動作。先轉耳，再以頭頸小幅轉向兩側，肩膀稍後才跟上；腳底與普通站姿相同。首尾直接用原稿，伸腰、洗臉與移動仍由各自的動作負責。重建：`python3 art/next/draw-cat-alert.py`。
 
-`cat-loaf-authored.png` 是東南向 17 格伏坐：完整洗臉結束後保留原有就坐，前腕一前一後收到胸腹下，尾部放低，吐納只影響肩腹與頭的細微起伏。短歇約 11–13 秒後自然站起；呼喚或移動也可從當下姿勢收尾，前腳著地後才起身，沒有改動洗臉影格。前爪收到身下的姿勢參考 [Kafun 的實拍三花貓](https://commons.wikimedia.org/wiki/File:Calico_Cat_Loafing_On_A_Cat_House.jpg) 和 [Loaf Cat](https://commons.wikimedia.org/wiki/File:Loaf_Cat.jpg)，只用於觀察，未取用任何影像像素。重建：`python3 art/next/draw-cat-loaf.py`。
+`cat-loaf-authored.png` 是東南向 21 格伏坐：完整洗臉結束後保留原有就坐，前腕一前一後收到胸腹下，尾部放低，吐納只影響肩腹與頭的細微起伏。短歇約 11–13 秒後自然站起；呼喚或移動也可從當下姿勢收尾，前腳先承重，臀部再分段抬高才起身，沒有改動洗臉影格。前爪收到身下的姿勢參考 [Kafun 的實拍三花貓](https://commons.wikimedia.org/wiki/File:Calico_Cat_Loafing_On_A_Cat_House.jpg) 和 [Loaf Cat](https://commons.wikimedia.org/wiki/File:Loaf_Cat.jpg)，只用於觀察，未取用任何影像像素。重建：`python3 art/next/draw-cat-loaf.py`。
