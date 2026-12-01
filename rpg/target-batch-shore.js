@@ -61,24 +61,37 @@ function prep(p,img,source,buffer){
    for(let i=Math.max(0,a-1);i<=Math.min(cols-1,a+1);i++)if(occupied[i+cols*j]){seen=true;break;}
   if(seen)live[n++]=y*w+x;
  }
- return {p,base,working,paint,grid,buf,w,h,live,n,ms:NaN};
+ // The wind blend depends only on the column and the root only
+ // on the row. Keep the original floating-point operation order.
+ const xOf=new Uint16Array(n),yOf=new Uint16Array(n),root=new Float64Array(h);
+ const lane=new Uint8Array(w),blend=new Float64Array(w),dx=new Float64Array(w),dy=new Float64Array(w);
+ for(let i=0;i<n;i++){xOf[i]=live[i]%w;yOf[i]=live[i]/w|0;}
+ for(let y=0;y<h;y++)root[y]=clamp(((p.rootLocalY??p.height)+pad-y)/(p.rootLocalY??p.height),0,1);
+ for(let x=0;x<w;x++){
+  const u=clamp((x-pad)/p.width,0,1);
+  lane[x]=u<.5?0:1;const f=u<.5?u*2:u*2-1;blend[x]=f*f*(3-2*f);
+ }
+ return {p,base,working,paint,grid,buf,w,h,live,n,xOf,yOf,root,lane,blend,dx,dy,ms:NaN};
 }
 function render(o,ms){
  const t=ms;
  if(o.ms===t)return;
  o.ms=t;
- const {p,paint,w,h,grid,buf,live,n}=o,d=buf.data;
+ const {p,paint,w,h,grid,buf,live,n,xOf,yOf,root,lane,blend,dx,dy}=o,d=buf.data;
  d.fill(0);
  // Blend subgroups so their independent flutter is continuous between
  // adjacent blades, without narrow holes at arbitrary crop boundaries.
  const gust=[];
  for(let i=0;i<3;i++)gust.push(batchShoreWind(t,p,i*.46+.04,1));
+ for(let x=0;x<w;x++){
+  const j=lane[x],m=blend[x];
+  dx[x]=gust[j].dx*(1-m)+gust[j+1].dx*m;
+  dy[x]=gust[j].dy*(1-m)+gust[j+1].dy*m;
+ }
  for(let i=0;i<n;i++){
-  const k=live[i],x=k%w,y=k/w|0,dst=k*4;
-  const u=clamp((x-pad)/p.width,0,1),r=clamp(((p.rootLocalY??p.height)+pad-y)/(p.rootLocalY??p.height),0,1);
-  const j=u<.5?0:1,f=u<.5?u*2:u*2-1,m=f*f*(3-2*f);
-  const sx=x-(gust[j].dx*(1-m)+gust[j+1].dx*m)*r*r;
-  const sy=y-(gust[j].dy*(1-m)+gust[j+1].dy*m)*r*r*r;
+  const dst=live[i]*4,x=xOf[i],y=yOf[i],r=root[y];
+  const sx=x-dx[x]*r*r;
+  const sy=y-dy[x]*r*r*r;
   if(sx<0||sy<0||sx>=w-1||sy>=h-1)continue;
   const x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0;
   const a=(y0*w+x0)*4,b=a+4,c=a+w*4,e=c+4;
