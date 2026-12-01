@@ -4105,6 +4105,40 @@
       }
     },
     {
+      "id": "pond-middle-bank-lip-ripples-native",
+      "group": "outdoors",
+      "title": "池岸中段石腳的碎水光與濕邊",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/pond-middle-bank-lip-ripples-native.png",
+      "qa": "只復原水中岩石接觸線與少量斷續灰白反光；裁切至水面，與石、岸草、魚、睡蓮及整體倒影分開。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 104,
+          "height": 83
+        },
+        "pivotInBoxPx": {
+          "x": 34,
+          "y": 31
+        },
+        "topLeftInScenePx": {
+          "x": 189,
+          "y": 585
+        }
+      },
+      "targetPng": {
+        "width": 104,
+        "height": 83,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 104,
+        "height": 83
+      }
+    },
+    {
       "id": "pond-upper-rock-ripples-native",
       "group": "vegetation",
       "title": "池岸上游接水的冷色碎波",
