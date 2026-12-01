@@ -1,3 +1,4 @@
+import {excludeActorGroundTone} from './target-spawn-ground-tones.js';
 // Lighting-only coefficients sampled at 4 world pixels from the approved
 // grass and dirt colors versus the unlit authored plate. No source art pixels
 // or cropped background are rendered here. Neighboring values within
@@ -2440,10 +2441,9 @@ export function makeCalibratedGround(buffer){
  // Black/white source-over is the same response as a grayscale
  // multiply/screen pair, so matching the finer footprint costs one blit.
  const tone=buffer(430,140),toneCtx=tone.getContext('2d'),toneImage=toneCtx.createImageData(430,140);
- const encodedTone=atob(registeredGroundTone);
- if(encodedTone.length!==430*140)throw Error('Invalid registered ground light map');
+ const encodedTone=excludeActorGroundTone(atob(registeredGroundTone));
  for(let j=0;j<encodedTone.length;j++){
-  const a=encodedTone.charCodeAt(j)-128;
+  const a=encodedTone[j]-128;
   toneImage.data.fill(a>0?255:0,4*j,4*j+3);
   toneImage.data[4*j+3]=Math.abs(a);
  }
