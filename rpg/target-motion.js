@@ -119,7 +119,7 @@ function warmHeroStrap(){
 }
 let heroPetAtlas=null,heroPetJob=null,heroNoticeAtlas=null,heroNoticeJob=null;
 function warmHeroNotice(){
- if(!heroNoticeJob)heroNoticeJob=import('./target-authored-hero-notice.js')
+ if(!heroNoticeJob)heroNoticeJob=import('./target-authored-hero-notice.js?v=246-case-alpha')
   .then(m=>prepareAtlas(m.heroNoticeAsset)).then(frames=>{if(frames.length===22)heroNoticeAtlas=frames;}).catch(()=>{});
 }
 function warmHeroPet(){

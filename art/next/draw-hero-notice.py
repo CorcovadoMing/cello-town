@@ -66,11 +66,19 @@ def face(base,key,side):
    a=(x,y);b=(x+3,y);c=(x,y+3);d=(x+3,y+3)
    tri((a,joint(*a)),(b,joint(*b)),(c,joint(*c)));tri((b,joint(*b)),(d,joint(*d)),(c,joint(*c)))
  return out
-def composite(body,case,strap):
+def composite(body,case,strap,feather_body=False):
  out=Cel(W,H);out.buf[:]=case.buf
  for p in (body,strap):
   for i in range(0,len(out.buf),4):
-   if p.buf[i+3]:out.buf[i:i+4]=p.buf[i:i+4]
+   front=p.buf[i+3];back=out.buf[i+3]
+   if not front:continue
+   # The moving hair gains partial-alpha edge pixels during resampling.
+   # Blend them over the registered case rather than punching slits in it.
+   if feather_body and p is body and front<255 and back:
+    weight=back*(255-front)/255
+    total=front+weight
+    out.buf[i:i+4]=bytes([round((p.buf[i+k]*front+out.buf[i+k]*weight)/total) for k in range(3)]+[round(total)])
+   else:out.buf[i:i+4]=p.buf[i:i+4]
  return out
 def complete_case(body,case):
  w,h,native=read_png(HERE/'source/actors/hero-cello-case-detached-se.png')
@@ -109,7 +117,7 @@ def main():
  for group,side in enumerate((1,-1)):
   for i,key in enumerate(KEYS):
    n=group*11+i;x=n%6*W;y=n//6*H
-   scene=composite(face(body,key,side),case if i in (0,10) else backed,strap);atlas.paste(scene,x,y)
+   scene=composite(face(body,key,side),case if i in (0,10) else backed,strap,i not in (0,10));atlas.paste(scene,x,y)
    frames.append(dict(rect=[x,y,W,H],foot=76,pose=key[0],side=side))
  store=HERE/'source/actors'
  png=store/'hero-notices-cat.png';write_compact(atlas,png)
