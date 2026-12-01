@@ -75,7 +75,7 @@ export function makeFishSurfaceWake(buffer,pondClip){
     const offset=side*(.50+(bow?3.3:4.4)*amp)*(1-r*.83);
     ctx.globalAlpha=Math.min(.80,amp*(bow?1.42:1.30)*(1-r*.67));
     ctx.drawImage(tile,x-uy*offset,y+ux*offset);
-    ctx.globalAlpha=amp*shine*(side<0?(bow?.22:.37):(bow?.34:.54))*(1-r*.84);
+    ctx.globalAlpha=amp*shine*(side<0?(bow?.22:.37):(bow?.34:.54))*(bow?1-r:1-r*.84);
     ctx.fillStyle=side<0?'#24495c':'#ccdfd4';ctx.fillRect(x,y,w,h);
     ctx.restore();
    }
