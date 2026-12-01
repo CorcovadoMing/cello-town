@@ -91,29 +91,36 @@ const activePatio=batch?previewPatioLayout.objects:undefined;
 const nav=createTargetNavigation(13,excludedBatchFootprints,activePatio);
 const buffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const batchPlant=batch?.makePlant(buffer,hostaBounds),batchFurniture=batch?.makeFurniture(buffer),batchOak=batch?.makeOak(buffer),batchPondPlants=batch?.makePondPlants(buffer),batchPlate=batch?.makePlate(buffer),batchOutdoors=batch?.makeOutdoorPlants(buffer);
-const [stoneImage,fishImage,patioImage,doorImage]=await Promise.all([pondStoneArt,pondFishArt,patioArt,cottageRetouchArtSrc].map(image));
-const hosta=makeAuthoredHosta(original,buffer);hosta.advance(0);
-const shorePlate=makeClearPondPlate(original,stoneImage,buffer);
-const lilies=createSurfaceLife(original,buffer);
-const pondWaves=createPondWaves(),pondPixels=createPondPixelLayer(shorePlate,original,buffer);
-let pondWind=0;
+// The canonical batch already supplies its own ground, plants and pond.
+// Only prepare the older compositing buffers on pages that can show them.
+const wantsLegacy=!batch||!canonicalStartup;
+const [stoneImage,fishImage,patioImage,doorImage]=await Promise.all([
+ wantsLegacy?image(pondStoneArt):null,image(pondFishArt),wantsLegacy?image(patioArt):null,image(cottageRetouchArtSrc)
+]);
 const fish=createPondFish(fishImage,buffer,{surface:!!batch});
-const patio=bindPatioArtwork(patioImage,{artParts:generatedPatioParts});
 const patioSeat=createPatioSeat();
-const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
-furniture.drawImage(shorePlate,0,0);patio.paint(furniture);
-
 const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,doorImage,batch?.doorAjar);
-const roadRest=makeRoadDapple(furnished,buffer); let lastDoor=0;
-roadRest.render(0,null);
-cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
-const cleanPatch=await image(plateSource);
-const backdrop=buffer(W,H), bg=backdrop.getContext('2d',{alpha:false});
-bg.drawImage(shorePlate,0,0);
-// The inpainted replacement is restricted to the tiny area hidden by the
-// two actors. Every other original reference pixel remains byte-identical.
-const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);patio.paint(bg);
-const roadWalk=makeRoadDapple(backdrop,buffer);roadWalk.render(0,null);
+let lastDoor=0,pondWind=0;
+async function prepareLegacy(){
+ const hosta=makeAuthoredHosta(original,buffer);hosta.advance(0);
+ const shorePlate=makeClearPondPlate(original,stoneImage,buffer);
+ const lilies=createSurfaceLife(original,buffer),pondPixels=createPondPixelLayer(shorePlate,original,buffer);
+ const pondWaves=createPondWaves(),patio=bindPatioArtwork(patioImage,{artParts:generatedPatioParts});
+ const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
+ furniture.drawImage(shorePlate,0,0);patio.paint(furniture);
+ const roadRest=makeRoadDapple(furnished,buffer);roadRest.render(0,null);
+ cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);
+ fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
+ const cleanPatch=await image(plateSource);
+ const backdrop=buffer(W,H),bg=backdrop.getContext('2d',{alpha:false});
+ bg.drawImage(shorePlate,0,0);
+ // The old preview uses the reference with the actor area inpainted.
+ const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);patio.paint(bg);
+ const roadWalk=makeRoadDapple(backdrop,buffer);roadWalk.render(0,null);
+ return {hosta,lilies,pondWaves,pondPixels,patio,furnished,roadRest,backdrop,roadWalk};
+}
+const {hosta,lilies,pondWaves,pondPixels,patio,furnished,roadRest,backdrop,roadWalk}=
+ wantsLegacy?await prepareLegacy():{};
 const [heroPoses,petPoses,heroMotion,petMotion,petStretch,seatFrames,[heroAuthored,catAuthored]]=await Promise.all(
  [...[heroIdle,catIdle,heroSteps,catSteps,catStretch,heroSeating].map(prepareAtlas),batch?authoredJob:Promise.resolve([null,null])]
 );
@@ -135,7 +142,7 @@ const room=createTargetRoom({canvas,status,hero,pet,onFrame(t,drew,pose){sampleF
 const primeRoom=()=>room.preload().catch(()=>{});
 if('requestIdleCallback' in window)requestIdleCallback(primeRoom,{timeout:2300});else setTimeout(primeRoom,1700);
 let keys=new Set(),ready=true,lastDraw='',heroGait=null,petGait=null;
-const plantWind=createPlantLayer(original,buffer),air=makeAfternoonAir();
+const plantWind=wantsLegacy?createPlantLayer(original,buffer):null,air=wantsLegacy?makeAfternoonAir():null;
 const atmosphereBounds=[...airBounds,pondWaveBounds,roadDappleBounds];
 let roadCast=null;
 let rightTree=null,rightTreeFrames=0,treeWind=null,treeStart=null,treeFrameAt=-Infinity,treeVisible=false,treePaints=0,treeCost=0;
@@ -215,8 +222,9 @@ let batchLast=-Infinity,batchMotionOrigin=null;
 function reset(){
  if(room.active())room.exit();
  roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
- door.leave(performance.now(),true);lastDoor=0;plantWind.clear();pondPixels.clear();air.clear();lilies.clear();
- player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
+ door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
+ player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
+ if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
  if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
@@ -529,7 +537,7 @@ const releaseMoveKeys=()=>keys.clear();
 canvas.addEventListener('blur',releaseMoveKeys);
 window.addEventListener('blur',releaseMoveKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
-window.__townMotion=()=>({ready,wake,fps:fps.view(),artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,lighting:batchSun?{...batchSun.stats(),position:batchSun.source.position}:null,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible,...batchPlate.stats()}:null,outdoorPlants:batch?{garden:batchOutdoors.garden.stats(),cottage:batchOutdoors.cottage.stats(),edge:batchOutdoors.edge.stats()}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta.count,reflection:pondPixels.stats().reflection,waves:pondWaves.stats(),flow:pondPixels.stats().flow,pondWorker:pondPixels.stats().worker,fish:fish.stats(),lilies:lilies.pads,plants:plantWind.stats(),door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait,heroAuthored:authoredHeroStride,catAuthored:authoredCatStride,heroOffset:heroDrawSupport?.offset??0,catOffset:catDrawSupport?.offset??0},petFrames:catAuthored?32:petMotion.length,heroFrames:heroAuthored?heroAuthored.length-8:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,fps:fps.view(),artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,lighting:batchSun?{...batchSun.stats(),position:batchSun.source.position}:null,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible,...batchPlate.stats()}:null,outdoorPlants:batch?{garden:batchOutdoors.garden.stats(),cottage:batchOutdoors.cottage.stats(),edge:batchOutdoors.edge.stats()}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta?.count??0,reflection:pondPixels?.stats().reflection??{frames:0},waves:pondWaves?.stats()??{frames:0,cost:0,maxCost:0},flow:pondPixels?.stats().flow??{frames:0},pondWorker:pondPixels?.stats().worker??false,fish:fish.stats(),lilies:lilies?.pads??[],plants:plantWind?.stats()??{paints:0,cost:0,stems:0,depthPatches:0,worker:false},door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait,heroAuthored:authoredHeroStride,catAuthored:authoredCatStride,heroOffset:heroDrawSupport?.offset??0,catOffset:catDrawSupport?.offset??0},petFrames:catAuthored?32:petMotion.length,heroFrames:heroAuthored?heroAuthored.length-8:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);
 
 startupStage('scene');
