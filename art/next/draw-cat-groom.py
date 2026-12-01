@@ -311,6 +311,36 @@ def contact_sheet(cels,path):
                         for dx in (0,1):sheet.dot(u+dx,v+dy,'edge')
     sheet.png(path)
 
+def wash_timeline(frames):
+    # The accepted sit-in and release poses retain their old timing. A wash
+    # is a series of rewet-and-wipe phrases punctuated by brief seated breaths.
+    # Differences between phrases come from extra remouthing or a second
+    # wipe, not arbitrary frame stretching or a sustained held paw.
+    recipe=[
+        (182,178,275,'single'),
+        (190,185,310,'rewet'),
+        (173,182,240,'double'),
+        (203,185,350,'single'),
+        (185,194,295,'double'),
+        (192,178,318,'rewet'),
+        (184,189,260,'double'),
+        (190,188,262,'single'),
+        (197,179,205,'single'),
+    ]
+    cues=[[i,frames[i]['holdMs']] for i in range(4)]
+    for wet,swipe,breath,kind in recipe:
+        cues.extend([[4,130],[5,135],[6,118],[7,wet]])
+        if kind=='rewet':cues.extend([[6,103],[7,144]])
+        cues.extend([[8,116],[9,swipe],[10,139]])
+        if kind=='double':cues.extend([[8,109],[9,145],[10,127]])
+        cues.extend([[11,132],[12,127],[13,133],[14,breath]])
+    onset=next(i for i,(cel,_) in enumerate(cues) if cel==7)
+    end=max(i for i,(cel,_) in enumerate(cues) if cel==10)+1
+    onset_ms=sum(ms for _,ms in cues[:onset])
+    wash_ms=sum(ms for _,ms in cues[onset:end])
+    assert wash_ms>=15000,(onset_ms,wash_ms)
+    return cues,onset_ms,wash_ms
+
 def build_outputs(directory,contact=None):
     frames=[]
     atlas=Cel(W*6,H*((len(POSES)+5)//6))
@@ -334,16 +364,20 @@ def build_outputs(directory,contact=None):
     atlas.png(directory/'cat-face-groom-authored.png')
     (directory/'cat-face-groom-authored.json').write_text(json.dumps(frames,indent=2)+'\n')
     pixels=(directory/'cat-face-groom-authored.png').read_bytes()
+    timeline,onset,wash=wash_timeline(frames)
     compact=lambda data:json.dumps(data,separators=(',',':'))
     module=('// Rebuild with python3 art/next/draw-cat-groom.py. Do not hand-edit.\n'
         +'export const catFaceGroom=Object.freeze('+compact({
             'source':'data:image/png;base64,'+base64.b64encode(pixels).decode(),
             'frames':frames})+');\n'
-        +'export const catFaceGroomDuration='+str(sum(f['holdMs'] for f in frames[:ACTION_COUNT]))+';\n'
+        +'export const catFaceGroomTimeline=Object.freeze('+compact(timeline)+'.map(Object.freeze));\n'
+        +'export const catFaceGroomOnsetMs='+str(onset)+';\n'
+        +'export const catFaceGroomActiveMs='+str(wash)+';\n'
+        +'export const catFaceGroomDuration='+str(sum(hold for _,hold in timeline))+';\n'
         +'export function catFaceGroomFrame(elapsed){\n'
          ' if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=catFaceGroomDuration)return -1;\n'
-         ' for(const [i,cel] of catFaceGroom.frames.slice(0,15).entries()){\n'
-         '  if(elapsed<cel.holdMs)return i;elapsed-=cel.holdMs;\n'
+         ' for(const [index,hold] of catFaceGroomTimeline){\n'
+         '  if(elapsed<hold)return index;elapsed-=hold;\n'
          ' }return -1;\n'
          '}\n')
     if contact:contact_sheet(cels,contact)

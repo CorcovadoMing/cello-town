@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {catFaceGroom,catFaceGroomDuration,catFaceGroomFrame} from '../target-authored-cat-groom.js';
+import {catFaceGroom,catFaceGroomDuration,catFaceGroomFrame,catFaceGroomTimeline,catFaceGroomOnsetMs,catFaceGroomActiveMs} from '../target-authored-cat-groom.js';
 const source=n=>readFileSync(new URL('../../art/next/source/actors/cat-face-groom-authored.'+n,import.meta.url));
 test('authored PNG has twenty-one anchored individual cels matching the runtime export',()=>{
  const png=source('png');
@@ -12,13 +12,20 @@ test('authored PNG has twenty-one anchored individual cels matching the runtime 
  assert.ok(catFaceGroom.frames.slice(3,15).every(f=>f.seated));
  assert.ok(catFaceGroom.frames.every(f=>f.ground===51&&f.rect[3]===51&&f.foot===22));
 });
-test('the one-shot timing respects actual poses, never jumps to a new loop',()=>{
- let t=0;
- for(const [i,{holdMs}] of catFaceGroom.frames.slice(0,15).entries()){
+test('long wash has actual timed rewet-and-wipe phrases and still ends on a seated hold',()=>{
+ let t=0,firstWet,lastWipe,wets=0,wipes=0;
+ for(const [i,holdMs] of catFaceGroomTimeline){
+  if(i===7){firstWet??=t;wets++;}
   assert.equal(catFaceGroomFrame(t),i);
   t+=holdMs; assert.equal(catFaceGroomFrame(t-.01),i);
+  if(i===10){lastWipe=t;wipes++;}
  }
  assert.equal(t,catFaceGroomDuration);
+ assert.equal(firstWet,catFaceGroomOnsetMs);
+ assert.equal(lastWipe-firstWet,catFaceGroomActiveMs);
+ assert.ok(catFaceGroomActiveMs>=15_000&&catFaceGroomActiveMs<=20_000);
+ assert.ok(wets>=8&&wipes>=8,'the cat does real repeated work, not a hold');
+ assert.equal(catFaceGroomTimeline.at(-1)[0],14);
  for(const dt of [-1,t,t+1,Infinity,NaN])assert.equal(catFaceGroomFrame(dt),-1);
 });
 
