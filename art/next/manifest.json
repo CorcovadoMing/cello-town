@@ -203,6 +203,36 @@
       }
     },
     {
+      "id": "cottage-recess-rug-native",
+      "group": "outdoors",
+      "title": "石屋拱門內可見的地毯",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-recess-rug-native.png",
+      "qa": "重建可見地毯的透視邊線與細緻紋樣；保持譜架、門框、門片與室內互動不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 110,
+          "height": 53
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1216,
+          "y": 337
+        }
+      },
+      "targetPng": {
+        "width": 110,
+        "height": 53,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-arch-room-generated",
       "group": "outdoors",
       "title": "木屋拱門內｜獨立重新生成的完整琴房",
