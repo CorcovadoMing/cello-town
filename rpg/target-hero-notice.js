@@ -24,9 +24,11 @@ function celAt(sequence,ms){
 function pose(heading,phase,frame=null){
  return {action:'notice',heading,frame,phase,key:'notice:'+heading+':'+phase+':'+(frame??'still')};
 }
-function action(origin,target,hasDip){
+function action(origin,target,hasDip,hasNWDip){
  const headings=heroNoticeTurn(origin,target.heading,target.clockwise);
- const opts=hasDip&&target.heading===1?dip.map(([frame,hold])=>[pose(1,'look',(target.side>0?0:11)+frame),hold]):
+ const southeast=hasDip&&target.heading===1,northwest=hasNWDip&&target.heading===5;
+ const opts=southeast||northwest?dip.map(([frame,hold])=>[
+  pose(target.heading,'look',(southeast&&target.side<0?11:0)+frame),hold]):
   [[pose(target.heading,'look'),840]];
  return [
   ...(headings.length?[[pose(origin,'prepare'),87],...headings.map(h=>[pose(h,'turn'),71])]:[]),
@@ -48,14 +50,15 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
     const f=current?.frame;
     if(!Number.isInteger(f)||f%11<2||f%11>=9)return end(now);
     const first=f>=11?11:0;
-    sequence=[[pose(1,'release',first+8),60],[pose(1,'release',first+9),42],[pose(1,'release',first+10),22]];
+    const {heading}=current;
+    sequence=[[pose(heading,'release',first+8),60],[pose(heading,'release',first+9),42],[pose(heading,'release',first+10),22]];
     phase='release';at=now;
    }
    if(phase!=='release')return null;
    current=celAt(sequence,now-at);
    return current??end(now);
   },
-  sample(now,{enabled,target,origin,hasDip=false}={}){
+  sample(now,{enabled,target,origin,hasDip=false,hasNWDip=false}={}){
    if(phase==='release')return this.recover(now);
    if(!enabled||!target||!Number.isInteger(origin)){
     if(phase==='notice')return end(now);
@@ -64,7 +67,7 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
    if(phase==='idle'){
     if(at===null||seen!==target.heading){at=now;seen=target.heading;}
     if(now<next||now-at<quiet)return null;
-    phase='notice';at=now;sequence=action(origin,target,hasDip);
+    phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip);
    }else if(target.heading!==seen)return end(now);
    current=celAt(sequence,now-at);
    return current??end(now);

@@ -58,3 +58,35 @@ test('all cels reuse pixel-exact boots, torso hem and stationary strap hardware'
   }
  }
 });
+test('NW has its own look and release timeline, never referencing the southeast angle',()=>{
+ const n=createHeroNotice({quiet:0});
+ const target=heroNoticeTarget({x:800,y:645,heading:1},{x:739,y:616});
+ const seen=[];
+ for(let t=0;t<1050;t+=15){
+  const f=n.sample(t,{target,origin:1,enabled:true,hasNWDip:true});
+  if(f&&!seen.some(q=>q.key===f.key))seen.push(f);
+ }
+ assert.deepEqual(seen.filter(q=>q.phase==='turn').map(q=>q.heading),[0,7,6,5]);
+ assert.ok(seen.filter(q=>q.phase==='look').every(q=>q.heading===5&&q.frame<=10));
+ assert.equal(n.recover(1052,{requested:true}).key,'notice:5:release:8');
+ assert.equal(n.recover(1122,{requested:true}).key,'notice:5:release:9');
+ assert.equal(n.recover(1180,{requested:true}),null);
+});
+test('NW head dip preserves exact canonical endpoints, boots, case rim and attached strap',async()=>{
+ const {heroNoticeNW}=await import('../target-authored-hero-notice-nw.js');
+ const root=new URL('../../art/next/source/actors/',import.meta.url);
+ const file=name=>readFileSync(new URL(name+'.png',root));
+ const out=decodePng(Buffer.from(heroNoticeNW.source.split(',')[1],'base64'));
+ const standing=decodePng(file('hero-idle-strap-nw')),strap=decodePng(file('hero-strap-accessory-nw'));
+ const px=(im,x,y)=>im.pixels.subarray((y*im.width+x)*4,(y*im.width+x+1)*4);
+ let motion=0;
+ for(const [i,{rect:[l,t,w,h],foot,heading}] of heroNoticeNW.frames.entries()){
+  assert.deepEqual([w,h,foot,heading],[152,169,76,5]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const a=px(standing,x,y),b=px(out,l+x,t+y);
+   if(i===0||i===10||y>=106||x>=85||px(strap,x,y)[3])assert.deepEqual(a,b);
+   else if(i===6&&!a.equals(b)&&a[3]>150&&b[3]>150)motion++;
+  }
+ }
+ assert.ok(motion>350);
+});
