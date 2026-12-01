@@ -256,7 +256,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const forked=!nativeTrunk&&redrawnTrunk==='forked';
  const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
@@ -269,7 +269,16 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,o
   outline:nativeCanopy?null:canopyOutline,dynamic:true,prefetch,native:!!nativeCanopy,broader:!!broaderEdge,shadeSprigs:!nativeCanopy&&broaderEdge&&rightLeaves?{img:rightLeaves,bounds:alphaCrop(rightLeaves,buffer)}:null});
  const leftBox=nativeLeftGround?nativeLeftGroundBox:placement.left;
  if(nativeLeftGround&&(oakUnderstory.naturalWidth!==leftBox.w||oakUnderstory.naturalHeight!==leftBox.h))throw Error('Native left understory dimensions disagree');
- const left=rasterFor({buffer,key:'left',img:oakUnderstory,bounds:nativeLeftGround?[0,0,leftBox.w,leftBox.h]:alphaCrop(oakUnderstory,buffer),box:leftBox,dynamic:true,prefetch,native:nativeLeftGround});
+ // Draw once in source coordinates. The spires and their rooted bush
+ // share the exact same edge-grove deformation, so petals never drift
+ // separately from the stems or appear twice.
+ let leftSource=oakUnderstory;
+ if(nativeLeftGround&&leftPurpleSpires){
+  if(leftPurpleSpires.naturalWidth!==84||leftPurpleSpires.naturalHeight!==100)throw Error('Native spire dimensions disagree');
+  leftSource=buffer(leftBox.w,leftBox.h);
+  const g=leftSource.getContext('2d');g.drawImage(oakUnderstory,0,0);g.drawImage(leftPurpleSpires,0,0);
+ }
+ const left=rasterFor({buffer,key:'left',img:leftSource,bounds:nativeLeftGround?[0,0,leftBox.w,leftBox.h]:alphaCrop(oakUnderstory,buffer),box:leftBox,dynamic:true,prefetch,native:nativeLeftGround});
  const rightBox=nativeGround?nativeRightGroundBox:placement.right;
  if(nativeGround&&(cornerGroundcover.naturalWidth!==rightBox.w||cornerGroundcover.naturalHeight!==rightBox.h))throw Error('Native groundcover dimensions disagree');
  const right=rasterFor({buffer,key:'right',img:cornerGroundcover,bounds:nativeGround?[0,0,rightBox.w,rightBox.h]:alphaCrop(cornerGroundcover,buffer),box:rightBox,dynamic:true,prefetch,native:nativeGround});

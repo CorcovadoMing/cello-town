@@ -2859,13 +2859,43 @@
       }
     },
     {
+      "id": "oak-left-purple-spires-native",
+      "group": "vegetation",
+      "title": "左橡樹灌木間兩株紫花序",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-left-purple-spires-native.png",
+      "qa": "獨立重建兩株花序與花莖，剔除多餘草地；與同位置灌木共用地面根點及原動畫。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 84,
+          "height": 100
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 251
+        }
+      },
+      "targetPng": {
+        "width": 84,
+        "height": 100,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 84,
+        "height": 100
+      }
+    },
+    {
       "id": "oak-left-understory-native",
       "group": "vegetation",
       "title": "左樹下原圖灌木與紫花序",
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/oak-left-understory-native.png",
-      "qa": "沿參考原位描出闊葉及紫色花序，用透明背景保留岸草分層，根部錨定保留風動。",
+      "qa": "沿參考原位描出闊葉且保留岸草分層；紫色花序使用獨立原位透明圖層。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
