@@ -2923,6 +2923,40 @@
       }
     },
     {
+      "id": "fence-mid-fern-native",
+      "group": "vegetation",
+      "title": "中央柵欄腳下的原位蕨叢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-mid-fern-native.png",
+      "qa": "以原位置描摹整株弧形葉片；不包含欄木與地面，根部固定並保留風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 106,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 53,
+          "y": 32
+        },
+        "topLeftInScenePx": {
+          "x": 654,
+          "y": 255
+        }
+      },
+      "targetPng": {
+        "width": 106,
+        "height": 32,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 106,
+        "height": 32
+      }
+    },
+    {
       "id": "oak-left-understory-native",
       "group": "vegetation",
       "title": "左樹下原圖灌木與紫花序",
