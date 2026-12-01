@@ -3399,6 +3399,36 @@
       }
     },
     {
+      "id": "shore-daisy-lower-stone-face-native",
+      "group": "outdoors",
+      "title": "池岸白花下方的第二顆卵石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-daisy-lower-stone-face-native.png",
+      "qa": "只修角狀石面、風化和凸稜；保留水線、外緣及草葉動態。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 76,
+          "height": 69
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 365,
+          "y": 697
+        }
+      },
+      "targetPng": {
+        "width": 76,
+        "height": 69,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-bend-main-stone-native",
       "group": "vegetation",
       "title": "池岸轉彎的原位大石",
