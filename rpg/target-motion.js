@@ -183,7 +183,9 @@ let catGroomAssets=null;
 const primeGroom=()=>import('./target-authored-cat-groom.js?v=202-seated-groom')
  .then(async m=>{catGroomAssets={poses:await prepareAtlas(m.catFaceGroom),frame:m.catFaceGroomFrame};})
  .catch(()=>{/* Keep the previous idle sprites if optional art fails to load. */});
-if(batch&&catAuthored){if('requestIdleCallback' in window)requestIdleCallback(primeGroom,{timeout:2900});else setTimeout(primeGroom,2200);}
+// Give usable controls a head start, but don't let a busy Canvas idle queue
+// postpone the optional atlas past the cat's natural settling period.
+if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(primeGroom,450));
 const touchRoute=createTouchRoute();
 const heroPet=createHeroPetContact();
 let heroPetRouteActive=false,heroPetPose=null;
