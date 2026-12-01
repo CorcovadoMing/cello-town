@@ -4,9 +4,7 @@ const repo=process.argv[2] || path.join(__dirname,'..');
 const server=createServer(async(req,res)=>{try{
  const f=new URL(req.url,'http://localhost').pathname.slice(1)||'visual-walk.html';
  if(!/^[a-z0-9-]+\.(?:js|html|png|css)$/.test(f))throw Error('filename');
- let b=await fs.readFile(path.join(repo,f));
- if(process.argv[2]==='shore-no-casters'&&f==='target-batch-shore.js')b=Buffer.from(b.toString().replace('for(const c of casters)c.paint(ctx,ms);','').replace('if(foregroundMainBoulder)ctx.drawImage(foregroundMainBoulder,270,818);',''));
- if(process.argv[2]==='finish'&&f==='target-batch-01-cottage-door-arch-ring-native.js')b=Buffer.from("export const source = 'data:image/png;base64,"+(await fs.readFile(path.join(out,'finish-mask.png'))).toString('base64')+"';");
+ const b=await fs.readFile(path.join(repo,f));
  res.writeHead(200,{'Content-Type':{'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png'}[path.extname(f)],'Cache-Control':'no-store'});res.end(b);
 }catch{res.writeHead(404).end();}});
 const assert=require('node:assert/strict');
