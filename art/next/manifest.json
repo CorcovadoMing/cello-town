@@ -3595,6 +3595,36 @@
       }
     },
     {
+      "id": "cottage-white-root-contact-native",
+      "group": "outdoors",
+      "title": "石屋前白色花叢根部的接地暗土",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-white-root-contact-native.png",
+      "qa": "恢復白花下連續但不規則的泥土與接觸陰影。草莖、花朵、石頭和白花動態不納入此圖層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 92,
+          "height": 28
+        },
+        "pivotInBoxPx": {
+          "x": 46,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 902,
+          "y": 415
+        }
+      },
+      "targetPng": {
+        "width": 92,
+        "height": 28,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-rear-anchor-native",
       "group": "outdoors",
       "title": "岸邊雛菊後方半埋的平石",
