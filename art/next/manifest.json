@@ -3719,6 +3719,36 @@
       }
     },
     {
+      "id": "shore-front-fan-broad-blade-native",
+      "group": "outdoors",
+      "title": "前景岸石間右伸的寬蘆葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-front-fan-broad-blade-native.png",
+      "qa": "僅寬葉前景；原蘆葉與岸影、水面及倒影保持不動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 46,
+          "height": 69
+        },
+        "pivotInBoxPx": {
+          "x": 7,
+          "y": 68
+        },
+        "topLeftInScenePx": {
+          "x": 412,
+          "y": 846
+        }
+      },
+      "targetPng": {
+        "width": 46,
+        "height": 69,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-shoulder-stone-native",
       "group": "outdoors",
       "title": "池岸白花卵石左側的小肩石",
