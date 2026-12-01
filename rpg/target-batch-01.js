@@ -21,14 +21,17 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    decode(import('./target-batch-01-plant.js')):null
  ]).then(result=>{onBaseReady?.();return result;});
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js?v=195-heart').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
- const woods=Promise.all([
-  decode(import('./target-batch-01-outdoor-no-far-trees.js?v=248-backing-png')),
+ // The backdrop is shared; the five animated tree atlases are only
+ // sampled by makeFarRaster when the separate woodland layer is enabled.
+ const cleanWoodland=decode(import('./target-batch-01-outdoor-no-far-trees.js?v=248-backing-png'));
+ const woods=Promise.all([cleanWoodland,...(showWoodland?[
   decodeFar(import('./target-batch-01-far-tree-a.js?v=251-native-bounds')),
   decodeFar(import('./target-batch-01-far-tree-b.js?v=251-native-bounds')),
   decodeFar(import('./target-batch-01-far-warm-low.js?v=251-native-bounds')),
   decodeFar(import('./target-batch-01-far-cool-tall.js?v=251-native-bounds')),
   decodeFar(import('./target-batch-01-far-amber-loma.js?v=251-native-bounds'))
- ]);
+ ]:[])]);
+
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
  const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js?v=2'));
  const nativeEastCrownJob=decode(import('./target-batch-01-oak-east-crown-native.js?v=2'));
