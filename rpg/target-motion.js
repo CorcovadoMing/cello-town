@@ -81,7 +81,7 @@ const runJob=wantsBatch?referenceJob.then(loadRun,()=>null):Promise.resolve(null
 let heroStrapAtlas=null,strapJob=null;
 function warmHeroStrap(){
  if(!strapJob){
-  strapJob=import('./target-authored-hero-strap.js?v=221-strap-anchor')
+  strapJob=import('./target-authored-hero-strap.js?v=222-strap-color')
    .then(m=>prepareAtlas(m.heroStrapAuthored))
    .then(frames=>{if(frames.length===6)heroStrapAtlas=frames;})
    .catch(()=>{});
