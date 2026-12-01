@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-east-hanging-leaf-native",
+      "group": "vegetation",
+      "title": "石屋右上方自畫面上緣垂下的三片葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-hanging-leaf-native.png",
+      "qa": "保留三片大小不等的單一枝組、上緣樹枝固定；不帶背景、不與屋瓦及煙囪重疊。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 44,
+          "height": 25
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1575,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 44,
+        "height": 25,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 63,
+        "height": 52
+      }
+    },
+    {
       "id": "cottage-ridge-leaf-spray-native",
       "group": "vegetation",
       "title": "屋脊後上方的交疊嫩枝",
