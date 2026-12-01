@@ -1,12 +1,12 @@
 import {benchWood,benchWoodForeground} from './target-bench.js?v=245-local-depth';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden} from './target-batch-garden.js?v=232-rooted-breeze';
-import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=207-barrel';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=261-active-crops';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=232-leaf-support';
 import {makeBatchSun} from './target-batch-sun.js?v=246-lazy-dust';
 import {makeFarBackground} from './target-batch-far.js?v=260-understory-bounds';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
-import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=255-native-only';
+import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=261-shoulder-stone';
 import {makeBatchOak} from './target-batch-oak.js?v=254-oak-bounds';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=227-seat-intent';
 // This experiment uses two independent source images. It never snips the

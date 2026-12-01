@@ -127,10 +127,12 @@ export const cottageHydrangeaPinkPin=piece('native-pink-below-hydrangea','native
 export const cottageWallVinePin=piece('native-wall-vine','wallVine',1176,278,156,157,23,.33,.18,false,false);
 export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,nativeVergePink,rearShrub,buffer}){
  const art={blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,...(nativeVergePink?{nativeVergePink}:{}),...(wallVine?{wallVine}:{})};
- const boxes=Object.fromEntries(Object.entries(art).map(([k,img])=>[k,['blueHydrangea','white','lupin','windowFlower','barrelFlower','wallVine','nativeVergePink'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
- if(nativeVergePink&&(boxes.nativeVergePink[2]!==cottageHydrangeaPinkPin.width||boxes.nativeVergePink[3]!==cottageHydrangeaPinkPin.height))throw Error('Native hydrangea companion dimensions disagree');
  const pins=cottageFlowerPins.map(p=>nativeVergePink&&p.id==='pink-blossoms-on-left-path-verge'?cottageHydrangeaPinkPin:p);
  if(wallVine)pins.push(cottageWallVinePin);
+ // Select the actual art first; a native replacement needs no scan of its fallback.
+ const used=new Set(pins.map(pin=>pin.asset));
+ const boxes=Object.fromEntries(Object.entries(art).filter(([asset])=>used.has(asset)).map(([k,img])=>[k,['blueHydrangea','white','lupin','windowFlower','barrelFlower','wallVine','nativeVergePink'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
+ if(nativeVergePink&&(boxes.nativeVergePink[2]!==cottageHydrangeaPinkPin.width||boxes.nativeVergePink[3]!==cottageHydrangeaPinkPin.height))throw Error('Native hydrangea companion dimensions disagree');
  const layers=pins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>pins[i].shadow);
  return {paint(ctx,ms=0){
