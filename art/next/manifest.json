@@ -3921,6 +3921,40 @@
       }
     },
     {
+      "id": "cottage-bench-embedded-stone-native",
+      "group": "architecture",
+      "title": "窗下長椅旁的單顆原位碎石",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/cottage-bench-embedded-stone-native.png",
+      "qa": "只替換單顆碎石的不規則邊和表面；保留長椅、草層、路徑與陰影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 48,
+          "height": 42
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 22
+        },
+        "topLeftInScenePx": {
+          "x": 1440,
+          "y": 449
+        }
+      },
+      "targetPng": {
+        "width": 48,
+        "height": 42,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 48,
+        "height": 42
+      }
+    },
+    {
       "id": "cottage-bench-wood-native",
       "group": "furniture",
       "title": "石屋長凳的坐板與木腳",
