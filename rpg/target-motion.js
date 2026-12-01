@@ -10,7 +10,6 @@ import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=2
 import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
-import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=253-room-yield';
@@ -74,7 +73,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=258-fence-door').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=259-shore-pet').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -172,7 +171,7 @@ async function loadLegacyBitmaps(){
  return Promise.all([stone.pondStoneArt,patio.patioArt,patch.patch].map(image));
 }
 const [fishImage,doorImage,legacyBitmaps]=await Promise.all([
- image(pondFishArt),image(cottageRetouchArtSrc),wantsLegacy?loadLegacyBitmaps():null
+ image(pondFishArt),wantsLegacy?import('./target-cottage-retouch-art.js?v=091').then(m=>image(m.cottageRetouchArtSrc)):null,wantsLegacy?loadLegacyBitmaps():null
 ]);
 const wakeMode=previewQuery.get('fishwake');
 const fish=createPondFish(fishImage,buffer,{surface:!!batch,contactMark:!batch||wakeMode==='legacy'});
