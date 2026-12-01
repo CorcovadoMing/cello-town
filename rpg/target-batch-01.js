@@ -7,7 +7,7 @@ import {makeFarBackground} from './target-batch-far.js?v=238-native-crop';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=205-upper-wedge';
 import {makeBatchOak} from './target-batch-oak.js?v=232-leaf-support';
-import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=214-interaction-run';
+import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=227-seat-intent';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
 export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady){
