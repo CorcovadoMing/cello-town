@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {authoredPoseIndex} from '../target-authored-walk.js';
+import {authoredPoseIndex,frameFromStride,advanceBalancedHeroStride,heroEightPhaseCycle,balancedHeroSupport} from '../target-authored-walk.js';
 import {heroAuthored,catAuthored} from '../target-authored-actor-assets.js';
 import {validateFrames} from '../../art/next/actor-sprites.mjs';
 import {heroSupportOffset} from '../target-authored-walk.js';
@@ -17,17 +17,17 @@ test('support correction lowers sole drift, reconciles all cel boundaries, and s
  assert.ok(Math.abs(heroSupportOffset({frame:0,fraction:.25},{x:.64}))===0);
  assert.equal(heroSupportOffset(null,{x:1}),0);
 });
-test('each direction has its own idle and four cyclic walking rectangles per actor',()=>{
- for(const atlas of [heroAuthored,catAuthored]){
+test('each direction has its own idle and distinct cyclic walking rectangles per actor',()=>{
+ for(const [atlas,steps] of [[heroAuthored,8],[catAuthored,4]]){
   const bytes=Buffer.from(atlas.source.split(',')[1],'base64');
-  validateFrames('author atlas',atlas.frames,40,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
+  validateFrames('author atlas',atlas.frames,(steps+1)*8,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
   const all=new Set();
   for(let dir=0;dir<8;dir++){
-   const seq=[authoredPoseIndex(dir,0,80,false),...[0,20,40,60].map(t=>authoredPoseIndex(dir,t,80))];
-   assert.equal(authoredPoseIndex(dir,80,80),seq[1]);
+   const seq=[frameFromStride(dir,null,false),...Array.from({length:steps},(_,frame)=>frameFromStride(dir,{frame},true))];
+   if(steps===4)assert.equal(authoredPoseIndex(dir,80,80),seq[1]);
    for(const i of seq){const key=atlas.frames[i].rect.join(',');assert.ok(!all.has(key));all.add(key);}
   }
-  assert.equal(all.size,40);
+  assert.equal(all.size,8*(steps+1));
  }
 });
 
@@ -75,4 +75,21 @@ test('visual support remains continuous at start, stop and heading changes',asyn
  assert.equal(turn.offset,travelling.offset);
  assert.equal(s(turn,116,-3,true,6).offset,-3);
  assert.equal(s(turn,20,0,false,2,true).offset,0,'reduced-motion switch restores a stable pose immediately');
+});
+
+test('remade hero walks equally far on both halves at every heading and keeps turn phase',()=>{
+ for(let h=0;h<8;h++){
+  const perHalf=heroEightPhaseCycle[h]/2, z=advanceBalancedHeroStride(null,0,h);
+  const a=advanceBalancedHeroStride(z,perHalf,h);
+  const b=advanceBalancedHeroStride(a,2*perHalf,h);
+  assert.deepEqual([a.frame,a.fraction,b.frame,b.fraction],[4,0,0,0]);
+  const c=advanceBalancedHeroStride(z,perHalf*.75,h);
+  const turn=advanceBalancedHeroStride(c,c.travel,(h+1)%8);
+  assert.deepEqual(turn,c);
+  for(let frame=0;frame<8;frame++){
+   const offset=(k,f)=>balancedHeroSupport({frame:k,fraction:f},1);
+   assert.ok(Math.abs(offset(frame,1)-offset((frame+1)%8,0))<1e-12);
+   assert.ok(Math.abs(offset(frame,0.25)-offset((frame+4)%8,0.25))<1e-12);
+  }
+ }
 });

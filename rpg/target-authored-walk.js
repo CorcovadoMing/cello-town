@@ -79,3 +79,22 @@ export function settleAuthoredSupport(previous,{now,desired=0,moving=false,headi
  const u=Math.min(1,Math.max(0,(now-since)/100));
  return {...next,since,from,offset:desired+(from-desired)*(1-u*u*(3-2*u))};
 }
+
+// Eight distinct cels per direction: both legs perform contact, load,
+// pass and release for identical travel. Keep the existing scene speed;
+// only animation timing and pose are replaced. The two half-cycles use
+// the same projection-dependent length.
+export const heroEightPhaseCycle=Object.freeze([56,53,75,64,56,64,75,53]);
+export function advanceBalancedHeroStride(previous,travel,heading,scale=1){
+ const t=Number.isFinite(travel)?travel:0;
+ const perFrame=(heroEightPhaseCycle[heading]??heroEightPhaseCycle[1])/8;
+ let phase=(previous?.frame??0)+(previous?.fraction??0);
+ phase=(phase+Math.max(0,t-(previous?.travel??t))/(Math.max(.72,Number.isFinite(scale)?scale:1)*perFrame))%8;
+ const frame=Math.min(7,Math.floor(phase+1e-9));
+ return {frame,fraction:Math.max(0,phase-frame),travel:t};
+}
+export function balancedHeroSupport(stride,dx){
+ if(!stride||!Number.isFinite(dx))return 0;
+ const phase=((stride.frame%4)+stride.fraction)/4;
+ return Math.max(-1,Math.min(1,dx))*3.0*Math.cos(2*Math.PI*phase);
+}
