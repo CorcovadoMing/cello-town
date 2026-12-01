@@ -138,7 +138,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
-import {createCanopyGust} from './target-canopy-gust.js?v=191-map';
+import {createCanopyGust} from './target-canopy-gust.js?v=232-leaf-support';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor}){
