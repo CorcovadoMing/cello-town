@@ -29,12 +29,14 @@ try{
   await loader.locator('xpath=self::*[@data-stage="'+stage+'"]').waitFor();
   assert.equal(await meter.evaluate(e=>e.value),n);
   assert.ok(await canvas.evaluate(e=>e.inert&&e.getAttribute('aria-busy')==='true'));
+ assert.equal(await page.locator('.town-hud').isVisible(),false);
   assert.equal(await canvas.isVisible(),false);
  };
  const ready=async()=>{
   await loader.waitFor({state:'hidden',timeout:60000});
   assert.equal(await page.locator('#version').innerText(),'Next '+expectedVersion);
   assert.ok(await canvas.evaluate(e=>!e.inert&&!e.hasAttribute('aria-busy')));
+ assert.equal(await page.locator('.town-hud').isVisible(),true);
   assert.equal(await page.evaluate(()=>Boolean(window.__townMotion?.().ready)),true);
   const art=await canvas.evaluate(e=>Array.from(e.getContext('2d').getImageData(1200,150,1,1).data));
   assert.ok(art.slice(0,3).some(Boolean));

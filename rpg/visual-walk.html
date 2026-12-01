@@ -15,6 +15,7 @@ canvas:focus-visible{outline:1px solid #f2cf8b;outline-offset:-1px}
 canvas[inert]{visibility:hidden}
 #town-startup{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
 #town-startup[hidden],#town-startup [hidden]{display:none}
+#town-startup:not([hidden]) ~ .town-hud{visibility:hidden}
 .town-startup-card{width:min(100%,330px);padding:4px 10px;color:#f4eedf}
 #town-startup-message{margin:0 0 9px;font-size:.94rem;font-weight:600;color:#f4eedf}
 .town-startup-details{display:grid;gap:2px;margin:8px 0;font-size:.73rem;color:#ddd8c8;font-variant-numeric:tabular-nums}
@@ -37,7 +38,7 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div id="town-startup" data-stage="connection">
  <div class="town-startup-card">
   <p id="town-startup-message" role="status" aria-live="polite" aria-atomic="true">正在讀取遊戲程式…</p>
-  <progress id="town-startup-progress" max="4" value="0" aria-label="小鎮載入階段" aria-valuetext="尚未完成任何階段，共 4 個階段"></progress>
+  <progress id="town-startup-progress" max="4" value="0" aria-label="載入階段" aria-valuetext="尚未完成任何階段，共 4 個階段"></progress>
   <div class="town-startup-details">
    <p id="town-startup-count">階段 0 / 4 · 可遊玩的戶外場景 0 / 1</p>
    <p id="town-startup-images">尚未開始解碼圖片</p>
