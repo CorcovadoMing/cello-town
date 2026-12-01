@@ -7,6 +7,18 @@ export const townBench = {
  silhouette:[[1422,399],[1548,416],[1554,424],[1545,439],[1532,440],[1526,469],[1511,471],[1510,440],[1427,426],[1419,453],[1403,453],[1407,422],[1398,415]],
  model:{position:[845,0,319],width:44,depth:17,seatHeight:10,slats:3}
 };
+// The visible top of the seat extends above its ground collision polygon.
+export function benchTapHit({x,y},slop=8){
+ const points=townBench.silhouette;
+ let inside=false;
+ for(let i=0,j=points.length-1;i<points.length;j=i++){
+  const [ax,ay]=points[j],[bx,by]=points[i],dx=bx-ax,dy=by-ay;
+  if((ay>y)!==(by>y)&&x<ax+dx*(y-ay)/dy)inside=!inside;
+  const u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
+  if((x-ax-u*dx)**2+(y-ay-u*dy)**2<=slop*slop)return true;
+ }
+ return inside;
+}
 const X=townBench.solid.map(p=>p[0]),Y=townBench.solid.map(p=>p[1]);
 export const benchApproach={
  x:(Math.min(...X)+Math.max(...X))/2,

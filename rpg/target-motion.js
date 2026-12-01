@@ -18,7 +18,7 @@ import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=214-interaction-run';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=112';
-import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
+import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit} from './target-bench.js?v=217-seat-hit';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
 import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=100';
 import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
@@ -339,7 +339,13 @@ function useBench(now,mode=()=> 'walk'){
  }
  if(bench?.state==='standing')return true;
  const way=nav.findPath(player,benchApproach);if(!way)return false;
- keys.clear();path=way;player.locomotionMode=mode();bench={state:'approach'};status.textContent=player.locomotionMode==='run'?'跑向長椅。':'走到長椅坐一會。';return true;
+ keys.clear();path=way;player.locomotionMode=mode();
+ if(!path.length){seatBench(now);return true;}
+ bench={state:'approach'};status.textContent=player.locomotionMode==='run'?'跑向長椅。':'走到長椅坐一會。';return true;
+}
+function seatBench(now){
+ bench={state:'seated',at:now};player.walking=false;player.heading=1;
+ status.textContent='坐一下，橘白貓在旁邊陪你。';
 }
 function stopBench(now){
  if(bench?.state==='seated'){
@@ -406,10 +412,7 @@ function loop(t){
  })){
   if(!path.length&&door.state()==='approach')arriveCottage(t);
   if(!path.length&&patioSeat.arrive(t,player)){player.walking=false;status.textContent='你在庭院木椅上坐了一會。';}
-  if(!path.length&&bench?.state==='approach'){
-   bench={state:'seated',at:t};player.walking=false;player.heading=1;
-   status.textContent='坐一下，橘白貓在旁邊陪你。';
-  }
+  if(!path.length&&bench?.state==='approach')seatBench(t);
  }
  if(!player.walking&&!path.length)player.locomotionMode='walk';
  if(player.walking&&hero.authored){
@@ -574,7 +577,7 @@ function routeOutdoor(e,touch){
   player.locomotionMode=chooseMode(furnitureHit.id);status.textContent='木桌下的草，有一點午後陽光。';return;
  }
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
- if(object?.id===townBench.id){
+ if(benchTapHit(p)||object?.id===townBench.id){
   let routed=false;
   if(useBench(performance.now(),()=>{routed=true;return chooseMode(townBench.id);})){if(!routed)interrupt();cancelRoom();return;}
  }
