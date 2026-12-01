@@ -2703,6 +2703,36 @@
       }
     },
     {
+      "id": "oak-fork-backing-native",
+      "group": "vegetation",
+      "title": "左橡樹分枝間的遠林陰面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-fork-backing-native.png",
+      "qa": "近橡樹與遠林深度分離，只擷取遠景可見葉與陰面，剔除木材和亮前葉。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 178,
+          "height": 138
+        },
+        "pivotInBoxPx": {
+          "x": 96,
+          "y": 108
+        },
+        "topLeftInScenePx": {
+          "x": 311,
+          "y": 53
+        }
+      },
+      "targetPng": {
+        "width": 178,
+        "height": 138,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "far-woodland-white-gap-native",
       "group": "vegetation",
       "title": "橡樹縫後原圖遠景白花",
