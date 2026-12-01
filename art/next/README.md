@@ -46,3 +46,5 @@ node art/next/scene-assets.mjs write-index
 ### Outdoor run poses
 
 `source/actors/hero-run-authored.png` and `hero-run-authored.json` bank the hero's 8 direction-specific three-quarter/profile poses in rows: 8 standing frames followed by 8 genuine run phases for each heading (`s,se,e,ne,n,nw,w,sw` by column). Run is separately registered from walk; stage both files to replace the art and regenerate `rpg/target-authored-hero-run.js` with `node art/next/actor-sprites.mjs`. Use `--check` to verify generated assets and native bounds.
+
+`source/actors/hero-idle-strap.png` and `hero-idle-strap.json` supply the optional southeast strap-adjustment sequence. The six cels share a root, fixed feet and case, and start/end on the existing standing art. Rebuild `rpg/target-authored-hero-strap.js` with the same actor bundle command.
