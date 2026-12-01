@@ -12,3 +12,7 @@
 ## 逐格候選
 
 `hero-walk-original.png` 與 `cat-walk-original.png` 是獨立生成的原始透明圖集。各 8 個待機姿勢、32 個步行影格。用 `swift art/next/normalize-actor-sprites.swift hero|cat ORIGINAL OUTPUT_PREFIX` 重建對應的 `*-walk-authored.png` 與錨點；每方向沿用同一縮放比例。重新打包後 Next 使用逐格資產，不再用半身變形補步態；舊圖集保留給舊檔及載入故障時使用。地圖走動、跟隨、坐姿和伸展仍分開。
+
+### 步伐校準
+
+依 [Cornell 遊戲設計課的 traversal step](https://www.cs.cornell.edu/courses/cs5152/2025sp/labs/design1/#part-ii-the-traversal-step)，比對同一隻支撐腳從落地到移步在畫格裡退了幾個像素，再用角色實際走過的距離決定換格，而不是用固定時間或統一每格距離。水平向的接地錨點由目前原圖量出，斜向與正面仍是依透視給的起點。轉向只換朝向，不跳到另一隻腳的相位；縮放依場景深度換算。不要移動碰撞點或靠拉伸素材掩飾。若原畫兩格的落腳本身錯誤，改原圖，不擴大時間／距離矯正。
