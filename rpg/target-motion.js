@@ -160,6 +160,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batch.paintGardenHeartLow(cx,ms);
  batch.paintCottageStone(cx);
  batch.paintCottagePorch(cx);
+ batch.paintChimneyMasonry(cx);
  batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);batch.paintCottageLantern(cx);
  doorArt.paint(cx,doorFrame,false);
  batchFurniture?.paint(cx);

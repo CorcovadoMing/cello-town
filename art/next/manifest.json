@@ -4119,6 +4119,36 @@
       }
     },
     {
+      "id": "cottage-chimney-masonry-native",
+      "group": "outdoors",
+      "title": "石屋煙囪的砌石與灰縫",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-chimney-masonry-native.png",
+      "qa": "保留煙囪輪廓、頂端支架及屋瓦；只調整可見砌石、間縫、風化。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 92,
+          "height": 117
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1437,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 92,
+        "height": 117,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-eave-rim-native",
       "group": "outdoors",
       "title": "木屋右側瓦檐下緣四片瓦唇",
