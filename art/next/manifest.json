@@ -75,6 +75,36 @@
       }
     },
     {
+      "id": "fence-mid-east-timber-native",
+      "group": "outdoors",
+      "title": "後欄中央偏東的木柱和兩道橫桿",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-mid-east-timber-native.png",
+      "qa": "對齊原圖木料、橫桿亮暗及木柱釘孔；保持木後空隙及前景藤葉獨立。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 157,
+          "height": 100
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 750,
+          "y": 167
+        }
+      },
+      "targetPng": {
+        "width": 157,
+        "height": 100,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-east-terminal-wood-native",
       "group": "outdoors",
       "title": "石屋前最後一格柵欄｜兩道木橫桿與收尾立柱",
