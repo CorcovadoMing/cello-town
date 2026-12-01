@@ -7,6 +7,74 @@
   },
   "assets": [
     {
+      "id": "fence-east-terminal-occlusion-native",
+      "group": "outdoors",
+      "title": "石屋前最後一格柵欄｜後方暗面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-east-terminal-occlusion-native.png",
+      "qa": "只登記露出的暗面；不含木材、牆及前景藤蔓。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 39,
+          "height": 55
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1034,
+          "y": 198
+        }
+      },
+      "targetPng": {
+        "width": 39,
+        "height": 55,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 39,
+        "height": 55
+      }
+    },
+    {
+      "id": "fence-east-terminal-wood-native",
+      "group": "outdoors",
+      "title": "石屋前最後一格柵欄｜兩道木橫桿與收尾立柱",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-east-terminal-wood-native.png",
+      "qa": "原圖木材部分，維持原搭接及石牆遮擋；前面的藤蔓獨立。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 39,
+          "height": 55
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1034,
+          "y": 198
+        }
+      },
+      "targetPng": {
+        "width": 39,
+        "height": 55,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 39,
+        "height": 55
+      }
+    },
+    {
       "id": "cottage-approach-earth-native",
       "group": "outdoors",
       "title": "石屋入口小徑｜原圖可見的土面與碎石",
