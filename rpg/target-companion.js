@@ -83,10 +83,14 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     }
    }
    mode=called?'called':'follow';
-   // Long waves keep the changing following distance noticeable, but
-   // easing prevents a one-frame jump in the breadcrumb used by gait.
-   const target=called?gap*.51:gap*(1+.18*Math.sin(age*.36)+.11*Math.sin(age*.19+1.6));
-   desiredGap+=(target-desiredGap)*Math.min(1,dt*(called?3.8:.82));
+   // Personal space changes while following a moving leader, not while
+   // sharing a settled spot. Otherwise the shrinking idle target crosses
+   // the cat's current distance every few seconds and cues one-tick steps.
+   // An explicit call can still shorten the gap and take over immediately.
+   if(moving||called){
+    const target=called?gap*.51:gap*(1+.18*Math.sin(age*.36)+.11*Math.sin(age*.19+1.6));
+    desiredGap+=(target-desiredGap)*Math.min(1,dt*(called?3.8:.82));
+   }
   }
   const activeGap=calm?desiredGap:gap,settle=activeGap*.28;
   const limit=distance>gap*2.75?catchUp:(running?runPace:pace);

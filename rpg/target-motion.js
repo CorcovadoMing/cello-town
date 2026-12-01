@@ -10,9 +10,9 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=216-cat-temper';
+import {createCompanion} from './target-companion.js?v=237-idle-anchor';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=212-atlas-joints';
-import {createTargetRoom} from './target-room.js?v=227-touch-handoff';
+import {createTargetRoom} from './target-room.js?v=239-touch-idle';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=239-tail-spread';

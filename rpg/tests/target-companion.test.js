@@ -133,3 +133,28 @@ test('sitting context and lap ground rebase cancel excursions safely',()=>{
  assert.equal(cat.behavior().mode,'follow');assert.equal(cat.view().travel,42);
  assert.deepEqual(cat.follow(p,.02,{roamAllowed:false}),cat.view());
 });
+
+test('after the initial walk-up, idle-spawn gap holds instead of toggling into single steps',async()=>{
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const cat=createCompanion({navigation:createTargetNavigation(),initial:{x:737,y:555},gap:62,pace:230,catchUp:315,runPace:315,temperament:true});
+ const p={x:643,y:569,walking:false},motion=[];
+ for(let i=0;i<30*60;i++){
+  const previous=cat.view(),next=cat.follow(p,1/60,{roamAllowed:false});
+  if(dist(previous,next)>1e-6)motion.push(i);
+ }
+ assert.ok(motion.length>5&&motion.length<20,JSON.stringify(motion));
+ assert.deepEqual(motion,Array.from({length:motion.length},(_,i)=>i));
+ assert.equal(cat.behavior().desiredGap,62);
+ assert.equal(cat.view().walking,false);
+ const start=cat.view();
+ assert.ok(cat.call());
+ const approach=[];
+ for(let i=0;i<5*60;i++){
+  const previous=cat.view(),next=cat.follow(p,1/60,{roamAllowed:false});
+  if(dist(previous,next)>1e-6)approach.push(i);
+ }
+ assert.ok(approach.length>5);
+ assert.deepEqual(approach,Array.from({length:approach.length},(_,i)=>i));
+ assert.ok(dist(cat.view(),p)<dist(start,p)-15);
+ assert.equal(cat.behavior().mode,'follow');
+});

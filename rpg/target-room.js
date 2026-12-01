@@ -8,7 +8,7 @@ import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
 import {createNavigation} from './navigation.js?v=51';
-import {createCompanion} from './target-companion.js?v=216-cat-temper';
+import {createCompanion} from './target-companion.js?v=237-idle-anchor';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
 export const roomSize={width:1672,height:941};
