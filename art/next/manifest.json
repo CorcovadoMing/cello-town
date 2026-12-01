@@ -3063,6 +3063,36 @@
       }
     },
     {
+      "id": "cottage-white-rear-stem-native",
+      "group": "vegetation",
+      "title": "屋旁白花後方的枝葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-white-rear-stem-native.png",
+      "qa": "只還原白花後方深色的枝葉輪廓，不將白瓣、藍繡球或前方草地烘進圖層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 62,
+          "height": 51
+        },
+        "pivotInBoxPx": {
+          "x": 36,
+          "y": 38
+        },
+        "topLeftInScenePx": {
+          "x": 919,
+          "y": 329
+        }
+      },
+      "targetPng": {
+        "width": 62,
+        "height": 51,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-white-west-stone-native",
       "group": "outdoors",
       "title": "屋旁白花左腳石",
