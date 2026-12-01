@@ -9,7 +9,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=214-registered-room';
+import {createTargetRoom} from './target-room.js?v=216-room-cat';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
@@ -399,7 +399,11 @@ function useCottage(now,mode=()=> 'walk'){
 }
 const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 function loop(t){
- if(room.active()){if(catCallButton&&!catCallButton.disabled)catCallButton.disabled=true;requestAnimationFrame(loop);return;}
+ if(room.active()){
+  const blocked=!room.canCallCat();
+  if(catCallButton&&catCallButton.disabled!==blocked)catCallButton.disabled=blocked;
+  requestAnimationFrame(loop);return;
+ }
  const dt=last==null?0:Math.min(.05,(t-last)*.001);last=t;
  if(!catArrival)catArrival=t;
  if(!wake&&t-catArrival>6200&&!still.matches&&!bench&&!roomIntent)wake=true;
@@ -604,7 +608,9 @@ function routeOutdoor(e,touch){
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';
 }
 catCallButton?.addEventListener('click',()=>{
- if(!ready||room.active()||catLap.view()||stretch||!companion.call())return;
+ if(!ready)return;
+ if(room.active()){room.callCat();return;}
+ if(catLap.view()||stretch||!companion.call())return;
  touchRoute.interrupt();wake=true;
  status.textContent='你輕聲呼喚，橘白貓朝你走來。';
 });

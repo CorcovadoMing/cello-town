@@ -2,10 +2,10 @@ import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=212-registered-stride';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
 import {makeRoomOptics,paintRoomPose} from './target-room-optics.js?v=214-registered-room';
 import {createNavigation} from './navigation.js?v=51';
-import {createCompanion} from './target-companion.js?v=087';
+import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
 export const roomSize={width:1672,height:941};
@@ -135,12 +135,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,onExit=()=
   // the door for every later entry attempt in this page.
   promise=null;throw error;
  });
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   touchRoute.reset();heroStride=catStride=catSupport=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
-  companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354});
+  companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
   catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
@@ -156,6 +156,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,onExit=()=
   inside=false;cancelAnimationFrame(raf);keys.clear();touchRoute.reset();pending=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
+ }
+ function canCallCat(){return inside&&!root?.d.open&&!!companion;}
+ function callCat(){
+  if(!canCallCat()||!companion.call())return false;
+  catAwake=true;touchRoute.interrupt();
+  setStatus('你輕聲呼喚，橘白貓朝你走來。');
+  return true;
  }
  function goToObject(id,chooseMode=()=>{touchRoute.interrupt();return 'walk';}){
   if(!inside||root?.d.open)return false;
@@ -256,8 +263,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,onExit=()=
   }
   if(authoredHero)heroStride=advanceHeroLocomotion(heroStride,actor.travel,actor.heading,cameraScale(actor.y),actor.locomotionMode);
 
+  // The approved painted cat stays where it is until an actual walk,
+  // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
+  if(!catAwake&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open)catAwake=true;
   if(catAwake){
-   cat=companion.follow(actor,dt);
+   if(!root?.d.open&&!document.hidden)
+    cat=companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});
+   else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
    cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):oldCat.heading;
    if(pet.authored)catStride=advanceAuthoredStride(catStride,cat.travel,cat.heading,'cat',cameraScale(cat.y));
@@ -322,5 +334,5 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,onExit=()=
  bind(canvas,'blur',releaseMoveKeys);bind(window,'blur',releaseMoveKeys);
  bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
  function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();}
- return {enter,exit,active:()=>inside,view,destroy,preload,goToObject};
+ return {enter,exit,active:()=>inside,view,destroy,preload,goToObject,canCallCat,callCat};
 }
