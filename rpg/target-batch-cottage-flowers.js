@@ -72,7 +72,7 @@ function prepare(image,source,pin,buffer){
  }
  const layer=buffer(w,h),dest=layer.getContext('2d');
  const imageData=dest.createImageData(w,h);
- const ns=new Uint16Array(w*h);let count=0;
+ const ns=new Uint32Array(w*h);let count=0;
  const tile=8,cols=Math.ceil(w/tile),rows=Math.ceil(h/tile),occupied=new Uint8Array(cols*rows);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(rgba[(y*w+x)*4+3]>4)occupied[(y/tile|0)*cols+(x/tile|0)]=1;
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
@@ -80,7 +80,7 @@ function prepare(image,source,pin,buffer){
   let on=false;
   for(let j=Math.max(0,b-1);j<=Math.min(rows-1,b+1)&&!on;j++)
    for(let i=Math.max(0,a-1);i<=Math.min(cols-1,a+1);i++)if(occupied[j*cols+i]){on=true;break;}
-  if(on)ns[count++]=y*w+x;
+  if(on)ns[count++]=(y<<16)|x;
  }
  const active=ns.subarray(0,count),x=Math.round(pin.x-width/2)-margin,y=pin.y-height-margin;
  const data=imageData.data,reach=new Float32Array(h);
@@ -92,6 +92,7 @@ function prepare(image,source,pin,buffer){
   lane[i]=k;blend[i]=smooth(u-k);
  }
  for(let j=0;j<h;j++)reach[j]=smooth((clamp((h-margin-j)/height)-pin.lock)/(1-pin.lock));
+ const flowX=new Float64Array(w),flowY=new Float64Array(w);
  let previous=null,frames=0;
  return {x,y,w,h,depth:pin.y,frames:()=>frames,active:count,
   raster(ms){
@@ -100,10 +101,16 @@ function prepare(image,source,pin,buffer){
    if(previous===tick)return layer;previous=tick;
    data.set(rgba);
    const tips=[0,.5,1].map(u=>cottageFlowerOffset(tick,pin,u,1));
-   for(const n of active){
-    const px=n%w,py=n/w|0,k=lane[px],t=blend[px],d=n*4;
-    const aTip=tips[k],bTip=tips[k+1],flex=reach[py];
-    const dx=(aTip.x+(bTip.x-aTip.x)*t)*flex,dy=(aTip.y+(bTip.y-aTip.y)*t)*flex;
+   // The three tips only mix horizontally. Retain the original blend
+   // precision and multiply by each row's bend after that mix.
+   for(let x=0;x<w;x++){
+    const k=lane[x],t=blend[x],a=tips[k],b=tips[k+1];
+    flowX[x]=a.x+(b.x-a.x)*t;flowY[x]=a.y+(b.y-a.y)*t;
+   }
+   for(const xy of active){
+    const px=xy&65535,py=xy>>>16,flex=reach[py];
+    if(!flex)continue;
+    const d=(py*w+px)*4,dx=flowX[px]*flex,dy=flowY[px]*flex;
     if(dx===0&&dy===0)continue;
     const sx=px-dx,sy=py-dy;
     if(sx<0||sy<0||sx>=w-1||sy>=h-1){data[d+3]=0;continue;}
