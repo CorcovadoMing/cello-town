@@ -3543,6 +3543,66 @@
       }
     },
     {
+      "id": "shore-fan-bank-ground-native",
+      "group": "outdoors",
+      "title": "窄葉背後的岸線底層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-fan-bank-ground-native.png",
+      "qa": "移除舊大石留下的底層，維持獨立於石頭與窄葉。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 118,
+          "height": 80
+        },
+        "pivotInBoxPx": {
+          "x": 80,
+          "y": 69
+        },
+        "topLeftInScenePx": {
+          "x": 257,
+          "y": 595
+        }
+      },
+      "targetPng": {
+        "width": 118,
+        "height": 80,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "shore-fan-foot-rock-native",
+      "group": "outdoors",
+      "title": "窄葉根右側的小石輪廓",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-fan-foot-rock-native.png",
+      "qa": "僅保留參考圖可見石面，與草根、水面分層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 118,
+          "height": 80
+        },
+        "pivotInBoxPx": {
+          "x": 80,
+          "y": 69
+        },
+        "topLeftInScenePx": {
+          "x": 257,
+          "y": 595
+        }
+      },
+      "targetPng": {
+        "width": 118,
+        "height": 80,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-fan-middle-native",
       "group": "outdoors",
       "title": "池岸上彎石縫的整株窄葉",
