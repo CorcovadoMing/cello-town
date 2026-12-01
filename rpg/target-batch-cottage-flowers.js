@@ -14,7 +14,6 @@ export const cottageFlowerPins=Object.freeze([
  piece('hydrangeas-below-lantern','blueHydrangea',1068.5,441,193,139,3,.58),
  piece('white-blossoms-aligned','white',914,438,194,158,9,.71,.09),
  piece('pink-blossoms-on-left-path-verge','pink',1123,448,100,47,11,.68),
- piece('pink-groundcover-beside-barrel','pink',1387,422,70,41,17,.67,0,false),
  // The barrel comes from the untouched prop on the plate, not this layer.
  piece('pink-blossoms-in-existing-barrel','barrelFlower',1378,396,74,65,14,.59,.07,false,false),
  // The bottom section contains the pot and its lowest leaves; keep both rooted.
@@ -136,8 +135,8 @@ export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,ba
  const casters=layers.filter((_,i)=>pins[i].shadow);
  return {paint(ctx,ms=0){
   ctx.save();ctx.imageSmoothingEnabled=true;
-  // Hydrangeas sit behind the lower white cluster; the two pink accents
-  // and window are independent from both the door and the existing vine.
+  // Hydrangeas sit behind the lower white cluster. The barrel has one
+  // independently rooted plant, not a second flower cluster over its staves.
   for(const lay of layers)lay.paint(ctx,ms);
   ctx.restore();
  },casters,stats:()=>({groups:layers.length,casts:casters.length,frames:Math.max(...layers.map(x=>x.frames())),

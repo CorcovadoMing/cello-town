@@ -20,6 +20,7 @@ test('cottage flowers register to exact owner art without crossing moving door',
  const pot=pin('window-pot-and-blossoms'),barrel=pin('pink-blossoms-in-existing-barrel');
  assert.equal(pot.x,1502.5);assert.equal(pot.y,329);assert.equal(pot.asset,'windowFlower');
  assert.equal(barrel.asset,'barrelFlower');
+ assert.deepEqual(cottageFlowerPins.filter(p=>p.x>=1335&&p.x<=1420).map(p=>p.id),['pink-blossoms-in-existing-barrel']);
  assert.deepEqual([barrel.x-barrel.width/2,barrel.y-barrel.height],[1341,331]);
  assert.deepEqual([pot.x-pot.width/2,pot.y-pot.height],[1466,268]);
  assert.ok(barrel.y<400&&barrel.x-barrel.width/2>1328);
@@ -56,15 +57,15 @@ test('independent alpha-backed draws and coherent caster raster cache',()=>{
  }
  const flowers=makeCottageFlowers({blueHydrangea:fake,lupin:fake,windowFlower:fake,barrelFlower:fake,white:fake,pink:fake,rearShrub:fake,buffer});
  const ctx={save(){},restore(){},drawImage(image,x,y){draw.push([image,x,y]);}};
- flowers.paint(ctx,0);assert.equal(draw.length,8);
- assert.equal(flowers.stats().groups,8);assert.equal(flowers.stats().casts,6);
+ flowers.paint(ctx,0);assert.equal(draw.length,7);
+ assert.equal(flowers.stats().groups,7);assert.equal(flowers.stats().casts,5);
  assert.ok(draw.every(([,x,y])=>x>=800&&y>=260));
  assert.equal(flowers.stats().frames,0);
  flowers.paint(ctx,2222);assert.equal(flowers.stats().frames,1);
- assert.equal(flowers.casters[0].raster(2222),draw[8][0]);
+ assert.equal(flowers.casters[0].raster(2222),draw[7][0]);
  flowers.paint(ctx,2225);assert.equal(flowers.stats().frames,1);
  flowers.paint(ctx,2302);assert.equal(flowers.stats().frames,2);
- flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-8)[0]);
+ flowers.paint(ctx,0);assert.equal(draw[0][0],draw.at(-7)[0]);
 });
 
 test('reference companion pink replaces only its verge pin at native scale',()=>{
@@ -80,8 +81,8 @@ test('reference companion pink replaces only its verge pin at native scale',()=>
  }
  const opts={blueHydrangea:fake,lupin:fake,windowFlower:fake,barrelFlower:fake,white:fake,pink:fake,rearShrub:fake,buffer};
  const batch=makeCottageFlowers({...opts,nativeVergePink:native});
- assert.equal(batch.stats().groups,8);
+ assert.equal(batch.stats().groups,7);
  assert.equal(art.filter(x=>x===native).length,1);
- assert.equal(batch.stats().casts,5);
+ assert.equal(batch.stats().casts,4);
  assert.throws(()=>makeCottageFlowers({...opts,nativeVergePink:fake}),/dimensions disagree/);
 });
