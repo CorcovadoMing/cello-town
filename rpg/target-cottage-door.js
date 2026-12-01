@@ -1,4 +1,4 @@
-import {cottageRetouch,paintCottageRetouch} from './target-cottage-retouch.js?v=091';
+import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
 import {doorSection,projectDoorEdge,doorLeafOpacity} from './target-door-projection.js?v=089';
 import {recoverCottageLeaf} from './target-door-texture.js?v=089';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
@@ -38,12 +38,8 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
  const pieces=44;
  return {paint(cx,progress,surround=true){
   if(approvedAjar&&!surround){
-   // The cover image paints only the occluded backing. The reference leaf is
-   // independent and only the leaf moves; the right recess and stone stay fixed.
-   if(retouch){
-    const r=cottageRetouch.opening;
-    cx.drawImage(retouch,r.atlasX,r.atlasY,r.width,r.height,r.x,r.y,r.width,r.height);
-   }
+   // This renderer's stone/cavity plates contain no door. The only leaf is
+   // the independent sprite; at full-open nothing from the leaf is painted.
    const {width,depth,opacity}=ajarDoorPose(progress);
    if(opacity<=0)return;
    const {left,top,hingeX,hingeY}=ajarLeaf;

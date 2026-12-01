@@ -15,12 +15,12 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  // The independent image groups start together; the scene is still committed
  // only after the complete required group has decoded successfully.
  const base=Promise.all([
-  decode(import('./target-batch-01-plate.js')),variant==='low'?
+  decode(import('./target-batch-01-plate.js?v=179-doorless')),variant==='low'?
    decode(import('./target-batch-01-plant.js')):null
  ]);
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
-  decode(import('./target-batch-01-outdoor-no-far-trees.js')),
+  decode(import('./target-batch-01-outdoor-no-far-trees.js?v=179-doorless')),
   decode(import('./target-batch-01-far-tree-a.js')),
   decode(import('./target-batch-01-far-tree-b.js')),
   decode(import('./target-batch-01-far-warm-low.js')),

@@ -1559,7 +1559,7 @@
       "pngMode": "alpha",
       "status": "queued",
       "path": "art/next/source/prop/door-panel.png",
-      "qa": "沿用石拱、只讓門扇開關，不把靜態門印留在背景",
+      "qa": "石拱與室內固定、門扇獨立；Next 兩張室外底圖的門洞都已去除烘焙門扇",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "draft",
