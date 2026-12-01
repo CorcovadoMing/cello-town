@@ -15,6 +15,17 @@ export function fishPose(ms,i){
  const vx=Math.cos(a), vy=-Math.sin(a);
  return {x,y,vx,vy,turn:Math.abs(vx),swim:t*(i?7.4:6.1)+i*1.25};
 }
+// Derivative of the actual pond route, including its vertical meander.
+export function fishForward(ms,i){
+ const rate=i?.205:.175, a=Math.max(0,ms)*.001*rate+(i?3.65:.18);
+ const dx=(i?43:52)*Math.cos(a);
+ const dy=-(i?22:26)*Math.sin(a)+2*(i?5:6)*Math.cos(a*2+.5);
+ const l=Math.hypot(dx,dy);
+ const ux=dx/l,uy=dy/l,sign=ux>=0?1:-1;
+ const broadside=Math.min(1,Math.abs(ux)/.55);
+ const width=(i?49:67)*(.40+.60*broadside*broadside*(3-2*broadside));
+ return {ux,uy,speed:l*rate,width,angle:Math.atan2(uy*sign,ux*sign),sign};
+}
 const contacts=Object.freeze([[8100,37100,64900],[22600,50600,82300]].map(Object.freeze));
 const surfaceCycle=97000,surfaceDuration=1620;
 export function fishSurfaceLift(ms,i){
@@ -64,11 +75,12 @@ export function createPondFish(image,buffer,{surface=false,contactMark=true}={})
    g.save();g.clip(pond);
    for(let i=0;i<sprite.length;i++){
     const p=fishPose(clock,i);if(!inPond(p.x,p.y))continue;
-    const c=sprite[i],s=shapes[i],w=s.size*(.64+.36*p.turn),h=w*c.height/c.width;
+    const c=sprite[i],s=shapes[i],forward=surface&&!contactMark&&clock>980?fishForward(clock,i):null;
+    const w=forward?.width??s.size*(.64+.36*p.turn),h=w*c.height/c.width;
     const depth=(surface?.94:.88)+(surface?.06:.12)*Math.sin(clock*.0013+i*1.5);
     const lift=surface?fishSurfaceLift(clock,i):0;
     g.save();g.translate(p.x,p.y-3*lift);
-    g.rotate((p.vx>0?1:-1)*p.vy*.29);g.scale(p.vx>0?-1:1,1);
+    g.rotate(forward?.angle??(p.vx>0?1:-1)*p.vy*.29);g.scale(-(forward?.sign??(p.vx>0?1:-1)),1);
     g.globalAlpha=Math.min(1,s.opacity*visible*depth*(.82+.18*p.turn)+(surface?.07:0)+lift*.08);g.imageSmoothingEnabled=true;
     const stride=c.width/8;
     for(let k=0;k<8;k++){

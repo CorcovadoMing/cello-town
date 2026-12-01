@@ -227,14 +227,15 @@ export function makeFarBackground({previous,clean,westEaveSeam,fenceFootContact,
  }
  // Only take the registered upper background and far right from the clean
  // generated plate, never the garden, pond bank, door or paths below it.
+ // The published backing retains only the consumed first 396 native rows.
  const patch=buffer(W,H),p=patch.getContext('2d');
- p.drawImage(clean,0,0,W,H);p.globalCompositeOperation='destination-in';
+ p.drawImage(clean,0,0);p.globalCompositeOperation='destination-in';
  const fade=p.createLinearGradient(0,267,0,294);fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');
  p.fillStyle=fade;p.fillRect(0,0,W,H);
  bg.drawImage(patch,0,0);
  bg.save();bg.beginPath();
  bg.moveTo(1642,190);bg.lineTo(W,190);bg.lineTo(W,395);bg.lineTo(1630,395);bg.lineTo(1641,276);bg.closePath();bg.clip();
- bg.drawImage(clean,0,0,W,H);bg.restore();
+ bg.drawImage(clean,0,0);bg.restore();
  patch.width=patch.height=1;
  // The clean backing introduced a pale matte along the southwest tile.
  // Restore the native woodland contact before extracting the far-tree

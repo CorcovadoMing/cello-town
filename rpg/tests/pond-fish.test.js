@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inPond} from '../target-ground.js';
-import {pondFishPatch,fishPose,fishSurfaceContact,fishSurfaceLift} from '../target-pond-fish.js';
+import {pondFishPatch,fishPose,fishSurfaceContact,fishSurfaceLift,fishForward} from '../target-pond-fish.js';
 test('both fish stay under real water, avoid the protected lily region and differ in timing',()=>{
  for(let t=0;t<360000;t+=83){
   const a=fishPose(t,0),b=fishPose(t,1);
@@ -28,5 +28,17 @@ test('infrequent surface rings stay at the contact point and fade away',()=>{
   assert.ok(near.radius<mid.radius&&mid.radius<last.radius);
   assert.ok(mid.alpha>last.alpha&&last.alpha<.04);
   assert.equal(fishSurfaceContact(at+1620),null);
+ }
+});
+
+test('fish noses face the true direction including vertical turns without backward drift',()=>{
+ for(const i of [0,1])for(let t=17;t<97000;t+=67){
+  const p=fishPose(t-4,i),q=fishPose(t+4,i),v=fishForward(t,i);
+  const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+  assert.ok((dx*v.ux+dy*v.uy)/d>.999999);
+  assert.ok(Math.abs(d/.008-v.speed)<.0001);
+  // Canvas mirrors a head-left sprite before rotating it.
+  assert.ok(Math.abs(v.sign*Math.cos(v.angle)-v.ux)<1e-9);
+  assert.ok(Math.abs(v.sign*Math.sin(v.angle)-v.uy)<1e-9);
  }
 });

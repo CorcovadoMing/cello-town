@@ -3,7 +3,7 @@ import {makeBatchGarden} from './target-batch-garden.js?v=232-rooted-breeze';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=207-barrel';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=232-leaf-support';
 import {makeBatchSun} from './target-batch-sun.js?v=196-dust';
-import {makeFarBackground} from './target-batch-far.js?v=226-fence-groom';
+import {makeFarBackground} from './target-batch-far.js?v=238-native-crop';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=205-upper-wedge';
 import {makeBatchOak} from './target-batch-oak.js?v=232-leaf-support';
@@ -20,7 +20,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  ]).then(result=>{onBaseReady?.();return result;});
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js?v=195-heart').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
-  decode(import('./target-batch-01-outdoor-no-far-trees.js?v=179-doorless')),
+  decode(import('./target-batch-01-outdoor-no-far-trees.js?v=238-native-crop')),
   decode(import('./target-batch-01-far-tree-a.js')),
   decode(import('./target-batch-01-far-tree-b.js')),
   decode(import('./target-batch-01-far-warm-low.js')),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fishPose} from '../target-pond-fish.js';
+import {fishPose,fishForward} from '../target-pond-fish.js';
 import {surfaceWakeBands,surfaceWakeTile} from '../target-fish-surface-wake.js';
 
 test('motion disabled or loading is exact still; invalid coordinates are rejected',()=>{
@@ -29,4 +29,17 @@ test('finite footprints are local and band count is bounded',()=>{
    assert.ok(Math.abs(Math.hypot(q.ux,q.uy)-1)<1e-8);
   }
  }
+});
+
+test('the pressure crest leads the actual nose, including turns',()=>{
+ let turns=0;
+ for(let t=700;t<97000;t+=73)for(const b of surfaceWakeBands(t)){
+  if(b.type!=='bow')continue;
+  const p=fishPose(b.birth,b.i),v=fishForward(b.birth,b.i);
+  const along=(b.x-p.x)*v.ux+(b.y-p.y)*v.uy;
+  assert.ok(along>v.width*.48);
+  assert.ok(Math.abs(b.ux*v.ux+b.uy*v.uy)<1e-8);
+  if(Math.abs(v.uy)>.9)turns++;
+ }
+ assert.ok(turns>10);
 });
