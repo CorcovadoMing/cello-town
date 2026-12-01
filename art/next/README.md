@@ -42,3 +42,7 @@ node art/next/scene-assets.mjs write-index
 - `show` 列出實際原檔的尺寸、SHA-256、放置位置、執行模組和引用處。`export` 複製獨立素材原始位元，或無重採樣裁出已註冊的圖集格，並另存 JSON。匯出不覆寫既有路徑。
 - `replace` 預設預檢不寫入；`--write` 僅接受獨立、已接線且有固定定位的同尺寸透明 PNG，只更新該 PNG 及封裝它的程式檔，檢查封裝失敗會復原。先用獨立 Git 分支，實際走進場景驗收遮擋、邊緣和動態，再提交兩者。更換素材不會自動發布，也不代表已通過美術驗收。
 - 合成地形、道路、房體和池底仍不能當作透明元件直接抽換。索引給出定位區域與存放底圖；需先分出獨立素材，清除原底圖留下的物件，再實拍開啟與隱藏圖層。圖集部件可抽查，不能以單張直接寫回；角色步態依自己的方向／畫格規格管理。影片和非 PNG 素材需用對應流程。
+
+### Outdoor run poses
+
+`source/actors/hero-run-authored.png` and `hero-run-authored.json` bank the hero's 8 direction-specific three-quarter/profile poses in rows: 8 standing frames followed by 8 genuine run phases for each heading (`s,se,e,ne,n,nw,w,sw` by column). Run is separately registered from walk; stage both files to replace the art and regenerate `rpg/target-authored-hero-run.js` with `node art/next/actor-sprites.mjs`. Use `--check` to verify generated assets and native bounds.

@@ -11,6 +11,7 @@ export const entries=Object.freeze({
 });
 const authored=Object.freeze({heroAuthored:'hero-walk-remade',catAuthored:'cat-walk-authored'});
 const authoredTarget=new URL('../../rpg/target-authored-actor-assets.js',import.meta.url);
+const runTarget=new URL('../../rpg/target-authored-hero-run.js',import.meta.url);
 const read=p=>fs.readFileSync(p);
 const saved=(key,ext)=>new URL(key+'.'+ext,root);
 const dataUrl=(mime,data)=>'data:'+mime+';base64,'+data.toString('base64');
@@ -50,14 +51,17 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  }
  if(check||init){if(read(target).toString()!==out)throw Error('Actor bundle differs from its tracked source sheets');}
  else fs.writeFileSync(target,out);
- let fresh='';
- for(const [key,label] of Object.entries(authored)){
+ function fromPng(key,label,count){
   const bytes=read(saved(label,'png')),frames=JSON.parse(read(saved(label,'json')));
   if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error(label+': not PNG');
-  validateFrames(label,frames,key==='heroAuthored'?72:40,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
-  fresh+='export const '+key+' = '+JSON.stringify({source:dataUrl('image/png',bytes),frames})+';\n';
+  validateFrames(label,frames,count,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
+  return 'export const '+key+' = '+JSON.stringify({source:dataUrl('image/png',bytes),frames})+';\n';
  }
- if(check){if(read(authoredTarget).toString()!==fresh)throw Error('Authored actor bundle differs from its tracked source sheets');}
- else if(!init)fs.writeFileSync(authoredTarget,fresh);
- console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length)+' actor source atlases and their frame bounds.');
+ const fresh=Object.entries(authored).map(([key,label])=>fromPng(key,label,key==='heroAuthored'?72:40)).join('');
+ const run=fromPng('heroRunAuthored','hero-run-authored',72);
+ if(check){
+  if(read(authoredTarget).toString()!==fresh)throw Error('Authored actor bundle differs from its tracked source sheets');
+  if(read(runTarget).toString()!==run)throw Error('Hero run bundle differs from its tracked source sheet');
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);}
+ console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+1)+' actor source atlases and their frame bounds.');
 }

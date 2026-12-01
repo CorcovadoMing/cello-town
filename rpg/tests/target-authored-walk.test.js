@@ -119,3 +119,17 @@ test('run flight lifts visually but joins the next planted contact without a hop
   assert.equal(lift({frame:phase+3,fraction:1}),0);
  }
 });
+
+test('the independent eight-way RUN atlas is tracked, distinct from WALK, and within native bounds',async()=>{
+ const {heroRunAuthored:run}=await import('../target-authored-hero-run.js');
+ const bytes=Buffer.from(run.source.split(',')[1],'base64');
+ validateFrames('run',run.frames,72,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
+ assert.notEqual(run.source,heroAuthored.source);
+ const poses=new Set();
+ for(let d=0;d<8;d++) for(let p=0;p<8;p++){
+  const key=run.frames[frameFromStride(d,{frame:p},true)].rect.join(',');
+  assert.ok(!poses.has(key));
+  poses.add(key);
+ }
+ assert.equal(poses.size,64);
+});
