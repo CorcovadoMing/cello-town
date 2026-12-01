@@ -10,7 +10,7 @@ import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
 import {createNavigation} from './navigation.js?v=51';
-import {createCompanion} from './target-companion.js?v=237-idle-anchor';
+import {createCompanion} from './target-companion.js?v=253-room-yield';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
 export const roomSize={width:1672,height:941};
@@ -386,7 +386,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     departing,groomFrame:catRestAtlas?.groomFrame,hardReset:media.matches||document.hidden||!safe});
    if(catRest||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden)
-    cat=companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});
+    cat=companion.yieldTo(actor,dt)??companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});
    else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
    cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):oldCat.heading;

@@ -60,3 +60,20 @@ export function visibleCompanionSide(nav,cat,leader,{separation=62,radius=24}={}
  }
  return null;
 }
+
+// Room-only proactive yield. Aim sideways before the heroine reaches the
+// cat, without slowing her or introducing a new stationary preference.
+export function companionYieldPoint(nav,cat,player){
+ const dir=player.walkDirection;
+ const norm=Math.hypot(dir?.x,dir?.y);
+ if(!player.walking||!Number.isFinite(norm)||norm<.0001)return null;
+ const x=dir.x/norm,y=dir.y/norm,dx=cat.x-player.x,dy=cat.y-player.y;
+ const ahead=dx*x+dy*y,side=dy*x-dx*y;
+ if(ahead<-16||ahead>95||Math.abs(side)>=34)return null;
+ const initial=side<0?-1:1;
+ for(const sign of [initial,-initial]){
+  const offset=sign*39-side,p={x:cat.x-y*offset,y:cat.y+x*offset};
+  if(nav.isWalkable(p.x,p.y)&&nav.lineClear(cat,p)&&companionSegmentClear(cat,p,player,21))return p;
+ }
+ return null;
+}

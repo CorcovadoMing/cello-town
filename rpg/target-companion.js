@@ -1,4 +1,4 @@
-import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide} from './target-companion-clearance.js?v=238';
+import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,companionYieldPoint} from './target-companion-clearance.js?v=253-room-yield';
 // Character-specific companion. Village cats keep their own schedules.
 // All points use the camera/scene's world coordinates; never snap across walls.
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -49,6 +49,18 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
  }
 
+ function yieldTo(player,dt){
+  if(!Number.isFinite(dt)||dt<=0)return null;
+  const goal=companionYieldPoint(navigation,cat,player);
+  if(!goal)return null;
+  // Keep the breadcrumb input current; never pursue a stale retarget
+  // after the short avoidance step.
+  breadcrumb(player,gap);leaderLast=point(player);
+  clearRoute();outing=null;idle=0;quietUntil=age+wait;mode=called?'called':'follow';cat.walking=false;
+  route=[goal];moveRoute(Math.min(dt,.04)*Math.min(catchUp,320));
+  clearRoute();
+  return {...cat};
+ }
  function breadcrumb(target,gap){
   const last=trail.at(-1);
   if(!last||d(last,target)>=spacing)trail.push(point(target));
@@ -179,5 +191,5 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   outing=null;side=null;clearRoute();called=true;rejoining=true;mode='called';idle=0;quietUntil=age+wait;
   return true;
  }
- return {follow,rebase,call,behavior:()=>({mode,desiredGap,outing:outing?point(outing.goal):null}),view:()=>({...cat})};
+ return {follow,yieldTo,rebase,call,behavior:()=>({mode,desiredGap,outing:outing?point(outing.goal):null}),view:()=>({...cat})};
 }

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCompanion} from '../target-companion.js';
+import {companionYieldPoint} from '../target-companion-clearance.js';
+
+const nav={isWalkable:()=>true,lineClear:()=>true,findPath:(_,b)=>[b]};
+test('an oncoming leader produces a lateral step using only clear floor',()=>{
+ const player={x:0,y:0,walking:true,walkDirection:{x:1,y:0}},cat={x:68,y:-6};
+ assert.deepEqual(companionYieldPoint(nav,cat,player),{x:68,y:-39});
+ assert.deepEqual(companionYieldPoint({...nav,isWalkable:(x,y)=>y>=0},cat,player),{x:68,y:39});
+ assert.equal(companionYieldPoint({...nav,lineClear:()=>false},cat,player),null);
+ assert.equal(companionYieldPoint(nav,cat,{...player,walking:false}),null);
+ assert.equal(companionYieldPoint(nav,{x:68,y:40},player),null);
+});
+test('a fast reversal continues the leader route and avoids passing through the cat',()=>{
+ const pet=createCompanion({navigation:nav,initial:{x:96,y:0},gap:59,pace:165,catchUp:365,temperament:true});
+ let min=Infinity,steps=0;
+ for(let x=0;x<=156;x+=4){
+  const player={x,y:0,walking:true,walkDirection:{x:1,y:0}};
+  const yielding=pet.yieldTo(player,1/60);
+  const cat=yielding??pet.follow(player,1/60);
+  if(yielding)steps++;
+  min=Math.min(min,Math.hypot(x-cat.x,cat.y));
+ }
+ assert.ok(steps>0);
+ assert.ok(min>=26,min);
+ assert.equal(pet.yieldTo({x:156,y:0,walking:false},1/60),null);
+});
