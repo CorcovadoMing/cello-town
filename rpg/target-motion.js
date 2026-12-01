@@ -73,7 +73,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=269-grass-pond-touch').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=270-sill-mirror-turn').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -261,6 +261,8 @@ const fishDisplacement=batch&&useSun&&wakeMode==='legacy'?makeFishDisplacement(b
 const fishSurfaceWake=batch&&useSun&&wakeMode!=='0'&&wakeMode!=='legacy'?makeFishSurfaceWake(buffer,waterClip):null;
 const batchSun=batch&&useSun?batch.makeSun(buffer,waterClip,batchOak,batchPlant,batchPondPlants.shore,batchPlate,batchOutdoors,pondShore):null;
 const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({id:o.id,depth:o.depth,clip:clipPoints(o.silhouette),minX:Math.min(...o.silhouette.map(p=>p[0])),maxX:Math.max(...o.silhouette.map(p=>p[0]))}));
+// The native batch occludes actors with only these two authored silhouettes.
+const batchActorSilhouettes=silhouettes.filter(o=>o.id==='cottage'||o.id==='planter');
 const cottageSilhouette=silhouettes.find(o=>o.id==='cottage').clip;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
@@ -707,7 +709,7 @@ function loop(t){
     paint(v.layer,v.actor,t);batchFurniture?.occlude(cx,v.actor);
     if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(v.actor.x>1550&&v.actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
-    for(const o of silhouettes)if(['cottage','planter'].includes(o.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
+    for(const o of batchActorSilhouettes)if(v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
      cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);batch.paintCottageLantern(cx);doorArt.paint(cx,doorFrame,false);}cx.restore();
     }
     batch.occludeCottageBench(cx,v.actor);
