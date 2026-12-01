@@ -50,8 +50,16 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
   const lift=[];
   if(inner>0&&inner<10){
    const first=f-inner;
-   for(let i=Math.max(7,inner);i<=10;i++)
-    lift.push([pose(heading,'release',first+i),i===inner?44:i===7?80:65]);
+   // A dip that barely started should lift from where it actually is.
+   // Use the already traversed native approach in reverse rather than
+   // dropping the head to the deepest release drawing after Recall.
+   if(inner<6){
+    for(let i=inner;i>=0;i--)
+     lift.push([pose(heading,'release',first+i),i===inner?35:50]);
+   }else{
+    for(let i=Math.max(7,inner);i<=10;i++)
+     lift.push([pose(heading,'release',first+i),i===inner?44:i===7?80:65]);
+   }
   }
   sequence=[...lift,...sequence.filter(([q])=>q.phase==='return')];
   if(!sequence.length)return end(now);

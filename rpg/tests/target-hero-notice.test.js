@@ -110,3 +110,22 @@ test('a walking cat no longer cuts from the deep NW glance straight back to SE',
  assert.equal(n.recover(1070,{requested:true}),null);
  assert.equal(n.active(),false);
 });
+
+
+test('when a cat leaves early the heroine lifts from the shallow pose, rather than bowing deeper',()=>{
+ const target={heading:5,clockwise:false,side:-1},n=createHeroNotice({quiet:0});
+ const options={enabled:true,target,origin:1,hasNWDip:true};
+ n.sample(0,options);
+ assert.equal(n.sample(460,options)?.key,'notice:5:look:1');
+ const observed=[];
+ for(let t=466;t<900;t+=8){
+  const q=n.sample(t,{...options,target:null});
+  if(q&&q.key!==observed.at(-1))observed.push(q.key);
+ }
+ assert.deepEqual(observed,['notice:5:release:1','notice:5:release:0',
+  'notice:6:return:still','notice:7:return:still','notice:0:return:still','notice:1:return:still']);
+ assert.equal(n.active(),false);
+ n.reset();n.sample(0,options);n.sample(460,options);
+ assert.equal(n.sample(466,{...options,target:null})?.frame,1);
+ assert.equal(n.recover(477,{requested:true}),null);
+});
