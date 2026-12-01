@@ -144,51 +144,77 @@ const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({id:o.id,depth:o
 const cottageSilhouette=silhouettes.find(o=>o.id==='cottage').clip;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
-function paintBatchGround(ms=0,doorFrame=0){
+function paintBatchGround(ms=0,doorFrame=0,ground=cx){
  batchOutdoors.edge.sample(ms);
- batchPlate.paint(cx,ms);
- batch.paintFarGap(cx);
- batch.paintCottageFarShoot(cx,ms);
- batch.paintRoofWestFoliage(cx,ms);
- batch.paintGroundFringe(cx);
- batch.paintFenceTimber(cx);
- if(batchSun){batchSun.paintGround(cx,ms);batch.paintPathShadeSeam(cx);batchSun.paintWater(cx,ms);batch.paintUpperWaterline(cx,ms,waterClip);batch.paintBendRipples(cx,ms,waterClip);}
- else batchOak.paintShadow(cx,ms);
- batch.paintOakRootContact(cx);
- batchOutdoors.garden.paintSoil(cx);
- batch.paintGardenWestStoneGrass(cx);
- batch.paintGardenHeartLow(cx,ms);
- batch.paintCottageStone(cx);
- batch.paintCottagePorch(cx);
- batch.paintChimneyMasonry(cx);
- batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);batch.paintCottageLantern(cx);
- doorArt.paint(cx,doorFrame,false);
- batchFurniture?.paint(cx);
- batchPlant.paint(cx,ms,!batchSun);
- batchOutdoors.garden.paintBehind(cx,ms,batchOak.root.y);
- batchOutdoors.fenceVines.paint(cx,ms);
- batch.paintFrontRailSprig(cx);
- batchOak.paintTrunk(cx);
- batch.paintOakRootLeaves(cx,ms);
- batchPondPlants.shore.paint(cx,ms);
- batchOutdoors.garden.paintFront(cx,ms,batchOak.root.y);
- batch.paintWestDaisyPair(cx,ms);
- batch.paintCottageRearLeaves(cx,ms);
- batchOutdoors.cottage.paint(cx,ms);
- batch.paintCottageBench(cx);
- batch.paintRearOakShrub(cx,ms);
- batch.paintRightRootLawn(cx);
- batchOutdoors.edge.paintTrunk(cx);
- batch.paintRightRootLeaf(cx,ms);
- batchOutdoors.edge.paintPlants(cx,ms);
+ batchPlate.paint(ground,ms);
+ batch.paintFarGap(ground);
+ batch.paintCottageFarShoot(ground,ms);
+ batch.paintRoofWestFoliage(ground,ms);
+ batch.paintGroundFringe(ground);
+ batch.paintFenceTimber(ground);
+ if(batchSun){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);batchSun.paintWater(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
+ else batchOak.paintShadow(ground,ms);
+ batch.paintOakRootContact(ground);
+ batchOutdoors.garden.paintSoil(ground);
+ batch.paintGardenWestStoneGrass(ground);
+ batch.paintGardenHeartLow(ground,ms);
+ batch.paintCottageStone(ground);
+ batch.paintCottagePorch(ground);
+ batch.paintChimneyMasonry(ground);
+ batch.paintWindowMortar(ground);batch.paintEaveRim(ground);batch.paintCottageDoorRecess(ground);batch.paintCottageLantern(ground);
+ doorArt.paint(ground,doorFrame,false);
+ batchFurniture?.paint(ground);
+ batchPlant.paint(ground,ms,!batchSun);
+ batchOutdoors.garden.paintBehind(ground,ms,batchOak.root.y);
+ batchOutdoors.fenceVines.paint(ground,ms);
+ batch.paintFrontRailSprig(ground);
+ batchOak.paintTrunk(ground);
+ batch.paintOakRootLeaves(ground,ms);
+ batchPondPlants.shore.paint(ground,ms);
+ batchOutdoors.garden.paintFront(ground,ms,batchOak.root.y);
+ batch.paintWestDaisyPair(ground,ms);
+ batch.paintCottageRearLeaves(ground,ms);
+ batchOutdoors.cottage.paint(ground,ms);
+ batch.paintCottageBench(ground);
+ batch.paintRearOakShrub(ground,ms);
+ batch.paintRightRootLawn(ground);
+ batchOutdoors.edge.paintTrunk(ground);
+ batch.paintRightRootLeaf(ground,ms);
+ batchOutdoors.edge.paintPlants(ground,ms);
 }
+// The outdoor environment is already quantized to about 60 poses, while
+// player and companion positions can still change on a faster display.
+let batchGroundCanvas=null,batchGroundContext=null,fastTickScore=0;
+let storedGroundTime=NaN,storedDoorFrame=NaN,seenGroundTime=NaN,seenDoorFrame=NaN;
+function paintRunningBatchGround(at,doorFrame,dt){
+ // Avoid a second full-size blit in the original <=60fps or stalled path.
+ const repeat=at===seenGroundTime&&doorFrame===seenDoorFrame;
+ seenGroundTime=at;seenDoorFrame=doorFrame;
+ fastTickScore=Math.max(0,Math.min(8,fastTickScore+(repeat&&dt>0&&dt<.012?4:-1)));
+ if(fastTickScore<3){
+  storedGroundTime=NaN;
+  paintBatchGround(at,doorFrame);
+  return;
+ }
+ if(!batchGroundCanvas){
+  const image=buffer(W,H),context=image.getContext('2d',{alpha:false});
+  if(!context){paintBatchGround(at,doorFrame);return;}
+  batchGroundCanvas=image;batchGroundContext=context;
+ }
+ if(at!==storedGroundTime||doorFrame!==storedDoorFrame){
+  paintBatchGround(at,doorFrame,batchGroundContext);
+  storedGroundTime=at;storedDoorFrame=doorFrame;
+ }
+ cx.drawImage(batchGroundCanvas,0,0);
+}
+
 let batchLast=-Infinity,batchMotionOrigin=null;
 function reset(){
  if(room.active())room.exit();
  roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind.clear();pondPixels.clear();air.clear();lilies.clear();
  player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
- if(batch){batchLast=-Infinity;paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}
+ if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
 }
 reset();
@@ -385,7 +411,7 @@ function loop(t){
   }
   if(frame){
    batchLast=at;lastDraw=key;
-   paintBatchGround(at,doorFrame);
+   paintRunningBatchGround(at,doorFrame,dt);
    // Keep the same 980 ms fish pose for fresh and toggled reduced motion.
    fish.advance(at);
    fish.paint(cx);
