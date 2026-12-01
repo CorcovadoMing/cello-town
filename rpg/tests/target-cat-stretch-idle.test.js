@@ -47,3 +47,15 @@ test('an interrupted extended stretch rises on its own paws instead of cutting t
  assert.equal(r.sample(545),1);
  assert.equal(r.sample(550,{snap:true}),-1);
 });
+
+test('manual authored stretch tolerates the RAF timestamp preceding the touch and turns in place',async()=>{
+ const {manualCatStretchPose}=await import('../target-cat-stretch-idle.js');
+ const p=(now,h)=>manualCatStretchPose(now,100,h,timing);
+ assert.deepEqual(p(92,0),{heading:0,cel:-1,finished:false});
+ assert.deepEqual(p(164,0),{heading:1,cel:0,finished:false});
+ assert.deepEqual(p(92,1),{heading:1,cel:0,finished:false});
+ const west=[p(100,6),p(164,6),p(228,6),p(292,6)];
+ assert.deepEqual(west.map(k=>k.heading),[6,7,0,1]);
+ assert.deepEqual(west.map(k=>k.cel),[-1,-1,-1,0]);
+ assert.equal(p(4000,0).finished,true);
+});

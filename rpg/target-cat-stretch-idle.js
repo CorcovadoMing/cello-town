@@ -73,3 +73,13 @@ export function createCatStretchReturn(){
   return plan[index][0];
  }};
 }
+
+// A manual cue can start between RAF ticks. Draw a fixed standing pivot
+// toward the one authored stretch direction before changing poses.
+export function manualCatStretchPose(now,at,heading,timing){
+ const elapsed=Math.max(0,now-at),d=(1-heading+8)%8,n=Math.min(d,8-d),step=d<=4?1:-1;
+ const turnMs=n*64;
+ if(elapsed<turnMs)return {heading:(heading+Math.floor(elapsed/64)*step+8)%8,cel:-1,finished:false};
+ const cel=timing.frame(elapsed-turnMs);
+ return {heading:1,cel,finished:cel<0};
+}
