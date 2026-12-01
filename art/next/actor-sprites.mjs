@@ -13,6 +13,7 @@ const authored=Object.freeze({heroAuthored:'hero-walk-remade',catAuthored:'cat-w
 const authoredTarget=new URL('../../rpg/target-authored-actor-assets.js',import.meta.url);
 const runTarget=new URL('../../rpg/target-authored-hero-run.js',import.meta.url);
 const strapTarget=new URL('../../rpg/target-authored-hero-strap.js',import.meta.url);
+const petTarget=new URL('../../rpg/target-authored-hero-pet.js',import.meta.url);
 const read=p=>fs.readFileSync(p);
 const saved=(key,ext)=>new URL(key+'.'+ext,root);
 const dataUrl=(mime,data)=>'data:'+mime+';base64,'+data.toString('base64');
@@ -61,10 +62,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const fresh=Object.entries(authored).map(([key,label])=>fromPng(key,label,key==='heroAuthored'?72:40)).join('');
  const run=fromPng('heroRunAuthored','hero-run-authored',72);
  const strap=fromPng('heroStrapAuthored','hero-idle-strap',6);
+ const pet=fromPng('heroPetAuthored','hero-pet-contact',6);
  if(check){
   if(read(authoredTarget).toString()!==fresh)throw Error('Authored actor bundle differs from its tracked source sheets');
   if(read(runTarget).toString()!==run)throw Error('Hero run bundle differs from its tracked source sheet');
   if(read(strapTarget).toString()!==strap)throw Error('Hero strap bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);}
- console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+2)+' actor source atlases and their frame bounds.');
+  if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(petTarget,pet);}
+ console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+3)+' actor source atlases and their frame bounds.');
 }
