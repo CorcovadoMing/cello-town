@@ -3369,6 +3369,36 @@
       }
     },
     {
+      "id": "cottage-porch-stone-native",
+      "group": "outdoors",
+      "title": "石屋門前階梯的石面與灰縫",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-porch-stone-native.png",
+      "qa": "原生座標對照石階立面與灰縫；保持門內、植栽和小徑不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 184,
+          "height": 112
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1170,
+          "y": 338
+        }
+      },
+      "targetPng": {
+        "width": 184,
+        "height": 112,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-mortar-native",
       "group": "outdoors",
       "title": "石屋右窗下方的石磚和灰縫",
