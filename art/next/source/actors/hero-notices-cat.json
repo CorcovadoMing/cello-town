@@ -1,0 +1,244 @@
+[
+  {
+    "rect": [
+      0,
+      0,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "ordinary",
+    "side": 1
+  },
+  {
+    "rect": [
+      152,
+      0,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "notice",
+    "side": 1
+  },
+  {
+    "rect": [
+      304,
+      0,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "eyes-lead",
+    "side": 1
+  },
+  {
+    "rect": [
+      456,
+      0,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "chin-follows",
+    "side": 1
+  },
+  {
+    "rect": [
+      608,
+      0,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "head-down",
+    "side": 1
+  },
+  {
+    "rect": [
+      760,
+      0,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "attend",
+    "side": 1
+  },
+  {
+    "rect": [
+      0,
+      169,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "hold",
+    "side": 1
+  },
+  {
+    "rect": [
+      152,
+      169,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "look-up",
+    "side": 1
+  },
+  {
+    "rect": [
+      304,
+      169,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "unwind",
+    "side": 1
+  },
+  {
+    "rect": [
+      456,
+      169,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "settle",
+    "side": 1
+  },
+  {
+    "rect": [
+      608,
+      169,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "ordinary-return",
+    "side": 1
+  },
+  {
+    "rect": [
+      760,
+      169,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "ordinary",
+    "side": -1
+  },
+  {
+    "rect": [
+      0,
+      338,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "notice",
+    "side": -1
+  },
+  {
+    "rect": [
+      152,
+      338,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "eyes-lead",
+    "side": -1
+  },
+  {
+    "rect": [
+      304,
+      338,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "chin-follows",
+    "side": -1
+  },
+  {
+    "rect": [
+      456,
+      338,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "head-down",
+    "side": -1
+  },
+  {
+    "rect": [
+      608,
+      338,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "attend",
+    "side": -1
+  },
+  {
+    "rect": [
+      760,
+      338,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "hold",
+    "side": -1
+  },
+  {
+    "rect": [
+      0,
+      507,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "look-up",
+    "side": -1
+  },
+  {
+    "rect": [
+      152,
+      507,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "unwind",
+    "side": -1
+  },
+  {
+    "rect": [
+      304,
+      507,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "settle",
+    "side": -1
+  },
+  {
+    "rect": [
+      456,
+      507,
+      152,
+      169
+    ],
+    "foot": 76,
+    "pose": "ordinary-return",
+    "side": -1
+  }
+]
