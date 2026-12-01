@@ -174,3 +174,17 @@ test('NW active wrist edge has no detached paint islands and belongs to the sing
   }
  }
 });
+
+test('NW moving forearm cannot reveal the scene through the underlying jacket',async()=>{
+ const {heroStrapByFacing}=await import('../target-authored-hero-strap.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const asset=heroStrapByFacing[5],a=decodePng(Buffer.from(asset.source.split(',')[1],'base64'));
+ const alpha=(c,x,y)=>a.pixels[(y*a.width+asset.frames[c].rect[0]+x)*4+3];
+ // The slit was inside the unchanged jacket/case occlusion, not part of
+ // the articulated outer elbow gap: these same coordinates are opaque at rest.
+ for(let y=101;y<=120;y++)for(let x=66;x<=68;x++){
+  if(alpha(0,x,y)<205)continue;
+  for(const f of [1,2,3,4])assert.ok(alpha(f,x,y)>=32,`cutout in solid vest at cel ${f}:${x},${y}`);
+ }
+ for(let y=101;y<=120;y++)for(let x=66;x<=68;x++)assert.equal(alpha(5,x,y),alpha(0,x,y));
+});
