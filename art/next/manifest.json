@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "left-oak-root-contact-native",
+      "group": "outdoors",
+      "title": "左橡樹根部｜接地暗面與地表紋理",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-root-contact-native.png",
+      "qa": "只修正原圖可見的根邊暗面與地表；主樹幹、葉片、風場、角色影子皆保持獨立。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 124,
+          "height": 70
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 228,
+          "y": 395
+        }
+      },
+      "targetPng": {
+        "width": 124,
+        "height": 70,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 124,
+        "height": 70
+      }
+    },
+    {
       "id": "fence-east-terminal-occlusion-native",
       "group": "outdoors",
       "title": "石屋前最後一格柵欄｜後方暗面",
