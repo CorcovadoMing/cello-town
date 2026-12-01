@@ -6,6 +6,7 @@
 
 以同尺寸透明 PNG 替換；原定位及錨點保留。
 
+- `cottage-arch-room-generated` · 木屋拱門內｜獨立重新生成的完整琴房 · 136×184 · [檔案](source/reference-match-01/cottage-arch-room-generated.png)
 - `cottage-barrel-aligned` · 門旁木桶粉花及枝葉｜原圖獨立圖層 · 74×65 · [檔案](source/reference-match-01/cottage-barrel-aligned.png)
 - `cottage-bench-wood-native` · 石屋長凳的坐板與木腳 · 150×70 · [檔案](source/reference-match-01/cottage-bench-wood-native.png)
 - `cottage-blue-hydrangea-interleaf-native` · 藍繡球花球間的前景葉 · 50×38 · [檔案](source/reference-match-01/cottage-blue-hydrangea-interleaf-native.png)
@@ -311,6 +312,7 @@
 - `source/lilies-reference-01/pad-veined.png` · pad-veined · 1942×809 · [檔案](source/lilies-reference-01/pad-veined.png)
 - `source/lilies-reference-01/petal-star.png` · petal-star · 1560×1008 · [檔案](source/lilies-reference-01/petal-star.png)
 - `source/preview-01/hosta-east.png` · hosta-east · 1536×1024 · [檔案](source/preview-01/hosta-east.png)
+- `source/reference-match-01/cottage-arch-room-generated-source.png` · cottage-arch-room-generated-source · 1076×1461 · [檔案](source/reference-match-01/cottage-arch-room-generated-source.png)
 - `source/registered-outdoors-01/blue-hydrangea.png` · blue-hydrangea · 1536×1024 · [檔案](source/registered-outdoors-01/blue-hydrangea.png)
 - `source/registered-outdoors-01/edge-corner-groundcover.png` · edge-corner-groundcover · 1448×1086 · [檔案](source/registered-outdoors-01/edge-corner-groundcover.png)
 - `source/registered-outdoors-01/edge-oak-understory.png` · edge-oak-understory · 1122×1402 · [檔案](source/registered-outdoors-01/edge-oak-understory.png)

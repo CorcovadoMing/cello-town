@@ -61,7 +61,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const lanternWallJob=decode(import('./target-batch-01-cottage-lantern-wall-native.js'));
  const lanternJob=decode(import('./target-batch-01-cottage-lantern-native.js'));
  const doorAjarJob=decode(import('./target-batch-01-cottage-door-ajar-native.js'));
- const doorRecessJob=decode(import('./target-batch-01-cottage-door-recess-native.js'));
+ const doorRecessJob=decode(import('./target-batch-01-cottage-arch-room-generated.js'));
  const oakForkBackingJob=decode(import('./target-batch-01-oak-fork-backing-native.js'));
  const fanShoreJob=Promise.all([decode(import('./target-batch-01-shore-fan-bank-earth-native.js')),decode(import('./target-batch-01-shore-fan-shallow-water-native.js')),decode(import('./target-batch-01-shore-fan-foot-rock-native.js'))]);
  const roofWestFoliageJob=decode(import('./target-batch-01-cottage-roof-west-foliage-native.js'));
@@ -164,7 +164,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   },
   doorAjar,
   paintCottageLantern(ctx){ctx.drawImage(lanternWall,1095,203);ctx.drawImage(lantern,1095,203);},
-  paintCottageDoorRecess(ctx){ctx.drawImage(doorRecess,1242,223);},
+  paintCottageDoorRecess(ctx){ctx.drawImage(doorRecess,1194,215);},
   paintCottageStone(ctx){ctx.drawImage(cottageStone,856,395);ctx.drawImage(hydrangeaStone,985,408);},
   paintFarGap(ctx){if(showWoodland){ctx.drawImage(farGap,384,110);ctx.drawImage(oakForkBacking,311,53);ctx.drawImage(farUnderleaf,620,118);ctx.drawImage(farTeal,600,91);ctx.drawImage(farCoral,710,125);ctx.drawImage(farUpper,610,65);}},
   paintRoofWestFoliage(ctx,ms){

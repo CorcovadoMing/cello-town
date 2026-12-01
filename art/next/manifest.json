@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-arch-room-generated",
+      "group": "outdoors",
+      "title": "木屋拱門內｜獨立重新生成的完整琴房",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-arch-room-generated.png",
+      "qa": "重新生成統一的暖木、油燈、書櫃、譜架、地毯與地板。原稿同目錄；原石拱、門檻及獨立門扇保留。只評氛圍一致和接縫，非對參考逐像素承諾。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 136,
+          "height": 184
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1194,
+          "y": 215
+        }
+      },
+      "targetPng": {
+        "width": 136,
+        "height": 184,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 136,
+        "height": 184
+      }
+    },
+    {
       "id": "cottage-lantern-wall-native",
       "group": "outdoors",
       "title": "木屋外燈後方｜無舊燈石牆",
