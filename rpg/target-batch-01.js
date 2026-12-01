@@ -4,7 +4,7 @@ import {makeBatchGarden} from './target-batch-garden.js?v=232-rooted-breeze';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=207-barrel';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=232-leaf-support';
 import {makeBatchSun} from './target-batch-sun.js?v=246-lazy-dust';
-import {makeFarBackground} from './target-batch-far.js?v=246-planter-hoop';
+import {makeFarBackground} from './target-batch-far.js?v=248-fence-opening';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=205-upper-wedge';
 import {makeBatchOak} from './target-batch-oak.js?v=232-leaf-support';
@@ -16,12 +16,12 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  // The independent image groups start together; the scene is still committed
  // only after the complete required group has decoded successfully.
  const base=Promise.all([
-  decode(import('./target-batch-01-plate.js?v=179-doorless')),variant==='low'?
+  decode(import('./target-batch-01-plate.js?v=248-plate-png')),variant==='low'?
    decode(import('./target-batch-01-plant.js')):null
  ]).then(result=>{onBaseReady?.();return result;});
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js?v=195-heart').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
-  decode(import('./target-batch-01-outdoor-no-far-trees.js?v=238-native-crop')),
+  decode(import('./target-batch-01-outdoor-no-far-trees.js?v=248-backing-png')),
   decode(import('./target-batch-01-far-tree-a.js?v=242-compact-atlas')),
   decode(import('./target-batch-01-far-tree-b.js')),
   decode(import('./target-batch-01-far-warm-low.js')),
@@ -37,7 +37,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const oakTipsJob=decode(import('./target-batch-01-oak-pendant-tips-native.js'));
  const oakJob=Promise.all([
   import('./target-batch-01-oak-trunk-native-visible.js'),import('./target-batch-01-oak-spray-left.js'),
-  import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js'),import('./target-batch-01-oak-fork-west-large.js')
+  import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js?v=248-leaves-png'),import('./target-batch-01-oak-fork-west-large.js')
  ]).then(all=>Promise.all(all.map(value=>image(value.source))));
  const pond=Promise.all([
   decode(import('./target-batch-01-shore-middle-rock-native.js')),
