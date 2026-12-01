@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTargetNavigation, inPond, objectAt, targetObjects} from '../target-ground.js';
+import {previewPatioLayout} from '../target-patio.js';
 const nav=createTargetNavigation(), home={x:643,y:569};
 test('lawn is open independently of ground texture; props and edge block both actors',()=>{
  for(const p of [[505,390],[804,328],[972,480],[1304,475],[1611,793],[630,820]])assert.ok(nav.isWalkable(...p),String(p));
@@ -21,4 +22,16 @@ test('clicking reachable lawn across a solid flowerbed routes around it without 
  assert.ok(path.length>1);
  assert.deepEqual(path.at(-1),to);
  for(let i=0;i<path.length;i++)assert.ok(nav.lineClear(path[i-1]??from,path[i]));
+});
+
+test('exposed eastern oak root stops feet without blocking nearby grass',()=>{
+ const patio=previewPatioLayout.objects,actual=createTargetNavigation(13,new Set(),patio);
+ const from={x:390,y:454},to={x:390,y:355},root={x:391,y:402};
+ assert.equal(objectAt(root.x,root.y,new Set(),patio)?.id,'left-tree');
+ assert.equal(actual.findPath(home,root),null);
+ assert.equal(actual.isWalkable(424,397),true);
+ assert.equal(actual.lineClear(from,to),false);
+ const p=actual.findPath(from,to);assert.ok(p.length>1);assert.deepEqual(p.at(-1),to);
+ assert.ok(p.every((q,i)=>actual.lineClear(p[i-1]??from,q)));
+ for(const o of patio)assert.ok(actual.isWalkable(o.approach.x,o.approach.y),o.id);
 });
