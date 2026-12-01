@@ -73,7 +73,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=270-sill-mirror-turn').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=271-sill-cat-touch').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -700,19 +700,21 @@ function loop(t){
    // Match the character depth order without giving the case any actor behavior.
    let caseDrawn=!carryPreview.parked;
    // Room actions, movement, follow and seating use the original game state.
-   for(const v of [{actor:heroDraw,layer:hero},{actor:c,layer:pet}].sort((a,b)=>
-    Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
-    (a.actor.drawDepth??a.actor.groundY??a.actor.y)-(b.actor.drawDepth??b.actor.groundY??b.actor.y))){
-    if(!caseDrawn&&(v.actor.drawDepth??v.actor.groundY??v.actor.y)>=outdoorCaseAnchor.y){
+   // Only two actors: keep the stable hero-first tie without allocating a sort list each frame.
+   const catFirst=(Number(!!heroDraw.placeAboveBench)-Number(!!c.placeAboveBench)||
+    (heroDraw.drawDepth??heroDraw.groundY??heroDraw.y)-(c.drawDepth??c.groundY??c.y))>0;
+   for(let actorSlot=0;actorSlot<2;actorSlot++){
+    const drawsCat=catFirst===(actorSlot===0),actor=drawsCat?c:heroDraw,layer=drawsCat?pet:hero;
+    if(!caseDrawn&&(actor.drawDepth??actor.groundY??actor.y)>=outdoorCaseAnchor.y){
      paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;
     }
-    paint(v.layer,v.actor,t);batchFurniture?.occlude(cx,v.actor);
-    if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
-    if(v.actor.x>1550&&v.actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
-    for(const o of batchActorSilhouettes)if(v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
+    paint(layer,actor,t);batchFurniture?.occlude(cx,actor);
+    if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
+    if(actor.x>1550&&actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
+    for(const o of batchActorSilhouettes)if(actor.y<o.depth&&actor.x+65>=o.minX&&actor.x-65<=o.maxX){
      cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);batch.paintCottageLantern(cx);doorArt.paint(cx,doorFrame,false);}cx.restore();
     }
-    batch.occludeCottageBench(cx,v.actor);
+    batch.occludeCottageBench(cx,actor);
    }
    if(!caseDrawn)paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);
    // Leaves above the path are one foreground pass; never let a depth
