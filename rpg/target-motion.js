@@ -14,7 +14,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=217-no-ground-squash';
-import {createTargetRoom} from './target-room.js?v=241-mirror-turn';
+import {createTargetRoom} from './target-room.js?v=242-opening-cat-touch';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=265-tail-birth-cache';

@@ -88,6 +88,8 @@ const buffer=(width,height)=>Object.assign(document.createElement('canvas'),{wid
 const catTrace=[[43,67],[52,62],[63,64],[67,74],[76,63],[80,53],[80,31],[88,21],[97,22],[112,28],
  [125,20],[133,28],[135,52],[130,72],[130,106],[117,112],[86,112],[61,108],[51,105],[43,94],[40,78]];
 const restoreXs=182,restoreYs=675;
+const openingCatShape=catTrace.map(([x,y])=>({x:x+restoreXs,y:y+restoreYs}));
+export const roomOpeningCatHit=(x,y)=>contains(openingCatShape,x,y);
 export function roomCatFloorDonor(x,offset,width){
  // Never sample the original baked cat at the right of the tail. The old
  // x+61 lookup copied the cat's dark forepaws back onto the threshold.
@@ -449,6 +451,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(!inside||root?.d.open)return;
   const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
   const hit=roomAt(p.x,p.y),z=cameraScale(cat.y);
+  // The original opening plate has a visibly seated cat before the
+  // companion starts moving. Its exact silhouette is not a floor target.
+  if(!hit&&!catAwake&&roomOpeningCatHit(p.x,p.y)){
+   touchRoute.interrupt();
+   if(!media.matches&&!document.hidden){
+    catAwake=true;catWakeAt=performance.now();
+    setStatus('橘白貓聽見你，從門邊站起來。');
+   }else setStatus('橘白貓坐在門邊。');
+   return;
+  }
   const onCat=catAwake&&Math.abs(p.x-cat.x)<25*z&&p.y<=cat.y+7*z&&p.y>=cat.y-48*z;
   if(touchPet.active()){
    if(!hit&&onCat){touchRoute.interrupt();touchPet.queue(performance.now(),null);return;}

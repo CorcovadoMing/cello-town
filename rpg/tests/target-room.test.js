@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {roomObjects,roomAt,roomSize,roomSpawn,catSpawn,createRoomNavigation,roomLocomotionSpeed} from '../target-room.js';
+import {roomObjects,roomAt,roomSize,roomSpawn,catSpawn,roomOpeningCatHit,createRoomNavigation,roomLocomotionSpeed} from '../target-room.js';
 const n=createRoomNavigation();
 const p=(x,y)=>({x:x*roomSize.width/1080,y:y*roomSize.width/1080});
 test('every interactive prop has a reachable floor approach',()=>{
@@ -81,4 +81,13 @@ test('live cat threshold restoration never sources pixels from the baked paws',a
   assert.ok(donor>=139&&donor<211);
   if(x+delta>=176)assert.equal(donor,x+delta);
  }
+});
+
+test('seated opening cat hit follows the approved silhouette, not the exit or nearby floor',()=>{
+ assert.ok(roomOpeningCatHit(276,739));
+ assert.ok(roomOpeningCatHit(234,765)); // tail
+ assert.equal(roomOpeningCatHit(212,748),false);
+ assert.equal(roomOpeningCatHit(320,746),false);
+ assert.equal(roomOpeningCatHit(276,799),false);
+ assert.equal(roomOpeningCatHit(98,814),false);
 });
