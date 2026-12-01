@@ -3519,6 +3519,36 @@
       }
     },
     {
+      "id": "cottage-attic-window-native",
+      "group": "outdoors",
+      "title": "石屋閣樓拱窗的木框、十字窗櫺及玻璃",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-attic-window-native.png",
+      "qa": "獨立保留完整拱窗木框與玻璃；不改外圍砌石、屋瓦或前景花草。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 87,
+          "height": 95
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1204,
+          "y": 81
+        }
+      },
+      "targetPng": {
+        "width": 87,
+        "height": 95,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-lintel-native",
       "group": "outdoors",
       "title": "石屋右窗上緣的石造過梁",
