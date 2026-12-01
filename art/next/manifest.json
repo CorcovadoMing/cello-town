@@ -2939,6 +2939,36 @@
       }
     },
     {
+      "id": "cottage-hydrangea-foot-stone-native",
+      "group": "outdoors",
+      "title": "藍繡球下方的露面灰石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-hydrangea-foot-stone-native.png",
+      "qa": "按原位遮罩分離繡球前方大石的可見岩面；葉和覆在石下沿的草不烘入，原花仍為獨立層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 64,
+          "height": 46
+        },
+        "pivotInBoxPx": {
+          "x": 34,
+          "y": 33
+        },
+        "topLeftInScenePx": {
+          "x": 985,
+          "y": 408
+        }
+      },
+      "targetPng": {
+        "width": 64,
+        "height": 46,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-lupin-rear-olive-native",
       "group": "outdoors",
       "title": "屋旁紫花穗後方橄欖綠灌木",
