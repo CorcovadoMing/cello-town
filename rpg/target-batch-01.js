@@ -173,8 +173,9 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    if(ms)ctx.globalAlpha=.85+.15*Math.cos(ms*.0017)**2;
    ctx.drawImage(bendContact,351+(ms ? .34*Math.sin(ms*.0017) : 0),786);
    ctx.globalAlpha=1;
+   // Omit transparent strips (plus a one-row bilinear guard).
    if(!ms)ctx.drawImage(bendRipple,319,766);
-   else for(let y=0;y<64;y+=2){
+   else for(let y=2;y<64;y+=2){
     const phase=ms*.0025+y*.12;
     ctx.globalAlpha=.72+.28*Math.cos(phase)**2;
     ctx.drawImage(bendRipple,0,y,62,2,319+.45*Math.sin(phase),766+y,62,2);
@@ -191,7 +192,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    ctx.drawImage(pondMidShelfLight,271,684);
    ctx.globalAlpha=1;
    if(!ms)ctx.drawImage(upperWaterline,51,575);
-   else for(let i=0;i<26;i+=2){
+   else for(let i=4;i<24;i+=2){
     const phase=ms*.0029+i*.21;
     ctx.globalAlpha=.76+.24*Math.cos(phase)**2;
     ctx.drawImage(upperWaterline,0,i,108,2,51+.55*Math.sin(phase),575+i,108,2);
