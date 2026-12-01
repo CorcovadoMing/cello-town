@@ -4285,6 +4285,40 @@
       }
     },
     {
+      "id": "cottage-hydrangea-flowerbed-foot-native",
+      "group": "outdoors",
+      "title": "繡球前粉花腳下的原位花圃接縫",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/cottage-hydrangea-flowerbed-foot-native.png",
+      "qa": "只移除底圖錯置的淺色巨石，保留原相鄰兩石、花朵風動、路與門；不將任何粉花烘入地面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 118,
+          "height": 65
+        },
+        "pivotInBoxPx": {
+          "x": 57,
+          "y": 38
+        },
+        "topLeftInScenePx": {
+          "x": 1038,
+          "y": 407
+        }
+      },
+      "targetPng": {
+        "width": 118,
+        "height": 65,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 118,
+        "height": 65
+      }
+    },
+    {
       "id": "cottage-hydrangea-foot-stone-native",
       "group": "outdoors",
       "title": "藍繡球下方的露面灰石",
