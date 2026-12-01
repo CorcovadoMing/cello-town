@@ -4139,6 +4139,36 @@
       }
     },
     {
+      "id": "cottage-sill-second-block-joint-native",
+      "group": "architecture",
+      "title": "窗台第二塊石的礦紋和退縫",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-sill-second-block-joint-native.png",
+      "qa": "只恢復第二塊石的面紋與退入的右縫，左塊、窗框及下方墊石不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 25,
+          "height": 20
+        },
+        "pivotInBoxPx": {
+          "x": 12,
+          "y": 15
+        },
+        "topLeftInScenePx": {
+          "x": 1463,
+          "y": 324
+        }
+      },
+      "targetPng": {
+        "width": 25,
+        "height": 20,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-mortar-native",
       "group": "outdoors",
       "title": "石屋右窗下方的石磚和灰縫",
