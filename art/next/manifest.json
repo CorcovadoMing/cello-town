@@ -3153,6 +3153,36 @@
       }
     },
     {
+      "id": "pond-bend-ripple-trace-native",
+      "group": "vegetation",
+      "title": "池岸轉角大石旁的水面細紋",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-bend-ripple-trace-native.png",
+      "qa": "只取石旁原圖水域的細短波紋，不含岸石、草、白花或魚；由既有池岸形狀裁切。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 62,
+          "height": 64
+        },
+        "pivotInBoxPx": {
+          "x": 30,
+          "y": 31
+        },
+        "topLeftInScenePx": {
+          "x": 319,
+          "y": 766
+        }
+      },
+      "targetPng": {
+        "width": 62,
+        "height": 64,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-upper-rock-ripples-native",
       "group": "vegetation",
       "title": "池岸上游接水的冷色碎波",
