@@ -26,26 +26,26 @@ function maskUntappedOakMargin(bytes){
  }
  return encodePng(spec,bytes,{adaptive:true});
 }
-const publishFarBounds=new Set(['far-tree-a','far-tree-b','far-warm-low','far-cool-tall','far-amber-loma']);
-function farBounds(bytes){
+const publishBounds=new Set(['oak-spray-left','oak-spray-right','oak-leaf-registered','oak-fork-west-large','far-tree-a','far-tree-b','far-warm-low','far-cool-tall','far-amber-loma']);
+function spriteBounds(bytes){
  const {width,height,bpp,pixels}=decodePng(bytes);
- if(bpp!==4)throw Error('Far tree artwork must carry alpha');
+ if(bpp!==4)throw Error('Canopy artwork must carry alpha');
  let l=width,t=height,r=-1,b=-1;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]>=104){
   l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
  }
- if(r<l)throw Error('Far tree artwork has no visible silhouette');
+ if(r<l)throw Error('Canopy artwork has no visible silhouette');
  return [width,height,l,t,r,b];
 }
 const compactFar=new Set(['far-cool-tall','far-amber-loma','far-tree-a']);
 function compactFarTree(bytes){
  const {width,height,bpp,pixels}=decodePng(bytes);
- if(bpp!==4)throw Error('Far tree artwork must carry alpha');
+ if(bpp!==4)throw Error('Canopy artwork must carry alpha');
  let l=width,t=height,r=-1,b=-1;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]>=104){
   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
  }
- if(r<l)throw Error('Far tree artwork has no visible silhouette');
+ if(r<l)throw Error('Canopy artwork has no visible silhouette');
  l=Math.max(0,l-4);t=Math.max(0,t-4);r=Math.min(width-1,r+4);b=Math.min(height-1,b+4);
  return cropPng(bytes,{sx:l,sy:t,w:r-l+1,h:b-t+1},{adaptive:true});
 }
@@ -59,7 +59,7 @@ for (const [dir,asset,module,tier="source"] of [...['garden-pink-front-aligned',
  const used=maskOakMargins.has(module)?maskUntappedOakMargin(original):
   losslessRefilter.has(module)?encodePng(decodePng(original),original,{adaptive:true}):original;
  const line="export const source = 'data:image/png;base64,"+used.toString('base64')+"';\n"+
-  (publishFarBounds.has(module)?'export const alphaBox='+JSON.stringify(farBounds(used))+';\n':'');
+  (publishBounds.has(module)?'export const alphaBox='+JSON.stringify(spriteBounds(used))+';\n':'');
  if(process.argv.includes('--check')){
   if(fs.readFileSync(output,'utf8')!==line)throw Error('Stale source module: '+fileURLToPath(output));
  }else fs.writeFileSync(output,line);

@@ -103,17 +103,20 @@ export function oakLeafPose(ms,index,twig){
  if(!(ms>0))return {rotation:0,scale:1};
  return leafPoseAt(ms/1700,...leafCoefficients(index,twig),ease(0,850,ms));
 }
-function cropRGBA(img,buffer){
+function cropRGBA(img,buffer,box){
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
  if(!w||!h)throw TypeError('Missing decoded oak sprite');
- const source=buffer(w,h),ctx=source.getContext('2d',{willReadFrequently:true});
- ctx.drawImage(img,0,0);
- const {data}=ctx.getImageData(0,0,w,h);
  let x0=w,y0=h,x1=-1,y1=-1;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=104){
-  x0=Math.min(x,x0);y0=Math.min(y,y0);x1=Math.max(x,x1);y1=Math.max(y,y1);
+ // The packaging step measures this exact texture at the same alpha threshold.
+ if(Array.isArray(box)&&box[0]===w&&box[1]===h){[, ,x0,y0,x1,y1]=box;}else{
+  const source=buffer(w,h),ctx=source.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0);
+  const {data}=ctx.getImageData(0,0,w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=104){
+   x0=Math.min(x,x0);y0=Math.min(y,y0);x1=Math.max(x,x1);y1=Math.max(y,y1);
  }
  source.width=source.height=1;
+ }
  if(x1<0)throw TypeError('Oak artwork has no opaque silhouette');
  const border=3;
  x0=Math.max(0,x0-border);y0=Math.max(0,y0-border);
@@ -141,15 +144,15 @@ const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {createCanopyGust} from './target-canopy-gust.js?v=232-leaf-support';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor,bounds}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
  if(forkShade&&(forkShade.naturalWidth!==168||forkShade.naturalHeight!==163))throw Error('Invalid native fork shade registration');
  if(oakTips&&(oakTips.naturalWidth!==155||oakTips.naturalHeight!==106))throw Error('Invalid native pendant tips registration');
  const nativeWood=trunkPlacement?.native===true;
- const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer),tip=cropRGBA(leaf,buffer);
+ const wood=nativeWood?{img:trunk,sx:0,sy:0,sw:trunk.naturalWidth,sh:trunk.naturalHeight}:cropRGBA(trunk,buffer),leaves=cropRGBA(spray,buffer,bounds?.spray),tip=cropRGBA(leaf,buffer,bounds?.leaf);
  function shade(s,weight=1){return {...s,img:canopyArtwork(s.img,buffer,weight)};}
- const larger=largerFork?shade(cropRGBA(largerFork,buffer)):null;
- const faithful=!!sprayRight,left=shade(leaves),right=faithful?shade(cropRGBA(sprayRight,buffer)):left;
+ const larger=largerFork?shade(cropRGBA(largerFork,buffer,bounds?.largerFork)):null;
+ const faithful=!!sprayRight,left=shade(leaves),right=faithful?shade(cropRGBA(sprayRight,buffer,bounds?.sprayRight)):left;
  const trunkWidth=trunkPlacement?.width??(faithful?382:344),trunkHeight=trunkPlacement?.height??(redrawnTrunk?426:faithful?406:419);
  const woodX=trunkPlacement?.x??oakRoot.x-(redrawnTrunk?158:faithful?130:165),woodY=trunkPlacement?.y??oakRoot.y-trunkHeight;
  const woodShear=trunkPlacement?.shearY??(redrawnTrunk?.13:faithful?.16:0);

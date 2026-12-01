@@ -7,7 +7,7 @@ import {makeBatchSun} from './target-batch-sun.js?v=246-lazy-dust';
 import {makeFarBackground} from './target-batch-far.js?v=251-far-bounds';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=205-upper-wedge';
-import {makeBatchOak} from './target-batch-oak.js?v=232-leaf-support';
+import {makeBatchOak} from './target-batch-oak.js?v=254-oak-bounds';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=227-seat-intent';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
@@ -37,9 +37,9 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const oakWestLipJob=decode(import('./target-batch-01-oak-west-upper-lip-native.js'));
  const oakTipsJob=decode(import('./target-batch-01-oak-pendant-tips-native.js'));
  const oakJob=Promise.all([
-  import('./target-batch-01-oak-trunk-native-visible.js'),import('./target-batch-01-oak-spray-left.js'),
-  import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js?v=249-unused-margin'),import('./target-batch-01-oak-fork-west-large.js?v=249-unused-margin')
- ]).then(all=>Promise.all(all.map(value=>image(value.source))));
+  import('./target-batch-01-oak-trunk-native-visible.js'),import('./target-batch-01-oak-spray-left.js?v=254-oak-bounds'),
+  import('./target-batch-01-oak-spray-right.js?v=254-oak-bounds'),import('./target-batch-01-oak-leaf-registered.js?v=254-oak-bounds'),import('./target-batch-01-oak-fork-west-large.js?v=254-oak-bounds')
+ ]).then(all=>Promise.all(all.map(async value=>({image:await image(value.source),bounds:value.alphaBox}))));
  const pond=Promise.all([
   decode(import('./target-batch-01-shore-middle-rock-native.js')),
   decode(import('./target-batch-01-shore-upper-sedge-wedge-native.js')),
@@ -90,7 +90,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const shoreDaisyRearAnchorJob=decode(import('./target-batch-01-shore-daisy-rear-anchor-native.js'));
  const barrelHoopWearJob=decode(import('./target-batch-01-cottage-barrel-hoop-wear-native.js'));
  const eastRoofWearJob=decode(import('./target-batch-01-cottage-east-roof-wear-native.js'));
- const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=247-sky-flecks'));
+ const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=254-eave-tip'));
  const westEaveSeamJob=decode(import('./target-batch-01-cottage-west-eave-seam-native.js'));
  const eaveRimJob=decode(import('./target-batch-01-cottage-eave-rim-native.js'));
  const frontRailSprigJob=decode(import('./target-batch-01-fence-front-rail-sprig-native.js'));
@@ -244,7 +244,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    edge:makeEdgeGrove({rightTrunk,nativeCanopy:rightCanopy,oakUnderstory:newLeftThicket,leftPurpleSpires,cornerGroundcover:newRightThicket,buffer,nativeTrunk:true,nativeGround:true,nativeLeftGround:true}),
   };},
   makePondPlants(buffer){return {lilies:makeBatchLilies({native:nativeLilies,buffer}),shore:makeBatchShore({reed,flowers,registered:registered.plants,bankRock:registered.rock,middleRock,bendStone,upperSedgeWedge,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock:fanShore[2],buffer})};},
-  makeOak(buffer){const [trunk,spray,sprayRight,leaf,largerFork]=oak;return makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,trunkPlacement:{x:125,y:95,width:375,height:358,shearY:0,native:true}});},
+  makeOak(buffer){const [trunk,spray,sprayRight,leaf,largerFork]=oak;return makeBatchOak({trunk:trunk.image,spray:spray.image,sprayRight:sprayRight.image,leaf:leaf.image,largerFork:largerFork.image,bounds:{spray:spray.bounds,sprayRight:sprayRight.bounds,leaf:leaf.bounds,largerFork:largerFork.bounds},buffer,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,trunkPlacement:{x:125,y:95,width:375,height:358,shearY:0,native:true}});},
   hasFurniture:!!furniture,
   makeFurniture(buffer){
    if(!furniture)return null;
