@@ -1,4 +1,4 @@
-import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=221-nw-gaze';
+import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=226-target-loss';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=220-load-soles';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice} from './target-cat-stretch-idle.js?v=214-alert-choice';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';

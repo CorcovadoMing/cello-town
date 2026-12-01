@@ -40,10 +40,30 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
  let phase='idle',at=null,next=0,seen=null,current=null,sequence=[];
  const clear=()=>{phase='idle';at=null;seen=null;current=null;sequence=[];};
  const end=now=>{clear();next=now+cooldown;return null;};
+ const finishLoss=now=>{
+  const f=current?.frame;
+  if(current?.phase!=='look'||!Number.isInteger(f))return end(now);
+  const inner=f%11,heading=current.heading;
+  // When the cat (not the player) moves, lift through the original back
+  // half of the head dip and then continue its authored adjacent headings.
+  // The supporting feet and actor's navigation state are not touched.
+  const lift=[];
+  if(inner>0&&inner<10){
+   const first=f-inner;
+   for(let i=Math.max(7,inner);i<=10;i++)
+    lift.push([pose(heading,'release',first+i),i===inner?44:i===7?80:65]);
+  }
+  sequence=[...lift,...sequence.filter(([q])=>q.phase==='return')];
+  if(!sequence.length)return end(now);
+  at=now;phase='loss';
+  current=celAt(sequence,0);
+  return current;
+ };
  return {
   reset(){clear();next=0;},active:()=>phase!=='idle',
   recover(now,{requested=false,snap=false}={}){
    if(snap)return phase!=='idle'?end(now):null;
+   if(phase==='loss'&&requested)return end(now);
    if(requested&&phase==='notice'){
     // A body turn can yield directly to the actual movement bearing.
     // Only a deeply dipped neck needs this short visual release.
@@ -54,21 +74,21 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
     sequence=[[pose(heading,'release',first+8),60],[pose(heading,'release',first+9),42],[pose(heading,'release',first+10),22]];
     phase='release';at=now;
    }
-   if(phase!=='release')return null;
+   if(phase!=='release'&&phase!=='loss')return null;
    current=celAt(sequence,now-at);
    return current??end(now);
   },
   sample(now,{enabled,target,origin,hasDip=false,hasNWDip=false}={}){
-   if(phase==='release')return this.recover(now);
+   if(phase==='release'||phase==='loss')return this.recover(now);
    if(!enabled||!target||!Number.isInteger(origin)){
-    if(phase==='notice')return end(now);
+    if(phase==='notice')return enabled?finishLoss(now):end(now);
     at=null;seen=null;return null;
    }
    if(phase==='idle'){
     if(at===null||seen!==target.heading){at=now;seen=target.heading;}
     if(now<next||now-at<quiet)return null;
     phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip);
-   }else if(target.heading!==seen)return end(now);
+   }else if(target.heading!==seen)return finishLoss(now);
    current=celAt(sequence,now-at);
    return current??end(now);
   }

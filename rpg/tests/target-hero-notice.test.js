@@ -90,3 +90,23 @@ test('NW head dip preserves exact canonical endpoints, boots, case rim and attac
  }
  assert.ok(motion>350);
 });
+
+test('a walking cat no longer cuts from the deep NW glance straight back to SE',()=>{
+ const target={heading:5,clockwise:false,side:-1};
+ const n=createHeroNotice({quiet:0});
+ const options={enabled:true,target,origin:1,hasNWDip:true};
+ n.sample(0,options);
+ assert.equal(n.sample(1050,options)?.key,'notice:5:look:6');
+ const seen=[];
+ for(let t=1052;t<1700;t+=8){
+  const a=n.sample(t,{...options,target:null});
+  if(a&&seen.at(-1)!==a.key)seen.push(a.key);
+ }
+ assert.deepEqual(seen,['notice:5:release:7','notice:5:release:8','notice:5:release:9',
+  'notice:5:release:10','notice:6:return:still','notice:7:return:still','notice:0:return:still','notice:1:return:still']);
+ assert.equal(n.active(),false);
+ n.reset();n.sample(0,options);n.sample(1050,options);
+ assert.equal(n.sample(1052,{...options,target:null})?.key,'notice:5:release:7');
+ assert.equal(n.recover(1070,{requested:true}),null);
+ assert.equal(n.active(),false);
+});
