@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHeroPetContact,heroPetApproach,petContacts,contactHold} from '../target-hero-pet-contact.js';
+import {createHeroPetContact,heroPetApproach,petContacts,contactHold,petStrokeMs} from '../target-hero-pet-contact.js';
 const cat={x:737,y:555,heading:1,walking:false};
 const nav={isWalkable:()=>true,lineClear:()=>true};
 test('perspective-aware adjacent roots put both drawn palm cels on the same cat forehead',()=>{
@@ -17,8 +17,15 @@ test('petting starts only after both live endpoints settle and contact actually 
  assert.equal(action.begin(0,hero,cat,{...clear,reduced:true}),false);
  assert.equal(action.begin(0,hero,cat),false);
  assert.equal(action.begin(0,hero,cat,clear),true);
- let t=0;for(let f=0;f<6;f++){assert.equal(action.sample(t,hero,cat,clear).frame,f);t+=contactHold[f];}
- assert.equal(action.sample(t,hero,cat,clear),null);
+ const intro=contactHold[0]+contactHold[1],finish=intro+petStrokeMs;
+ assert.equal(action.sample(0,hero,cat,clear).frame,0);
+ assert.equal(action.sample(contactHold[0],hero,cat,clear).frame,1);
+ assert.equal(action.sample(intro,hero,cat,clear).frame,2);
+ assert.equal(action.sample(intro+contactHold[2],hero,cat,clear).frame,3);
+ for(let t=intro;t<finish;t+=11)assert.ok([2,3].includes(action.sample(t,hero,cat,clear).frame));
+ assert.equal(action.sample(finish,hero,cat,clear).frame,4);
+ assert.equal(action.sample(finish+contactHold[4],hero,cat,clear).frame,5);
+ assert.equal(action.sample(finish+contactHold[4]+contactHold[5],hero,cat,clear),null);
  assert.equal(action.active(),false);
 });
 test('a move or click cancels instead of moving either ground root',()=>{
@@ -52,4 +59,30 @@ test('the indoor scale fits contact without shifting the cat or borrowing the ou
  assert.equal(action.begin(0,hero,inside,{clear:true}),true);
  assert.equal(action.sample(350,hero,inside,{clear:true}).frame,2);
  assert.equal(action.sample(351,hero,inside,{clear:false}),null);
+});
+
+test('the latest interruption takes effect only after withdraw and standing frames',()=>{
+ const hero=heroPetApproach(cat,nav),action=createHeroPetContact(),clear={clear:true}, ran=[];
+ action.begin(0,hero,cat,clear);
+ assert.equal(action.sample(370,hero,cat,clear).frame,2);
+ action.queue(380,()=>ran.push('old'));
+ assert.equal(action.sample(389,hero,cat,clear).frame,4);
+ assert.equal(action.takeReady(),null);
+ action.queue(420,()=>ran.push('latest'));
+ assert.equal(action.sample(389+contactHold[4],hero,cat,clear).frame,5);
+ assert.equal(action.takeReady(),null);
+ action.sample(389+contactHold[4]+contactHold[5],hero,cat,clear);
+ action.takeReady()?.();action.takeReady()?.();
+ assert.deepEqual(ran,['latest']);
+});
+
+test('a late sample cannot skip either of the two exit cels',()=>{
+ const hero=heroPetApproach(cat,nav),action=createHeroPetContact(),clear={clear:true};
+ action.begin(0,hero,cat,clear);
+ action.queue(400,()=>{});
+ assert.equal(action.sample(3000,hero,cat,clear).frame,4);
+ assert.equal(action.sample(6000,hero,cat,clear).frame,5);
+ assert.equal(action.takeReady(),null);
+ assert.equal(action.sample(6200,hero,cat,clear),null);
+ assert.equal(typeof action.takeReady(),'function');
 });

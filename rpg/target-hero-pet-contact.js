@@ -4,8 +4,9 @@
 import {outdoorActorScale} from './target-authored-walk.js';
 export const heroPetPalm=Object.freeze([null,null,Object.freeze({x:60,y:-12}),Object.freeze({x:63,y:-12}),null,null]);
 export const catPetForehead=Object.freeze({x:6,y:-42});
-export const contactHold=Object.freeze([105,185,230,290,225,125]);
-const duration=contactHold.reduce((a,b)=>a+b,0), maxError=3;
+export const contactHold=Object.freeze([105,185,440,540,225,155]);
+export const petStrokeMs=10400;
+const intro=contactHold[0]+contactHold[1],maxError=3;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const valid=actor=>actor&&Number.isFinite(actor.x)&&Number.isFinite(actor.y);
 const eligible=actor=>valid(actor)&&actor.heading===1&&!actor.walking&&actor.seat==null&&!actor.placeAboveBench;
@@ -29,28 +30,54 @@ export function heroPetApproach(cat,navigation,scaleAt=outdoorActorScale){
  return root;
 }
 export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
- let action=null;
- const cancel=()=>{action=null;};
+ let action=null,queued=null,ready=null;
+ const cancel=()=>{action=queued=ready=null;};
  return {
   cancel,
   active:()=>!!action,
+  queue(now,task){
+   if(!action||!Number.isFinite(now))return false;
+   queued=typeof task==='function'?task:null;
+   action.exitAt??=Math.max(0,now-action.started);
+   return true;
+  },
+  takeReady(){
+   const task=ready;ready=null;return task;
+  },
   begin(now,hero,cat,{clear=false,reduced=false}={}){
    if(action||!Number.isFinite(now)||!clear||reduced)return false;
    const marks=petContacts(hero,cat,scaleAt);
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
-   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks};
+   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){
    if(!action)return null;
-   let time=Math.max(0,now-action.started);
-   if(!clear||reduced||!Number.isFinite(time)||time>=duration||!eligible(hero)||!eligible(cat)||
+   const time=Math.max(0,now-action.started);
+   if(!clear||reduced||!Number.isFinite(time)||!eligible(hero)||!eligible(cat)||
       gap(hero,action.hero)>.001||gap(cat,action.cat)>.001){cancel();return null;}
-   for(let frame=0;frame<contactHold.length;frame++){
-    if(time<contactHold[frame])return {frame,key:'pet:'+frame,contact:action.marks[frame]};
-    time-=contactHold[frame];
+   let frame;
+   if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
+   const exitAt=action.exitAt??((action.strokeAt??Infinity)+petStrokeMs);
+   if(time>=exitAt){
+    // Count holds from when the renderer first sees each cel, not from the
+    // event timestamp. A late frame cannot skip withdrawing or standing.
+    action.withdrawAt??=time;
+    if(time-action.withdrawAt<contactHold[4])frame=4;
+    else{
+     action.standAt??=time;
+     if(time-action.standAt>=contactHold[5]){
+      action=null;ready=queued;queued=null;return null;
+     }
+     frame=5;
+    }
+   }else if(time<contactHold[0])frame=0;
+   else if(time<intro)frame=1;
+   else{
+    const stroke=(time-(action.strokeAt??intro))%(contactHold[2]+contactHold[3]);
+    frame=stroke<contactHold[2]?2:3;
    }
-   cancel();return null;
+   return {frame,key:'pet:'+frame,contact:action.marks[frame]};
   }
  };
 }

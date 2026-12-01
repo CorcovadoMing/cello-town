@@ -1,5 +1,5 @@
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=215';
-import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=217';
+import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=219-long-pet';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
 import {makeTownFps} from './target-fps.js?v=183';
@@ -10,7 +10,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=218-room-contact';
+import {createTargetRoom} from './target-room.js?v=219-long-pet';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
@@ -541,6 +541,7 @@ function loop(t){
    batchSun?.paintDust(cx,at);
   }
   sampleFps(t,frame,fpsPose,"outdoor");
+  heroPet.takeReady()?.();
   requestAnimationFrame(loop);return;
  }
  // Rejoining after reduced motion begins from the original pixels, not
@@ -608,21 +609,33 @@ function loop(t){
   }
  }
  sampleFps(t,painted,fpsPose,"outdoor");
+ heroPet.takeReady()?.();
  requestAnimationFrame(loop);
 }
-function routeOutdoor(e,touch){
+function routeOutdoor(e,touch,queuedMode=null){
  if(room.active()||!ready)return;
+ const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
+ const cat=lastCat,onCat=Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48;
+ const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
+ const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
+ const benchHit=benchTapHit(p)||object?.id===townBench.id;
+ const doorHit=cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
+ const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
+ if(heroPet.active()){
+  if((onCat&&!goal)||inPond(p.x,p.y)){
+   touchRoute.interrupt();heroPet.queue(performance.now(),null);return;
+  }
+  const mode=touch?touchRoute.destination(e,goal):'walk';
+  heroPet.queue(performance.now(),()=>routeOutdoor(e,touch,mode));return;
+ }
  const cancelledPet=cancelHeroPet();
  const interrupt=()=>touchRoute.interrupt();
  const chooseMode=target=>{
-  const requested=touch?touchRoute.destination(e,target):'walk';
+  const requested=queuedMode??(touch?touchRoute.destination(e,target):'walk');
   return canRun&&requested==='run'?'run':'walk';
  };
- const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
  if(inPond(p.x,p.y)){interrupt();e.preventDefault();return;}
  canvas.focus({preventScroll:true});
- const cat=lastCat;
- const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
  if(furnitureHit?.action==='patio-sit'){
   let routed=false;
   if(usePatio(furnitureHit,performance.now(),()=>{routed=true;return chooseMode(furnitureHit.id);})){if(!routed)interrupt();return;}
@@ -633,13 +646,12 @@ function routeOutdoor(e,touch){
   cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();path=next;
   player.locomotionMode=chooseMode(furnitureHit.id);status.textContent='木桌下的草，有一點午後陽光。';return;
  }
- const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
- if(benchTapHit(p)||object?.id===townBench.id){
+ if(benchHit){
   let routed=false;
   if(useBench(performance.now(),()=>{routed=true;return chooseMode(townBench.id);})){if(!routed)interrupt();cancelRoom();return;}
  }
- if((cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y))&&useCottage(performance.now(),()=>chooseMode('cottage')))return;
- if(Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48){
+ if(doorHit&&useCottage(performance.now(),()=>chooseMode('cottage')))return;
+ if(onCat){
   const now=performance.now();
   if(cancelledPet||tryHeroPet(now)||tryStretch(now)){interrupt();return;}
  }
@@ -649,14 +661,16 @@ function routeOutdoor(e,touch){
  player.locomotionMode=chooseMode(null);
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';
 }
-catCallButton?.addEventListener('click',()=>{
- cancelHeroPet();
+function callTownCat(){
  if(!ready)return;
  if(room.active()){room.callCat();return;}
+ touchRoute.interrupt();
+ if(heroPet.queue(performance.now(),callTownCat))return;
+ cancelHeroPet();
  if(catLap.view()||stretch||!companion.call())return;
- touchRoute.interrupt();wake=true;
- status.textContent='你輕聲呼喚，橘白貓朝你走來。';
-});
+ wake=true;status.textContent='你輕聲呼喚，橘白貓朝你走來。';
+}
+catCallButton?.addEventListener('click',callTownCat);
 window.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')touchRoute.begin(e,e.target===canvas&&!room.active()&&ready&&(e.button??0)===0);
 },true);
@@ -671,10 +685,22 @@ canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
  touchRoute.interrupt();routeOutdoor(e,false);
 });
-canvas.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();reset();return;}if(arrows[e.key]||['c','e'].includes(e.key.toLowerCase()))cancelHeroPet();if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(!batch||batchFurniture)&&bench?.state!=='seated'&&(patioSeat.phase()==='seated'||nearestPatioSeat(player,76,activePatio))&&usePatio(nearestPatioSeat(player,76,activePatio),performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=[];touchRoute.interrupt();player.locomotionMode='walk';keys.add(e.key);});
-window.addEventListener('keyup',e=>keys.delete(e.key));
+const outdoorHeld=new Set();
+function outdoorKey(e,afterPet=false){if(e.key==='Home'){e.preventDefault();if(!afterPet&&heroPet.queue(performance.now(),()=>outdoorKey(e,true))){touchRoute.interrupt();return;}reset();return;}if(arrows[e.key]||['c','e'].includes(e.key.toLowerCase())){
+ if(arrows[e.key]&&!afterPet)outdoorHeld.add(e.key);
+ if(!afterPet&&heroPet.active()){
+  e.preventDefault();touchRoute.interrupt();
+  heroPet.queue(performance.now(),()=>outdoorKey(e,true));return;
+ }
+ cancelHeroPet();
+}if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(!batch||batchFurniture)&&bench?.state!=='seated'&&(patioSeat.phase()==='seated'||nearestPatioSeat(player,76,activePatio))&&usePatio(nearestPatioSeat(player,76,activePatio),performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=[];touchRoute.interrupt();player.locomotionMode='walk';
+if(!afterPet||outdoorHeld.has(e.key))keys.add(e.key);
+else{const [dx,dy]=arrows[e.key];path=nav.findPath(player,{x:player.x+12*dx,y:player.y+12*dy})??[];}
+}
+canvas.addEventListener('keydown',outdoorKey);
+window.addEventListener('keyup',e=>{keys.delete(e.key);outdoorHeld.delete(e.key);});
 // A tab switch can keep canvas focus while dropping the matching keyup.
-const releaseMoveKeys=()=>keys.clear();
+const releaseMoveKeys=()=>{keys.clear();outdoorHeld.clear();};
 window.addEventListener('blur',()=>{touchRoute.reset();cancelHeroPet();});
 still.addEventListener?.('change',()=>{if(still.matches)cancelHeroPet();});
 
