@@ -65,3 +65,17 @@ export function catSupportOffset(stride,heading){
  const gain=heading===2?1.70:-1.45;
  return gain*(stride.frame%2?2*phase-1:1-2*phase);
 }
+
+// The sole correction is a visual translation, not a change in collision
+// position. At start/stop or a heading change, keep the last visible
+// translation on the first frame and return smoothly to the new target.
+// Normal movement within each heading still uses exactly the authored pose.
+export function settleAuthoredSupport(previous,{now,desired=0,moving=false,heading,snap=false}){
+ const next={now,moving,heading,from:desired,since:now,offset:desired};
+ if(snap||!previous)return next;
+ const transition=previous.moving!==moving||(moving&&previous.heading!==heading);
+ const since=transition?now:previous.since;
+ const from=transition?previous.offset:previous.from;
+ const u=Math.min(1,Math.max(0,(now-since)/100));
+ return {...next,since,from,offset:desired+(from-desired)*(1-u*u*(3-2*u))};
+}

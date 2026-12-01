@@ -59,3 +59,20 @@ test('horizontal cat contact offsets follow measured paw size and do not alter t
  for(const heading of [0,1,3,4,5,7])assert.equal(catSupportOffset({frame:2,fraction:.25},heading),0);
  assert.equal(catSupportOffset(null,2),0);
 });
+
+test('visual support remains continuous at start, stop and heading changes',async()=>{
+ const {settleAuthoredSupport}=await import('../target-authored-walk.js');
+ const s=(prev,now,desired,moving,heading=2,snap=false)=>settleAuthoredSupport(prev,{now,desired,moving,heading,snap});
+ const travelling=s(null,0,3.5,true);
+ const stop=s(travelling,16,0,false);
+ assert.equal(stop.offset,3.5,'the first stationary draw retains the last rendered translation');
+ assert.equal(s(stop,66,0,false).offset,1.75);
+ assert.equal(s(stop,116,0,false).offset,0);
+ const start=s(stop,117,-3,true,6);
+ assert.equal(start.offset,stop.offset);
+ assert.equal(s(start,217,-3,true,6).offset,-3);
+ const turn=s(travelling,16,-3,true,6);
+ assert.equal(turn.offset,travelling.offset);
+ assert.equal(s(turn,116,-3,true,6).offset,-3);
+ assert.equal(s(turn,20,0,false,2,true).offset,0,'reduced-motion switch restores a stable pose immediately');
+});
