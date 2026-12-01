@@ -21,6 +21,10 @@ export function createRoomCatLoaf({quiet=2450,cooldown=71000}={}){
  return {
   reset(){clear();next=0;},
   active(){return phase!=='idle';},
+  fromSeated(now){
+   if(phase!=='idle')return false;
+   phase='loaf';at=now;return true;
+  },
   sample(now,{eligible=false,departing=false,hardReset=false}={}){
    if(hardReset||!Number.isFinite(now)){clear();return null;}
    if(phase==='idle'){

@@ -1,4 +1,5 @@
-import {createRoomCatLoaf,roomLoafVisible} from './target-room-cat-loaf.js';
+import {roomLoafVisible} from './target-room-cat-loaf.js?v=223-seated-handoff';
+import {createRoomCatRest} from './target-room-cat-rest.js';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=219-long-pet';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
@@ -148,7 +149,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null;
- const catLoaf=createRoomCatLoaf();let catRest=null,catRestAtlas=null;
+ const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null;
  function catRestSafe(root){
   if(!root||!roomLoafVisible(root,cameraScale(root.y)))return false;
   const scale=cameraScale(root.y),clear=14*scale;
@@ -382,7 +383,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     companion.behavior().mode==='called'||!!root?.d.open;
    const safe=!!catRestAtlas&&catRestSafe(cat);
    catRest=catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
-    departing,hardReset:media.matches||document.hidden||!safe});
+    departing,groomFrame:catRestAtlas?.groomFrame,hardReset:media.matches||document.hidden||!safe});
    if(catRest||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden)
     cat=companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});
