@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-ridge-leaf-spray-native",
+      "group": "vegetation",
+      "title": "屋脊後上方的交疊嫩枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-ridge-leaf-spray-native.png",
+      "qa": "手繪獨立嫩枝與不重複葉片，固定世界座標，枝梢受風；透明素材不含背景，屋瓦邊界另遮擋枝腳。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 63,
+          "height": 52
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 46
+        },
+        "topLeftInScenePx": {
+          "x": 1328,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 63,
+        "height": 52,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 63,
+        "height": 52
+      }
+    },
+    {
       "id": "fence-center-understory-native",
       "group": "vegetation",
       "title": "中央欄杆後的深綠低灌木",
