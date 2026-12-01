@@ -75,6 +75,36 @@
       }
     },
     {
+      "id": "fence-west-span-timber-native",
+      "group": "outdoors",
+      "title": "老樹左側後欄的整段木構",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-west-span-timber-native.png",
+      "qa": "重做兩道橫桿、頂部木柱和可見細支柱；鋸齒截面及已露出的輪廓對齊，空格背景、樹幹、藤葉不動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 193,
+          "height": 92
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 30,
+          "y": 181
+        }
+      },
+      "targetPng": {
+        "width": 193,
+        "height": 92,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-mid-east-timber-native",
       "group": "outdoors",
       "title": "後欄中央偏東的木柱和兩道橫桿",
