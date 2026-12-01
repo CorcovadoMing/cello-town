@@ -91,3 +91,13 @@ test('seated opening cat hit follows the approved silhouette, not the exit or ne
  assert.equal(roomOpeningCatHit(276,799),false);
  assert.equal(roomOpeningCatHit(98,814),false);
 });
+
+test('the exposed garden paving at the bottom of the doorway takes exits, not the indoor landing',()=>{
+ assert.equal(roomAt(117,923)?.id,'exit');
+ assert.equal(roomAt(75,913)?.id,'exit');
+ assert.equal(roomAt(192,906),undefined);
+ assert.equal(roomAt(249,908),undefined);
+ assert.equal(roomAt(20,930),undefined);
+ assert.ok(n.findPath(roomSpawn,roomAt(117,923).approach));
+ assert.ok(n.findPath(roomSpawn,{x:192,y:906}));
+});

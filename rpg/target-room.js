@@ -64,7 +64,14 @@ function contains(list,x,y){
 // The writing chair sits in front of the desk. The desk silhouette is
 // intentionally broad for actor occlusion, but cannot own visible chair hits.
 const chairInFront=roomObjects.find(o=>o.id==='desk-chair');
+const roomExit=roomObjects.find(o=>o.id==='exit');
+// Only the exposed garden-side continuation of the paving. The broader
+// inside landing beside the rug remains a normal floor destination. No
+// collider or draw-order mask uses this extra touch-only strip.
+const exteriorSill=[[64,879],[95,876],[113,868],[145,875],[164,889],[147,916],[135,941],[51,941],[59,916]]
+ .map(([x,y])=>({x,y}));
 export function roomAt(x,y){
+ if(contains(exteriorSill,x,y))return roomExit;
  if(contains(chairInFront.hit,x,y))return chairInFront;
  return roomObjects.find(o=>contains(o.hit,x,y));
 }
