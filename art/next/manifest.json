@@ -2733,6 +2733,36 @@
       }
     },
     {
+      "id": "garden-gold-grass-fringe-native",
+      "group": "vegetation",
+      "title": "黃花前的低草地邊",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-gold-grass-fringe-native.png",
+      "qa": "只取花圃前沿可見的短草紋理，不含花、裸土或遮擋後的不可見部分。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 210,
+          "height": 129
+        },
+        "pivotInBoxPx": {
+          "x": 105,
+          "y": 112
+        },
+        "topLeftInScenePx": {
+          "x": 920,
+          "y": 755
+        }
+      },
+      "targetPng": {
+        "width": 210,
+        "height": 129,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "far-fence-coral-shrub-native",
       "group": "vegetation",
       "title": "柵欄後原圖珊瑚紅花灌木",
