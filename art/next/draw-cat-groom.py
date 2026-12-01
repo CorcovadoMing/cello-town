@@ -298,6 +298,19 @@ def near_motion(base,index):
             if y<36 and x<24 and c.buf[q+3]>224:
                 f=.71*max(0,1-hypot(x-shoulder[0],y-shoulder[1])/4.4)
                 col=[round((1-f)*z+f*c.buf[q+ch]) for ch,z in enumerate(col)]
+            # The limb's dark pigment is a silhouette rim, not an ink line
+            # across the continuous neck/chest. Over opaque torso, roll the
+            # rim toward local fur and the adjacent near-leg midtone.
+            # Keep coverage, the ivory core, the eye and true silhouette.
+            if 16<=x<=32 and 27<=y<=43:
+                coverage=min(px(c,x+dx,y+dy)[3] for dx,dy in ((0,0),(-1,0),(1,0),(0,-1),(0,1)))
+                body=max(0,min(1,(coverage-210)/45))
+                rim=max(0,min(1,(dist+2.15)/1.75))
+                if body and rim:
+                    f=body*rim
+                    warm=(184,146,122)
+                    fur=[round(c.buf[q+ch]*.34+warm[ch]*.66) for ch in range(3)]
+                    col=[round(z*(1-f)+fur[ch]*f) for ch,z in enumerate(col)]
             limb.buf[q:q+4]=bytes(col+[max(0,min(255,alpha))])
     if stage=='lick':
         # The release nose touches the wrist side; a one-pixel muted tongue

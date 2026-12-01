@@ -101,3 +101,13 @@ test('the under-chest silhouette tapers in cheek and ear washes instead of a rec
   assert.equal(a(23,41),0,f.cel);
  }
 });
+
+test('the moving foreleg blends with chest fur instead of carrying an inked internal rim',()=>{
+ const g=decodePng(asset('cat-face-groom-authored'));
+ for(const [id,u,v] of [[9,24,36],[28,18,37],[37,25,34]]){
+  const [x,y]=catFaceGroom.frames[id].rect;
+  const [r,green,b,a]=sample(g,x+u,y+v);
+  assert.ok(a>=253);
+  assert.ok(r>=200&&green>=142&&b>=108,`cel ${id} has a dark internal join`);
+ }
+});
