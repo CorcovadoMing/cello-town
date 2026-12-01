@@ -81,7 +81,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const roofWestFoliageJob=decode(import('./target-batch-01-cottage-roof-west-foliage-native.js'));
  const chimneyMasonryJob=decode(import('./target-batch-01-cottage-chimney-masonry-native.js'));
  const fenceFootContactJob=decode(import('./target-batch-01-fence-center-east-foot-contact-native.js'));
- const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=239-roof-curve'));
+ const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=242-roof-prune'));
  const westEaveSeamJob=decode(import('./target-batch-01-cottage-west-eave-seam-native.js'));
  const eaveRimJob=decode(import('./target-batch-01-cottage-eave-rim-native.js'));
  const frontRailSprigJob=decode(import('./target-batch-01-fence-front-rail-sprig-native.js'));
