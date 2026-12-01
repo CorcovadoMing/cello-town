@@ -4611,6 +4611,40 @@
       }
     },
     {
+      "id": "fence-center-east-foot-contact-native",
+      "group": "architecture",
+      "title": "中央偏東柵欄下方的遠景接縫",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/fence-center-east-foot-contact-native.png",
+      "qa": "只處理三處下橫桿後方的灰綠底縫；不改欄木、柱腳、藤蔓或前景花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 201,
+          "height": 83
+        },
+        "pivotInBoxPx": {
+          "x": 109,
+          "y": 51
+        },
+        "topLeftInScenePx": {
+          "x": 712,
+          "y": 213
+        }
+      },
+      "targetPng": {
+        "width": 201,
+        "height": 83,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 201,
+        "height": 83
+      }
+    },
+    {
       "id": "cottage-west-eave-seam-native",
       "group": "architecture",
       "title": "小屋西簷與遠景的深色接縫",

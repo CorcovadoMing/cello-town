@@ -217,7 +217,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,westEaveSeam,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
+export function makeFarBackground({previous,clean,westEaveSeam,fenceFootContact,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  if(fanBankGround?.length===2){
@@ -240,6 +240,9 @@ export function makeFarBackground({previous,clean,westEaveSeam,fanBankGround,tre
  // Restore the native woodland contact before extracting the far-tree
  // stencil. The existing roof edge, rails and all foreground draws stay put.
  if(show&&westEaveSeam)bg.drawImage(westEaveSeam,1025,143);
+ // Restore the shadowed woodland contact inside the three lower openings.
+ // This backing precedes the fence, ivy and flowers; it never paints a rail.
+ if(show&&fenceFootContact)bg.drawImage(fenceFootContact,712,213);
  const h=339,stencil=buffer(W,h),a=stencil.getContext('2d');
  const data=bg.getImageData(0,0,W,h),alpha=data.data;
  // Restore the weathered wood's darker middle values only. Leave the
