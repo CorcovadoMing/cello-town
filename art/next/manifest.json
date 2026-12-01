@@ -4685,30 +4685,30 @@
     {
       "id": "cottage-north-roof-matte-native",
       "group": "outdoors",
-      "title": "石屋左上屋脊與遠景的接觸層",
+      "title": "石屋屋瓦圓弧與遠景的接觸層",
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/cottage-north-roof-matte-native.png",
-      "qa": "只處理緊鄰左上屋脊的失真淺色背襯；保持屋瓦與煙囪，遠景動畫仍正常疊繪。",
+      "qa": "依參考重建左斜邊、兩側屋脊與右斜邊的瓦片圓弧；只校正煙囪邊緣，保持支架與遠景擺動。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
         "boxPx": {
-          "width": 175,
-          "height": 64
+          "width": 610,
+          "height": 199
         },
         "pivotInBoxPx": {
           "x": 0,
           "y": 0
         },
         "topLeftInScenePx": {
-          "x": 1058,
+          "x": 1036,
           "y": 0
         }
       },
       "targetPng": {
-        "width": 175,
-        "height": 64,
+        "width": 610,
+        "height": 199,
         "basis": "per-image"
       }
     },

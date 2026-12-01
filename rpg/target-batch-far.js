@@ -283,8 +283,6 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,fe
   rg[i]=r*(1-strength*.65);rg[i+1]=g*(1-strength*.49);rg[i+2]=b*(1-strength*.61);
  }
  bg.putImageData(rails,0,0);
- // Color repair only: do not change the already sampled forest/caster stencil.
- if(show&&northRoofMatte)bg.drawImage(northRoofMatte,1058,0);
  restoreGroundTexture(bg);restorePathGrain(bg);
  for(let i=0;i<alpha.length;i+=4){
   const cell=i/4,y=Math.floor(cell/W),x=cell%W;
@@ -307,7 +305,12 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,fe
   raster:local.raster,revision:local.revision,paint(ctx,ms){ctx.drawImage(local.raster(ms),0,0);}}:null;
  return {count:layout.length,visible:show,caster,stats(){return {updates:local?.revision()??0,understory:show?(understory.filter(Boolean).length+(nativeFar?.count??0)):0,shapes:farTreeLayoutSummary};},paint(ctx,ms){
   ctx.drawImage(scene,0,0);
-  if(show){ctx.drawImage(local.raster(ms),0,0);nativeFar?.paint(ctx,ms);}
+  if(show){
+   ctx.drawImage(local.raster(ms),0,0);
+   // Rebuilt opaque tiles sit in front of the distant woodland.
+   if(northRoofMatte)ctx.drawImage(northRoofMatte,1036,0);
+   nativeFar?.paint(ctx,ms);
+  }
  }};
 }
 
