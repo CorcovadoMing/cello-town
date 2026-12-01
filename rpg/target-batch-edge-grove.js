@@ -185,7 +185,6 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
    ink[i+3]=alpha;
   }
  }
- const weight=new Uint8Array(w*h),zone=new Uint8Array(w*h),neighbor=new Uint8Array(w*h),blend=new Uint8Array(w*h);
  let paintedPixels=0;
  for(let k=0;k<w*h;k++){
   const row=k/w|0,col=k%w,alphaIndex=k*4+3;
@@ -208,6 +207,8 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
    return c;
   }};
  }
+ // Allocate deformation buffers only on the path that uses them.
+ const weight=new Uint8Array(w*h),zone=new Uint8Array(w*h),neighbor=new Uint8Array(w*h),blend=new Uint8Array(w*h);
  // Build a small fringe around actual alpha so a leaf can reveal new
  // background as it travels; no opaque face between leaves can be moved.
  for(let k=0;k<w*h;k++){
