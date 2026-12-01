@@ -26,6 +26,17 @@ function maskUntappedOakMargin(bytes){
  }
  return encodePng(spec,bytes,{adaptive:true});
 }
+const publishFarBounds=new Set(['far-tree-a','far-tree-b','far-warm-low','far-cool-tall','far-amber-loma']);
+function farBounds(bytes){
+ const {width,height,bpp,pixels}=decodePng(bytes);
+ if(bpp!==4)throw Error('Far tree artwork must carry alpha');
+ let l=width,t=height,r=-1,b=-1;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]>=104){
+  l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+ }
+ if(r<l)throw Error('Far tree artwork has no visible silhouette');
+ return [width,height,l,t,r,b];
+}
 const compactFar=new Set(['far-cool-tall','far-amber-loma','far-tree-a']);
 function compactFarTree(bytes){
  const {width,height,bpp,pixels}=decodePng(bytes);
@@ -47,7 +58,8 @@ for (const [dir,asset,module,tier="source"] of [...['garden-pink-front-aligned',
  // Change only PNG scanline filtering and DEFLATE, never art or color profiles.
  const used=maskOakMargins.has(module)?maskUntappedOakMargin(original):
   losslessRefilter.has(module)?encodePng(decodePng(original),original,{adaptive:true}):original;
- const line="export const source = 'data:image/png;base64,"+used.toString('base64')+"';\n";
+ const line="export const source = 'data:image/png;base64,"+used.toString('base64')+"';\n"+
+  (publishFarBounds.has(module)?'export const alphaBox='+JSON.stringify(farBounds(used))+';\n':'');
  if(process.argv.includes('--check')){
   if(fs.readFileSync(output,'utf8')!==line)throw Error('Stale source module: '+fileURLToPath(output));
  }else fs.writeFileSync(output,line);

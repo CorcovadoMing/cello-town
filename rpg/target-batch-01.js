@@ -13,6 +13,7 @@ import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-
 // foreground from the background or touches the baseline renderer's buffers.
 export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady){
  const decode=async promise=>image((await promise).source);
+ const decodeFar=async promise=>{const m=await promise;return {image:await image(m.source),bounds:m.alphaBox};};
  // The independent image groups start together; the scene is still committed
  // only after the complete required group has decoded successfully.
  const base=Promise.all([
@@ -22,11 +23,11 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js?v=195-heart').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
   decode(import('./target-batch-01-outdoor-no-far-trees.js?v=248-backing-png')),
-  decode(import('./target-batch-01-far-tree-a.js?v=242-compact-atlas')),
-  decode(import('./target-batch-01-far-tree-b.js')),
-  decode(import('./target-batch-01-far-warm-low.js')),
-  decode(import('./target-batch-01-far-cool-tall.js?v=242-compact-atlas')),
-  decode(import('./target-batch-01-far-amber-loma.js?v=242-compact-atlas'))
+  decodeFar(import('./target-batch-01-far-tree-a.js?v=251-native-bounds')),
+  decodeFar(import('./target-batch-01-far-tree-b.js?v=251-native-bounds')),
+  decodeFar(import('./target-batch-01-far-warm-low.js?v=251-native-bounds')),
+  decodeFar(import('./target-batch-01-far-cool-tall.js?v=251-native-bounds')),
+  decodeFar(import('./target-batch-01-far-amber-loma.js?v=251-native-bounds'))
  ]);
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
  const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js?v=2'));

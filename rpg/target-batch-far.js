@@ -85,20 +85,26 @@ export function fenceGapContact(x,y,r,g,b){
  const pale=smooth(1,10,g-r)*smooth(.54,.71,b/Math.max(1,g))*smooth(104,142,g)*(1-smooth(188,214,g));
  return Math.max(first*.72,second*.82)*xFade*pale;
 }
-function cropTree(img,buffer,shape,grade=true){
+function cropTree(img,buffer,shape,grade=true,box){
  const w=img.naturalWidth,h=img.naturalHeight;
- const check=buffer(w,h),g=check.getContext('2d',{willReadFrequently:true});
- g.drawImage(img,0,0);
- const d=g.getImageData(0,0,w,h).data;
  let l=w,t=h,r=-1,b=-1;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>=104){
-  l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+ // Exact alpha bounds are shipped with their own immutable PNG module.
+ // Older previews and other art keep the same pixel-scan fallback.
+ if(Array.isArray(box)&&box.length===6&&box.every(Number.isInteger)&&box[0]===w&&box[1]===h&&
+    box[2]>=0&&box[3]>=0&&box[4]<w&&box[5]<h&&box[2]<=box[4]&&box[3]<=box[5]){
+  [, ,l,t,r,b]=box;
+ }else{
+  const check=buffer(w,h),g=check.getContext('2d',{willReadFrequently:true});
+  g.drawImage(img,0,0);const d=g.getImageData(0,0,w,h).data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>=104){
+   l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+  }
+  check.width=check.height=1;
  }
  if(r<l)throw Error('Distant tree lacks a silhouette');
  const src=buffer(sourceW,sourceH),p=src.getContext('2d',{willReadFrequently:true});p.imageSmoothingQuality='high';
  const margin=3;
  p.drawImage(img,l,t,r-l+1,b-t+1,margin,margin,src.width-margin*2,src.height-margin*2);
- check.width=check.height=1;
  const original=p.getImageData(0,0,sourceW,sourceH),pixels=original.data;
  const foliage=(x,y)=>{
   const k=(y*sourceW+x)*4,R=pixels[k],G=pixels[k+1],B=pixels[k+2],A=pixels[k+3];
@@ -325,7 +331,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
 
 export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  const h=stencil.height,forest=buffer(W,h),f=forest.getContext('2d');
- const trees=treeAtlases.map((tree,shape)=>cropTree(tree,buffer,shape));
+ const trees=treeAtlases.map((tree,shape)=>cropTree(tree.image??tree,buffer,shape,true,tree.bounds));
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
  const low=understory.map((img,i)=>{
   if(!img)return null;
