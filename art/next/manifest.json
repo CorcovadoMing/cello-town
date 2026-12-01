@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-door-recess-native",
+      "group": "outdoors",
+      "title": "木屋門洞後方｜譜架、書櫃與室內可見部分",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-door-recess-native.png",
+      "qa": "只描原圖可見的室內，不含門扇、石拱和台階；仍由獨立互動門板在前遮擋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 85,
+          "height": 170
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1242,
+          "y": 223
+        }
+      },
+      "targetPng": {
+        "width": 85,
+        "height": 170,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 85,
+        "height": 170
+      }
+    },
+    {
       "id": "oak-west-ground-exact",
       "group": "outdoors",
       "title": "橡樹下地面／小徑｜可見原圖獨立圖層",

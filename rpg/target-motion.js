@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=174-woodland-gap').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=175-door-recess').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -141,7 +141,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batch.paintGardenWestStoneGrass(cx);
  batch.paintGardenHeartLow(cx,ms);
  batch.paintCottageStone(cx);
- batch.paintWindowMortar(cx);batch.paintEaveRim(cx);
+ batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);
  doorArt.paint(cx,doorFrame,false);
  batchFurniture?.paint(cx);
  batchPlant.paint(cx,ms,!batchSun);
@@ -349,7 +349,7 @@ function loop(t){
     if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(v.actor.x>1550&&v.actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     for(const o of silhouettes)if(['cottage','planter',townBench.id].includes(o.id)&&!((v.actor.seat!=null||v.actor.placeAboveBench)&&o.id===townBench.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
-     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);doorArt.paint(cx,doorFrame,false);}if(o.id===townBench.id)batch.paintCottageBench(cx);cx.restore();
+     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);doorArt.paint(cx,doorFrame,false);}if(o.id===townBench.id)batch.paintCottageBench(cx);cx.restore();
     }
    }
    // Leaves above the path are one foreground pass; never let a depth
