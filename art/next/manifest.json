@@ -4079,6 +4079,36 @@
       }
     },
     {
+      "id": "cottage-walkway-front-chip-native",
+      "group": "outdoors",
+      "title": "石屋小徑東緣的前段薄石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-walkway-front-chip-native.png",
+      "qa": "只重現小徑東邊前段的單顆薄石、亮斷面與嵌地暗部；保留其他石、草、花及小徑。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 27,
+          "height": 13
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 8
+        },
+        "topLeftInScenePx": {
+          "x": 1311,
+          "y": 472
+        }
+      },
+      "targetPng": {
+        "width": 27,
+        "height": 13,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-bench-embedded-stone-native",
       "group": "architecture",
       "title": "窗下長椅旁的單顆原位碎石",
