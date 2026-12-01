@@ -44,3 +44,20 @@ test('interactions pair by object, without joining a nearby seat or ground tap',
  assert.equal(r.destination(p(240,63,80),'patio-chair-east'),'run');
  assert.equal(r.destination(p(270,64,82)),'walk');
 });
+
+test('scene handoff clears pairing but does not discard a canvas tap already in flight',()=>{
+ const outgoing=createTouchRoute(),incoming=createTouchRoute();
+ for(const r of [outgoing,incoming]){r.destination(p(80));r.begin(p(100),true);r.interrupt();}
+ assert.equal(outgoing.end(p(300),false),false);
+ assert.equal(incoming.end(p(300),true),true);
+ assert.equal(incoming.destination(p(300)),'walk');
+ assert.equal(incoming.destination(p(345)),'run');
+});
+
+test('scene handoff still rejects a long hold, drag, and multiple pointers',()=>{
+ const r=createTouchRoute();
+ r.begin(p(0),true);r.interrupt();assert.equal(r.end(p(345),true),false);
+ r.begin(p(400),true);r.move(p(410,60));r.interrupt();assert.equal(r.end(p(500,60),true),false);
+ r.begin(p(550),true);r.begin(p(560,30,30,2,false),true);r.interrupt();
+ assert.equal(r.end(p(610),true),false);assert.equal(r.end(p(620,30,30,2,false),true),false);
+});

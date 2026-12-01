@@ -137,10 +137,12 @@ const SIT=390;
 export function createPatioSeat(){
  let mode=null;
  function go(o,actor,navigation){
-  if((mode&&mode.phase!=='approach')||o?.action!=='patio-sit')return null;
+  if(mode?.phase==='seated'||o?.action!=='patio-sit')return null;
   const route=navigation.findPath(actor,o.approach);
   if(!Array.isArray(route))return null;
-  mode={phase:'approach',o};return route;
+  if(mode?.phase==='standing')mode.next=o;
+  else mode={phase:'approach',o};
+  return route;
  }
  function arrive(now,actor){
   if(mode?.phase!=='approach'||Math.hypot(actor.x-mode.o.approach.x,actor.y-mode.o.approach.y)>2)return false;
@@ -152,14 +154,14 @@ export function createPatioSeat(){
   if(mode.phase==='seated'){
    const u=clamp((now-mode.at)/SIT,0,1);
    mode.phase='standing';mode.at=now;mode.start=u;
-  }
+  }else if(mode.phase==='standing')mode.next=null;
   return true;
  }
  function figure(now,actor,reduced=false){
   if(!mode||mode.phase==='approach')return actor;
   const {phase,o,at,start}=mode,t=clamp((now-at)/SIT,0,1);
   const u=phase==='seated'?(reduced?1:t):(reduced?0:start-t);
-  if(phase==='standing'&&u<=0){mode=null;return actor;}
+  if(phase==='standing'&&u<=0){mode=mode.next?{phase:'approach',o:mode.next}:null;return actor;}
   const f=ease(u),seat=u>.65?2:u>.27?1:0;
   return {...actor,x:actor.x+(o.seat.x-actor.x)*f,y:actor.y+(o.seat.y-actor.y)*f,
    groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,seatId:o.id,walking:false};

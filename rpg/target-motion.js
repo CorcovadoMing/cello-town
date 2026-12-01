@@ -12,7 +12,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=212-atlas-joints';
-import {createTargetRoom} from './target-room.js?v=226-carry-eight';
+import {createTargetRoom} from './target-room.js?v=227-touch-handoff';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=238-forward-wake';
@@ -22,7 +22,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=214-interaction-run';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=227-seat-intent';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=112';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit} from './target-bench.js?v=217-seat-hit';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -205,7 +205,7 @@ const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null;
 function cancelRoom(){roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
 const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},carryPreview,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
- last=undefined;lastDraw='';path=[];touchRoute.reset();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
+ last=undefined;lastDraw='';path=[];touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
 }});
@@ -402,7 +402,7 @@ function leavePatio(now){
  return false;
 }
 // A zero-distance interaction also waits for the strap hand to release.
-function holdStrapArrival(){if(!path.length&&heroStrapIdle.active()&&!still.matches)path=[{x:player.x,y:player.y}];}
+function holdStrapArrival(){if(!path.length&&(patioSeat.phase()==='standing'||heroStrapIdle.active()&&!still.matches))path=[{x:player.x,y:player.y}];}
 function usePatio(object,now,mode=()=> 'walk'){
  if(patioSeat.phase()==='seated'){leavePatio(now);return true;}
  const route=patioSeat.go(object,player,nav);
@@ -414,12 +414,12 @@ function usePatio(object,now,mode=()=> 'walk'){
 }
 function useBench(now,mode=()=> 'walk'){
  leavePatio(now);
- if(bench?.state==='seated'){
+ if(bench?.state==='seated'&&!bench.exit){
   stopBench(now);return true;
  }
- if(bench?.state==='standing')return true;
  const way=nav.findPath(player,benchApproach);if(!way)return false;
  keys.clear();path=way;player.locomotionMode=mode();holdStrapArrival();
+ if(bench?.state==='standing'||bench?.exit){bench.reseat=true;return true;}
  if(!path.length){seatBench(now);return true;}
  bench={state:'approach'};status.textContent=player.locomotionMode==='run'?'跑向長椅。':'走到長椅坐一會。';return true;
 }
@@ -430,9 +430,10 @@ function seatBench(now){
 function stopBench(now){
  if(bench?.state==='seated'){
   if(catLap.view()){
-   bench.exit=true;status.textContent='等橘白貓跳回地面。';
+   bench.exit=true;bench.reseat=false;status.textContent='等橘白貓跳回地面。';
   }else{bench={state:'standing',at:now};status.textContent='你從長椅站起來。';}
  }
+ else if(bench?.state==='standing')bench.reseat=false;
  else if(bench?.state==='approach')bench=null;
 }
 function benchFigure(t){
@@ -484,7 +485,10 @@ function loop(t){
  const strapRelease=heroStrapIdle.recover(t,{requested:!!(path.length||keys.size),
   snap:still.matches||document.hidden||!!heroPet.active()});
  heroStrapReleasing=!!strapRelease;
- if(bench?.state==='standing'&&(still.matches||t-bench.at>=benchSitDuration))bench=null;
+ if(bench?.state==='standing'&&(still.matches||t-bench.at>=benchSitDuration)){
+  const reseat=bench.reseat;bench=null;
+  if(reseat){if(path.length)bench={state:'approach'};else seatBench(t);}
+ }
  patioSeat.figure(t,player,still.matches);
  if(bench?.state==='seated'||bench?.state==='standing'||['seated','standing'].includes(patioSeat.phase())){
   // Ground pose stays at the reachable spot; the actor visually settles on
@@ -519,7 +523,7 @@ function loop(t){
  let c;
  if(lap?.phase==='release'){
   if(companion.rebase(lap.release,lap.travel))c=companion.view();
-  if(bench?.exit){bench={state:'standing',at:t};status.textContent='你從長椅站起來。';}
+  if(bench?.exit){bench={state:'standing',at:t,reseat:bench.reseat};status.textContent='你從長椅站起來。';}
  }else if(lap)c=lap;
  const pettingCat=heroPetRouteActive||heroPet.active();
  const catDeparting=player.walking||path.length>0||keys.size>0||!!stretch||!!lap||
@@ -743,8 +747,10 @@ function callTownCat(){
  wake=true;status.textContent='你輕聲呼喚，橘白貓朝你走來。';
 }
 catCallButton?.addEventListener('click',callTownCat);
+// Both renderers observe an in-flight canvas touch; only the scene at
+// release can route it. A door transition does not invalidate that contact.
 window.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch')touchRoute.begin(e,e.target===canvas&&!room.active()&&ready&&(e.button??0)===0);
+ if(e.pointerType==='touch')touchRoute.begin(e,e.target===canvas&&ready&&(e.button??0)===0);
 },true);
 window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);},true);
 window.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);},true);

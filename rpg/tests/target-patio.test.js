@@ -53,3 +53,14 @@ test('adult-size artwork is visibly enlarged and does not close the original law
  assert.ok(nav.findPath(start,{x:1040,y:495}));
  assert.ok(nav.findPath(cottageStep,{x:493,y:518}));
 });
+
+test('latest seat tap during standing waits for release, then supersedes the earlier destination',()=>{
+ const [a,b]=patioSeats,seq=createPatioSeat();
+ assert.ok(seq.go(a,start,nav));assert.ok(seq.arrive(100,a.approach));
+ assert.ok(seq.leave(500));assert.ok(seq.go(a,a.approach,nav));assert.ok(seq.go(b,a.approach,nav));
+ assert.equal(seq.phase(),'standing');
+ assert.equal(seq.figure(620,a.approach).seatId,a.id);
+ assert.equal(seq.figure(900,a.approach),a.approach);
+ assert.equal(seq.phase(),'approach');assert.ok(seq.arrive(950,b.approach));
+ assert.equal(seq.figure(1345,b.approach).seatId,b.id);
+});

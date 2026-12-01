@@ -179,7 +179,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
-  touchRoute.reset();strapIdle.reset();cancelPet();heroStride=catStride=catSupport=strapBody=null;
+  // Reset old double-tap pairing, not an in-flight canvas contact.
+  touchRoute.interrupt();strapIdle.reset();cancelPet();heroStride=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
   catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
@@ -194,7 +195,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function exit(){
   if(!inside)return false;
-  inside=false;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.reset();strapIdle.reset();strapBody=null;pending=null;
+  inside=false;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();strapBody=null;pending=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
@@ -413,14 +414,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);held.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
  bind(window,'pointerdown',e=>{
-  if(inside&&e.pointerType==='touch')touchRoute.begin(e,!root?.d.open&&e.target===canvas&&(e.button??0)===0);
+  if(e.pointerType==='touch')touchRoute.begin(e,(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0);
  });
- bind(window,'pointermove',e=>{if(inside&&e.pointerType==='touch')touchRoute.move(e);});
- bind(window,'pointercancel',e=>{if(inside&&e.pointerType==='touch')touchRoute.cancel(e);});
+ bind(window,'pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);});
+ bind(window,'pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);});
  bind(window,'pointerup',e=>{
-  if(!inside||e.pointerType!=='touch')return;
+  if(e.pointerType!=='touch')return;
   const r=canvas.getBoundingClientRect(),within=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
-  if(touchRoute.end(e,within&&!root?.d.open&&e.isPrimary!==false))destination(e,true);
+  if(touchRoute.end(e,inside&&within&&!root?.d.open&&e.isPrimary!==false))destination(e,true);
  });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
  // Like the outdoor route, browser focus loss may skip the matching keyup.
