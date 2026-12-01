@@ -2853,6 +2853,36 @@
       }
     },
     {
+      "id": "far-fence-upper-leaf-native",
+      "group": "vegetation",
+      "title": "柵欄後上層原位枝葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/far-fence-upper-leaf-native.png",
+      "qa": "前景懸垂橡樹葉保持獨立；只在遠景可見窗內還原原圖黃綠亮葉及深綠交界。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 130,
+          "height": 108
+        },
+        "pivotInBoxPx": {
+          "x": 78,
+          "y": 68
+        },
+        "topLeftInScenePx": {
+          "x": 610,
+          "y": 65
+        }
+      },
+      "targetPng": {
+        "width": 130,
+        "height": 108,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "oak-west-upper-lip-native",
       "group": "vegetation",
       "title": "左橡樹左上暗葉輪廓",
