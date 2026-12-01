@@ -31,9 +31,9 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=179-doorless';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=237-native-door';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
-const canonicalStartup=!!document.querySelector('#town-startup');
+const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.querySelector('#town-cat-call');
 const fps=makeTownFps({onSample(value){
  if(!fpsStatus)return;
@@ -51,16 +51,18 @@ startupStage('engine');
 const initial={x:643,y:569},catHome={x:737,y:555};
 const image=async src=>{const i=new Image();i.src=src;await i.decode();return i;};
 // One published copy of the exact reference, shared by the still and motion previews.
-const referenceJob=fetch('visual-target.html?v=076').then(r=>{if(!r.ok)throw Error('參考圖無法載入');return r.text();}).then(html=>{
+const loadReference=()=>fetch('visual-target.html?v=076').then(r=>{if(!r.ok)throw Error('參考圖無法載入');return r.text();}).then(html=>{
 const reference=html.match(/id="target"[^>]*src="(data:image\/png;base64,[^"]+)"/)?.[1];
 if(!reference)throw Error('找不到原圖');
 return image(reference);
 });
 const wantsBatch=document.body.dataset.townArt==='batch-01';
+const referenceJob=legacyPreview||!wantsBatch?loadReference().then(value=>{startupStage('reference');return value;}):null;
+const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=232-rooted-breeze').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=237-native-door').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -68,20 +70,20 @@ const batchJob=wantsBatch?import('./target-batch-01.js?v=232-rooted-breeze').the
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;
 }):Promise.resolve(null);
-// Let the first reference image decode without competition. Start the
-// authored atlas while the remaining scene assets and Canvas layers load.
+// On a legacy preview, let the first reference decode before the
+// authored atlases; the canonical scene does not wait on the old plate.
 async function prepareAtlas(asset){
  const sheet=await image(asset.source);return asset.frames.map(frame=>({...frame,sheet}));
 }
 const loadAuthored=()=>import('./target-authored-actor-assets.js?v=207-rug-barrel').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
  console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
 });
-const authoredJob=wantsBatch?referenceJob.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
+const authoredJob=wantsBatch?actorStart.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
 const loadRun=()=>import('./target-authored-hero-run.js?v=210-touch-cadence').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
  console.warn('Run sprites unavailable; walking remains available');
  return null;
 });
-const runJob=wantsBatch?referenceJob.then(loadRun,()=>null):Promise.resolve(null);
+const runJob=wantsBatch?actorStart.then(loadRun,()=>null):Promise.resolve(null);
 const carryMode=previewCarryMode(location.search);
 const carryPreview={body:{},parked:null};
 const heroStrapAtlases={};
@@ -117,12 +119,14 @@ function importLegacyBitmaps(){
 }
 // Explicit legacy previews know immediately that they need these modules.
 // Keep that transfer parallel without putting the modules on native boot.
-const legacyPreview=!canonicalStartup;
-// Keep error handling attached across the concurrent scene requests.
-const [original,batch,prefetchedLegacyBitmaps]=await Promise.all([
- referenceJob.then(value=>{startupStage('reference');return value;}),batchJob,
+// The native batch supplies its own scene and hinged leaf. Fetch the
+// legacy reference only for a legacy renderer or an absent approved leaf.
+const [legacyOriginal,batch,prefetchedLegacyBitmaps]=await Promise.all([
+ referenceJob,batchJob,
  legacyPreview?importLegacyBitmaps():null
 ]);
+const original=legacyOriginal??(batch?.doorAjar?null:await loadReference());
+startupStage('reference');
 startupStage('assets');
 if(batch){
  const artCurrent=document.querySelector('#art-current');

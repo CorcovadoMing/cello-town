@@ -10,14 +10,14 @@ import {makeBatchOak} from './target-batch-oak.js?v=232-leaf-support';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=214-interaction-run';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
-export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
+export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady){
  const decode=async promise=>image((await promise).source);
  // The independent image groups start together; the scene is still committed
  // only after the complete required group has decoded successfully.
  const base=Promise.all([
   decode(import('./target-batch-01-plate.js?v=179-doorless')),variant==='low'?
    decode(import('./target-batch-01-plant.js')):null
- ]);
+ ]).then(result=>{onBaseReady?.();return result;});
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js?v=195-heart').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
   decode(import('./target-batch-01-outdoor-no-far-trees.js?v=179-doorless')),

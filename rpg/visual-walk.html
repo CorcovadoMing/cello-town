@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弓弦小鎮｜Next</title>
-<link rel="preload" href="visual-target.html?v=076" as="fetch" crossorigin="anonymous">
-<link rel="modulepreload" href="./target-motion.js?v=236-fish-surface">
+<link rel="modulepreload" href="./target-motion.js?v=237-native-start">
 <style>
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
@@ -46,7 +45,7 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div class="town-hud">
 <button id="town-cat-call" type="button" disabled>呼喚貓咪</button>
 <div><small id="town-fps" title="FPS 是遊戲迴圈頻率；畫布是實際重繪；步伐是走動時主角每秒換格；慢幀為第 95 百分位">FPS 量測中…</small>
-<small id="version" aria-label="Next 版號 210">Next 210</small></div></div>
+<small id="version" aria-label="Next 版號 211">Next 211</small></div></div>
 <p id="status" class="sr-only" role="status"></p>
 </main>
 <script>
@@ -60,5 +59,5 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
    retry.hidden=false;retry.addEventListener('click',()=>location.reload(),{once:true});
  },true);
 </script>
-<script id="town-startup-module" type="module" src="target-startup.js?v=236-fish-surface"></script></body>
+<script id="town-startup-module" type="module" src="target-startup.js?v=237-native-start"></script></body>
 </html>

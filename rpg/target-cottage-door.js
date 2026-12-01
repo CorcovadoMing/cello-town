@@ -29,7 +29,7 @@ export function ajarDoorPose(progress){
  return {width:Math.cos(angle)/Math.cos(rest),depth:1-.14*p,opacity:doorLeafOpacity(p)};
 }
 export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,retouch=null,approvedAjar=null){
- const leaf=recoverCottageLeaf(original,buffer,approvedClosedTexture);
+ const leaf=original||approvedClosedTexture?recoverCottageLeaf(original,buffer,approvedClosedTexture):null;
  const aperture=new Path2D();
  aperture.moveTo(1198.5,394);aperture.lineTo(1198.5,276);
  aperture.bezierCurveTo(1198.5,243,1225,219,1256,219);
@@ -50,6 +50,7 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
   }
   if(surround)paintCottageRetouch(cx,retouch);
   if(progress>=1)return;
+  if(!leaf)throw Error('Legacy door artwork was not prepared');
   cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);
   if(progress===0){
    const {left,top,right,bottom}=doorSection;
