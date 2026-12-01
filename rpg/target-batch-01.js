@@ -58,6 +58,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const westStoneGrassJob=decode(import('./target-batch-01-garden-west-stone-grass-native.js'));
  const rightRootLawnJob=decode(import('./target-batch-01-right-oak-root-lawn-fringe-native.js'));
  const rightRootLeafJob=decode(import('./target-batch-01-right-oak-root-narrowleaf-native.js'));
+ const rootTealTipsJob=decode(import('./target-batch-01-left-oak-root-teal-tips-native.js'));
  const rootTealJob=decode(import('./target-batch-01-left-oak-root-teal-leaves-native.js'));
  const rearOakRailJob=decode(import('./target-batch-01-right-oak-rear-rail-native.js'));
  const rearOakShrubJob=decode(import('./target-batch-01-right-oak-rear-shrub-native.js'));
@@ -89,7 +90,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-patio-table-rustic.js')),
   decode(import('./target-batch-01-patio-seat-rustic.js'))
  ]).then(([table,seat])=>[table,seat,seat]).catch(e=>{console.warn('New patio unavailable',e);return null;});
- const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines,sunnyPath,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,farGap,gardenOuterGrass,farCoral,oakWestLip,exactReflection,cottageStone,rearOakShrub,rearOakRail,exactReflectionShadow,exactReflectionSky,cottageRearOlive,rootTeal,farTeal,hydrangeaStone,gardenHeartLow,farUnderleaf,blueHydrangeaGap,goldGrass,rightRootLeaf,farUpper,whiteRearStem,pathShadeSeam,lupinGapShade,upperWaterline,rightRootLawn,cottageBench,westStoneGrass,cottageFarShoot,bendRipple,windowMortar]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob,sunnyPathJob,nativeWestCrownJob,nativeEastCrownJob,nativeUpperBoughsJob,forkShadeJob,oakTipsJob,farGapJob,gardenOuterGrassJob,farCoralJob,oakWestLipJob,exactReflectionJob,cottageStoneJob,rearOakShrubJob,rearOakRailJob,exactReflectionShadowJob,exactReflectionSkyJob,cottageRearOliveJob,rootTealJob,farTealJob,hydrangeaStoneJob,gardenHeartLowJob,farUnderleafJob,blueHydrangeaGapJob,goldGrassJob,rightRootLeafJob,farUpperJob,whiteRearStemJob,pathShadeSeamJob,lupinGapShadeJob,upperWaterlineJob,rightRootLawnJob,cottageBenchJob,westStoneGrassJob,cottageFarShootJob,bendRippleJob,windowMortarJob]);
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines,sunnyPath,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,farGap,gardenOuterGrass,farCoral,oakWestLip,exactReflection,cottageStone,rearOakShrub,rearOakRail,exactReflectionShadow,exactReflectionSky,cottageRearOlive,rootTeal,farTeal,hydrangeaStone,gardenHeartLow,farUnderleaf,blueHydrangeaGap,goldGrass,rightRootLeaf,farUpper,whiteRearStem,pathShadeSeam,lupinGapShade,upperWaterline,rightRootLawn,cottageBench,westStoneGrass,cottageFarShoot,bendRipple,windowMortar,rootTealTips]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob,sunnyPathJob,nativeWestCrownJob,nativeEastCrownJob,nativeUpperBoughsJob,forkShadeJob,oakTipsJob,farGapJob,gardenOuterGrassJob,farCoralJob,oakWestLipJob,exactReflectionJob,cottageStoneJob,rearOakShrubJob,rearOakRailJob,exactReflectionShadowJob,exactReflectionSkyJob,cottageRearOliveJob,rootTealJob,farTealJob,hydrangeaStoneJob,gardenHeartLowJob,farUnderleafJob,blueHydrangeaGapJob,goldGrassJob,rightRootLeafJob,farUpperJob,whiteRearStemJob,pathShadeSeamJob,lupinGapShadeJob,upperWaterlineJob,rightRootLawnJob,cottageBenchJob,westStoneGrassJob,cottageFarShootJob,bendRippleJob,windowMortarJob,rootTealTipsJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [middleRock,bendStone,nativeLilies,reed,flowers,registered]=shoreImages;
  const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,cottageWhite,rightTrunk,rightCanopy,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket,nativeVergePink]=plants;
@@ -127,7 +128,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   },
   paintOakRootLeaves(ctx,ms){
    ctx.save();ctx.translate(331,427);ctx.transform(1,0,.01*Math.sin(ms/1190),1,0,0);
-   ctx.drawImage(rootTeal,0,-42);ctx.restore();
+   ctx.drawImage(rootTeal,0,-42);ctx.drawImage(rootTealTips,13,-44);ctx.restore();
   },
   paintRearOakShrub(ctx,ms){
    ctx.drawImage(rearOakRail,1541,408);

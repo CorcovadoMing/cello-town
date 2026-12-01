@@ -3543,6 +3543,36 @@
       }
     },
     {
+      "id": "left-oak-root-teal-tips-native",
+      "group": "outdoors",
+      "title": "左橡樹右根側青綠地被的兩片外葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-root-teal-tips-native.png",
+      "qa": "只保留根旁原圖可見的兩片青綠小葉，不取樹皮或草地，使用地被原先的固定根點與風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 20,
+          "height": 22
+        },
+        "pivotInBoxPx": {
+          "x": 10,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 344,
+          "y": 383
+        }
+      },
+      "targetPng": {
+        "width": 20,
+        "height": 22,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "left-oak-root-teal-leaves-native",
       "group": "outdoors",
       "title": "左橡樹右根側青綠地被",
