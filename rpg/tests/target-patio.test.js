@@ -85,3 +85,22 @@ test('a new ground input cancels the dry turn without committing a seated frame,
  seq.go(o,actor,nav);seq.arrive(500,actor,true);
  assert.equal(seq.figure(500,actor,true).y,o.seat.y);assert.equal(actor.heading,2);
 });
+
+test('one different chair intent waits for standing, but the latest floor input still takes priority',()=>{
+ const [a,b]=patioSeats,seq=createPatioSeat();const actor={...a.approach,heading:a.seat.heading};
+ seq.go(a,actor,nav);seq.arrive(10,actor);
+ assert.ok(seq.seatedOn(a.id));
+ assert.equal(seq.go(a,actor,nav,500),null);
+ assert.equal(seq.go(b,actor,{findPath:()=>null},500),null);
+ assert.ok(seq.seatedOn(a.id));
+ assert.ok(seq.go(b,actor,nav,500));
+ assert.equal(seq.figure(600,actor).seatId,a.id);
+ assert.equal(seq.figure(900,actor),actor);
+ assert.equal(seq.phase(),'approach');
+ const second={...b.approach,heading:b.seat.heading};
+ seq.arrive(950,second);assert.ok(seq.seatedOn(b.id));
+ assert.ok(seq.go(a,second,nav,1400));
+ assert.ok(seq.leave(1440));
+ assert.equal(seq.figure(1810,second),second);
+ assert.equal(seq.phase(),null);
+});

@@ -24,7 +24,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=239-chair-turn';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=245-chair-switch';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=239-root-footprint';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -450,8 +450,8 @@ function leavePatio(now){
 // A zero-distance interaction also waits for the strap hand to release.
 function holdStrapArrival(){if(!path.length&&(patioSeat.phase()==='standing'||heroStrapIdle.active()&&!still.matches))path=[{x:player.x,y:player.y}];}
 function usePatio(object,now,mode=()=> 'walk'){
- if(patioSeat.phase()==='seated'){leavePatio(now);return true;}
- const route=patioSeat.go(object,player,nav);
+ if(patioSeat.phase()==='seated'&&(!object||patioSeat.seatedOn(object.id))){leavePatio(now);return true;}
+ const route=patioSeat.go(object,player,nav,now);
  if(!route)return false;
  cancelRoom();stopBench(now);keys.clear();path=route;player.locomotionMode=mode();wake=true;holdStrapArrival();
  if(!path.length&&patioSeat.arrive(now,player,still.matches))status.textContent='你在庭院木椅上坐了一會。';

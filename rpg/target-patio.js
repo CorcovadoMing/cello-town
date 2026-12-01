@@ -137,10 +137,13 @@ const SIT=390;
 // the visual figure passes over the oak seat during its sit/stand animation.
 export function createPatioSeat(){
  let mode=null;
- function go(o,actor,navigation){
-  if(mode?.phase==='seated'||o?.action!=='patio-sit')return null;
+ function go(o,actor,navigation,now=0){
+  if(o?.action!=='patio-sit'||(mode?.phase==='seated'&&mode.o.id===o.id))return null;
   const route=navigation.findPath(actor,o.approach);
   if(!Array.isArray(route))return null;
+  // A different chair is a real destination. Prove its route before
+  // starting to stand, then retain the intent until both feet are down.
+  if(mode?.phase==='seated')leave(now);
   if(mode?.phase==='standing')mode.next=o;
   else mode={phase:'approach',o};
   return route;
@@ -175,5 +178,5 @@ export function createPatioSeat(){
   return {...actor,x:actor.x+(o.seat.x-actor.x)*f,y:actor.y+(o.seat.y-actor.y)*f,
    groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,seatId:o.id,walking:false};
  }
- return {go,arrive,leave,figure,phase:()=>mode?.phase??null,reset(){mode=null;}};
+ return {go,arrive,leave,figure,seatedOn:id=>mode?.phase==='seated'&&mode.o.id===id,phase:()=>mode?.phase??null,reset(){mode=null;}};
 }
