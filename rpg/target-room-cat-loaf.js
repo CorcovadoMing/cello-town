@@ -8,6 +8,12 @@ function select(cues,ms){
  for(const [index,hold] of cues){if(ms<hold)return index;ms-=hold;}
  return null;
 }
+// The approved room plate starts with the cat already seated. The
+// quiet timed wake starts on that pose, not an unrelated side-stride.
+export function roomOpeningCatRise(elapsed){
+ const cel=select(seatedExit,elapsed);
+ return cel===null?null:{atlas:'seated',cel,phase:'wake',key:'wake:'+cel};
+}
 export function roomLoafVisible(cat,scale){
  return !!cat&&cat.heading===1&&Number.isFinite(scale)&&scale>0&&
   !mirrorProjection(cat,53,51,scale);

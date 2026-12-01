@@ -41,3 +41,14 @@ test('room only loaves in its native SE angle where the mirror would not show an
  assert.ok(reflected);
  assert.equal(roomLoafVisible(reflected,1.1),false);
 });
+
+test('quiet room wake starts already seated and relinquishes ground to the companion after a short rise',async()=>{
+ const {roomOpeningCatRise}=await import('../target-room-cat-loaf.js');
+ const cels=[];
+ for(let elapsed=0;elapsed<=290;elapsed+=5){
+  const p=roomOpeningCatRise(elapsed);
+  if(p&&p.cel!==cels.at(-1))cels.push(p.cel);
+ }
+ assert.deepEqual(cels,[17,18,19,20]);
+ assert.equal(roomOpeningCatRise(258),null);
+});

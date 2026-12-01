@@ -1,4 +1,4 @@
-import {roomLoafVisible} from './target-room-cat-loaf.js?v=233-loaf-forepaw';
+import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=235-alert-recenter';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=229-neutral-cancel';
@@ -159,7 +159,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null;
- const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null;
+ const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null,catWakeAt=null;
  function catRestSafe(root){
   if(!root||!roomLoafVisible(root,cameraScale(root.y)))return false;
   const scale=cameraScale(root.y),clear=14*scale;
@@ -241,7 +241,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  catAwake=false;catWakeAt=null;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -394,7 +394,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
 
   // The approved painted cat stays where it is until an actual walk,
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
-  if(!catAwake&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open)catAwake=true;
+  if(!catAwake&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open){
+   catAwake=true;
+   if(!actor.walking&&!route.length&&!pending&&pet.authored)catWakeAt=t;
+  }
   if(catAwake){
    if((!catRestAtlas||!catRestAtlas.alert||!catRestAtlas.stretch)&&pet.authored){
     const loaded=catRestFrames();
@@ -403,7 +406,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const departing=actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
     companion.behavior().mode==='called'||!!root?.d.open;
    const safe=!!catRestAtlas&&catRestSafe(cat);
-   catRest=catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
+   const waking=catWakeAt!==null&&catRestAtlas?.seated&&!media.matches&&!document.hidden&&
+    roomLoafVisible(cat,cameraScale(cat.y))?roomOpeningCatRise(t-catWakeAt):null;
+   if(!waking)catWakeAt=null;
+   catRest=waking??catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden)
