@@ -87,6 +87,16 @@ const buffer=(width,height)=>Object.assign(document.createElement('canvas'),{wid
 const catTrace=[[43,67],[52,62],[63,64],[67,74],[76,63],[80,53],[80,31],[88,21],[97,22],[112,28],
  [125,20],[133,28],[135,52],[130,72],[130,106],[117,112],[86,112],[61,108],[51,105],[43,94],[40,78]];
 const restoreXs=182,restoreYs=675;
+export function roomCatFloorDonor(x,offset,width){
+ // Never sample the original baked cat at the right of the tail. The old
+ // x+61 lookup copied the cat's dark forepaws back onto the threshold.
+ const cleanFloorStart=139; // original art x=321, clear of paws and shadow
+ // Translate and gently compress the left donor area rather than
+ // clamping several columns onto one texture sample.
+ const donor=x+offset,knee=176;
+ return Math.min(width-1,donor>=knee?donor:Math.round(cleanFloorStart+
+  Math.max(0,donor-98)*(knee-cleanFloorStart)/(knee-98)));
+}
 function cleanCat(source){
  const c=buffer(roomSize.width,roomSize.height),g=c.getContext('2d',{alpha:false,willReadFrequently:true});
  g.drawImage(source,0,0);
@@ -108,8 +118,8 @@ function cleanCat(source){
   const startRug=(88-x)*.22+70;
   const rug=weight(y,startRug-4,startRug+6);
   const stone=1-weight(x,76,85);
-  const board=(Math.max(3,y-4)*pw+Math.min(pw-1,x+68))*4;
-  const weave=(Math.min(ph-1,y+8)*pw+Math.min(pw-1,x+61))*4;
+  const board=(Math.max(3,y-4)*pw+roomCatFloorDonor(x,68,pw))*4;
+  const weave=(Math.min(ph-1,y+8)*pw+roomCatFloorDonor(x,61,pw))*4;
   const jamb=(Math.max(3,y-37)*pw+Math.max(31,x-16))*4;
   for(let z=0;z<3;z++){
    const wall=pixels[board+z]*(1-stone)+pixels[jamb+z]*stone;

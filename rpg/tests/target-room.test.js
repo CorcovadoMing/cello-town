@@ -72,3 +72,13 @@ test('the left jamb and wood leaf stay solid without blocking the actual thresho
  assert.ok(n.findPath(roomSpawn,exit.approach));
  assert.equal(roomAt(p(60,527).x,p(60,527).y)?.id,'exit');
 });
+
+test('live cat threshold restoration never sources pixels from the baked paws',async()=>{
+ const {roomCatFloorDonor}=await import('../target-room.js');
+ assert.ok(new Set(Array.from({length:30},(_,i)=>roomCatFloorDonor(i+37,61,211))).size>12);
+ for(let x=37;x<140;x++)for(const delta of [61,68]){
+  const donor=roomCatFloorDonor(x,delta,211);
+  assert.ok(donor>=139&&donor<211);
+  if(x+delta>=176)assert.equal(donor,x+delta);
+ }
+});
