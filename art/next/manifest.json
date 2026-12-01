@@ -3779,6 +3779,36 @@
       }
     },
     {
+      "id": "shore-upper-daisy-shadowed-keystone-native",
+      "group": "outdoors",
+      "title": "岸邊白花根後的小塊陰石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-upper-daisy-shadowed-keystone-native.png",
+      "qa": "只復原白花根後小石的原位陰面及圓弧，由原花莖遮擋；全部像素在水線之外。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 28,
+          "height": 26
+        },
+        "pivotInBoxPx": {
+          "x": 14,
+          "y": 22
+        },
+        "topLeftInScenePx": {
+          "x": 179,
+          "y": 572
+        }
+      },
+      "targetPng": {
+        "width": 28,
+        "height": 26,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-upper-stone-face-native",
       "group": "outdoors",
       "title": "池岸白花左下的上段卵石面",
