@@ -381,6 +381,36 @@
       }
     },
     {
+      "id": "shore-daisy-front-sedge-native",
+      "group": "vegetation",
+      "title": "池岸上游白花前的草葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-shore-01/shore-daisy-front-sedge-native.png",
+      "qa": "只取白花前景露出的草葉，原位置分層放置，不含白花瓣、岸石及水紋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 50,
+          "height": 49
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 48
+        },
+        "topLeftInScenePx": {
+          "x": 146,
+          "y": 546
+        }
+      },
+      "targetPng": {
+        "width": 50,
+        "height": 49,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-rock-upper-occlusion",
       "group": "outdoors",
       "title": "池岸上游岸石｜草根遮擋圖層",

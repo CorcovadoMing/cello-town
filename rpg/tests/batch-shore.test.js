@@ -24,8 +24,8 @@ test('tip motion varies within and across patches but does not move roots',()=>{
 
 import {artwork,placements,bankRock,bankRockSource} from '../target-batch-01-shore-registered.js';
 test('true shoreline has one independently anchored native crop per recognized plant',()=>{
- assert.equal(placements.length,8);
- assert.equal(new Set(placements.map(p=>p.name)).size,8);
+ assert.equal(placements.length,9);
+ assert.equal(new Set(placements.map(p=>p.name)).size,9);
  assert.ok(placements.some(p=>p.name==='shore-yellow-broadleaf-middle'));
  for(const p of placements){
   assert.match(artwork[p.name],/^data:image\/png;base64,/);
@@ -35,6 +35,12 @@ test('true shoreline has one independently anchored native crop per recognized p
   assert.ok(p.x<=p.anchorX&&p.anchorX<p.x+p.w);
   assert.ok(p.y<=p.anchorY&&p.anchorY<p.y+p.h);
  }
+});
+test('new upper sedge has its own anchor and paints in front of the white flowers',()=>{
+ const flowers=placements.find(p=>p.name==='shore-daisies-upper');
+ const sedge=placements.find(p=>p.name==='shore-daisy-front-sedge-native');
+ assert.deepEqual([sedge.x,sedge.y,sedge.w,sedge.h,sedge.anchorX,sedge.anchorY],[146,546,50,49,173,594]);
+ assert.ok(sedge.paintDepth>(flowers.paintDepth??flowers.anchorY));
 });
 test('native lower daisies replace the legacy spray that overlapped the shore stone',()=>{
  const legacy='small-white-above-corner-stone';

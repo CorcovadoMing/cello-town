@@ -70,5 +70,15 @@
     "w": 95,
     "x": 438,
     "y": 710
+  },
+  {
+    "anchorX": 173,
+    "anchorY": 594,
+    "h": 49,
+    "name": "shore-daisy-front-sedge-native",
+    "w": 50,
+    "x": 146,
+    "y": 546,
+    "paintDepth": 594
   }
 ]
