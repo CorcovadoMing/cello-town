@@ -181,7 +181,7 @@ const canRun=heroAuthored?.length===72&&heroRunAuthored?.length===72;
 const pet={idle:petPoses,steps:petMotion,stride:15,authored:catAuthored};
 const catGroomIdle=createCatGroomIdle();
 let catGroomAssets=null;
-const primeGroom=()=>import('./target-authored-cat-groom.js?v=207-suspended-wash')
+const primeGroom=()=>import('./target-authored-cat-groom.js?v=208-chest-edge')
  .then(async m=>{catGroomAssets={poses:await prepareAtlas(m.catFaceGroom),frame:m.catFaceGroomFrame};})
  .catch(()=>{/* Keep the previous idle sprites if optional art fails to load. */});
 // Give usable controls a head start, but don't let a busy Canvas idle queue
