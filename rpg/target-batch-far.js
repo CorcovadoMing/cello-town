@@ -254,7 +254,8 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
  const data=bg.getImageData(0,0,W,h),alpha=data.data;
  // Restore the weathered wood's darker middle values only. Leave the
  // mapped greenery, sky holes, cottage masonry and silhouette intact.
- const rails=bg.getImageData(0,0,W,h),rg=rails.data;
+ // No draw occurs between the two consumers; copy the first readback in memory.
+ const rails=new ImageData(new Uint8ClampedArray(alpha),W,h),rg=rails.data;
  for(let j=175;j<271;j++)for(let x=0;x<1041;x++){
   const k=(j*W+x)*4,r=rg[k],g=rg[k+1],b=rg[k+2];
   const wood=smooth(2,12,r-g)*smooth(11,31,g-b)*(1-smooth(53,76,r-b))*smooth(76,132,r);
