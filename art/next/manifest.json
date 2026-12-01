@@ -3339,6 +3339,36 @@
       }
     },
     {
+      "id": "shore-daisy-upper-stone-face-native",
+      "group": "outdoors",
+      "title": "池岸白花左下的上段卵石面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-daisy-upper-stone-face-native.png",
+      "qa": "只修石面、稜角與貼石苔痕，不取草株、白花、倒影或水面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 72,
+          "height": 61
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 322,
+          "y": 657
+        }
+      },
+      "targetPng": {
+        "width": 72,
+        "height": 61,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-bend-main-stone-native",
       "group": "vegetation",
       "title": "池岸轉彎的原位大石",
