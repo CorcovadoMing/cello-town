@@ -68,3 +68,68 @@ test('companion matches a steadily walking leader without alternating stop ticks
  for(let i=0;i<120;i++)cat.follow({x:359,y:569,walking:false},1/60);
  assert.equal(cat.view().walking,false);
 });
+
+test('calm cat varies its preferred following distance smoothly on the same route',()=>{
+ const n=createNavigation({width:700,height:400,tileSize:10});
+ const cat=createCompanion({navigation:n,initial:{x:110,y:200},gap:62,temperament:true});
+ const gaps=[],distances=[];
+ let prev=cat.view();
+ for(let i=0;i<900;i++){
+  const p={x:170+i*.40,y:200,walking:true};
+  const c=cat.follow(p,1/60);
+  gaps.push(cat.behavior().desiredGap); if(i>100)distances.push(dist(c,p));
+  assert.ok(dist(prev,c)<3.4);
+  prev=c;
+ }
+ assert.ok(Math.max(...gaps)-Math.min(...gaps)>19);
+ assert.ok(Math.max(...distances)-Math.min(...distances)>15);
+ assert.ok(gaps.slice(1).every((v,i)=>Math.abs(v-gaps[i])<.35));
+ assert.equal(cat.behavior().mode,'follow');
+});
+test('idle exploration is bounded, navigable and returns to its original pause point',()=>{
+ const blocked=(x,y)=>x>220&&x<290&&y>140&&y<250;
+ const n=createNavigation({width:470,height:390,tileSize:10,blocked});
+ const p={x:179,y:269},origin={x:159,y:260};
+ const cat=createCompanion({navigation:n,initial:origin,gap:56,temperament:{idleDelay:.4,radius:92}});
+ let sawOut=false,sawBack=false,returned=false,prev=origin;
+ for(let i=0;i<360&&!returned;i++){
+  const c=cat.follow(p,.02),{mode}=cat.behavior();
+  if(mode==='explore')sawOut=true;
+  if(mode==='return')sawBack=true;
+  if(sawBack&&mode==='follow'){returned=true;assert.ok(dist(c,origin)<1.6);}
+  assert.ok(dist(c,p)<=92);
+  assert.ok(n.isWalkable(c.x,c.y)&&n.lineClear(prev,c));
+  prev=c;
+ }
+ assert.ok(sawOut&&sawBack&&returned);
+});
+test('a call or departing leader interrupts exploration without teleporting',()=>{
+ const n=createNavigation({width:500,height:400,tileSize:10,blocked:(x,y)=>x>240&&x<278&&y>100&&y<240});
+ for(const command of ['call','move']){
+  let p={x:179,y:265},prev={x:159,y:256};
+  const cat=createCompanion({navigation:n,initial:prev,gap:56,temperament:{idleDelay:.45}});
+  for(let i=0;i<36;i++)prev=cat.follow(p,.02);
+  assert.equal(cat.behavior().mode,'explore');
+  if(command==='call'){assert.equal(cat.call(),true);assert.equal(cat.behavior().mode,'called');}
+  for(let i=0;i<210;i++){
+   if(command==='move')p={x:179+i*.55,y:265,walking:true};
+   const now=cat.follow(p,.02,{roamAllowed:false});
+   assert.ok(dist(prev,now)<=3.85&&n.lineClear(prev,now));
+   assert.notEqual(cat.behavior().mode,'explore');
+   prev=now;
+  }
+  assert.ok(dist(cat.view(),p)<(command==='call'?33:78));
+  assert.equal(cat.behavior().mode,'follow');
+ }
+});
+test('sitting context and lap ground rebase cancel excursions safely',()=>{
+ const n=createNavigation({width:500,height:400,tileSize:10}),p={x:179,y:265},start={x:159,y:256};
+ const cat=createCompanion({navigation:n,initial:start,gap:56,temperament:{idleDelay:.4}});
+ for(let i=0;i<200;i++)cat.follow(p,.025,{roamAllowed:false});
+ assert.deepEqual([cat.behavior().mode,cat.view().x,cat.view().y],['follow',start.x,start.y]);
+ for(let i=0;i<25;i++)cat.follow(p,.025);
+ assert.equal(cat.behavior().mode,'explore');
+ assert.equal(cat.rebase({x:174,y:265},42),true);
+ assert.equal(cat.behavior().mode,'follow');assert.equal(cat.view().travel,42);
+ assert.deepEqual(cat.follow(p,.02,{roamAllowed:false}),cat.view());
+});

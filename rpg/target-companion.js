@@ -3,11 +3,44 @@
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=(p)=>({x:p.x,y:p.y});
 const valid=(p)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
-export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace}){
+export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace,temperament=false}){
  if(!valid(initial)||!navigation.isWalkable(initial.x,initial.y)||!navigation.findPath||!navigation.lineClear)throw new TypeError('Companion must start on navigable ground');
  let cat={...point(initial),facing:'right',walking:false,travel:0},trail=[],route=[],lastGoal=null,queued=null,rejoining=false,leaderLast=null;
- const spacing=Math.max(2,gap/9), settle=gap*.28;
- function breadcrumb(target){
+ const spacing=Math.max(2,gap/9);
+ const calm=temperament===true?{}:temperament;
+ const radius=calm?.radius??106;
+ const wait=calm?.idleDelay??6.4;
+ let age=0,idle=0,quietUntil=wait,outing=null,called=false,expedition=0,mode='follow',desiredGap=gap;
+ function resetTemper(){
+  idle=0;quietUntil=age+wait;outing=null;called=false;mode='follow';desiredGap=gap;
+ }
+ function clearRoute(){route=[];lastGoal=queued=null;}
+ function pickOuting(player){
+  const turn=expedition++*2.399963+Math.atan2(cat.y-player.y,cat.x-player.x);
+  for(let attempt=0;attempt<12;attempt++){
+   const angle=turn+attempt*2.399963, range=radius*(.55+.20*Math.sin(expedition*1.75+attempt));
+   const dest={x:player.x+Math.cos(angle)*range,y:player.y+Math.sin(angle)*range*.78};
+   if(d(cat,dest)<28||!navigation.isWalkable(dest.x,dest.y)||!navigation.lineClear(cat,dest))continue;
+   // Direct outbound and a valid return both remain within the small area.
+   const back=navigation.findPath(dest,cat);
+   if(!Array.isArray(back)||!back.length||back.some(p=>d(p,player)>radius))continue;
+   return {home:point(cat),goal:dest,leader:point(player),until:age+1.4+expedition%3*.5,returning:false};
+  }
+  return null;
+ }
+ function moveRoute(left){
+  for(let i=0;i<5&&route.length&&left>1e-6;i++){
+   const aim=route[0],dx=aim.x-cat.x,dy=aim.y-cat.y,range=Math.hypot(dx,dy);
+   if(range<1e-6){route.shift();continue;}
+   const step=Math.min(left,range),ratio=step/range,next={x:cat.x+dx*ratio,y:cat.y+dy*ratio};
+   if(!navigation.isWalkable(next.x,next.y)||!navigation.lineClear(cat,next)){clearRoute();break;}
+   cat.x=next.x;cat.y=next.y;cat.walking=true;cat.travel+=step;
+   cat.facing=Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'back':'front');
+   left-=step;if(step===range)route.shift();
+  }
+ }
+
+ function breadcrumb(target,gap){
   const last=trail.at(-1);
   if(!last||d(last,target)>=spacing)trail.push(point(target));
   if(trail.length>90)trail.shift();
@@ -21,26 +54,56 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return tip;
  }
- function follow(player,elapsed){
+ function follow(player,elapsed,{roamAllowed=true}={}){
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
   const running=player.locomotionMode==='run';
+  if(calm){
+   age+=dt;
+   const moving=player.walking===true||leadSpeed>8;
+   if(moving||!roamAllowed||called){
+    idle=0;quietUntil=age+wait;
+    if(outing){outing=null;clearRoute();rejoining=true;}
+   }else idle+=dt;
+   if(!outing&&!called&&!moving&&roamAllowed&&idle>=wait&&age>=quietUntil&&distance<=radius&&navigation.lineClear(cat,player)){
+    outing=pickOuting(player);quietUntil=age+wait+1.8;
+   }
+   if(outing){
+    cat.walking=false;
+    if(!outing.returning&&age>=outing.until){outing.returning=true;outing.goal=outing.home;}
+    if(!navigation.lineClear(cat,outing.goal)){outing=null;clearRoute();rejoining=true;}
+    else{
+     mode=outing.returning?'return':'explore';
+     route=[outing.goal];moveRoute(dt*pace*(outing.returning?.43:.32));
+     if(outing.returning&&d(cat,outing.goal)<1.5){
+      outing=null;clearRoute();mode='follow';idle=0;quietUntil=age+wait+1;
+     }
+     return {...cat};
+    }
+   }
+   mode=called?'called':'follow';
+   // Long waves keep the changing following distance noticeable, but
+   // easing prevents a one-frame jump in the breadcrumb used by gait.
+   const target=called?gap*.51:gap*(1+.18*Math.sin(age*.36)+.11*Math.sin(age*.19+1.6));
+   desiredGap+=(target-desiredGap)*Math.min(1,dt*(called?3.8:.82));
+  }
+  const activeGap=calm?desiredGap:gap,settle=activeGap*.28;
   const limit=distance>gap*2.75?catchUp:(running?runPace:pace);
   let left=dt*limit;
-  const crumb=breadcrumb(player),crumbDistance=d(cat,crumb),nearCrumb=crumbDistance<settle;
+  const crumb=breadcrumb(player,activeGap),crumbDistance=d(cat,crumb),nearCrumb=crumbDistance<settle;
   cat.walking=false;
   // Screen proximity is not reachable proximity across a bench, root or wall.
   // Once a breadcrumb has already been reached, look for a route to the
   // player itself instead of repeatedly settling on the wrong side.
-  const close=distance<gap||nearCrumb,clearWhenClose=(close||rejoining)&&navigation.lineClear(cat,player);
+  const close=distance<activeGap||(!called&&nearCrumb),clearWhenClose=(close||rejoining)&&navigation.lineClear(cat,player);
   if(close&&!clearWhenClose)rejoining=true;
   // While the person is walking along a clear breadcrumb, match that pace
   // and close the error gradually instead of catching up, stopping, repeat.
   // Leave obstacle routing and the normal settled distance untouched.
-  const steady=player.walking===true&&leadSpeed>1&&!rejoining&&distance>=gap*.70&&navigation.lineClear(cat,crumb);
-  if(clearWhenClose&&!steady&&(rejoining?distance<gap*.62:close)){
-   route=[];lastGoal=null;queued=null;rejoining=false;return {...cat};
+  const steady=player.walking===true&&leadSpeed>1&&!rejoining&&distance>=activeGap*.70&&navigation.lineClear(cat,crumb);
+  if(clearWhenClose&&!steady&&(rejoining?distance<(called?gap*.49:activeGap*.62):close)){
+   clearRoute();rejoining=false;called=false;mode='follow';return {...cat};
   }
   const goal=steady?crumb:close||rejoining?player:crumb;
   if(steady)left=dt*Math.max(0,Math.min(limit,leadSpeed+(crumbDistance-1.4)*6));
@@ -52,22 +115,19 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
    const next=navigation.findPath(cat,goal);
    if(Array.isArray(next)&&next.length){route=next.map(point);lastGoal=point(goal);queued=null;}
   }
-  for(let i=0;i<5&&route.length&&left>1e-6;i++){
-   const aim=route[0],dx=aim.x-cat.x,dy=aim.y-cat.y,range=Math.hypot(dx,dy);
-   if(range<1e-6){route.shift();continue;}
-   const step=Math.min(left,range),ratio=step/range,next={x:cat.x+dx*ratio,y:cat.y+dy*ratio};
-   if(!navigation.isWalkable(next.x,next.y)||!navigation.lineClear(cat,next)){route=[];lastGoal=null;break;}
-   cat.x=next.x;cat.y=next.y;cat.walking=true;cat.travel+=step;
-   cat.facing=Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'back':'front');
-   left-=step;if(step===range)route.shift();
-  }
+  moveRoute(left);
   return {...cat};
  }
  function rebase(ground,travel=cat.travel){
   if(!valid(ground)||!navigation.isWalkable(ground.x,ground.y))return false;
   Object.assign(cat,point(ground),{walking:false,travel});
-  trail=[];route=[];lastGoal=queued=leaderLast=null;rejoining=false;
+  trail=[];clearRoute();leaderLast=null;rejoining=false;resetTemper();
   return true;
  }
- return {follow,rebase,view:()=>({...cat})};
+ function call(){
+  if(!calm)return false;
+  outing=null;clearRoute();called=true;rejoining=true;mode='called';idle=0;quietUntil=age+wait;
+  return true;
+ }
+ return {follow,rebase,call,behavior:()=>({mode,desiredGap,outing:outing?point(outing.goal):null}),view:()=>({...cat})};
 }
