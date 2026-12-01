@@ -118,12 +118,27 @@ def register_rise(seat,brace,t):
     w=1/(1+(mx-x)**2+(my-y)**2)**2
     ax+=(sx-mx)*w;ay+=(sy-my)*w;bx+=(tx-mx)*w;by+=(ty-my)*w;ws+=w
    ground=max(0,min(1,(50-y)/4))
-   ar,aa=sample(seat,x+ax/ws*ground,y+ay/ws*ground)
-   br,ba=sample(brace,x+bx/ws*ground,y+by/ws*ground)
+   sx,sy=x+ax/ws*ground,y+ay/ws*ground
+   bx,by=x+bx/ws*ground,y+by/ws*ground
+   # One aligned anatomy owns the entire face (ears, pupils, whisker
+   # line). Only the chest/tail registration seam can mix textures.
+   head=smooth(13,18,x)*(1-smooth(31,36,y))
+   k=t+(float(t>=.5)-t)*head
+   def crisp(u):
+    n=int(u//1);f=u-n
+    return n+max(0,min(1,.5+(f-.5)*(1+.58*head)))
+   ar,aa=sample(seat,crisp(sx),crisp(sy))
+   br,ba=sample(brace,crisp(bx),crisp(by))
+   # Keep the registered silhouette continuous independently of which
+   # material owns the facial feature. At a newly exposed edge, use the
+   # actually present fur pigment instead of blending with black.
    alpha=(1-t)*aa+t*ba
    if alpha<2:continue
+   shade=(1-k)*aa+k*ba
+   if shade<2: rgb=ar if aa>=ba else br;shade=max(aa,ba)
+   else: rgb=[(1-k)*c+k*d for c,d in zip(ar,br)]
    q=(y*45+x)*4
-   out.buf[q:q+4]=bytes([round(((1-t)*c+t*d)/alpha) for c,d in zip(ar,br)]+[round(alpha)])
+   out.buf[q:q+4]=bytes([round(c/shade) for c in rgb]+[round(alpha)])
  return out
 
 def main():

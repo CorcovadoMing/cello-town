@@ -98,3 +98,20 @@ test('new rise frames divide the former one-cel outline jump while keeping the f
  for(const cel of poses)
   assert.ok(pixel(cel,26,50)[3]>100,'same source load-bearing toe stays on its ground pixel');
 });
+test('rise face retains crisp pupil, fur and ear transitions instead of dissolving between textures',()=>{
+ const atlas=decodePng(Buffer.from(catLoafAsset.source.split(',')[1],'base64'));
+ function strongEdges(i){
+  const [l,t]=catLoafAsset.frames[i].rect;
+  const p=(x,y)=>atlas.pixels.subarray(((t+y)*atlas.width+l+x)*4,((t+y)*atlas.width+l+x)*4+4);
+  let count=0;
+  for(let y=8;y<31;y++)for(let x=20;x<43;x++){
+   const a=p(x,y);
+   for(const b of [p(x+1,y),p(x,y+1)]){
+    const change=.25*(a[0]-b[0])+.60*(a[1]-b[1])+.15*(a[2]-b[2]);
+    if(Math.min(a[3],b[3])>=180&&Math.abs(change)>=34)count++;
+   }
+  }
+  return count;
+ }
+ for(const pose of [17,18,19,20])assert.ok(strongEdges(pose)>=strongEdges(14)*.94);
+});
