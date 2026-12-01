@@ -1,6 +1,6 @@
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden} from './target-batch-garden.js?v=165-depth';
-import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=166-native-pink';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=193-wind';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=191-canopy';
 import {makeBatchSun} from './target-batch-sun.js?v=192-pigment';
 import {makeFarBackground} from './target-batch-far.js?v=190-understory';
@@ -48,7 +48,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  ]);
  const outdoors=Promise.all([
   decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
-  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js?v=192-petals')),decode(import('./target-batch-01-garden-gold-front-aligned.js?v=191-petals')),decode(import('./target-batch-01-garden-pink-front-aligned.js')),decode(import('./target-batch-01-garden-soil-aligned.js')),decode(import('./target-batch-01-garden-stones-aligned.js')),
+  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js?v=192-petals')),decode(import('./target-batch-01-garden-gold-front-aligned.js?v=191-petals')),decode(import('./target-batch-01-garden-pink-front-aligned.js?v=193-petals')),decode(import('./target-batch-01-garden-soil-aligned.js')),decode(import('./target-batch-01-garden-stones-aligned.js')),
   decode(import('./target-batch-01-blue-hydrangea-aligned.js')),decode(import('./target-batch-01-lupin-aligned.js')),
   decode(import('./target-batch-01-cottage-window-aligned.js')),decode(import('./target-batch-01-cottage-wall-vine-native.js')),decode(import('./target-batch-01-cottage-barrel-aligned.js')),decode(import('./target-batch-01-white-aligned.js?v=189-foliage')),decode(import('./target-batch-01-right-oak-native-bark.js')),decode(import('./target-batch-01-right-oak-native-canopy.js')),
   decode(import('./target-batch-01-edge-oak-understory.js')),decode(import('./target-batch-01-edge-corner-groundcover.js')),decode(import('./target-batch-01-garden-gold-west.js')),decode(import('./target-batch-01-garden-gold-rim.js')),decode(import('./target-batch-01-garden-pink-tail.js')),decode(import('./target-batch-01-garden-daisy-front.js')),decode(import('./target-batch-01-garden-daisy-middle.js')),decode(import('./target-batch-01-garden-pink-bank.js')),decode(import('./target-batch-01-garden-cosmos.js')),decode(import('./target-batch-01-fence-ivy.js')),decode(import('./target-batch-01-garden-single-cosmos.js')),decode(import('./target-batch-01-oak-left-understory-native.js')),decode(import('./target-batch-01-garden-lower-right-broadleaf-native.js')),decode(import('./target-batch-01-cottage-hydrangea-pink-native.js')),
