@@ -9,6 +9,8 @@ export const entries=Object.freeze({
  catIdle:['cat-idle',8,'image/webp'],catSteps:['cat-walk-legacy',16,'image/webp'],catStretch:['cat-stretch',4,'image/webp'],
  heroIdle:['hero-idle',8,'image/webp'],heroSteps:['hero-walk-legacy',16,'image/webp'],
 });
+const authored=Object.freeze({heroAuthored:'hero-walk-authored',catAuthored:'cat-walk-authored'});
+const authoredTarget=new URL('../../rpg/target-authored-actor-assets.js',import.meta.url);
 const read=p=>fs.readFileSync(p);
 const saved=(key,ext)=>new URL(key+'.'+ext,root);
 const dataUrl=(mime,data)=>'data:'+mime+';base64,'+data.toString('base64');
@@ -48,5 +50,14 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  }
  if(check||init){if(read(target).toString()!==out)throw Error('Actor bundle differs from its tracked source sheets');}
  else fs.writeFileSync(target,out);
- console.log('Checked '+Object.keys(entries).length+' actor source atlases and their frame bounds.');
+ let fresh='';
+ for(const [key,label] of Object.entries(authored)){
+  const bytes=read(saved(label,'png')),frames=JSON.parse(read(saved(label,'json')));
+  if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error(label+': not PNG');
+  validateFrames(label,frames,40,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
+  fresh+='export const '+key+' = '+JSON.stringify({source:dataUrl('image/png',bytes),frames})+';\n';
+ }
+ if(check){if(read(authoredTarget).toString()!==fresh)throw Error('Authored actor bundle differs from its tracked source sheets');}
+ else if(!init)fs.writeFileSync(authoredTarget,fresh);
+ console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length)+' actor source atlases and their frame bounds.');
 }

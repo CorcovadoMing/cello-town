@@ -23,7 +23,10 @@ const composite=[
 ];
 const atlasSpecs=[
  {prefix:'pond-lilies',dir:'registered-lilies-01',name:'pond-lilies-native',select:v=>v},
- {prefix:'oak-fork',dir:'registered-oak-fork-01',name:'oak-fork-native',select:v=>v.parts}
+ {prefix:'oak-fork',dir:'registered-oak-fork-01',name:'oak-fork-native',select:v=>v.parts},
+ ...['hero','cat'].map(actor=>({prefix:actor+'-walk',dir:'actors',name:actor+'-walk-authored',select:frames=>frames.map(({rect:[sx,sy,w,h],foot},i)=>({
+  id:['s','se','e','ne','n','nw','w','sw'][i%8]+'-'+(i<8?'idle':'step-'+Math.floor(i/8)),sx,sy,w,h,foot
+ }))}))
 ];
 const matches=(s,words)=>words.every(w=>s.includes(w));
 const metadataFor=(m,p)=>[...m.draftSources,...m.previewBatches.flatMap(b=>b.sources)].filter(x=>x.path===p);
