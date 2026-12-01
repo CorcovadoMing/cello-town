@@ -3543,13 +3543,43 @@
       }
     },
     {
-      "id": "shore-fan-bank-ground-native",
+      "id": "shore-fan-bank-earth-native",
       "group": "outdoors",
-      "title": "窄葉背後的岸線底層",
+      "title": "窄葉根後的岸土",
       "pngMode": "alpha",
       "status": "ready",
-      "path": "art/next/source/reference-match-01/shore-fan-bank-ground-native.png",
-      "qa": "移除舊大石留下的底層，維持獨立於石頭與窄葉。",
+      "path": "art/next/source/reference-match-01/shore-fan-bank-earth-native.png",
+      "qa": "依獨立岸面遮罩取樣，不含葉片及石面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 118,
+          "height": 80
+        },
+        "pivotInBoxPx": {
+          "x": 80,
+          "y": 69
+        },
+        "topLeftInScenePx": {
+          "x": 257,
+          "y": 595
+        }
+      },
+      "targetPng": {
+        "width": 118,
+        "height": 80,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "shore-fan-shallow-water-native",
+      "group": "outdoors",
+      "title": "窄葉根前的淺水底色",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-fan-shallow-water-native.png",
+      "qa": "依獨立水側遮罩取樣，保留動畫反光的既有圖層。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",

@@ -58,7 +58,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const westStoneGrassJob=decode(import('./target-batch-01-garden-west-stone-grass-native.js'));
  const rightRootLawnJob=decode(import('./target-batch-01-right-oak-root-lawn-fringe-native.js'));
  const rightRootLeafJob=decode(import('./target-batch-01-right-oak-root-narrowleaf-native.js'));
- const fanShoreJob=Promise.all([decode(import('./target-batch-01-shore-fan-bank-ground-native.js')),decode(import('./target-batch-01-shore-fan-foot-rock-native.js'))]);
+ const fanShoreJob=Promise.all([decode(import('./target-batch-01-shore-fan-bank-earth-native.js')),decode(import('./target-batch-01-shore-fan-shallow-water-native.js')),decode(import('./target-batch-01-shore-fan-foot-rock-native.js'))]);
  const roofWestFoliageJob=decode(import('./target-batch-01-cottage-roof-west-foliage-native.js'));
  const eaveRimJob=decode(import('./target-batch-01-cottage-eave-rim-native.js'));
  const frontRailSprigJob=decode(import('./target-batch-01-fence-front-rail-sprig-native.js'));
@@ -176,7 +176,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
    cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white:cottageWhite,pink:gardenPink,nativeVergePink,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,nativeCanopy:rightCanopy,oakUnderstory:newLeftThicket,cornerGroundcover:newRightThicket,buffer,nativeTrunk:true,nativeGround:true,nativeLeftGround:true}),
   };},
-  makePondPlants(buffer){return {lilies:makeBatchLilies({native:nativeLilies,buffer}),shore:makeBatchShore({reed,flowers,registered:registered.plants,bankRock:registered.rock,middleRock,bendStone,fanFootRock:fanShore[1],buffer})};},
+  makePondPlants(buffer){return {lilies:makeBatchLilies({native:nativeLilies,buffer}),shore:makeBatchShore({reed,flowers,registered:registered.plants,bankRock:registered.rock,middleRock,bendStone,fanFootRock:fanShore[2],buffer})};},
   makeOak(buffer){const [trunk,spray,sprayRight,leaf,largerFork]=oak;return makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,trunkPlacement:{x:125,y:95,width:375,height:358,shearY:0,native:true}});},
   hasFurniture:!!furniture,
   makeFurniture(buffer){
@@ -193,7 +193,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   },
   makePlate(buffer){
    const nativeFar=makeBatchShore({registered:fenceVines.filter(p=>p.name.includes('-distal-')),includeLegacy:false,buffer});
-   return makeFarBackground({previous:plateImage,clean,fanBankGround:fanShore[0],treeAtlases,understory:[null,null,gardenDaisyFront],nativeFar,buffer,show:showWoodland});
+   return makeFarBackground({previous:plateImage,clean,fanBankGround:fanShore.slice(0,2),treeAtlases,understory:[null,null,gardenDaisyFront],nativeFar,buffer,show:showWoodland});
   },
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants,shorePoints){
    const plantCaster=plant.caster?[plant.caster]:[];

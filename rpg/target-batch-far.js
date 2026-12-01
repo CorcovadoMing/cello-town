@@ -220,7 +220,11 @@ function restorePathGrain(ctx){
 export function makeFarBackground({previous,clean,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
- if(fanBankGround)bg.drawImage(fanBankGround,257,595);
+ if(fanBankGround?.length===2){
+  const substrate=buffer(118,80),mix=substrate.getContext('2d');
+  mix.drawImage(fanBankGround[0],0,0);mix.globalCompositeOperation='lighter';
+  mix.drawImage(fanBankGround[1],0,0);bg.drawImage(substrate,257,595);
+ }
  // Only take the registered upper background and far right from the clean
  // generated plate, never the garden, pond bank, door or paths below it.
  const patch=buffer(W,H),p=patch.getContext('2d');
