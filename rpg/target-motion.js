@@ -151,7 +151,6 @@ function paintBatchGround(ms=0,doorFrame=0){
  batchOak.paintTrunk(cx);
  batch.paintOakRootLeaves(cx,ms);
  batchPondPlants.shore.paint(cx,ms);
- batch.paintPondBendGrassTips(cx,ms);
  batchOutdoors.garden.paintFront(cx,ms,batchOak.root.y);
  batch.paintWestDaisyPair(cx,ms);
  batch.paintCottageRearLeaves(cx,ms);

@@ -3543,32 +3543,32 @@
       }
     },
     {
-      "id": "pond-upper-bend-grass-tips-native",
+      "id": "shore-fan-middle-native",
       "group": "outdoors",
-      "title": "池岸上彎石縫的窄葉",
+      "title": "池岸上彎石縫的整株窄葉",
       "pngMode": "alpha",
       "status": "ready",
-      "path": "art/next/source/reference-match-01/pond-upper-bend-grass-tips-native.png",
-      "qa": "只分離草葉輪廓；水光、石面、葉間背景保留原層。",
+      "path": "art/next/source/registered-shore-01/shore-fan-middle.png",
+      "qa": "原圖逐葉勾出可見葉尖、葉身、葉根。替換既有同株及四葉尖補丁，保持石、水與其餘植栽分層。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
         "boxPx": {
-          "width": 92,
-          "height": 78
+          "width": 136,
+          "height": 122
         },
         "pivotInBoxPx": {
-          "x": 49,
-          "y": 77
+          "x": 69,
+          "y": 116
         },
         "topLeftInScenePx": {
-          "x": 271,
-          "y": 587
+          "x": 248,
+          "y": 551
         }
       },
       "targetPng": {
-        "width": 92,
-        "height": 78,
+        "width": 136,
+        "height": 122,
         "basis": "per-image"
       }
     },
