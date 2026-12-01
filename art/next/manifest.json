@@ -4109,6 +4109,36 @@
       }
     },
     {
+      "id": "pond-bend-contact-native",
+      "group": "vegetation",
+      "title": "池岸轉角石旁的淺水折射",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-bend-contact-native.png",
+      "qa": "重建水線外的淺水接觸顏色，遮罩貼合石腳並漸變；保留石本體、水面細紋、植栽與游魚。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 47,
+          "height": 67
+        },
+        "pivotInBoxPx": {
+          "x": 23,
+          "y": 33
+        },
+        "topLeftInScenePx": {
+          "x": 351,
+          "y": 786
+        }
+      },
+      "targetPng": {
+        "width": 47,
+        "height": 67,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-bend-ripple-trace-native",
       "group": "vegetation",
       "title": "池岸轉角大石旁的水面細紋",
