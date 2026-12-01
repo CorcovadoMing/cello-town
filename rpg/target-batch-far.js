@@ -234,10 +234,10 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
  // Only take the registered upper background and far right from the clean
  // generated plate, never the garden, pond bank, door or paths below it.
  // The published backing retains only the consumed first 396 native rows.
- const patch=buffer(W,H),p=patch.getContext('2d');
+ const fadeBottom=294,patch=buffer(W,fadeBottom),p=patch.getContext('2d');
  p.drawImage(clean,0,0);p.globalCompositeOperation='destination-in';
- const fade=p.createLinearGradient(0,267,0,294);fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');
- p.fillStyle=fade;p.fillRect(0,0,W,H);
+ const fade=p.createLinearGradient(0,267,0,fadeBottom);fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');
+ p.fillStyle=fade;p.fillRect(0,0,W,patch.height);
  bg.drawImage(patch,0,0);
  bg.save();bg.beginPath();
  bg.moveTo(1642,190);bg.lineTo(W,190);bg.lineTo(W,395);bg.lineTo(1630,395);bg.lineTo(1641,276);bg.closePath();bg.clip();
