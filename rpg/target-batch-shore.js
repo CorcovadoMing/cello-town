@@ -104,6 +104,11 @@ function render(o,ms){
 // The legacy white spray lands on exposed rock in the registered view.
 // Keep the fallback profile, but let the native lower daisies supply this bank.
 export const residualShoreIds=new Set(['small-reed-shoulder']);
+// Use the same selected patches for lazy loading and raster preparation.
+export function legacyShorePatches(registered=[],includeLegacy=true){
+ const hasNativeShoulder=registered.some(a=>a.name==='shore-sedge-shoulder-native');
+ return includeLegacy?batchShorePatches.filter(p=>!registered.length||(!hasNativeShoulder&&residualShoreIds.has(p.id))):[];
+}
 function prepRegistered(a,i,buffer) {
  const p={id:a.name,kind:/fan|seam|shoulder/.test(a.name)?'reed':'flowers',
   x:a.anchorX,y:a.anchorY,x0:a.x,y0:a.y,rootLocalY:a.anchorY-a.y,
@@ -112,10 +117,9 @@ function prepRegistered(a,i,buffer) {
  return prep(p,a.image,[0,0,a.w,a.h],buffer);
 }
 export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
- const sprites={reed,flowers},sources=includeLegacy?{reed:crop(reed,buffer),flowers:crop(flowers,buffer)}:{};
- const hasNativeShoulder=registered.some(a=>a.name==='shore-sedge-shoulder-native');
- const layers=batchShorePatches.filter(p=>includeLegacy&&(!registered.length||(!hasNativeShoulder&&residualShoreIds.has(p.id))))
-  .map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
+ const patches=legacyShorePatches(registered,includeLegacy),sprites={reed,flowers},sources={};
+ for(const {kind} of patches)sources[kind]??=crop(sprites[kind],buffer);
+ const layers=patches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
  layers.push(...registered.map((a,i)=>prepRegistered(a,i,buffer)));
  layers.sort((a,b)=>(a.p.paintDepth??a.p.y)-(b.p.paintDepth??b.p.y));
  const casters=layers.map(layer=>{
