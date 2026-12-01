@@ -3,35 +3,44 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {decodePng} from '../../art/next/scene-png.mjs';
 import {heroNoticeAsset} from '../target-authored-hero-notice.js';
-import {createHeroNotice,heroNoticeTarget} from '../target-hero-notice.js';
+import {createHeroNotice,heroNoticeTarget,heroNoticeTurn} from '../target-hero-notice.js';
 
-test('only an unobstructed eligible SE idle with a nearby stable cat can turn a glance',()=>{
- const actor={x:550,y:610,heading:1};
- assert.equal(heroNoticeTarget(actor,{x:490,y:612}),-1);
- assert.equal(heroNoticeTarget(actor,{x:610,y:612}),1);
- assert.equal(heroNoticeTarget(actor,{x:610,y:612,walking:true}),0);
- assert.equal(heroNoticeTarget(actor,{x:610,y:572}),0);
- assert.equal(heroNoticeTarget({...actor,heading:2},{x:610,y:612}),0);
- const motion=createHeroNotice({quiet:1450});
+test('actual cat bearing selects a native body heading before looking, including behind-left',()=>{
+ const hero={x:800,y:645,heading:1};
+ const target=heroNoticeTarget(hero,{x:739,y:616});
+ assert.deepEqual(target,{heading:5,clockwise:false,side:-1});
+ const opposite=heroNoticeTarget(hero,{x:865,y:650});
+ assert.equal(opposite.heading,2);
+ assert.equal(heroNoticeTarget(hero,{x:865,y:650,walking:true}),null);
+ assert.deepEqual(heroNoticeTurn(1,5,false),[0,7,6,5]);
+ const notice=createHeroNotice({quiet:120});
  const seen=new Set();
- for(let t=0;t<4300;t+=20){
-  const frame=motion.sample(t,{enabled:true,target:-1});if(frame)seen.add(frame.frame);
+ for(let t=0;t<1700;t+=16){
+  const f=notice.sample(t,{enabled:true,target,origin:1,hasDip:true});
+  if(f)seen.add(f.heading+':'+f.phase+':'+f.frame);
  }
- assert.deepEqual([...seen],[11,12,13,14,15,16,17,18,19,20,21]);
- assert.equal(motion.active(),false);
- assert.equal(motion.sample(4800,{enabled:true,target:-1}),null);
+ assert.deepEqual([...seen],['1:prepare:null','0:turn:null','7:turn:null','6:turn:null','5:turn:null',
+  '5:look:null','6:return:null','7:return:null','0:return:null','1:return:null']);
+ assert.equal(notice.active(),false);
+ assert.equal(notice.sample(4800,{enabled:true,target,origin:1}),null);
 });
-test('a new touch exits via the original head and never renews the short recovery',()=>{
+test('bodily turn yields to the new route; only its one authored SE dip has a short release',()=>{
+ const towardEast={heading:2,clockwise:true,side:1};
+ const turn=createHeroNotice({quiet:0});
+ assert.equal(turn.sample(0,{enabled:true,target:towardEast,origin:1}).heading,1);
+ assert.equal(turn.sample(150,{enabled:true,target:towardEast,origin:1}).heading,2);
+ assert.equal(turn.recover(160,{requested:true}),null);
+ assert.equal(turn.active(),false);
  const m=createHeroNotice({quiet:0});
- assert.equal(m.sample(0,{enabled:true,target:1}).frame,0);
- assert.equal(m.sample(800,{enabled:true,target:1}).frame,6);
- assert.equal(m.recover(805,{requested:true}).frame,8);
- assert.equal(m.recover(850,{requested:true}).frame,8);
- assert.equal(m.recover(886,{requested:true}).frame,9);
- assert.equal(m.recover(942,{requested:true}).frame,10);
- assert.equal(m.recover(945,{requested:true}),null);
+ const target={heading:1,clockwise:true,side:1};
+ assert.equal(m.sample(0,{enabled:true,target,origin:1,hasDip:true}).frame,0);
+ assert.equal(m.sample(650,{enabled:true,target,origin:1,hasDip:true}).frame,6);
+ assert.equal(m.recover(655,{requested:true}).frame,8);
+ assert.equal(m.recover(690,{requested:true}).frame,8);
+ assert.equal(m.recover(730,{requested:true}).frame,9);
+ assert.equal(m.recover(762,{requested:true}).frame,10);
+ assert.equal(m.recover(780,{requested:true}),null);
  assert.equal(m.active(),false);
- assert.equal(m.sample(950,{enabled:true,target:1}),null);
 });
 test('all cels reuse pixel-exact boots, torso hem and stationary strap hardware',()=>{
  const root=new URL('../../art/next/source/actors/',import.meta.url);

@@ -1,4 +1,4 @@
-import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js';
+import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=221-face-cat';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=220-load-soles';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice} from './target-cat-stretch-idle.js?v=214-alert-choice';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
@@ -364,7 +364,8 @@ function paint(layer,actor,now){
  const strap=!isPet&&!gait&&!actor.walking&&seat==null&&(
   carryPreview.body[actor.heading]?carryPreview.body[actor.heading][frame??seCarry.standingFrame]:
   frame!=null?heroStrapAtlases[actor.body.heading]?.[frame]:null);
- const noticing=!isPet&&!gait&&seat==null&&actor.body?.action==='notice'&&heroNoticeAtlas?.[actor.body.frame];
+ const noticing=!isPet&&!gait&&seat==null&&actor.body?.action==='notice'&&
+  (heroNoticeAtlas?.[actor.body.frame]??heroStrapAtlases[span]?.[0]??direct);
  const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&heroPetAtlas?.[actor.body.frame];
  const pose=petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
    ? layer.steps[span*2+gait.pose]
@@ -615,9 +616,9 @@ function loop(t){
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
  const nearbyCat=heroNoticeTarget(figure,c);
- const target=nearbyCat&&nav.lineClear(figure,c)?nearbyCat:0;
- if(target&&idleEligible&&batch&&carryMode==='attached'&&!heroNoticeJob)warmHeroNotice();
- const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:idleEligible&&!!heroNoticeAtlas&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target});
+ const target=nearbyCat&&nav.lineClear(figure,c)?nearbyCat:null;
+ if(target?.heading===1&&idleEligible&&batch&&carryMode==='attached'&&!heroNoticeJob)warmHeroNotice();
+ const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:idleEligible&&batch&&carryMode==='attached'&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas});
  const strapBody=strapRelease??heroStrapIdle.sample(t,{eligible:!noticeBody&&idleEligible&&!!heroStrapAtlases[figure.heading]&&document.visibilityState!=='hidden',heading:figure.heading});
  const breath=heroIdleMotion.sample(t,idleEligible&&!strapBody&&!noticeBody);
  const idleWeight=heroStrapAtlases[figure.heading]?heroStrapIdle.proceduralWeight(t):1;
@@ -625,7 +626,7 @@ function loop(t){
  const groundedBreath=idleWeight===1?breath:idleWeight===0?neutralIdle:
   {...breath,key:breath.key+'@'+idleWeight,x:breath.x*idleWeight,y:breath.y*idleWeight};
  const heroBody=heroPetPose??strapBody??noticeBody??groundedBreath;
- const heroDraw={...figure,body:heroBody};
+ const heroDraw={...figure,heading:heroBody?.action==='notice'?heroBody.heading:figure.heading,body:heroBody};
  const heroPoseKey=hero.authored?frameFromStride(player.heading,authoredHeroStride,player.walking):walkingFrame(player.travel,hero.stride,2);
  const fpsPose=player.walking&&!still.matches?player.locomotionMode+':'+player.heading+':'+heroPoseKey:null;
  const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,player.locomotionMode,heroPoseKey,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.groomCel,c.standingStretchCel,c.alertCel,c.loafCel,still.matches,c.placeAboveBench,c.body?.key??'0',!!carryPreview.body[figure.heading],!!carryPreview.parked,heroBody?.key??'0'].join('|');

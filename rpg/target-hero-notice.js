@@ -1,47 +1,73 @@
-const natural=[[0,95],[1,100],[2,104],[3,112],[4,132],[5,220],[6,370],[7,142],[8,142],[9,134],[10,165]];
-function celAt(sequence,ms){
- for(const [cel,hold] of sequence){if(ms<hold)return cel;ms-=hold;}
- return -1;
-}
+import {headingFor} from './target-directions.js';
+
+const dip=[[0,85],[1,75],[2,81],[3,96],[4,106],[5,165],[6,310],[7,125],[8,110],[9,100],[10,105]];
 export function heroNoticeTarget(hero,cat){
- if(!hero||!cat||hero.heading!==1||cat.walking||cat.placeAboveBench)return 0;
+ if(!hero||!cat||!Number.isInteger(hero.heading)||cat.walking||cat.placeAboveBench)return null;
  const x=cat.x-hero.x,y=cat.y-hero.y,d=Math.hypot(x,y);
- return d>=34&&d<=104&&y>=-33&&y<=65?(x>=0?1:-1):0;
+ if(!Number.isFinite(d)||d<34||d>104)return null;
+ const angle=hero.heading*Math.PI/4;
+ // Facing order rotates from the world +y vector toward +x. The cross
+ // product disambiguates the semicircle in an exact four-slot turn.
+ return {heading:headingFor(x,y,hero.heading),clockwise:x*Math.cos(angle)-y*Math.sin(angle)>=0,
+  side:x>=0?1:-1};
 }
-export function createHeroNotice({quiet=1450,cooldown=26500}={}){
- let phase='idle',at=null,next=0,side=0,cel=-1,release=null;
- const reset=()=>{phase='idle';at=null;side=0;cel=-1;release=null;};
- const pose=()=>({action:'notice',frame:(side>0?0:11)+cel,key:'notice:'+side+':'+cel});
- const end=now=>{reset();next=now+cooldown;return null;};
+export function heroNoticeTurn(from,to,clockwise){
+ const forward=(to-from+8)%8;
+ const step=forward===4?(clockwise?1:-1):forward<4?1:-1;
+ const count=Math.min(forward,8-forward);
+ return Array.from({length:count},(_,i)=>(from+step*(i+1)+8)%8);
+}
+function celAt(sequence,ms){
+ for(const [pose,hold] of sequence){if(ms<hold)return pose;ms-=hold;}
+ return null;
+}
+function pose(heading,phase,frame=null){
+ return {action:'notice',heading,frame,phase,key:'notice:'+heading+':'+phase+':'+(frame??'still')};
+}
+function action(origin,target,hasDip){
+ const headings=heroNoticeTurn(origin,target.heading,target.clockwise);
+ const opts=hasDip&&target.heading===1?dip.map(([frame,hold])=>[pose(1,'look',(target.side>0?0:11)+frame),hold]):
+  [[pose(target.heading,'look'),840]];
+ return [
+  ...(headings.length?[[pose(origin,'prepare'),87],...headings.map(h=>[pose(h,'turn'),71])]:[]),
+  ...opts,
+  ...headings.slice(0,-1).reverse().concat(headings.length?[origin]:[]).map(h=>[pose(h,'return'),65]),
+ ];
+}
+export function createHeroNotice({quiet=1320,cooldown=26500}={}){
+ let phase='idle',at=null,next=0,seen=null,current=null,sequence=[];
+ const clear=()=>{phase='idle';at=null;seen=null;current=null;sequence=[];};
+ const end=now=>{clear();next=now+cooldown;return null;};
  return {
-  reset(){reset();next=0;},active:()=>phase!=='idle',
+  reset(){clear();next=0;},active:()=>phase!=='idle',
   recover(now,{requested=false,snap=false}={}){
    if(snap)return phase!=='idle'?end(now):null;
    if(requested&&phase==='notice'){
-    if(cel<2)return end(now);
-    // The newest touch keeps its route. Unload the visual neck bend
-    // quickly and never commit to a direction while holding its pose.
-    release=cel>=4&&cel<8?[[8,68],[9,48],[10,22]]:[[9,53],[10,22]];
+    // A body turn can yield directly to the actual movement bearing.
+    // Only a deeply dipped neck needs this short visual release.
+    const f=current?.frame;
+    if(!Number.isInteger(f)||f%11<2||f%11>=9)return end(now);
+    const first=f>=11?11:0;
+    sequence=[[pose(1,'release',first+8),60],[pose(1,'release',first+9),42],[pose(1,'release',first+10),22]];
     phase='release';at=now;
    }
    if(phase!=='release')return null;
-   cel=celAt(release,now-at);
-   return cel<0?end(now):pose();
+   current=celAt(sequence,now-at);
+   return current??end(now);
   },
-  sample(now,{enabled,target}={}){
-   if(!enabled||!target){
-    if(phase==='notice')return this.recover(now,{requested:true});
-    if(phase==='idle')at=null;
-    return null;
-   }
+  sample(now,{enabled,target,origin,hasDip=false}={}){
    if(phase==='release')return this.recover(now);
-   if(phase==='idle'){
-    if(at===null||target!==side){at=now;side=target;}
-    if(now<next||now-at<quiet)return null;
-    phase='notice';at=now;
+   if(!enabled||!target||!Number.isInteger(origin)){
+    if(phase==='notice')return end(now);
+    at=null;seen=null;return null;
    }
-   cel=celAt(natural,now-at);
-   return cel<0?end(now):pose();
+   if(phase==='idle'){
+    if(at===null||seen!==target.heading){at=now;seen=target.heading;}
+    if(now<next||now-at<quiet)return null;
+    phase='notice';at=now;sequence=action(origin,target,hasDip);
+   }else if(target.heading!==seen)return end(now);
+   current=celAt(sequence,now-at);
+   return current??end(now);
   }
  };
 }
