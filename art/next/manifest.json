@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-approach-earth-native",
+      "group": "outdoors",
+      "title": "石屋入口小徑｜原圖可見的土面與碎石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-approach-earth-native.png",
+      "qa": "只登記入口前的土面內側；門檻、路緣草花及石塊保持獨立，羽邊接回原地面。風動光斑仍在圖層上繪製。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 300,
+          "height": 154
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1045,
+          "y": 400
+        }
+      },
+      "targetPng": {
+        "width": 300,
+        "height": 154,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 300,
+        "height": 154
+      }
+    },
+    {
       "id": "cottage-arch-room-generated",
       "group": "outdoors",
       "title": "木屋拱門內｜獨立重新生成的完整琴房",
