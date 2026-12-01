@@ -3459,6 +3459,36 @@
       }
     },
     {
+      "id": "shore-foreground-companion-stone-native",
+      "group": "outdoors",
+      "title": "池岸最前景大石右側的伴石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-foreground-companion-stone-native.png",
+      "qa": "新增原圖此處露出的獨立伴石輪廓與岩面；在草根前遮擋，不包含草、水面或相鄰大石；原圖下緣裁切，不臆繪不可見部分。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 112,
+          "height": 42
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 367,
+          "y": 899
+        }
+      },
+      "targetPng": {
+        "width": 112,
+        "height": 42,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-bend-main-stone-native",
       "group": "vegetation",
       "title": "池岸轉彎的原位大石",
