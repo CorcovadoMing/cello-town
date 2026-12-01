@@ -295,12 +295,17 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   hasFurniture:!!furniture,
   makeFurniture(buffer){
    if(!furniture)return null;
-   const ids=['patio-table','patio-chair-west','patio-chair-east'];
+   const ids=['patio-table','patio-chair-west','patio-chair-east'],crops=new Map();
    return bindPatioArtwork(null,{layout:previewPatioLayout,artParts:Object.fromEntries(furniture.map((image,i)=>{
     const id=ids[i],{dest}=generatedPatioParts[id];
-    const c=buffer(image.naturalWidth,image.naturalHeight),g=c.getContext('2d',{willReadFrequently:true});
-    g.drawImage(image,0,0);
-    const [x,y,width,height]=getCrop(g,image);c.width=c.height=1;
+    // Both chairs use the same authored image, but keep independent
+    // destination coordinates and draw order. Read its alpha only once.
+    if(!crops.has(image)){
+     const c=buffer(image.naturalWidth,image.naturalHeight),g=c.getContext('2d',{willReadFrequently:true});
+     g.drawImage(image,0,0);
+     crops.set(image,getCrop(g,image));c.width=c.height=1;
+    }
+    const [x,y,width,height]=crops.get(image);
     const scale=Math.min(dest.width/width,dest.height/height),w=width*scale,h=height*scale;
     return [id,{image,src:{x,y,width,height},dest:{x:dest.x+(dest.width-w)/2,y:dest.y+dest.height-h,width:w,height:h}}];
    }))});
