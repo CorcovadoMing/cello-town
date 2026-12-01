@@ -33,3 +33,14 @@ test('drag, hold, cancellation, outside release, and multi-touch never become wa
  begin(690);begin(700,34,30,2,false);assert.equal(end(721),false);assert.equal(end(722,34,30,2,false),false);
  begin(736);assert.equal(end(759),true);assert.equal(r.destination(p(759)),'walk');
 });
+
+test('interactions pair by object, without joining a nearby seat or ground tap',()=>{
+ const r=createTouchRoute();
+ assert.equal(r.destination(p(10,11,12),'cottage'),'walk');
+ assert.equal(r.destination(p(100,64,80),'cottage'),'run');
+ assert.equal(r.destination(p(140,62,80),'cottage'),'walk');
+ assert.equal(r.destination(p(170,63,81),'patio-chair-west'),'walk');
+ assert.equal(r.destination(p(200,63,82),'patio-chair-east'),'walk');
+ assert.equal(r.destination(p(240,63,80),'patio-chair-east'),'run');
+ assert.equal(r.destination(p(270,64,82)),'walk');
+});

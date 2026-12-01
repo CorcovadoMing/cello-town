@@ -1,4 +1,4 @@
-// Classifies only completed outdoor ground taps. Route replacement itself is synchronous.
+// Classifies only completed outdoor ground and interaction taps. Route replacement itself is synchronous.
 import {heroLocomotionSpeed} from './target-authored-walk.js?v=212-registered-stride';
 export const touchLocomotionSpeed=mode=>mode==='run'?heroLocomotionSpeed.run:heroLocomotionSpeed.walk;
 const DOUBLE_MS=300, DOUBLE_RADIUS=24, HOLD_MS=340, DRAG_RADIUS=11;
@@ -32,9 +32,9 @@ export function createTouchRoute(){
   cancel(e){touches.delete(e.pointerId);contact=null;clearPair();},
   reset(){touches.clear();contact=null;clearPair();},
   interrupt:clearPair,
-  destination(e){
-   const p=at(e);
-   const rapid=q=>q&&p.t>=q.t&&p.t-q.t<=DOUBLE_MS&&near(p,q,DOUBLE_RADIUS);
+  destination(e,target=null){
+   const p={...at(e),target};
+   const rapid=q=>q&&p.target===q.target&&p.t>=q.t&&p.t-q.t<=DOUBLE_MS&&(target!==null||near(p,q,DOUBLE_RADIUS));
    // A third nearby tap is a fresh walk, not a second double. Keep its
    // cluster consumed until it goes quiet or the user taps another spot.
    if(rapid(consumed)){consumed=p;return 'walk';}

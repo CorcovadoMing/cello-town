@@ -1,5 +1,5 @@
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=212-registered-stride';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
 import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
@@ -16,7 +16,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=138';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=214-interaction-run';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=112';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -54,7 +54,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=213-arch-fern').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=214-interaction-run').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -323,23 +323,23 @@ function leavePatio(now){
  if(patioSeat.leave(now)){status.textContent='你從木椅站起來。';return true;}
  return false;
 }
-function usePatio(object,now){
+function usePatio(object,now,mode=()=> 'walk'){
  if(patioSeat.phase()==='seated'){leavePatio(now);return true;}
  const route=patioSeat.go(object,player,nav);
  if(!route)return false;
- cancelRoom();stopBench(now);keys.clear();path=route;player.locomotionMode='walk';wake=true;
+ cancelRoom();stopBench(now);keys.clear();path=route;player.locomotionMode=mode();wake=true;
  if(!path.length&&patioSeat.arrive(now,player))status.textContent='你在庭院木椅上坐了一會。';
- else status.textContent='你走向庭院木椅。';
+ else status.textContent=player.locomotionMode==='run'?'你跑向庭院木椅。':'你走向庭院木椅。';
  return true;
 }
-function useBench(now){
+function useBench(now,mode=()=> 'walk'){
  leavePatio(now);
  if(bench?.state==='seated'){
   stopBench(now);return true;
  }
  if(bench?.state==='standing')return true;
  const way=nav.findPath(player,benchApproach);if(!way)return false;
- path=way;player.locomotionMode='walk';bench={state:'approach'};status.textContent='走到長椅坐一會。';return true;
+ keys.clear();path=way;player.locomotionMode=mode();bench={state:'approach'};status.textContent=player.locomotionMode==='run'?'跑向長椅。':'走到長椅坐一會。';return true;
 }
 function stopBench(now){
  if(bench?.state==='seated'){
@@ -371,12 +371,12 @@ function arriveCottage(now){
  roomIntent=++roomEpoch;
  status.textContent='你來到石屋門前，門緩緩打開。';
 }
-function useCottage(now){
+function useCottage(now,mode=()=> 'walk'){
  const next=nav.findPath(player,cottageStep);
  if(!next)return false;
- leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode='walk';door.approach();
+ leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode=mode();door.approach();
  if(!path.length)arriveCottage(now);
- else status.textContent='走到石屋門前。';
+ else status.textContent=player.locomotionMode==='run'?'跑向石屋門前。':'走到石屋門前。';
  return true;
 }
 const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -549,22 +549,36 @@ function loop(t){
 function routeOutdoor(e,touch){
  if(room.active()||!ready)return;
  const interrupt=()=>touchRoute.interrupt();
+ const chooseMode=target=>{
+  const requested=touch?touchRoute.destination(e,target):'walk';
+  return canRun&&requested==='run'?'run':'walk';
+ };
  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
  if(inPond(p.x,p.y)){interrupt();e.preventDefault();return;}
  canvas.focus({preventScroll:true});
  const cat=lastCat;
  if(Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48&&tryStretch(performance.now())){interrupt();return;}
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
- if(furnitureHit?.action==='patio-sit'&&usePatio(furnitureHit,performance.now())){interrupt();return;}
- if(furnitureHit?.kind==='patio-table'){interrupt();status.textContent='木桌下的草，有一點午後陽光。';return;}
+ if(furnitureHit?.action==='patio-sit'){
+  let routed=false;
+  if(usePatio(furnitureHit,performance.now(),()=>{routed=true;return chooseMode(furnitureHit.id);})){if(!routed)interrupt();return;}
+ }
+ if(furnitureHit?.kind==='patio-table'){
+  const next=nav.findPath(player,furnitureHit.approach);
+  if(!next){interrupt();return;}
+  cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();path=next;
+  player.locomotionMode=chooseMode(furnitureHit.id);status.textContent='木桌下的草，有一點午後陽光。';return;
+ }
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
- if(object?.id===townBench.id&&useBench(performance.now())){interrupt();cancelRoom();return;}
- if((cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y))&&useCottage(performance.now())){interrupt();return;}
+ if(object?.id===townBench.id){
+  let routed=false;
+  if(useBench(performance.now(),()=>{routed=true;return chooseMode(townBench.id);})){if(!routed)interrupt();cancelRoom();return;}
+ }
+ if((cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y))&&useCottage(performance.now(),()=>chooseMode('cottage')))return;
  const next=nav.findPath(player,p);
  if(!next){interrupt();status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
  cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();path=next;
- const requestedMode=touch?touchRoute.destination(e):'walk';
- player.locomotionMode=canRun&&requestedMode==='run'?'run':'walk';
+ player.locomotionMode=chooseMode(null);
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';
 }
 window.addEventListener('pointerdown',e=>{

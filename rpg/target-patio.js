@@ -14,7 +14,7 @@ export const patioObjects=[
   [[673,497],[709,495],[727,505],[714,525],[674,525],[662,512]],525,
   [[661,429],[709,427],[728,467],[730,523],[660,526],[658,472]],
   {x:632,y:469},{x:698,y:515,heading:2,depth:509}),
- {id:'patio-table',label:'庭院木桌',kind:'patio-table',depth:524,
+ {id:'patio-table',label:'庭院木桌',kind:'patio-table',depth:524,approach:{x:825,y:554},
   solid:[[745,485],[905,485],[921,500],[911,523],[743,524],[730,509]],
   hit:[[732,407],[907,406],[923,428],[922,517],[731,523],[727,434]]},
  chair('patio-chair-east','庭院右側木椅',
@@ -30,7 +30,7 @@ export function shiftPatioLayout(dx,dy){
  const shiftPoint=point=>point&&{...point,x:point.x+dx,y:point.y+dy};
  const objects=patioObjects.map(o=>{
   const base={...o,solid:shiftPoly(o.solid),hit:shiftPoly(o.hit),depth:o.depth+dy};
-  return o.approach?{...base,approach:shiftPoint(o.approach),seat:{...shiftPoint(o.seat),depth:o.seat.depth+dy}}:base;
+  return o.approach?{...base,approach:shiftPoint(o.approach),...(o.seat?{seat:{...shiftPoint(o.seat),depth:o.seat.depth+dy}}:{})}:base;
  });
  return {dx,dy,objects,plate:shiftPoint(patioArtBox)};
 }
@@ -137,7 +137,7 @@ const SIT=390;
 export function createPatioSeat(){
  let mode=null;
  function go(o,actor,navigation){
-  if(mode||o?.action!=='patio-sit')return null;
+  if((mode&&mode.phase!=='approach')||o?.action!=='patio-sit')return null;
   const route=navigation.findPath(actor,o.approach);
   if(!Array.isArray(route))return null;
   mode={phase:'approach',o};return route;
