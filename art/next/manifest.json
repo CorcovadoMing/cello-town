@@ -4263,6 +4263,36 @@
       }
     },
     {
+      "id": "garden-west-mulch-grass-overlap-native",
+      "group": "outdoors",
+      "title": "前景花圃西端跨上土面的草葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-west-mulch-grass-overlap-native.png",
+      "qa": "只保留草葉伸入土面的參考輪廓及層次，不取石面、土底、花冠。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 58,
+          "height": 45
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 40
+        },
+        "topLeftInScenePx": {
+          "x": 685,
+          "y": 758
+        }
+      },
+      "targetPng": {
+        "width": 58,
+        "height": 45,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-west-stone-grass-native",
       "group": "vegetation",
       "title": "花圃西緣石腳前的短草",
