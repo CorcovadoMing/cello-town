@@ -217,7 +217,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,barrelHoopWear,fenceFootContact,fenceWestGap,westWoodlandBacking,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
+export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,barrelHoopWear,shoreDaisyRearAnchor,fenceFootContact,fenceWestGap,westWoodlandBacking,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  if(fanBankGround?.length===2){
@@ -291,6 +291,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
  if(eastRoofWear)bg.drawImage(eastRoofWear,1516,69);
  restoreGroundTexture(bg);restorePathGrain(bg);
  if(barrelHoopWear)bg.drawImage(barrelHoopWear,1351,423);
+ if(shoreDaisyRearAnchor)bg.drawImage(shoreDaisyRearAnchor,452,656);
  for(let i=0;i<alpha.length;i+=4){
   const cell=i/4,y=Math.floor(cell/W),x=cell%W;
   const below=1-smooth(x>1641?277:246,x>1641?323:273,y);

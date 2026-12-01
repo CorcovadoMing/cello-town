@@ -3595,6 +3595,36 @@
       }
     },
     {
+      "id": "shore-daisy-rear-anchor-native",
+      "group": "outdoors",
+      "title": "岸邊雛菊後方半埋的平石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-daisy-rear-anchor-native.png",
+      "qa": "只重建參考圖岸邊雛菊後方上方的單塊埋石，保留前景草莖、下方石頭、池水和小徑。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 40,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 18
+        },
+        "topLeftInScenePx": {
+          "x": 452,
+          "y": 656
+        }
+      },
+      "targetPng": {
+        "width": 40,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-upper-stone-face-native",
       "group": "outdoors",
       "title": "池岸白花左下的上段卵石面",
