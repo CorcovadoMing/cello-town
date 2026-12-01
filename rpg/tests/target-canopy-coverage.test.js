@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {oakLeafPose,oakSprayPose} from '../target-batch-oak.js';
 import {steadiedAlpha} from '../target-edge-deformation.js';
 import {interiorCanopyMatte} from '../target-canopy-coverage.js';
+import {createCanopyGust} from '../target-canopy-gust.js';
 
 test('motion enters smoothly from rest rather than jumping on the first tick',()=>{
  for(let i=0;i<50;i++){
@@ -44,4 +45,16 @@ test('the shared woodland broad gust moves whole crown regions while branch seat
  pose(frame,1650);assert.notDeepEqual(frame,rgba);
  for(let i=3;i<frame.length;i+=4)if(rgba[i]>=170)assert.ok(frame[i]>=134);
  assert.equal(frame[dist(18,10)+3],0,'real branch gaps stay open');
+});
+
+test('sparse canopy tips reach intermediate and diagonal bilinear taps',()=>{
+ const w=25,h=15,rgba=new Uint8ClampedArray(w*h*4);
+ rgba.set([35,88,49,255],(6*w+11)*4);
+ const gust=createCanopyGust({rgba,w,h,x:470,y:131,side:'left'});
+ const out=new Uint8ClampedArray(rgba.length);
+ assert.deepEqual(gust(out,0),rgba);
+ gust(out,1230);
+ assert.ok(out[(6*w+12)*4+3]>150,'moving leaf lands between original eligibility probes');
+ assert.ok(out[(7*w+12)*4+3]>10,'diagonal subpixel coverage is not clipped');
+ assert.equal(out[(6*w+17)*4+3],0,'must not expand outside the sample footprint');
 });

@@ -27,10 +27,23 @@ export function canopyWindPose(ms,side,x,y){
 
 export function createCanopyGust({rgba,w,h,x,y,side}){
  const active=[],fields=[];
+ // A gust samples up to 3.8 px horizontally and .98 px vertically.
+ // Mark the complete bilinear footprint, including the interior and
+ // diagonal taps. Sparse leaves otherwise lose their moving tip between
+ // the old five eligibility probes even though the source alpha is intact.
+ const horizontalSupport=new Uint8Array(w*h);
+ for(let j=0;j<h;j++){
+  const row=j*w;let count=0;
+  for(let i=0;i<Math.min(5,w);i++)count+=Number(rgba[(row+i)*4+3]>0);
+  for(let i=0;i<w;i++){
+   horizontalSupport[row+i]=Number(count>0);
+   if(i>=4)count-=Number(rgba[(row+i-4)*4+3]>0);
+   if(i+5<w)count+=Number(rgba[(row+i+5)*4+3]>0);
+  }
+ }
  for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
   const k=j*w+i;
-  const colLeft=Math.max(0,i-4),colRight=Math.min(w-1,i+4);
-  if(!(rgba[k*4+3]||rgba[(j*w+colLeft)*4+3]||rgba[(j*w+colRight)*4+3]||rgba[(k-w)*4+3]||rgba[(k+w)*4+3]))continue;
+  if(!(horizontalSupport[k]||horizontalSupport[k-w]||horizontalSupport[k+w]))continue;
   const f=canopyWindField(side,x+i,y+j);
   // The native canvas is below the 16-bit limit on either axis. Pack
   // integer coordinates once so each pose avoids row division and modulo.
