@@ -32,3 +32,5 @@
 洗臉有多組舔爪與擦拭，動作本身超過 15 秒。動作用的同一隻前爪只抬起一次，停頓時也懸在胸前，另一爪與臀部維持支撐；只有洗完或中斷才把爪子放回地面。可對照上述 Learnerktm 17.6–19.2 秒的舔爪到擦拭段，與 32–34 秒收尾坐姿。
 
 重建：`python3 art/next/draw-cat-groom.py`，保留的坐下與起身姿勢稿存於 `cat-seated-acting-guide.png`。檢查 PNG、接地錨點和內嵌模組是否可重建：`python3 art/next/draw-cat-groom.py --check`，可加 `--contact /tmp/cat-groom-frames.png` 輸出編號接觸表。
+
+`cat-standing-stretch-authored.png` 的東南向伸腰是另一個 13 格的站立待機動作。從該方向的現行站姿原稿開始及結束；先把重量移向後腳，前爪前伸，胸肩隨頭降低，短暫停留後再站回來。貓的地面錨點不動。開發參考為現有小鎮四格伸腰稿及 [Iluvkitties 的實拍伸腰照片](https://commons.wikimedia.org/wiki/File:Observe,_The_Cat%27s_Stretch.jpg)，未使用照片的任何像素。重建：`python3 art/next/draw-cat-stretch.py`。

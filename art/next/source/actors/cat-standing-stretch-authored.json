@@ -1,0 +1,145 @@
+[
+  {
+    "rect": [
+      0,
+      0,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 110,
+    "phase": "neutral"
+  },
+  {
+    "rect": [
+      61,
+      0,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 150,
+    "phase": "weight-back"
+  },
+  {
+    "rect": [
+      122,
+      0,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 145,
+    "phase": "near-paw-reach"
+  },
+  {
+    "rect": [
+      183,
+      0,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 145,
+    "phase": "both-forepaws-reach"
+  },
+  {
+    "rect": [
+      244,
+      0,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 170,
+    "phase": "lower-shoulders"
+  },
+  {
+    "rect": [
+      0,
+      51,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 320,
+    "phase": "stretch-long"
+  },
+  {
+    "rect": [
+      61,
+      51,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 320,
+    "phase": "breath-out"
+  },
+  {
+    "rect": [
+      122,
+      51,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 260,
+    "phase": "stretch-hold"
+  },
+  {
+    "rect": [
+      183,
+      51,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 210,
+    "phase": "shoulder-lifts"
+  },
+  {
+    "rect": [
+      244,
+      51,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 190,
+    "phase": "paws-fold-under"
+  },
+  {
+    "rect": [
+      0,
+      102,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 150,
+    "phase": "weight-over-feet"
+  },
+  {
+    "rect": [
+      61,
+      102,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 110,
+    "phase": "release"
+  },
+  {
+    "rect": [
+      122,
+      102,
+      61,
+      51
+    ],
+    "foot": 26,
+    "holdMs": 135,
+    "phase": "standing"
+  }
+]
