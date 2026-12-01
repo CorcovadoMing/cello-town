@@ -17,8 +17,8 @@ test('wash must finish; rest supports actual breathing and immediately begins bo
  assert.deepEqual([...frames].sort((a,b)=>a-b),[5,6,7,8,9]);
  assert.equal(cat.sample(24005,{departing:true}),10);
  assert.equal(cat.sample(24130,{departing:true}),12);
- assert.equal(cat.sample(24390),16);
- assert.equal(cat.sample(24420),-1);
+ assert.equal(cat.sample(24425),16);
+ assert.equal(cat.sample(24456),-1);
  assert.equal(cat.active(),false);
  assert.equal(cat.sample(29000,{seated:true}),-1);
  assert.equal(cat.sample(35000,{seated:true}),-1);
@@ -114,4 +114,21 @@ test('rise face retains crisp pupil, fur and ear transitions instead of dissolvi
   return count;
  }
  for(const pose of [17,18,19,20])assert.ok(strongEdges(pose)>=strongEdges(14)*.94);
+});
+
+test('the foreground forepaw passes an exact native midpoint before planting, without delaying input',()=>{
+ const cat=createCatLoafIdle({wait:0}),atlas=decodePng(Buffer.from(catLoafAsset.source.split(',')[1],'base64'));
+ cat.sample(0,{seated:true});assert.equal(cat.sample(580),4);
+ const observed=[];
+ for(let t=581;t<1060;t+=8){
+  const f=cat.sample(t,{departing:true});if(observed.at(-1)!==f)observed.push(f);
+ }
+ assert.deepEqual(observed.slice(0,5),[10,11,3,12,13]);
+ assert.equal(observed.at(-1),-1);
+ const mask=(i,x,y)=>{
+  const [sx,sy]=catLoafAsset.frames[i].rect;return atlas.pixels[((sy+y)*atlas.width+sx+x)*4+3]>150;
+ };
+ const diff=(a,b)=>Array.from({length:51},(_,y)=>Array.from({length:53},(_,x)=>Number(mask(a,x,y)!==mask(b,x,y))).reduce((m,n)=>m+n,0)).reduce((m,n)=>m+n,0);
+ assert.equal(diff(11,12),299);
+ assert.ok(Math.max(diff(11,3),diff(3,12))<=220);
 });

@@ -1,9 +1,11 @@
 const fold=[[0,90],[1,150],[2,160],[3,165],[4,175],[5,175]];
 const breathing=[[5,550],[6,245],[7,230],[8,680],[7,255],[9,310],[6,280],[5,490]];
-const rise=[[10,61],[11,57],[12,60],[13,63],[14,31],
+// Between lifting the forefoot and planting both, reuse the same native
+// partial wrist fold in reverse. It keeps the eye and planted foot sharp.
+const rise=[[10,61],[11,41],[3,52],[12,60],[13,63],[14,31],
  [17,61],[18,57],[19,56],[20,45],[15,45],[16,43]];
 const shortRise=rise.map(([i,hold])=>[i,Math.round(hold*.72)]);
-const upright=shortRise.slice(4);
+const upright=shortRise.slice(shortRise.findIndex(([cel])=>cel===14));
 const total=sequence=>sequence.reduce((t,[,ms])=>t+ms,0);
 function cue(sequence,time){
  for(const [frame,hold] of sequence){if(time<hold)return frame;time-=hold;}

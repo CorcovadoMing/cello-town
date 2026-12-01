@@ -1,4 +1,4 @@
-import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=220-load-soles';
+import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
 import {mirrorProjection} from './target-room-optics.js?v=221-strap-anchor';
 
 const seat=[[0,100],[1,105],[2,115],[3,210]];

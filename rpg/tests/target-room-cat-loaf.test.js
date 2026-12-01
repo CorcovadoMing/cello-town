@@ -19,7 +19,7 @@ test('room uses exact standing/seated lead-in, then the authored tuck, breathe a
   const p=r.sample(t,{departing:true});
   if(p?.cel!==release.at(-1)&&p)release.push(p.cel);
  }
- assert.deepEqual(release,[10,11,12,13,14,17,18,19,20,15,16]);assert.equal(r.active(),false);
+ assert.deepEqual(release,[10,11,3,12,13,14,17,18,19,20,15,16]);assert.equal(r.active(),false);
  assert.equal(r.sample(5000,eligible),null);assert.equal(r.sample(7000,eligible),null);
 });
 

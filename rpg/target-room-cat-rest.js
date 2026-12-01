@@ -1,7 +1,7 @@
 import {createCatStretchIdle} from './target-cat-stretch-idle.js';
 
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
-import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=223-seated-handoff';
+import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=233-loaf-forepaw';
 
 // Room idle choice uses the exact outdoor wash and resting assets. All
 // navigation/foreground/mirror eligibility stays with the room renderer.

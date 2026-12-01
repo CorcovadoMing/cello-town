@@ -1,5 +1,5 @@
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=226-target-loss';
-import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=220-load-soles';
+import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn} from './target-cat-stretch-idle.js?v=230-grounded-return';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
@@ -14,7 +14,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=217-no-ground-squash';
-import {createTargetRoom} from './target-room.js?v=257-neutral-pet-cancel';
+import {createTargetRoom} from './target-room.js?v=233-loaf-forepaw';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=239-tail-spread';
