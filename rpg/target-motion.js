@@ -24,7 +24,7 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=103';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=176';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup');
 const startupStage=detail=>{
@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=175-door-recess').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=176-ajar-door').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -82,7 +82,7 @@ const patioSeat=createPatioSeat();
 const furnished=buffer(W,H),furniture=furnished.getContext('2d',{alpha:false});
 furniture.drawImage(shorePlate,0,0);patio.paint(furniture);
 
-const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,doorImage);
+const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,doorImage,batch?.doorAjar);
 const roadRest=makeRoadDapple(furnished,buffer); let lastDoor=0;
 roadRest.render(0,null);
 cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);

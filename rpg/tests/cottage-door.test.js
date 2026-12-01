@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cottageStep,createCottageDoor,cottageDoorHit} from '../target-cottage-door.js';
+import {cottageStep,createCottageDoor,cottageDoorHit,ajarDoorPose} from '../target-cottage-door.js';
 import {createTargetNavigation,objectAt} from '../target-ground.js';
 test('starts closed and remains shut during the approach, then opens and closes smoothly',()=>{
  const door=createCottageDoor();
@@ -30,4 +30,12 @@ test('routes to walkable doorstep, not into stone wall',()=>{
  assert.equal(nav.isWalkable(cottageStep.x,cottageStep.y),true);
  assert.deepEqual(nav.findPath({x:643,y:569},cottageStep)?.at(-1),cottageStep);
  assert.equal(nav.findPath({x:643,y:569},{x:1256,y:300}),null);
+});
+
+test('reference half-open panel starts unscaled and recedes inward without translating the hinge',()=>{
+ const rest=ajarDoorPose(0),half=ajarDoorPose(.5),open=ajarDoorPose(1);
+ assert.deepEqual(rest,{width:1,depth:1,opacity:1});
+ assert.ok(open.width>0 && open.width<half.width && half.width<rest.width);
+ assert.ok(open.depth<half.depth && half.depth<rest.depth);
+ assert.equal(open.opacity,0);
 });

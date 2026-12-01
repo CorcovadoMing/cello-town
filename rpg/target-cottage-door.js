@@ -1,4 +1,4 @@
-import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
+import {cottageRetouch,paintCottageRetouch} from './target-cottage-retouch.js?v=091';
 import {doorSection,projectDoorEdge,doorLeafOpacity} from './target-door-projection.js?v=089';
 import {recoverCottageLeaf} from './target-door-texture.js?v=089';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
@@ -22,7 +22,13 @@ export function createCottageDoor(){
  };
 }
 
-export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,retouch=null){
+export const ajarLeaf=Object.freeze({left:1196,top:217,hingeX:1198,hingeY:317});
+export function ajarDoorPose(progress){
+ const p=Math.max(0,Math.min(1,progress));
+ const rest=Math.PI*0.33,angle=rest+(Math.PI*.495-rest)*p;
+ return {width:Math.cos(angle)/Math.cos(rest),depth:1-.14*p,opacity:doorLeafOpacity(p)};
+}
+export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,retouch=null,approvedAjar=null){
  const leaf=recoverCottageLeaf(original,buffer,approvedClosedTexture);
  const aperture=new Path2D();
  aperture.moveTo(1198.5,394);aperture.lineTo(1198.5,276);
@@ -31,6 +37,21 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
  aperture.closePath();
  const pieces=44;
  return {paint(cx,progress,surround=true){
+  if(approvedAjar&&!surround){
+   // The cover image paints only the occluded backing. The reference leaf is
+   // independent and only the leaf moves; the right recess and stone stay fixed.
+   if(retouch){
+    const r=cottageRetouch.opening;
+    cx.drawImage(retouch,r.atlasX,r.atlasY,r.width,r.height,r.x,r.y,r.width,r.height);
+   }
+   const {width,depth,opacity}=ajarDoorPose(progress);
+   if(opacity<=0)return;
+   const {left,top,hingeX,hingeY}=ajarLeaf;
+   cx.save();cx.clip(aperture);cx.globalAlpha=opacity;
+   cx.translate(hingeX,hingeY);cx.scale(width,depth);
+   cx.drawImage(approvedAjar,left-hingeX,top-hingeY);
+   cx.restore();return;
+  }
   if(surround)paintCottageRetouch(cx,retouch);
   if(progress>=1)return;
   cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);

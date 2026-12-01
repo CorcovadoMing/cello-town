@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-door-ajar-native",
+      "group": "prop",
+      "title": "石屋半開門扇｜獨立活動鉸鏈",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-door-ajar-native.png",
+      "qa": "原圖半開姿勢的獨立門扇，不含門框或室內；角色抵門後繞固定鉸鏈向內，離開回到半開。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 53,
+          "height": 182
+        },
+        "pivotInBoxPx": {
+          "x": 2,
+          "y": 100
+        },
+        "topLeftInScenePx": {
+          "x": 1196,
+          "y": 217
+        }
+      },
+      "targetPng": {
+        "width": 53,
+        "height": 182,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 53,
+        "height": 182
+      }
+    },
+    {
       "id": "cottage-door-recess-native",
       "group": "outdoors",
       "title": "木屋門洞後方｜譜架、書櫃與室內可見部分",
