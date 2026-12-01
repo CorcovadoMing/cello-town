@@ -1,5 +1,5 @@
 import {roomLoafVisible} from './target-room-cat-loaf.js?v=223-seated-handoff';
-import {createRoomCatRest} from './target-room-cat-rest.js?v=224-shared-alert';
+import {createRoomCatRest} from './target-room-cat-rest.js?v=225-shared-stretch';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=219-long-pet';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
@@ -156,6 +156,17 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return [[-clear,0],[clear,0],[0,-clear],[0,clear]].every(([dx,dy])=>
    navigation.lineClear(root,{x:root.x+dx,y:root.y+dy}))&&
    !roomOccluders.some(o=>root.y<o.depth&&[root.y-12*scale,root.y-34*scale].some(y=>contains(o.hit,root.x,y)));
+ }
+ function catStretchClear(root){
+  const z=cameraScale(root.y);
+  // Extending forepaws travel +33 native pixels from the fixed contact;
+  // check the whole floor reach rather than the compact standing body.
+  const stop={x:root.x+35*z,y:root.y};
+  if(!navigation.lineClear(root,stop))return false;
+  if(!roomLoafVisible(root,z)||mirrorProjection(root,66,56,z))return false;
+  if(Math.abs(actor.y-root.y)<18*z&&actor.x>root.x-20*z&&actor.x<stop.x+15*z)return false;
+  return !roomOccluders.some(o=>root.y<o.depth&&[root.y-8*z,root.y-27*z].some(y=>
+   [root.x,root.x+17*z,stop.x].some(x=>contains(o.hit,x,y))));
  }
  function catRestUnoccluded(root){
   if(actor.y<=root.y)return true;
@@ -375,7 +386,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
   if(!catAwake&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open)catAwake=true;
   if(catAwake){
-   if((!catRestAtlas||!catRestAtlas.alert)&&pet.authored){
+   if((!catRestAtlas||!catRestAtlas.alert||!catRestAtlas.stretch)&&pet.authored){
     const loaded=catRestFrames();
     if(loaded?.loaf?.length>=21&&loaded?.seated?.length>20)catRestAtlas=loaded;
    }
@@ -383,7 +394,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     companion.behavior().mode==='called'||!!root?.d.open;
    const safe=!!catRestAtlas&&catRestSafe(cat);
    catRest=catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
-    departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,hardReset:media.matches||document.hidden||!safe});
+    departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden)
     cat=companion.yieldTo(actor,dt)??companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});

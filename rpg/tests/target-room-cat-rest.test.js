@@ -62,3 +62,17 @@ test('movement or reduced motion clears alert immediately and preserves idle cho
  }
  assert.fail('a cancelled alert should allow ordinary wash later');
 });
+
+test('a later room visit alternates into real stretch only with clear forepaw space',()=>{
+ const r=createRoomCatRest(),tim={frame:t=>t<2400?Math.floor(t/200):-1};
+ const opts={...options,alertTiming:tim,stretchTiming:tim};
+ r.sample(0,opts); assert.equal(r.sample(620,opts)?.key,'alert:0');
+ r.reset();
+ r.sample(1000,{...opts,stretchClear:()=>false});
+ assert.equal(r.sample(1620,{...opts,stretchClear:()=>false})?.key,'alert:0');
+ r.reset();
+ r.sample(2000,opts); assert.equal(r.sample(2620,opts)?.key,'stretch:0');
+ assert.equal(r.sample(3820,opts)?.key,'stretch:6');
+ assert.equal(r.sample(3836,{...opts,departing:true}),null);
+ assert.equal(r.sample(3852,opts),null);
+});
