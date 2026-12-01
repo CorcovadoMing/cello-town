@@ -21,8 +21,16 @@ const assert=require('node:assert/strict');
  const view=()=>p.evaluate(()=>window.__townMotion().room);
  await tap(1256,312);await wait(()=>window.__townMotion().room.active);
  const entered=await view();assert.equal(entered.heroRunFrames,64);
+ const strapFrames=new Set();
+ await p.waitForFunction(()=>window.__townMotion().room.heroStrapFrame!==null,null,{timeout:12000});
+ for(let i=0;i<4;i++){
+  const r=await view();assert.equal(r.player.x,entered.player.x);assert.equal(r.player.y,entered.player.y);
+  strapFrames.add(r.heroStrapFrame);await p.waitForTimeout(90);
+ }
+ assert.ok(strapFrames.size>=2);
+
  await native(680,537);
- await wait(()=>{const r=window.__townMotion().room;return r.player.walking&&r.player.locomotionMode==='walk'&&r.heroPose>=8});
+ await wait(()=>{const r=window.__townMotion().room;return r.player.walking&&r.player.locomotionMode==='walk'&&r.heroPose>=8&&r.heroStrapFrame===null});
  const walking=await view();
  await native(680,537);
  await wait(()=>{const r=window.__townMotion().room;return r.player.walking&&r.player.locomotionMode==='run'&&r.heroPose>=8});
@@ -57,5 +65,5 @@ const assert=require('node:assert/strict');
  const trusted=await p.evaluate(()=>window.__trusted);
  assert.ok(trusted.length>=8&&trusted.every(([ok,kind])=>ok&&kind==='touch'));
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({viewport:390,walkPose:walking.heroPose,runPose:running.heroPose,roomEntered:true,catExplored:true,catRecalled:true,reducedMotionNoOuting:true,chairInspection:true,celloInspection:true,mirrorInspection:true,reflectionVisible:visible,wardrobeInspection:true,exited:true,trustedTouches:trusted.length,errors}));
+ console.log(JSON.stringify({viewport:390,walkPose:walking.heroPose,runPose:running.heroPose,roomEntered:true,strapCels:strapFrames.size,strapCanceledOnMovement:true,catExplored:true,catRecalled:true,reducedMotionNoOuting:true,chairInspection:true,celloInspection:true,mirrorInspection:true,reflectionVisible:visible,wardrobeInspection:true,exited:true,trustedTouches:trusted.length,errors}));
 }finally{await br.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
