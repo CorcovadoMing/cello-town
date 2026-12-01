@@ -63,6 +63,15 @@ const batchJob=wantsBatch?import('./target-batch-01.js?v=207-rug-barrel').then(m
  document.querySelector('#version').prepend('新素材未能載入，目前顯示原版 · ');
  return null;
 }):Promise.resolve(null);
+// Let the first reference image decode without competition. Start the
+// authored atlas while the remaining scene assets and Canvas layers load.
+async function prepareAtlas(asset){
+ const sheet=await image(asset.source);return asset.frames.map(frame=>({...frame,sheet}));
+}
+const loadAuthored=()=>import('./target-authored-actor-assets.js?v=207-rug-barrel').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
+ console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
+});
+const authoredJob=wantsBatch?referenceJob.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
 // Keep error handling attached to both concurrent jobs, and the progress UI ordered.
 const [original,batch]=await Promise.all([referenceJob.then(value=>{startupStage('reference');return value;}),batchJob]);
 startupStage('assets');
@@ -105,14 +114,8 @@ bg.drawImage(shorePlate,0,0);
 // two actors. Every other original reference pixel remains byte-identical.
 const patch=[562,403,223,181];bg.drawImage(cleanPatch,patch[0],patch[1]);patio.paint(bg);
 const roadWalk=makeRoadDapple(backdrop,buffer);roadWalk.render(0,null);
-async function prepareAtlas(asset){
- const sheet=await image(asset.source);return asset.frames.map(frame=>({...frame,sheet}));
-}
-const authoredJob=batch?import('./target-authored-actor-assets.js?v=207-rug-barrel').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
- console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
-}):Promise.resolve([null,null]);
 const [heroPoses,petPoses,heroMotion,petMotion,petStretch,seatFrames,[heroAuthored,catAuthored]]=await Promise.all(
- [...[heroIdle,catIdle,heroSteps,catSteps,catStretch,heroSeating].map(prepareAtlas),authoredJob]
+ [...[heroIdle,catIdle,heroSteps,catSteps,catStretch,heroSeating].map(prepareAtlas),batch?authoredJob:Promise.resolve([null,null])]
 );
 const paintHumanStride=makeHumanWalkPainter(buffer);
 const hero={idle:heroPoses,steps:heroMotion,stride:23,authored:heroAuthored};
