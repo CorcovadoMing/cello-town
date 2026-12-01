@@ -4867,6 +4867,40 @@
       }
     },
     {
+      "id": "fence-west-woodland-backing-native",
+      "group": "architecture",
+      "title": "西中段柵欄後方的深青色遠景葉簇",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/fence-west-woodland-backing-native.png",
+      "qa": "校正欄後背景的毛白霧帶為同位置的參考深色枝葉。不觸及前景橡樹、動態葉層、鐵木、花或下方接縫。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 93,
+          "height": 48
+        },
+        "pivotInBoxPx": {
+          "x": 46,
+          "y": 24
+        },
+        "topLeftInScenePx": {
+          "x": 503,
+          "y": 151
+        }
+      },
+      "targetPng": {
+        "width": 93,
+        "height": 48,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 201,
+        "height": 83
+      }
+    },
+    {
       "id": "fence-west-opening-inner-contact-native",
       "group": "architecture",
       "title": "柵欄西中段開口內的陰影接縫",
