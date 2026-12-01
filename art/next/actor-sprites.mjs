@@ -1,0 +1,52 @@
+// Track individual actor atlases and pose metadata as Git-native source files.
+// The game keeps a self-contained generated module for the static Pages build.
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const root=new URL('./source/actors/',import.meta.url);
+const target=new URL('../../rpg/target-direction-assets.js',import.meta.url);
+export const headingOrder=Object.freeze(['s','se','e','ne','n','nw','w','sw']);
+export const entries=Object.freeze({
+ catIdle:['cat-idle',8,'image/webp'],catSteps:['cat-walk-legacy',16,'image/webp'],catStretch:['cat-stretch',4,'image/webp'],
+ heroIdle:['hero-idle',8,'image/webp'],heroSteps:['hero-walk-legacy',16,'image/webp'],
+});
+const read=p=>fs.readFileSync(p);
+const saved=(key,ext)=>new URL(key+'.'+ext,root);
+const dataUrl=(mime,data)=>'data:'+mime+';base64,'+data.toString('base64');
+function dimensions(bytes){
+ if(bytes.length<30||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP')throw Error('Expected WebP source');
+ if(bytes.toString('ascii',12,16)==='VP8L'){
+  const d=bytes.readUInt32LE(21);return [1+(d&16383),1+((d>>>14)&16383)];
+ }
+ if(bytes.toString('ascii',12,16)==='VP8X')return [1+bytes.readUIntLE(24,3),1+bytes.readUIntLE(27,3)];
+ throw Error('Expected lossless or extended WebP sprite atlas');
+}
+export function validateFrames(label,frames,count,sheet){
+ if(!Array.isArray(frames)||frames.length!==count)throw Error(label+': wrong frame count: '+frames?.length);
+ for(const [i,f] of frames.entries()){
+  const {rect,foot}=f;
+  if(!Array.isArray(rect)||rect.length!==4||rect.some(v=>!Number.isInteger(v)))throw Error(label+': bad frame rectangle '+i);
+  const [x,y,w,h]=rect;
+  if(x<0||y<0||w<1||h<1||x+w>sheet[0]||y+h>sheet[1]||!Number.isInteger(foot)||foot<0||foot>=w)throw Error(label+': invalid sheet bounds or foot anchor '+i);
+ }
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const init=process.argv.includes('--extract-existing'),check=process.argv.includes('--check');
+ if(init){
+  const old=await import(target);
+  for(const [key,[label,,mime]] of Object.entries(entries)){
+   const source=old[key], prefix='data:'+mime+';base64,';
+   if(!source?.source.startsWith(prefix))throw Error(key+': invalid data url');
+   fs.writeFileSync(saved(label,'webp'),Buffer.from(source.source.slice(prefix.length),'base64'),{flag:'wx'});
+   fs.writeFileSync(saved(label,'json'),JSON.stringify(source.frames,null,2)+'\n',{flag:'wx'});
+  }
+ }
+ let out='';
+ for(const [key,[label,count,mime]] of Object.entries(entries)){
+  const bytes=read(saved(label,'webp')),frames=JSON.parse(read(saved(label,'json')));
+  validateFrames(label,frames,count,dimensions(bytes));
+  out+='export const '+key+' = '+JSON.stringify({source:dataUrl(mime,bytes),frames})+';\n';
+ }
+ if(check||init){if(read(target).toString()!==out)throw Error('Actor bundle differs from its tracked source sheets');}
+ else fs.writeFileSync(target,out);
+ console.log('Checked '+Object.keys(entries).length+' actor source atlases and their frame bounds.');
+}
