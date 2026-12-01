@@ -44,7 +44,7 @@ export function fishSurfaceContact(ms){
  }
  return null;
 }
-export function createPondFish(image,buffer,{surface=false}={}){
+export function createPondFish(image,buffer,{surface=false,contactMark=true}={}){
  const sprite=shapes.map(({bounds:[x,y,w,h],clip})=>{
   const canvas=buffer(w,h),g=canvas.getContext('2d');
   g.translate(-x,-y);g.clip(new Path2D(clip));g.filter=surface?"contrast(1.38) brightness(1.29) saturate(1.11)":"contrast(1.28) brightness(1.12)";g.drawImage(image,0,0);
@@ -79,7 +79,7 @@ export function createPondFish(image,buffer,{surface=false}={}){
     }
     g.restore();
    }
-   if(contact){
+   if(contact&&contactMark){
     // A brief mark at the fish's muzzle contact, not a ring that follows
     // the fish or appears in response to a tap.
     const {x,y,radius,alpha}=contact;
