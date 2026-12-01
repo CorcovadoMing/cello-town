@@ -65,6 +65,32 @@ export const catAttachments=[
  {ears:[[6,8,8],[20,6,8]],tail:[50,17,10,40,33]},
  {ears:[[6,5,8],[27,9,8]],tail:[38,16,9,33,34]},
 ];
+// The shipped standing PNG has different silhouettes from the old WebPs.
+// Atlas-local [tipX, tipY, rootX, rootY, halfWidth] for the two visible ears
+// and tail (when clear of the face/body). The crop is neither flipped nor
+// normalized across headings; the left/right silhouette is intentionally
+// asymmetrical.
+const authoredCatAppendages=[
+ {ears:[[4,6,8,19,5],[26,6,23,19,5]],tail:null},
+ {ears:[[20,5,23,17,5],[39,3,34,16,5]],tail:[12,4,7,24,7]},
+ {ears:[[39,4,44,18,5],[50,4,51,16,4]],tail:[14,4,7,24,8]},
+ {ears:[[31,3,33,16,5],[43,2,42,16,4]],tail:[12,12,8,27,7]},
+ {ears:[[5,4,9,17,5],[27,4,23,17,5]],tail:[16,24,16,43,5]},
+ {ears:[[8,2,8,15,5],[20,3,19,15,5]],tail:[42,10,40,31,7]},
+ {ears:[[13,3,15,16,5],[25,3,22,17,5]],tail:[48,5,50,26,8]},
+ {ears:[[8,3,12,17,5],[26,3,23,18,5]],tail:[38,3,39,20,6]},
+];
+function attachedTip(rig,x,y,amount,ear){
+ if(!rig)return [0,0];
+ const [tx,ty,rx,ry,width]=rig,dx=tx-rx,dy=ty-ry,L=Math.hypot(dx,dy);
+ const p=((x-rx)*dx+(y-ry)*dy)/(L*L);
+ const side=Math.abs((x-rx)*dy-(y-ry)*dx)/L;
+ // No transform at a joint or onto an adjacent body part. Padding follows
+ // the tip through its excursion so neither duplicate tips nor gaps appear.
+ const weight=smooth(0,.97,p)*(1-smooth(.55,1,side/width))*(1-smooth(1.10,1.30,p));
+ return ear?[amount*weight,-.30*Math.abs(amount)*weight]:
+  [-dy/L*amount*weight,dx/L*amount*weight];
+}
 // Local head and raised front-paw locations, taken from the same atlas.
 const groomSockets=[
  [14,16,13,14,40],[25,15,15,29,38],[39,15,15,33,38],[31,14,14,34,42],
@@ -74,13 +100,18 @@ export function catLoaf(amount){
  const loaf=quant(clamp(amount,0,1));
  return loaf?{...neutralIdle,loaf,action:'rest',key:'lap:'+loaf}:neutralIdle;
 }
-export function idleDisplacement(kind,heading,x,y,w,h,idle){
+export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
  if(idle.key==='0'||y>=h-2)return [0,0];
  if(kind==='hero'){
   // Settle from the knees to the shoulders, with the cello/straps moving
   // continuously along the torso and both boots absolutely stationary.
   const q=1-smooth(.10,.80,y/h), pivot=.86+.14*smooth(.08,.40,x/w);
   return [idle.x*q*pivot,idle.y*q];
+ }
+ if(authoredCat&&!idle.loaf&&!idle.groom){
+  const mapped=authoredCatAppendages[heading]??authoredCatAppendages[1];
+  if(idle.ear)return attachedTip(mapped.ears[idle.ear<0?0:1],x,y,idle.ear,true);
+  if(idle.tail)return attachedTip(mapped.tail,x,y,idle.tail,false);
  }
  const rig=catAttachments[heading]??catAttachments[1];
  if(idle.loaf){
@@ -129,19 +160,20 @@ export function makeActorIdlePainter(buffer){
   entry={c,g,base:g.getImageData(0,0,W,H).data,out:g.createImageData(W,H),key:null,w,h,W,H};
   cache.set(pose,entry);return entry;
  }
- return function paint(ctx,pose,kind,heading,idle){
+ return function paint(ctx,pose,kind,heading,idle,authoredCat=false){
   const [,,w,h]=pose.rect;
   if(idle.key==='0'){
    ctx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
    return;
   }
   const {c,g,base,out,W,H}=get(pose), e=cache.get(pose);
-  if(e.key!==idle.key){
+  const key=`${heading}:${authoredCat}:${idle.key}`;
+  if(e.key!==key){
    const o=out.data,last=(kind==='hero'?Math.ceil(.80*h):Math.ceil((idle.groom||idle.loaf?1:.88)*h))+PAD;
    // Stop at the last moving row; the entire foot/paw strip is byte-exact.
    o.set(base);
    for(let y=0;y<last;y++)for(let x=1;x<W-1;x++){
-    const [dx,dy]=idleDisplacement(kind,heading,x-PAD,y-PAD,w,h,idle);
+    const [dx,dy]=idleDisplacement(kind,heading,x-PAD,y-PAD,w,h,idle,authoredCat);
     if(Math.abs(dx)+Math.abs(dy)<.002)continue;
     const xx=clamp(x-dx,0,W-1.001),yy=clamp(y-dy,0,H-1.001);
     const x0=xx|0,y0=yy|0,u=xx-x0,v=yy-y0,p=(y0*W+x0)*4,k=(y*W+x)*4;
@@ -154,7 +186,7 @@ export function makeActorIdlePainter(buffer){
    }
    g.putImageData(out,0,0,0,0,W,Math.max(last,e.last??0));
    e.last=last;
-   e.key=idle.key;
+   e.key=key;
   }
   ctx.drawImage(c,-pose.foot-PAD,-h-PAD);
  };

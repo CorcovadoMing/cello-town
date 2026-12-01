@@ -11,7 +11,7 @@ import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=212-atlas-joints';
 import {createTargetRoom} from './target-room.js?v=226-carry-eight';
 import {createPondFish} from './target-pond-fish.js?v=210-refraction';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -348,7 +348,7 @@ function paint(layer,actor,now){
  else if(gait&&direct)cx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
  else if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span,blend,hero.steps);}
  else if(!strap&&!petting&&seat==null&&step<0&&!groom&&actor.body&&actor.body.key!=='0'){
-  paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body);
+  paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
  }else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h,w,h);
  cx.restore();
 }

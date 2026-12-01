@@ -71,3 +71,15 @@ test('exit requested in flight completes a continuous return; reduced motion nev
  r.reset();
  for(let t=0;t<20000;t+=250)assert.equal(r.sample(t,{cat,benchSeated:true,reduced:true,launch,lap}),null);
 });
+test('authored cat tail and ear map use their own pixels, not the old atlas joints',()=>{
+ const tail={...neutralIdle,key:'tail',tail:2.1};
+ const rightEar={...neutralIdle,key:'ear',ear:1.2};
+ // The tail tip moved between the old WebP and the shipped native SE atlas.
+ assert.ok(idleDisplacement('cat',1,12,4,45,51,tail).every(v=>v===0));
+ assert.ok(Math.hypot(...idleDisplacement('cat',1,12,4,45,51,tail,true))>2);
+ assert.ok(idleDisplacement('cat',1,39,3,45,51,rightEar,true)[0]>1);
+ assert.ok(idleDisplacement('cat',1,34,16,45,51,rightEar,true).every(v=>v===0));
+ for(const [x,y] of [[4,30],[26,24],[35,24],[29,47],[22,50]])
+  assert.ok(idleDisplacement('cat',1,x,y,45,51,tail,true).every(v=>v===0));
+ assert.deepEqual(idleDisplacement('cat',0,16,3,32,51,tail,true),[0,0]);
+});
