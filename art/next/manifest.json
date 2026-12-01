@@ -369,6 +369,36 @@
       }
     },
     {
+      "id": "cottage-door-arch-ring-native",
+      "group": "outdoors",
+      "title": "石屋主入口拱門的石構圈",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-door-arch-ring-native.png",
+      "qa": "重建左右拱石與門洞內緣，獨立於門片/室內地板，保留吊燈、藤花和開門流程。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 191,
+          "height": 132
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1165,
+          "y": 185
+        }
+      },
+      "targetPng": {
+        "width": 191,
+        "height": 132,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-door-recess-native",
       "group": "outdoors",
       "title": "木屋門洞後方｜譜架、書櫃與室內可見部分",
