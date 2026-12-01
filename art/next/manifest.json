@@ -4871,6 +4871,36 @@
       }
     },
     {
+      "id": "cottage-gable-cap-wear-native",
+      "group": "outdoors",
+      "title": "石屋中央屋脊圓筒端面的磨痕",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-gable-cap-wear-native.png",
+      "qa": "只恢復圓筒端面的原圖細刮痕和明暗，不改圓弧、瓦片輪廓或木樑。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 23,
+          "height": 26
+        },
+        "pivotInBoxPx": {
+          "x": 11,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 1240,
+          "y": 22
+        }
+      },
+      "targetPng": {
+        "width": 23,
+        "height": 26,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-east-roof-wear-native",
       "group": "outdoors",
       "title": "石屋東坡瓦片的泥斑與風化紋理",

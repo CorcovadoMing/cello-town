@@ -223,7 +223,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
+export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  if(fanBankGround?.length===2){
@@ -295,6 +295,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
  if(show&&fenceWestGap)bg.drawImage(fenceWestGap,548,228);
  // Static east-slope clay patina, underneath any nearer foliage.
  if(eastRoofWear)bg.drawImage(eastRoofWear,1516,69);
+ if(gableCapWear)bg.drawImage(gableCapWear,1240,22);
  restoreGroundTexture(bg);restorePathGrain(bg);
  if(barrelHoopWear)bg.drawImage(barrelHoopWear,1351,423);
  if(shoreDaisyRearAnchor)bg.drawImage(shoreDaisyRearAnchor,452,656);
