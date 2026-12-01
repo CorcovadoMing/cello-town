@@ -4363,6 +4363,36 @@
       }
     },
     {
+      "id": "shore-upper-sedge-wedge-native",
+      "group": "outdoors",
+      "title": "上段池岸莎草左側的斜面小石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-upper-sedge-wedge-native.png",
+      "qa": "用原圖重建莎草後方小石的外露斜面，不引入草葉或水面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 57,
+          "height": 48
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 248,
+          "y": 603
+        }
+      },
+      "targetPng": {
+        "width": 57,
+        "height": 48,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-fan-foot-rock-native",
       "group": "outdoors",
       "title": "窄葉根右側的小石輪廓",
