@@ -4991,6 +4991,40 @@
       }
     },
     {
+      "id": "fence-east-terminal-planting-depth-native",
+      "group": "architecture",
+      "title": "靠石屋末格柵欄下的後層深色葉叢",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/fence-east-terminal-planting-depth-native.png",
+      "qa": "只清除右側末格柵欄下的淺綠板狀背襯；維持白花、黃枝、藤蔓與木條的原生層級。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 39,
+          "height": 29
+        },
+        "pivotInBoxPx": {
+          "x": 19,
+          "y": 16
+        },
+        "topLeftInScenePx": {
+          "x": 1036,
+          "y": 244
+        }
+      },
+      "targetPng": {
+        "width": 39,
+        "height": 29,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 201,
+        "height": 83
+      }
+    },
+    {
       "id": "fence-east-foot-shadow-native",
       "group": "architecture",
       "title": "東側柵欄下一格的深色草葉層",
