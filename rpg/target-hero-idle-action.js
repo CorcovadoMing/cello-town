@@ -19,11 +19,20 @@ const recoveries=[
  [[3,48],[4,85],[5,58]], [[4,62],[5,50]], [[5,45]],
 ];
 export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800}={}){
- let started=null,last=null,due=0,lastFrame=-1,recovery=null;
- const reset=()=>{started=last=null;due=0;lastFrame=-1;recovery=null;};
+ let started=null,last=null,due=0,lastFrame=-1,recovery=null,neutralUntil=0;
+ const reset=()=>{started=last=null;due=0;lastFrame=-1;recovery=null;neutralUntil=0;};
  const body=(frame,releasing=false)=>({key:'strap:'+frame,action:'strap',frame,...(releasing?{releasing}:null)});
  return {reset,
   active:()=>lastFrame>=0||!!recovery,
+  // Fade unrelated breathing to the literal standing pose before the first
+  // strap cel, and keep that pose across the settle→idle seam.
+  proceduralWeight(now){
+   if(started!==null||recovery)return 0;
+   if(last===null)return 1;
+   const lead=Math.max(0,Math.min(1,(due-now-120)/360));
+   const trail=neutralUntil?Math.max(0,Math.min(1,(now-neutralUntil)/360)):1;
+   const x=Math.min(lead,trail);return x*x*(3-2*x);
+  },
   recover(now,{requested=false,snap=false}={}){
    if(snap||!Number.isFinite(now)){reset();return null;}
    if(!recovery){
@@ -39,7 +48,7 @@ export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800}={}){
     recovery.step++;recovery.at=now;
    }
    if(recovery.step>=plan.length){
-    recovery=null;lastFrame=-1;last=now;due=now+cooldown;return null;
+    recovery=null;lastFrame=-1;last=now;due=now+cooldown;neutralUntil=now+180;return null;
    }
    return body(plan[recovery.step][0],true);
   },
@@ -50,7 +59,7 @@ export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800}={}){
    if(started===null&&now>=due)started=now;
    if(started===null)return null;
    const frame=strapFrameAt(now-started);
-   if(frame<0){started=null;lastFrame=-1;due=now+cooldown;return null;}
+   if(frame<0){started=null;lastFrame=-1;due=now+cooldown;neutralUntil=now+180;return null;}
    lastFrame=frame;return body(frame);
   }
  };

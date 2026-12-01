@@ -141,9 +141,10 @@ export function makeRoomOptics(buffer,roomObjects){
   const u=Math.floor(x-x0),v=Math.floor(y-y0);
   return u<0||v<0||u>=w||v>=h?0:lightMask[(v*w+u)*4+3]/255;
  }
- function tintSprite(ctx,pose,actor,z,elapsed,reduced,registered){
+ function tintSprite(ctx,pose,actor,z,elapsed,reduced,registered,standingBasis=pose){
   const [sx,sy,wide,high]=pose.rect;
-  const l=actor.x+(wide*.5-pose.foot)*z,v=actor.y-high*z*.52;
+  const [,,sampleW,sampleH]=standingBasis.rect;
+  const l=actor.x+(sampleW*.5-standingBasis.foot)*z,v=actor.y-sampleH*z*.52;
   const level=(amountAt(l,v)*2+amountAt(l+13*z,v-10*z)+amountAt(l-13*z,v+10*z))*.25;
   const factor=reduced?.84:smooth(0,1700,elapsed)*(.84+.08*Math.sin(elapsed*.00048));
   const alpha=smooth(.012,.25,level)*factor*.25;
@@ -187,8 +188,8 @@ export function makeRoomOptics(buffer,roomObjects){
    if(!p)continue;
    const walk=actor.walking&&layer.steps?.length;
    const step=actor.walkPose??(Math.floor((actor.travel??0)/layer.stride)%2);
-   const {pose,registered}=sprite?sprite(p.heading):{pose:walk?layer.steps[p.heading*2+step]:layer.idle[p.heading]};
-   if(pose)seen.push({...p,pose,registered});
+   const {pose,registered,standingBasis}=sprite?sprite(p.heading):{pose:walk?layer.steps[p.heading*2+step]:layer.idle[p.heading]};
+   if(pose)seen.push({...p,pose,registered,standingBasis});
   }
   if(!seen.length)return false;
   ctx.save();trace(ctx,mirrorGlass);ctx.clip();
@@ -198,7 +199,7 @@ export function makeRoomOptics(buffer,roomObjects){
    ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(p.x,p.y);
    ctx.transform(-1,0,-turn,1,0,0);
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
-   if(p.registered){ctx.scale(p.w/w,p.h/h);paintRoomPose(ctx,p.pose,p.registered);}
+   if(p.registered||p.standingBasis){const [,,basisW,basisH]=p.standingBasis?.rect??p.pose.rect;ctx.scale(p.w/basisW,p.h/basisH);paintRoomPose(ctx,p.pose,p.registered);}
    else ctx.drawImage(p.pose.sheet,...p.pose.rect,-p.w*sx,-p.h,p.w,p.h);
    ctx.restore();
   }

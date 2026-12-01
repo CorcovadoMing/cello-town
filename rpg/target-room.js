@@ -1,11 +1,11 @@
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=219-long-pet';
-import {createHeroStrapIdle,strapHeading} from './target-hero-idle-action.js?v=218-strap-release';
+import {createHeroStrapIdle,strapHeading} from './target-hero-idle-action.js?v=221-strap-anchor';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
-import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=214-registered-room';
+import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
@@ -239,7 +239,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(!moving&&layer===hero&&heading===1&&petPose&&petAtlas?.[petPose.frame])
    return {pose:petAtlas[petPose.frame],registered:null,gait:null};
   if(!moving&&layer===hero&&heading===strapHeading&&strapBody&&strapAtlas?.[strapBody.frame])
-   return {pose:strapAtlas[strapBody.frame],registered:null,gait:null};
+   return {pose:strapAtlas[strapBody.frame],registered:null,gait:null,standingBasis:hero.authored[strapHeading]};
   const mode=layer===hero&&canRun&&a.locomotionMode==='run'?'run':'walk';
   const atlas=mode==='run'?heroRun:((layer===hero&&authoredHero)||layer===pet)?layer.authored:null;
   const stride=layer===hero?heroStride:catStride;
@@ -251,11 +251,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return {pose,registered,gait};
  }
  function painter(layer,a,now){
-  const {pose:p,registered,gait}=sprite(layer,a);
+  const {pose:p,registered,gait,standingBasis}=sprite(layer,a);
   if(!p)return;
   const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(a.y),[,,w,h]=p.rect;
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
-  const shadowWidth=layer===hero&&petPose?(hero.authored?.[a.heading]?.rect[2]??w):w;
+  const shadowWidth=standingBasis?.rect[2]??(layer===hero&&petPose?(hero.authored?.[a.heading]?.rect[2]??w):w);
   ctx.ellipse(a.x+support,a.y,Math.max(8,shadowWidth*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
   ctx.save();ctx.translate(a.x+support,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   if(gait)paintHumanStride(ctx,p,gait,a.heading);
@@ -263,7 +263,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // Legacy warped boots keep their old upper-body tint clip. The authored
   // sprites use exactly the same registration in their color and sun tint.
   if(gait){ctx.save();ctx.beginPath();ctx.rect(-p.foot-2,-h-1,w+4,h-44);ctx.clip();}
-  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches,registered);
+  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches,registered,standingBasis);
   if(gait)ctx.restore();
   ctx.restore();
  }

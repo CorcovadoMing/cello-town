@@ -69,3 +69,37 @@ test('after a suspended tick, obsolete holding artwork does not block fresh move
  assert.equal(idle.recover(1500,{requested:true}),null);
  assert.equal(idle.active(),false);
 });
+
+test('procedure fades to exact still pixels before entering and stays neutral after settling',()=>{
+ const idle=createHeroStrapIdle(),opts={eligible:true,heading:1};
+ for(let t=0;t<=3600;t+=200)idle.sample(t,opts);
+ assert.ok(idle.proceduralWeight(3600)>0&&idle.proceduralWeight(3600)<1);
+ assert.equal(idle.proceduralWeight(3850),0);
+ idle.sample(3950,opts);assert.equal(idle.proceduralWeight(3950),0);
+ for(let t=4050;t<=5150;t+=100)idle.sample(t,opts);
+ assert.equal(idle.proceduralWeight(5300),0);
+ assert.ok(idle.proceduralWeight(5400)>0&&idle.proceduralWeight(5400)<1);
+});
+
+test('only the left forearm, hand and strap silhouette changes; 0/5 exactly match the current SE standing cel',async()=>{
+ const {heroStrapAuthored}=await import('../target-authored-hero-strap.js');
+ const {heroAuthored}=await import('../target-authored-actor-assets.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const pixels=source=>decodePng(Buffer.from(source.split(',')[1],'base64'));
+ const base=pixels(heroAuthored.source),actual=pixels(heroStrapAuthored.source);
+ const frame=heroAuthored.frames[1], [sx,sy,w,h]=frame.rect;
+ const mask=[[61,95],[65,92],[72,91],[74,88],[80,88],[85,90],[91,96],[94,102],[92,110],[91,116],[87,123],[83,127],[78,131],[72,131],[67,127],[65,123],[59,118],[58,112],[58,104]];
+ const admitted=(x,y)=>{let hit=false;for(let i=0,j=mask.length-1;i<mask.length;j=i++){const [a,b]=mask[j],[c,d]=mask[i];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;};
+ for(const [i,{rect:[ax,ay,aw,ah],foot}] of heroStrapAuthored.frames.entries()){
+  let moves=0;
+  for(let y=0;y<ah;y++)for(let x=0;x<aw;x++){
+   const bx=x-foot+frame.foot,by=y-ah+h,b=(base.width*(sy+by)+sx+bx)*4;
+   const a=(actual.width*(ay+y)+ax+x)*4;
+   const v=bx>=0&&bx<w&&by>=0&&by<h?base.pixels.subarray(b,b+4):Buffer.alloc(4);
+   if(actual.pixels.subarray(a,a+4).equals(v))continue;
+   assert.ok(i!==0&&i!==5&&admitted(x+.5,y+.5),`protected pixel changed at ${i}:${x},${y}`);
+   moves++;
+  }
+  assert.ok(i===0||i===5?moves===0:moves>500,`cel ${i} must show the actual gesture`);
+ }
+});
