@@ -217,7 +217,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
+export function makeFarBackground({previous,clean,westEaveSeam,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  if(fanBankGround?.length===2){
@@ -236,6 +236,10 @@ export function makeFarBackground({previous,clean,fanBankGround,treeAtlases,unde
  bg.moveTo(1642,190);bg.lineTo(W,190);bg.lineTo(W,395);bg.lineTo(1630,395);bg.lineTo(1641,276);bg.closePath();bg.clip();
  bg.drawImage(clean,0,0,W,H);bg.restore();
  patch.width=patch.height=1;
+ // The clean backing introduced a pale matte along the southwest tile.
+ // Restore the native woodland contact before extracting the far-tree
+ // stencil. The existing roof edge, rails and all foreground draws stay put.
+ if(show&&westEaveSeam)bg.drawImage(westEaveSeam,1025,143);
  const h=339,stencil=buffer(W,h),a=stencil.getContext('2d');
  const data=bg.getImageData(0,0,W,h),alpha=data.data;
  // Restore the weathered wood's darker middle values only. Leave the

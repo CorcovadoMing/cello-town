@@ -4611,6 +4611,40 @@
       }
     },
     {
+      "id": "cottage-west-eave-seam-native",
+      "group": "architecture",
+      "title": "小屋西簷與遠景的深色接縫",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/cottage-west-eave-seam-native.png",
+      "qa": "只替換西簷外側灰白貼邊和三角遮罩；保留瓦、木樑、柵欄及門的動畫。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 59,
+          "height": 64
+        },
+        "pivotInBoxPx": {
+          "x": 29,
+          "y": 63
+        },
+        "topLeftInScenePx": {
+          "x": 1025,
+          "y": 143
+        }
+      },
+      "targetPng": {
+        "width": 59,
+        "height": 64,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 59,
+        "height": 64
+      }
+    },
+    {
       "id": "cottage-eave-rim-native",
       "group": "outdoors",
       "title": "木屋右側瓦檐下緣四片瓦唇",
