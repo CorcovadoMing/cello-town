@@ -145,6 +145,8 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
   return samples;
  }
  const readMasks=makeAlphaMaskReader(buffer);
+ // Reuse per-instance scratch; paintDust fully consumes it synchronously.
+ const emit=[],dirty=new Map();
  function opticalVisibility(samples){
   let visible=1;
   for(const [c,idx] of samples)visible*=1-(c.shadowAlpha??1)*c.alphaMask[idx]/255;
@@ -170,7 +172,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    if(!ms)return;
    let visible=0;
    const t=ms/1000;
-   ctx.save();const emit=[],dirty=new Map();
+   ctx.save();emit.length=0;dirty.clear();
    for(let i=0;i<dots.length;i++){
     const p=dots[i];
     const x=p.x+Math.sin(t*.38+p.phase)*(18+p.d*6)+Math.sin(t*.09+i)*7;
