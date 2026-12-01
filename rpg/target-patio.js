@@ -35,7 +35,10 @@ export function shiftPatioLayout(dx,dy){
  return {dx,dy,objects,plate:shiftPoint(patioArtBox)};
 }
 const outdoorPlacement=shiftPatioLayout(-155,-100);
-export const previewPatioLayout={...outdoorPlacement,objects:outdoorPlacement.objects.map(prop=>{
+export const previewPatioLayout={...outdoorPlacement,
+ // Bench and table artwork share a setup, but the near table posts touch
+ // at different projected heights. Keep these contacts preview-only.
+ tableContacts:[[.163,-12],[.756,-1]],objects:outdoorPlacement.objects.map(prop=>{
  if(prop.kind!=='patio-chair')return prop;
  const left=prop.id.endsWith('west')?504:764;
  // The new seat is backless: don't trigger the old tall chair silhouette
@@ -101,9 +104,11 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
     ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fill();ctx.restore();
     // Seat-board penumbra remains diffuse. Anchor the west stool's
     // short darker contact to the two actual post bottoms.
-    if(p.o.id==='patio-chair-west')for(const [f,dy] of [[.17,-8],[.78,0]]){
+    const table=p.o.id==='patio-table';
+    const contacts=p.o.id==='patio-chair-west'?[[.17,-8],[.78,0]]:table?(layout?.tableContacts??[]):[];
+    for(const [f,dy] of contacts){
      ctx.save();ctx.translate(d.x+d.width*f,y+dy);ctx.scale(1,.41);
-     const radius=d.width*.139,foot=ctx.createRadialGradient(0,0,0,0,0,radius);
+     const radius=d.width*(table ? .057 : .139),foot=ctx.createRadialGradient(0,0,0,0,0,radius);
      foot.addColorStop(0,'rgba(34,36,16,.60)');foot.addColorStop(.53,'rgba(34,36,16,.36)');foot.addColorStop(1,'rgba(34,36,16,0)');
      ctx.fillStyle=foot;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();
     }
