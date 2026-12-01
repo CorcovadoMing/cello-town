@@ -21,11 +21,11 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const nativeHosta=variant==='low'?Promise.resolve([]):import('./target-batch-01-hosta-registered.js?v=195-heart').then(async({assets,leaves})=>Promise.all(leaves.map(async leaf=>({...leaf,image:await image(assets[leaf.name])}))));
  const woods=Promise.all([
   decode(import('./target-batch-01-outdoor-no-far-trees.js?v=238-native-crop')),
-  decode(import('./target-batch-01-far-tree-a.js')),
+  decode(import('./target-batch-01-far-tree-a.js?v=242-compact-atlas')),
   decode(import('./target-batch-01-far-tree-b.js')),
   decode(import('./target-batch-01-far-warm-low.js')),
-  decode(import('./target-batch-01-far-cool-tall.js')),
-  decode(import('./target-batch-01-far-amber-loma.js'))
+  decode(import('./target-batch-01-far-cool-tall.js?v=242-compact-atlas')),
+  decode(import('./target-batch-01-far-amber-loma.js?v=242-compact-atlas'))
  ]);
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
  const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js?v=2'));

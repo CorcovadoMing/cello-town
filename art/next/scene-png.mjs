@@ -50,22 +50,37 @@ function chunk(type,data){
  const name=Buffer.from(type),head=Buffer.alloc(4),tail=Buffer.alloc(4),body=Buffer.concat([name,data]);
  head.writeUInt32BE(data.length);tail.writeUInt32BE(crc(body));return Buffer.concat([head,body,tail]);
 }
-export function cropPng(buf,rect){
+export function cropPng(buf,rect,options){
  const {width,height,bpp,pixels}=decodePng(buf),{sx,sy,w,h}=rect;
  if(![sx,sy,w,h].every(Number.isInteger)||sx<0||sy<0||w<1||h<1||sx+w>width||sy+h>height)throw Error('Atlas rectangle outside source PNG');
  const tile=Buffer.alloc(w*h*bpp);
  for(let y=0;y<h;y++){
   const start=((sy+y)*width+sx)*bpp;pixels.copy(tile,y*w*bpp,start,start+w*bpp);
  }
- return encodePng({width:w,height:h,bpp,pixels:tile},buf);
+ return encodePng({width:w,height:h,bpp,pixels:tile},buf,options);
 }
-export function encodePng({width:w,height:h,bpp,pixels},buf){
+export function encodePng({width:w,height:h,bpp,pixels},buf,{adaptive=false}={}){
  if(![3,4].includes(bpp)||pixels.length!==w*h*bpp)throw Error('Invalid PNG encoder byte count');
  const header=Buffer.alloc(13);header.writeUInt32BE(w);header.writeUInt32BE(h,4);header[8]=8;header[9]=bpp===4?6:2;
- const raw=Buffer.alloc((w*bpp+1)*h);
- for(let y=0;y<h;y++){
-  const start=y*w*bpp;
-  pixels.copy(raw,y*(w*bpp+1)+1,start,start+w*bpp);
+ const stride=w*bpp,raw=Buffer.alloc((stride+1)*h);
+ if(!adaptive){
+  for(let y=0;y<h;y++)pixels.copy(raw,y*(stride+1)+1,y*stride,(y+1)*stride);
+ }else{
+  const candidates=Array.from({length:5},()=>Buffer.allocUnsafe(stride));
+  for(let y=0;y<h;y++){
+   const start=y*stride, scores=[0,0,0,0,0];
+   for(let i=0;i<stride;i++){
+    const here=pixels[start+i],a=i>=bpp?pixels[start+i-bpp]:0,b=y?pixels[start+i-stride]:0,c=y&&i>=bpp?pixels[start+i-stride-bpp]:0;
+    const n0=here,n1=(here-a)&255,n2=(here-b)&255,n3=(here-((a+b)>>>1))&255,n4=(here-paeth(a,b,c))&255;
+    candidates[0][i]=n0; scores[0]+=Math.min(n0,256-n0);
+    candidates[1][i]=n1; scores[1]+=Math.min(n1,256-n1);
+    candidates[2][i]=n2; scores[2]+=Math.min(n2,256-n2);
+    candidates[3][i]=n3; scores[3]+=Math.min(n3,256-n3);
+    candidates[4][i]=n4; scores[4]+=Math.min(n4,256-n4);
+   }
+   const filter=scores.indexOf(Math.min(...scores)),index=y*(stride+1);
+   raw[index]=filter;candidates[filter].copy(raw,index+1);
+  }
  }
  // Carry the source PNG color profile/resolution when it declares one.
  const retained=[];
@@ -75,5 +90,5 @@ export function encodePng({width:w,height:h,bpp,pixels},buf){
   if(name==='IDAT')break;
   p=end;
  }
- return Buffer.concat([signature,chunk('IHDR',header),...retained,chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+ return Buffer.concat([signature,chunk('IHDR',header),...retained,chunk('IDAT',deflateSync(raw,adaptive?{level:9}:undefined)),chunk('IEND',Buffer.alloc(0))]);
 }
