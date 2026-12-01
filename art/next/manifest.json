@@ -2883,6 +2883,36 @@
       }
     },
     {
+      "id": "shore-bend-main-stone-native",
+      "group": "vegetation",
+      "title": "池岸轉彎的原位大石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-bend-main-stone-native.png",
+      "qa": "保留原圖露出的灰岩面與岩上苔色，不含水線、貼在石前的草和白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 135,
+          "height": 133
+        },
+        "pivotInBoxPx": {
+          "x": 35,
+          "y": 100
+        },
+        "topLeftInScenePx": {
+          "x": 371,
+          "y": 725
+        }
+      },
+      "targetPng": {
+        "width": 135,
+        "height": 133,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-oak-reflection-glints-native",
       "group": "vegetation",
       "title": "池面原圖橡樹金綠倒影亮紋",
