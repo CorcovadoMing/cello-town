@@ -3,7 +3,7 @@
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=(p)=>({x:p.x,y:p.y});
 const valid=(p)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
-export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192}){
+export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace}){
  if(!valid(initial)||!navigation.isWalkable(initial.x,initial.y)||!navigation.findPath||!navigation.lineClear)throw new TypeError('Companion must start on navigable ground');
  let cat={...point(initial),facing:'right',walking:false,travel:0},trail=[],route=[],lastGoal=null,queued=null,rejoining=false,leaderLast=null;
  const spacing=Math.max(2,gap/9), settle=gap*.28;
@@ -25,7 +25,8 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192}
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
-  const limit=distance>gap*2.75?catchUp:pace;
+  const running=player.locomotionMode==='run';
+  const limit=distance>gap*2.75?catchUp:(running?runPace:pace);
   let left=dt*limit;
   const crumb=breadcrumb(player),crumbDistance=d(cat,crumb),nearCrumb=crumbDistance<settle;
   cat.walking=false;
