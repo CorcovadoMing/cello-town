@@ -1,6 +1,6 @@
 import {benchWood,benchWoodForeground} from './target-bench.js?v=245-local-depth';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
-import {makeBatchGarden} from './target-batch-garden.js?v=232-rooted-breeze';
+import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=266-registered-garden-crop';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=261-active-crops';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=232-leaf-support';
 import {makeBatchSun} from './target-batch-sun.js?v=246-lazy-dust';
@@ -285,7 +285,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   paintFenceTimber(ctx){for(const layer of exactFence)ctx.drawImage(layer,490,166);for(const layer of terminalFence)ctx.drawImage(layer,1034,198);ctx.drawImage(midEastTimber,750,167);ctx.drawImage(westSpanTimber,30,181);},
   makeOutdoorPlants(buffer){return {
    fenceVines:makeBatchShore({registered:fenceVines.filter(p=>!p.name.includes('-distal-')),includeLegacy:false,buffer}),
-   garden:makeBatchGarden({fenceCenterFern,rightVergeSedge,oakUnderstory,cornerGroundcover,gardenDaisy,gardenDaisyFront:gardenDaisyFront.image,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit:new Set(['oak-shade-west-daisies','right-root-broad-leaf-shoulder','oak-shade-east-white','oak-shade-east-leaf','fence-ivy-climb','fence-shade-low-west','rail-olive-center-foot','fence-low-white','rail-coral-bloom-foot','rail-white-east','fence-shade-ivory','cottage-verge-leaf-shoulder'])}),
+   garden:makeBatchGarden({fenceCenterFern,rightVergeSedge,oakUnderstory,cornerGroundcover,gardenDaisy,gardenDaisyFront:gardenDaisyFront.image,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,registeredCrop:registeredGardenCrop,omit:new Set(['oak-shade-west-daisies','right-root-broad-leaf-shoulder','oak-shade-east-white','oak-shade-east-leaf','fence-ivy-climb','fence-shade-low-west','rail-olive-center-foot','fence-low-white','rail-coral-bloom-foot','rail-white-east','fence-shade-ivory','cottage-verge-leaf-shoulder'])}),
    cottage:makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white:cottageWhite,nativeVergePink,rearShrub:oakUnderstory,buffer}),
    edge:makeEdgeGrove({rightTrunk,nativeCanopy:rightCanopy,oakUnderstory:newLeftThicket,leftPurpleSpires,cornerGroundcover:newRightThicket,buffer,nativeTrunk:true,nativeGround:true,nativeLeftGround:true}),
   };},

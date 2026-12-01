@@ -59,6 +59,10 @@ export function gardenBend(kind,pose,u,v){
  const a=Math.sin(t+u*1.83),b=Math.sin(2*t-u*4.31);
  return [scale*r*r*(2.82*a+1.53*(left-.23)*b),scale*r*r*r*(1.1*Math.sin(t+.93+u*2.3)+.54*b)];
 }
+// Registered once from the exact authored alpha assets at threshold 94.
+export const registeredGardenCrop=Object.freeze({
+ daisy:Object.freeze([48,3,531,417]),leaf:Object.freeze([27,40,576,346]),
+});
 function alphaBounds(img,buffer){
  const W=img?.naturalWidth||img?.width,H=img?.naturalHeight||img?.height;
  if(!W||!H)throw Error('Missing decoded garden art');
@@ -148,14 +152,14 @@ function projection({p,source,buffer}){
  return {id:p.id,x,y,w,h,depth:p.depth,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
   paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
 }
-export function makeBatchGarden({fenceCenterFern,rightVergeSedge,gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit=new Set()}){
+export function makeBatchGarden({fenceCenterFern,rightVergeSedge,gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,buffer,omit=new Set(),registeredCrop={}}){
  const img={fenceCenterFern,rightVergeSedge,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,woodland:oakUnderstory,hedge:cornerGroundcover,pink:gardenPink,pinkTail:gardenPinkTail,pinkBank:gardenPinkBank,cosmos:gardenCosmos,cosmosStem:singleCosmos,ivy:fenceIvy,gold:gardenGold,goldWest:gardenGoldWest,goldRim:gardenGoldRim,daisy:gardenDaisy,daisyFront:gardenDaisyFront,daisyMiddle:gardenDaisyMiddle,leaf:gardenLeaf};
  const peripheral=peripheralFlowerPatches.map(p=>rightVergeSedge&&p.id==='right-verge-white'?rightVergeSedgePin:fenceCenterFern&&p.id==='fence-shade-open-center'?fenceCenterFernPin:p);
  const patchSet=[...gardenPatches,...peripheral].filter(p=>!omit.has(p.id));
  const used=[...new Set(patchSet.map(p=>p.kind))];
  const bases=Object.fromEntries(used.map(k=>{
   const [w,h]=profiles[k],c=buffer(w+pad*2,h+pad*2),b=c.getContext('2d');
-  b.imageSmoothingQuality='high';b.drawImage(img[k],...(['fenceCenterFern','rightVergeSedge','bedPinkExact','bedLeafExact','bedDaisyExact','bedGoldExact','bedFrontPinkExact'].includes(k)?[0,0,w,h]:alphaBounds(img[k],buffer)),pad,pad,w,h);
+  b.imageSmoothingQuality='high';b.drawImage(img[k],...(['fenceCenterFern','rightVergeSedge','bedPinkExact','bedLeafExact','bedDaisyExact','bedGoldExact','bedFrontPinkExact'].includes(k)?[0,0,w,h]:(registeredCrop[k]??alphaBounds(img[k],buffer))),pad,pad,w,h);
   return [k,c];
  }));
  const layers=patchSet.sort((a,b)=>a.depth-b.depth).map(p=>projection({p,source:bases[p.kind],buffer}));
