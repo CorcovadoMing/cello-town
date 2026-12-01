@@ -5345,6 +5345,36 @@
       }
     },
     {
+      "id": "cottage-gable-east-terminal-tile-wear-native",
+      "group": "architecture",
+      "title": "東斜山牆末片陶瓦的舊釉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-gable-east-terminal-tile-wear-native.png",
+      "qa": "只恢復末片弧瓦的橄欖灰舊釉與窄反光，沿既有圓弧內側過渡，不改木檐與鄰瓦。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 36,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 23,
+          "y": 26
+        },
+        "topLeftInScenePx": {
+          "x": 1392,
+          "y": 145
+        }
+      },
+      "targetPng": {
+        "width": 36,
+        "height": 32,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-eave-rim-native",
       "group": "outdoors",
       "title": "木屋右側瓦檐下緣四片瓦唇",
