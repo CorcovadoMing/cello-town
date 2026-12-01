@@ -69,3 +69,13 @@ test('the rear flowers and low heart-shaped leaves keep the native reference she
  assert.notEqual(stems.phase,leaf.phase);
  assert.ok(!gardenPatches.some(p=>['back-pink-ribbon','pink-white-transition','leaf-low-back','leaf-low-front','leaf-low-right'].includes(p.id)));
 });
+
+test('the native right verge is an upright rooted plant, not a flattened flower strip',async()=>{
+ const {rightVergeSedgePin:p}=await import('../target-batch-garden.js');
+ const {source}=await import('../target-batch-01-right-oak-verge-sedge-native.js');
+ assert.deepEqual([p.x-p.w/2,p.y-p.h,p.w,p.h],[1563,510,87,110]);
+ const png=Buffer.from(source.split(',')[1],'base64');
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[87,110,6]);
+ assert.deepEqual(gardenBend(p.kind,gardenPoseIndex(875,p),.41,.0),[0,0]);
+ assert.ok(Math.abs(gardenBend(p.kind,gardenPoseIndex(875,p),.41,1)[0])>0.1);
+});

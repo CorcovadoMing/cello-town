@@ -4539,6 +4539,40 @@
       }
     },
     {
+      "id": "right-oak-verge-sedge-native",
+      "group": "vegetation",
+      "title": "右樹內側直立莎草與少量白花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-verge-sedge-native.png",
+      "qa": "按參考圖重建整叢及側生枝；保留根部、葉片風動與玉簪遮擋，不包含樹皮、土或底草。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 87,
+          "height": 110
+        },
+        "pivotInBoxPx": {
+          "x": 43.5,
+          "y": 110
+        },
+        "topLeftInScenePx": {
+          "x": 1563,
+          "y": 510
+        }
+      },
+      "targetPng": {
+        "width": 87,
+        "height": 110,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 87,
+        "height": 110
+      }
+    },
+    {
       "id": "right-oak-root-narrowleaf-native",
       "group": "outdoors",
       "title": "右橡樹根前的狹葉叢",
