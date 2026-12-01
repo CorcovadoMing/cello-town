@@ -98,3 +98,28 @@ export function balancedHeroSupport(stride,dx){
  const phase=((stride.frame%4)+stride.fraction)/4;
  return Math.max(-1,Math.min(1,dx))*3.0*Math.cos(2*Math.PI*phase);
 }
+
+// Outdoor locomotion keeps the existing walk movement speed. Both modes
+// separate cadence from movement speed using atlas-specific stride distance.
+// The shared phase representation preserves left/right support when turning
+// or switching mode without resetting the accumulated navigation distance.
+export const heroLocomotionSpeed=Object.freeze({walk:185,run:240});
+export const heroLocomotionCycles=Object.freeze({
+ walk:Object.freeze([96,96,108,100,96,100,108,96]),
+ run:Object.freeze([124,126,137,130,124,130,137,126]),
+});
+export function advanceHeroLocomotion(previous,travel,heading,scale=1,mode='walk'){
+ const distance=heroLocomotionCycles[mode==='run'?'run':'walk'];
+ const t=Number.isFinite(travel)?travel:0;
+ const perFrame=(distance[heading]??distance[1])/8;
+ const last=previous?(previous.frame+previous.fraction):0;
+ const advance=Math.max(0,t-(previous?.travel??t))/(Math.max(.72,Number.isFinite(scale)?scale:1)*perFrame);
+ const phase=(last+advance)%8, frame=Math.min(7,Math.floor(phase+1e-9));
+ return {frame,fraction:Math.max(0,phase-frame),travel:t};
+}
+export function heroLocomotionSupport(stride,dx,mode='walk'){
+ if(!stride||!Number.isFinite(dx))return 0;
+ const phase=((stride.frame%4)+stride.fraction)/4;
+ const strength=mode==='run'?3.1:4.4;
+ return Math.max(-1,Math.min(1,dx))*strength*Math.cos(2*Math.PI*phase);
+}

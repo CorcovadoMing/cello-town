@@ -93,3 +93,19 @@ test('remade hero walks equally far on both halves at every heading and keeps tu
   }
  }
 });
+
+test('walk keeps 185 speed, run is faster, both have slower balanced foot cadence',async()=>{
+ const {heroLocomotionSpeed: speed,heroLocomotionCycles: cycles,heroEightPhaseCycle: old,advanceHeroLocomotion: advance}=await import('../target-authored-walk.js');
+ assert.deepEqual(speed,{walk:185,run:240});
+ for(let h=0;h<8;h++){
+  for(const mode of ['walk','run']){
+   const distance=cycles[mode][h], a=advance(null,0,h,1,mode);
+   const opposite=advance(a,distance/2,h,1,mode);
+   assert.deepEqual([opposite.frame,opposite.fraction],[4,0]);
+   assert.deepEqual(advance(opposite,distance,h,1,mode),{frame:0,fraction:0,travel:distance});
+   const paced=advance(a,distance*2/13,h,1,mode);
+   assert.deepEqual(advance(paced,paced.travel,(h+1)%8,1,mode==='run'?'walk':'run'),paced);
+   assert.ok(speed[mode]*8/distance<speed.walk*8/old[h]);
+  }
+ }
+});
