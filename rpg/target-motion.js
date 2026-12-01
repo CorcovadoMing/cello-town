@@ -131,6 +131,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batchOutdoors.edge.sample(ms);
  batchPlate.paint(cx,ms);
  batch.paintFarGap(cx);
+ batch.paintCottageFarShoot(cx,ms);
  batch.paintGroundFringe(cx);
  batch.paintFenceTimber(cx);
  if(batchSun){batchSun.paintGround(cx,ms);batch.paintPathShadeSeam(cx);batchSun.paintWater(cx,ms);batch.paintUpperWaterline(cx,ms,waterClip);}

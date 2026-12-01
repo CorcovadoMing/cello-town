@@ -3063,6 +3063,36 @@
       }
     },
     {
+      "id": "cottageside-far-gold-shoot-native",
+      "group": "vegetation",
+      "title": "石屋旁欄後的遠景黃綠新梢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottageside-far-gold-shoot-native.png",
+      "qa": "只保留原圖遠景灌木上露出的黃綠新梢；白花、柵欄與近景藤不入此素材，以細微原地透動保留分層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 47,
+          "height": 58
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 53
+        },
+        "topLeftInScenePx": {
+          "x": 1001,
+          "y": 112
+        }
+      },
+      "targetPng": {
+        "width": 47,
+        "height": 58,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-west-stone-grass-native",
       "group": "vegetation",
       "title": "花圃西緣石腳前的短草",
