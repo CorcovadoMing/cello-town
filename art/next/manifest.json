@@ -449,6 +449,40 @@
       }
     },
     {
+      "id": "garden-heart-low-leaves-native",
+      "group": "vegetation",
+      "title": "花圃石旁闊葉下層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-heart-low-leaves-native.png",
+      "qa": "僅分離二原位石右後方可見下層闊葉，獨立於石面、泥土和草地。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 112,
+          "height": 66
+        },
+        "pivotInBoxPx": {
+          "x": 59,
+          "y": 38
+        },
+        "topLeftInScenePx": {
+          "x": 820,
+          "y": 768
+        }
+      },
+      "targetPng": {
+        "width": 112,
+        "height": 66,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 284,
+        "height": 143
+      }
+    },
+    {
       "id": "garden-cosmos-aligned",
       "group": "vegetation",
       "title": "花圃後排直立波斯菊｜原圖獨立圖層",
