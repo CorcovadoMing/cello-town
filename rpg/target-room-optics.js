@@ -99,6 +99,15 @@ export function roomDust(ms){
   return {x,y,alpha,r:m.size};
  });
 }
+// Re-use the exact outdoor crown/sole correction for the room sprite and
+// its two optical copies without modifying the navigation or shadow root.
+export function paintRoomPose(ctx,pose,registered,ink=pose.sheet,inkRect=pose.rect){
+ const [sx,sy,w,h]=inkRect;
+ if(!registered){ctx.drawImage(ink,sx,sy,w,h,-pose.foot,-h,w,h);return;}
+ const lower=Math.min(h-1,70),top=h-lower,x=registered.x-pose.foot,y=registered.y-h;
+ ctx.drawImage(ink,sx,sy,w,top,x,y,w,top);
+ ctx.drawImage(ink,sx,sy+top,w,lower,x,y+top,w,lower+registered.lower);
+}
 export function makeRoomOptics(buffer,roomObjects){
  const x0=795,y0=135,w=870,h=624;
  const beams=buffer(w,h),g=beams.getContext('2d');
@@ -132,7 +141,7 @@ export function makeRoomOptics(buffer,roomObjects){
   const u=Math.floor(x-x0),v=Math.floor(y-y0);
   return u<0||v<0||u>=w||v>=h?0:lightMask[(v*w+u)*4+3]/255;
  }
- function tintSprite(ctx,pose,actor,z,elapsed,reduced){
+ function tintSprite(ctx,pose,actor,z,elapsed,reduced,registered){
   const [sx,sy,wide,high]=pose.rect;
   const l=actor.x+(wide*.5-pose.foot)*z,v=actor.y-high*z*.52;
   const level=(amountAt(l,v)*2+amountAt(l+13*z,v-10*z)+amountAt(l-13*z,v+10*z))*.25;
@@ -148,7 +157,7 @@ export function makeRoomOptics(buffer,roomObjects){
    paint.fillStyle='#ffe8b1';paint.globalAlpha=.82;paint.fillRect(0,0,wide,high);
    warmth.set(pose,local);
   }
-  ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(local,-pose.foot,-high,wide,high);ctx.restore();
+  ctx.save();ctx.globalAlpha=alpha;paintRoomPose(ctx,pose,registered,local,[0,0,wide,high]);ctx.restore();
  }
  function drawLight(ctx,ms,reduced){
   if(reduced)return;
@@ -169,7 +178,7 @@ export function makeRoomOptics(buffer,roomObjects){
  }
  function drawMirror(ctx,original,actors,groundScale){
   const seen=[];
-  for(const {actor,layer} of actors){
+  for(const {actor,layer,sprite} of actors){
    if(!actor)continue;
    const normal=layer.idle[actor.heading]??layer.idle[1];
    if(!normal)continue;
@@ -178,18 +187,19 @@ export function makeRoomOptics(buffer,roomObjects){
    if(!p)continue;
    const walk=actor.walking&&layer.steps?.length;
    const step=actor.walkPose??(Math.floor((actor.travel??0)/layer.stride)%2);
-   const pose=walk?layer.steps[p.heading*2+step]:layer.idle[p.heading];
-   if(pose)seen.push({...p,pose});
+   const {pose,registered}=sprite?sprite(p.heading):{pose:walk?layer.steps[p.heading*2+step]:layer.idle[p.heading]};
+   if(pose)seen.push({...p,pose,registered});
   }
   if(!seen.length)return false;
   ctx.save();trace(ctx,mirrorGlass);ctx.clip();
   for(const p of seen.sort((a,b)=>b.distance-a.distance)){
-   const [,,w]=p.pose.rect;
+   const [,,w,h]=p.pose.rect;
    const sx=p.pose.foot/w,turn=p.skew/p.h;
    ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(p.x,p.y);
    ctx.transform(-1,0,-turn,1,0,0);
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
-   ctx.drawImage(p.pose.sheet,...p.pose.rect,-p.w*sx,-p.h,p.w,p.h);
+   if(p.registered){ctx.scale(p.w/w,p.h/h);paintRoomPose(ctx,p.pose,p.registered);}
+   else ctx.drawImage(p.pose.sheet,...p.pose.rect,-p.w*sx,-p.h,p.w,p.h);
    ctx.restore();
   }
   // Keep the real pane's painted window streaks and amber glass tint

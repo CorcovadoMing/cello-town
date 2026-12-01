@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {roomObjects,roomAt,roomSize,roomSpawn,catSpawn,createRoomNavigation} from '../target-room.js';
+import {roomObjects,roomAt,roomSize,roomSpawn,catSpawn,createRoomNavigation,roomLocomotionSpeed} from '../target-room.js';
 const n=createRoomNavigation();
 const p=(x,y)=>({x:x*roomSize.width/1080,y:y*roomSize.width/1080});
 test('every interactive prop has a reachable floor approach',()=>{
@@ -31,4 +31,10 @@ test('foreground desk chair receives its own visible hit without stealing the ma
  const native=(x,y)=>[x*1672/1080,y*1672/1080];
  assert.equal(roomAt(...native(596,296))?.id,'desk-chair');
  assert.equal(roomAt(...native(632,251))?.id,'manuscript');
+});
+
+test('room keeps its approved walk speed and shares the outdoor 1.6x run ratio',()=>{
+ assert.equal(roomLocomotionSpeed('walk'),219);
+ assert.ok(Math.abs(roomLocomotionSpeed('run')-350.4)<1e-9);
+ assert.equal(roomLocomotionSpeed('unknown'),219);
 });

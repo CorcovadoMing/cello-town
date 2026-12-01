@@ -1,6 +1,9 @@
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
-import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance} from './target-human-walk.js?v=121';
-import {makeRoomOptics} from './target-room-optics.js?v=093';
+import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
+import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
+import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=212-registered-stride';
+import {makeRoomOptics,paintRoomPose} from './target-room-optics.js?v=214-registered-room';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=087';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
@@ -111,8 +114,12 @@ function overlay(canvas){
   d.showModal();
  }};
 }
-export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
- const paintHumanStride=makeHumanWalkPainter(buffer);
+// Keep the original room walking pace and use the outdoors walk/run ratio.
+export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocomotionSpeed('walk');
+export function createTargetRoom({canvas,status,hero,heroRun=null,pet,onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
+ const paintHumanStride=makeHumanWalkPainter(buffer),touchRoute=createTouchRoute();
+ const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
+ let heroStride=null,catStride=null,catSupport=null;
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
@@ -128,11 +135,12 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=(
   // the door for every later entry attempt in this page.
   promise=null;throw error;
  });
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0};}
  function init(){
-  actor={...roomSpawn,heading:1,walking:false,travel:0};
+  actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
+  touchRoute.reset();heroStride=catStride=catSupport=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
-  companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:235});
+  companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354});
   catAwake=false;pending=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
@@ -145,17 +153,17 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=(
  }
  function exit(){
   if(!inside)return false;
-  inside=false;cancelAnimationFrame(raf);keys.clear();pending=null;
+  inside=false;cancelAnimationFrame(raf);keys.clear();touchRoute.reset();pending=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
- function goToObject(id){
+ function goToObject(id,chooseMode=()=>{touchRoute.interrupt();return 'walk';}){
   if(!inside||root?.d.open)return false;
   const item=roomObjects.find(o=>o.id===id);
   if(!item)return false;
   const next=navigation.findPath(actor,item.approach);
   if(!next){setStatus('這裡被擋住了，請換個方向。');return false;}
-  route=next;pending=item;keys.clear();setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
+  route=next;pending=item;keys.clear();actor.locomotionMode=chooseMode(item.id);setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
  }
  function interact(o){
   lastTarget=o.id;
@@ -166,29 +174,39 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=(
  }
  function motion(aim,budget){
   const dx=aim.x-actor.x,dy=aim.y-actor.y,d=Math.hypot(dx,dy);
-  if(d<.001)return true;
+  if(d<.001)return {arrived:true,spent:0};
   const dist=Math.min(d,budget),q=dist/d;
   const dest={x:actor.x+dx*q,y:actor.y+dy*q};
-  if(!navigation.lineClear(actor,dest))return false;
+  if(!navigation.lineClear(actor,dest))return {arrived:false,spent:0};
   Object.assign(actor,dest);actor.travel+=dist;
   actor.heading=headingFor(dx,dy,actor.heading);actor.walkDirection={x:dx/d,y:dy/d};actor.walking=dist>0;
-  return dist>=d;
+  return {arrived:dist>=d,spent:dist};
+ }
+ function sprite(layer,a,heading=a.heading){
+  const moving=a.walking&&!media.matches,z=cameraScale(a.y);
+  const mode=layer===hero&&canRun&&a.locomotionMode==='run'?'run':'walk';
+  const atlas=mode==='run'?heroRun:((layer===hero&&authoredHero)||layer===pet)?layer.authored:null;
+  const stride=layer===hero?heroStride:catStride;
+  const gait=!atlas&&moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,heading,z,a.walkDirection):null;
+  const pose=atlas?.[frameFromStride(heading,stride,moving)]??(moving?
+    layer.steps[heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[heading]);
+  const registered=moving&&authoredHero&&layer===hero&&atlas&&pose===atlas[frameFromStride(heading,stride,true)]?
+    registeredHeroPose(heroStride,heading,mode):null;
+  return {pose,registered,gait};
  }
  function painter(layer,a,now){
-  const moving=a.walking&&!media.matches;
-  const z=cameraScale(a.y),gait=moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,a.heading,z,a.walkDirection):null;
-  const p=moving?layer.steps[a.heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[a.heading];
+  const {pose:p,registered,gait}=sprite(layer,a);
   if(!p)return;
-  const [,,w,h]=p.rect;
+  const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(a.y),[,,w,h]=p.rect;
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
-  ctx.ellipse(a.x,a.y,Math.max(8,w*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
-  ctx.save();ctx.translate(a.x,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
+  ctx.ellipse(a.x+support,a.y,Math.max(8,w*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
+  ctx.save();ctx.translate(a.x+support,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   if(gait)paintHumanStride(ctx,p,gait,a.heading);
-  else ctx.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);
-  // Match the old animated sun response without stamping undeformed boots
-  // back onto the floor from the unwarped atlas tint cache.
+  else paintRoomPose(ctx,p,registered);
+  // Legacy warped boots keep their old upper-body tint clip. The authored
+  // sprites use exactly the same registration in their color and sun tint.
   if(gait){ctx.save();ctx.beginPath();ctx.rect(-p.foot-2,-h-1,w+4,h-44);ctx.clip();}
-  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches);
+  scene.optics.tintSprite(ctx,p,a,z,Math.max(0,now-lightStart),media.matches,registered);
   if(gait)ctx.restore();
   ctx.restore();
  }
@@ -198,8 +216,7 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=(
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
   actors.sort((u,v)=>u.a.y-v.a.y);
   const reflected=actors.map(({a,l})=>({
-   actor:media.matches?{...a,walking:false}:a.walking&&l===hero?
-    {...a,walkPose:humanWalkSample(a.travel,indoorStepDistance,a.heading).pose}:a,layer:l}));
+   actor:a,layer:l,sprite:heading=>sprite(l,a,heading)}));
   reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
   scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
   for(const {a,l} of actors){
@@ -217,39 +234,62 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=(
  function loop(t){
   if(!inside)return;
   const dt=last?Math.min(.04,(t-last)*.001):0;last=t;
+  const prev={x:actor.x,y:actor.y,walking:actor.walking,heading:actor.heading};
   actor.walking=false;
   if(!root?.d.open&&dt>0){
    if(keys.size){
     let x=0,y=0;for(const k of keys){x+=controls[k][0];y+=controls[k][1];}
-    const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},219*dt);
-   }else if(route.length&&motion(route[0],219*dt)){
-    route.shift();if(!route.length&&pending){let o=pending;pending=null;interact(o);}
+    const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
+   }else if(consumeWalkRoute(route,roomLocomotionSpeed(actor.locomotionMode)*dt,motion)&&pending){
+    const o=pending;pending=null;actor.walking=false;interact(o);
    }
   }
   if(!inside)return;
-  if(actor.walking)catAwake=true;
+  if(actor.walking){
+   const dx=actor.x-prev.x,dy=actor.y-prev.y,d=Math.hypot(dx,dy);
+   if(d>1e-5){
+    const heading=headingFor(dx,dy,prev.heading);
+    actor.heading=prev.walking&&!keys.size?stableWalkHeading(heading,dx,dy,prev.heading):heading;
+    actor.walkDirection={x:dx/d,y:dy/d};
+   }
+   catAwake=true;
+  }
+  if(authoredHero)heroStride=advanceHeroLocomotion(heroStride,actor.travel,actor.heading,cameraScale(actor.y),actor.locomotionMode);
+
   if(catAwake){
-   cat=companion.follow(actor,dt);cat.heading=cat.walking?headingFor(cat.x-oldCat.x,cat.y-oldCat.y,oldCat.heading):oldCat.heading;
+   cat=companion.follow(actor,dt);
+   const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
+   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):oldCat.heading;
+   if(pet.authored)catStride=advanceAuthoredStride(catStride,cat.travel,cat.heading,'cat',cameraScale(cat.y));
+   const moving=!!(pet.authored&&cat.walking&&!media.matches);
+   catSupport=settleAuthoredSupport(catSupport,{now:t,desired:moving?catSupportOffset(catStride,cat.heading)*cameraScale(cat.y):0,moving,heading:cat.heading,snap:media.matches});
    oldCat=cat;
   }
-  const key=[actor.x,actor.y,actor.heading,actor.walking,cat.x,cat.y,cat.walking,cat.heading,catAwake,media.matches,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catAwake,media.matches,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
-  const pose=actor.walking&&!media.matches?actor.heading+':'+humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose:null;
+  const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;
   onFrame(t,drew,pose);
   raf=requestAnimationFrame(loop);
+ }
+ function destination(e,touch){
+  if(!inside||root?.d.open)return;
+  const chooseMode=(target)=>canRun&&touch&&touchRoute.destination(e,target)==='run'?'run':'walk';
+  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
+  canvas.focus({preventScroll:true});
+  const hit=roomAt(p.x,p.y);
+  if(hit){if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
+  const next=navigation.findPath(actor,p);
+  if(next){
+   route=next;keys.clear();pending=null;actor.locomotionMode=chooseMode(null);
+   setStatus(actor.locomotionMode==='run'?'你朝新地點跑去。':'琴房裡只聽見木地板的腳步。');
+  }else{touchRoute.interrupt();setStatus('這裡走不到。試試點空地板。');}
  }
  function click(e){
   if(!inside||root?.d.open)return;
   e.stopImmediatePropagation();
-  if((e.button??0)!==0||e.isPrimary===false)return;
-  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
-  canvas.focus({preventScroll:true});
-  const hit=roomAt(p.x,p.y);
-  if(hit&&goToObject(hit.id))return;
-  const next=navigation.findPath(actor,p);
-  if(next){route=next;pending=null;setStatus('琴房裡只聽見木地板的腳步。');}
-  else setStatus('這裡走不到。試試點空地板。');
+  if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
+  touchRoute.interrupt();destination(e,false);
  }
  function keydown(e){
   if(!inside||root?.d.open||e.target!==canvas)return;
@@ -262,13 +302,23 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=(
   }
   if(k==='Escape'){goToObject('exit');e.preventDefault();e.stopImmediatePropagation();return;}
   if(!(k in controls))return;
-  route=[];pending=null;keys.add(k);e.preventDefault();e.stopImmediatePropagation();
+  route=[];pending=null;actor.locomotionMode='walk';touchRoute.interrupt();keys.add(k);e.preventDefault();e.stopImmediatePropagation();
  }
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
+ bind(window,'pointerdown',e=>{
+  if(inside&&e.pointerType==='touch')touchRoute.begin(e,!root?.d.open&&e.target===canvas&&(e.button??0)===0);
+ });
+ bind(window,'pointermove',e=>{if(inside&&e.pointerType==='touch')touchRoute.move(e);});
+ bind(window,'pointercancel',e=>{if(inside&&e.pointerType==='touch')touchRoute.cancel(e);});
+ bind(window,'pointerup',e=>{
+  if(!inside||e.pointerType!=='touch')return;
+  const r=canvas.getBoundingClientRect(),within=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
+  if(touchRoute.end(e,within&&!root?.d.open&&e.isPrimary!==false))destination(e,true);
+ });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
  // Like the outdoor route, browser focus loss may skip the matching keyup.
- const releaseMoveKeys=()=>keys.clear();
+ const releaseMoveKeys=()=>{keys.clear();touchRoute.reset();};
  bind(canvas,'blur',releaseMoveKeys);bind(window,'blur',releaseMoveKeys);
  bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
  function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();}

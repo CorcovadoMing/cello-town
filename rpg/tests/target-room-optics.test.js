@@ -21,3 +21,17 @@ test('the warm shafts carry deterministic sparse dust whose centers stay indoors
  assert.equal(a.length,38);assert.deepEqual(a,roomDust(0));assert.notDeepEqual(a,b);
  for(const q of [...a,...b])assert.ok(q.x>800&&q.x<1668&&q.y>250&&q.y<746&&q.alpha>=0&&q.alpha<.65);
 });
+
+test('room registered pose shares the same two-band crown and sole geometry for tint',async()=>{
+ const {paintRoomPose}=await import('../target-room-optics.js');
+ const calls=[],ctx={drawImage(...args){calls.push(args);}};
+ const base={sheet:'atlas',rect:[20,30,110,180],foot:54},correction={x:2,y:-3,lower:4};
+ paintRoomPose(ctx,base,correction);
+ paintRoomPose(ctx,base,correction,'tinted',[0,0,110,180]);
+ assert.deepEqual(calls,[
+  ['atlas',20,30,110,110,-52,-183,110,110],
+  ['atlas',20,140,110,70,-52,-73,110,74],
+  ['tinted',0,0,110,110,-52,-183,110,110],
+  ['tinted',0,110,110,70,-52,-73,110,74],
+ ]);
+});
