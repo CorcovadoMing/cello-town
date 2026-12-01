@@ -4109,6 +4109,36 @@
       }
     },
     {
+      "id": "cottage-sill-left-block-face-native",
+      "group": "architecture",
+      "title": "窗台左端石塊的缺角與礦斑",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-sill-left-block-face-native.png",
+      "qa": "只恢復窗台左端石塊的缺角、正面礦斑與右縫；不改窗、下方墊石及相鄰窗台石。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 34,
+          "height": 19
+        },
+        "pivotInBoxPx": {
+          "x": 16,
+          "y": 15
+        },
+        "topLeftInScenePx": {
+          "x": 1433,
+          "y": 324
+        }
+      },
+      "targetPng": {
+        "width": 34,
+        "height": 19,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-mortar-native",
       "group": "outdoors",
       "title": "石屋右窗下方的石磚和灰縫",
