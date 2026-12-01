@@ -109,3 +109,13 @@ test('walk keeps 185 speed, run is faster, both have slower balanced foot cadenc
   }
  }
 });
+
+test('run flight lifts visually but joins the next planted contact without a hop discontinuity',async()=>{
+ const {heroRunLift:lift}=await import('../target-authored-walk.js');
+ for(const phase of [0,4]){
+  assert.equal(lift({frame:phase,fraction:0}),0);
+  assert.equal(lift({frame:phase+1,fraction:0}),0);
+  assert.equal(lift({frame:phase+3,fraction:0}),7);
+  assert.equal(lift({frame:phase+3,fraction:1}),0);
+ }
+});
