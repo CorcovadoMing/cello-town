@@ -338,7 +338,8 @@ function loop(t){
   if(frame){
    batchLast=at;lastDraw=key;
    paintBatchGround(at,doorFrame);
-   if(!still.matches)fish.advance(at);
+   // Keep the same 980 ms fish pose for fresh and toggled reduced motion.
+   fish.advance(at);
    fish.paint(cx);
    cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,at);cx.restore();
    // Room actions, movement, follow and seating use the original game state.
