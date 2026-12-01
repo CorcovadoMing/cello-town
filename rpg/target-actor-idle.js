@@ -9,7 +9,7 @@ function rng(seed){
  let n=seed>>>0;
  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
 }
-export function createActorIdle(kind,seed){
+export function createActorIdle(kind,seed,{ambientLoaf=true}={}){
  if(kind!=='hero'&&kind!=='cat')throw RangeError('Need a hero or cat articulated idle rig');
  const random=rng(seed),period=3300+random()*670,phase=random()*pi*2;
  const actions=['wash','lick','rest','ear','tail'];
@@ -48,7 +48,10 @@ export function createActorIdle(kind,seed){
    // and the downward return. The loaf holds at full settle, not a blink.
    const groom=action==='wash'?quant(curl*(.55+.45*sin(life*pi*6-.25)**2)):
      action==='lick'?quant(curl*(.22+.78*sin(life*pi*4.5)**2)):0;
-   const loaf=action==='rest'?quant(curl):0;
+   // Native outdoor art has an actual tuck/rest/rise sequence. Keep the
+   // old schedule cadence but don't squash its upright standing sprite
+   // when that hidden legacy ground-rest slot elapses.
+   const loaf=action==='rest'&&ambientLoaf?quant(curl):0;
    return ear||tail||groom||loaf?{key:['c',action,ear,tail,groom,loaf].join(':'),x:0,y:0,ear,tail,groom,loaf,action}:neutralIdle;
   }
  };

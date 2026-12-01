@@ -83,3 +83,17 @@ test('authored cat tail and ear map use their own pixels, not the old atlas join
   assert.ok(idleDisplacement('cat',1,x,y,45,51,tail,true).every(v=>v===0));
  assert.deepEqual(idleDisplacement('cat',0,16,3,32,51,tail,true),[0,0]);
 });
+test('native outdoor suppresses only the inherited ground rest, never squashing its standing sprite',()=>{
+ const legacy=createActorIdle('cat',0xc4a628);
+ const outdoor=createActorIdle('cat',0xc4a628,{ambientLoaf:false});
+ let suppressed=0;
+ for(let t=0;t<=130000;t+=25){
+  const a=legacy.sample(t,true),b=outdoor.sample(t,true);
+  if(a.action==='rest'){
+   suppressed++;
+   assert.equal(b,neutralIdle);
+  }else assert.deepEqual(a,b);
+ }
+ assert.ok(suppressed>100,'exercise more than one old ambient rest');
+ assert.ok(catLoaf(1).loaf>0,'bench lap still has its explicit pose');
+});
