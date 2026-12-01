@@ -3063,6 +3063,36 @@
       }
     },
     {
+      "id": "cottage-blue-hydrangea-interleaf-native",
+      "group": "outdoors",
+      "title": "藍繡球花球間的前景葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-blue-hydrangea-interleaf-native.png",
+      "qa": "補花球間原圖的可見綠葉，牆、花瓣、前景白花各自保留，不重採樣花球。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 50,
+          "height": 38
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 27
+        },
+        "topLeftInScenePx": {
+          "x": 1064,
+          "y": 341
+        }
+      },
+      "targetPng": {
+        "width": 50,
+        "height": 38,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-lupin-rear-olive-native",
       "group": "outdoors",
       "title": "屋旁紫花穗後方橄欖綠灌木",
