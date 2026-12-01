@@ -3699,6 +3699,36 @@
       }
     },
     {
+      "id": "cottage-left-masonry-courses-native",
+      "group": "outdoors",
+      "title": "石屋左側燈下的外露砌石組",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-left-masonry-courses-native.png",
+      "qa": "重建外露石塊、角面和灰縫；不碰燈、門洞、牆藤及繡球。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 139,
+          "height": 145
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1064,
+          "y": 233
+        }
+      },
+      "targetPng": {
+        "width": 139,
+        "height": 145,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-mortar-native",
       "group": "outdoors",
       "title": "石屋右窗下方的石磚和灰縫",
