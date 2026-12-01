@@ -69,7 +69,7 @@
     "seated": true,
     "paw": [
       23,
-      46
+      44
     ]
   },
   {
@@ -563,5 +563,73 @@
     "cel": "34-seated-reset",
     "seated": true,
     "paw": null
+  },
+  {
+    "rect": [
+      225,
+      255,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 145,
+    "cel": "35-suspended-fold",
+    "seated": true,
+    "paw": [
+      26.1,
+      42.1
+    ]
+  },
+  {
+    "rect": [
+      0,
+      306,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 200,
+    "cel": "36-suspended-breath-in",
+    "seated": true,
+    "paw": [
+      25.1,
+      43.0
+    ]
+  },
+  {
+    "rect": [
+      45,
+      306,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 169,
+    "cel": "37-suspended-breath-out",
+    "seated": true,
+    "paw": [
+      25.0,
+      42.7
+    ]
+  },
+  {
+    "rect": [
+      90,
+      306,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 149,
+    "cel": "38-suspended-relift",
+    "seated": true,
+    "paw": [
+      27.0,
+      40.9
+    ]
   }
 ]

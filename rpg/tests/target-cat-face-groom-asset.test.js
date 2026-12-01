@@ -3,12 +3,12 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {catFaceGroom,catFaceGroomDuration,catFaceGroomFrame,catFaceGroomTimeline,catFaceGroomOnsetMs,catFaceGroomActiveMs} from '../target-authored-cat-groom.js';
 const source=n=>readFileSync(new URL('../../art/next/source/actors/cat-face-groom-authored.'+n,import.meta.url));
-test('authored PNG has thirty-five anchored individual cels matching the runtime export',()=>{
+test('authored PNG has thirty-nine anchored individual cels matching the runtime export',()=>{
  const png=source('png');
  assert.ok(png.equals(Buffer.from(catFaceGroom.source.split(',')[1],'base64')));
- assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[270,306]);
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[270,357]);
  assert.deepEqual(catFaceGroom.frames,JSON.parse(source('json')));
- assert.equal(new Set(catFaceGroom.frames.map(f=>f.cel)).size,35);
+ assert.equal(new Set(catFaceGroom.frames.map(f=>f.cel)).size,39);
  assert.ok(catFaceGroom.frames.slice(3,15).every(f=>f.seated));
  assert.ok(catFaceGroom.frames.every(f=>f.ground===51&&f.rect[3]===51&&f.foot===22));
 });
@@ -74,5 +74,18 @@ test('muzzle, cheek and ear accents use their own contact tracks instead of repe
  for(const point of [f[21].paw,f[9].paw,f[28].paw])assert.equal(point.length,2);
  assert.ok(f[28].paw[1]<f[9].paw[1]-6&&f[29].paw[0]<f[28].paw[0]);
  assert.ok(f[21].paw[0]>f[9].paw[0]+3&&f[21].paw[1]>f[9].paw[1]);
- assert.ok(poseIds.includes(24)&&poseIds.includes(33),'separate low and high recoveries');
+ assert.ok(poseIds.includes(24)&&poseIds.includes(35),'separate low and high recoveries');
+});
+test('one continuous midwash lift: every visible working-paw outline clears the floor until finish',()=>{
+ const g=decodePng(asset('cat-face-groom-authored'));
+ const main=catFaceGroomTimeline.slice(4,-4), frames=catFaceGroom.frames;
+ assert.ok(main.length>100);
+ assert.ok([35,36,37,38].every(i=>main.some(([cel])=>cel===i)));
+ for(const [i] of main){
+  const {paw,cel,rect:[x,y]}=frames[i];
+  assert.ok(paw?.[1]<=44,cel);
+  for(let j=48;j<51;j++)for(let k=19;k<26;k++)
+    assert.equal(sample(g,x+k,y+j)[3],0,`${cel} touches floor at ${k},${j}`);
+ }
+ assert.deepEqual(catFaceGroomTimeline.slice(-4).map(([i])=>i),[15,16,17,14]);
 });

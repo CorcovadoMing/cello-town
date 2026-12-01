@@ -45,3 +45,14 @@ test('interrupted over-ear contact has a grounded high-to-low recovery before ri
  assert.equal(c.sample(4235,interrupt,custom),17);
  assert.equal(c.sample(4590,interrupt,custom),-1);
 });
+test('recall from a suspended breath places the working paw before rising',()=>{
+ const c=start(),breath=()=>36;
+ const interrupt={...yes,departure:true};
+ assert.equal(c.sample(4000,yes,breath),36);
+ assert.equal(c.sample(4005,interrupt,breath),36);
+ assert.equal(c.sample(4060,interrupt,breath),15);
+ assert.equal(c.sample(4150,interrupt,breath),16);
+ assert.equal(c.sample(4245,interrupt,breath),17);
+ assert.equal(c.sample(4320,interrupt,breath),18);
+ assert.equal(c.sample(4600,interrupt,breath),-1);
+});

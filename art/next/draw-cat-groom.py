@@ -97,6 +97,8 @@ POSES=[
  ('29-ear-back',135,True,0,0,0),('30-ear-sweep-down',123,True,0,0,0),
  ('31-ear-release',135,True,0,0,0),('32-ear-recover',124,True,0,0,0),
  ('33-ear-ground',143,True,0,0,0),('34-seated-reset',180,True,0,0,0),
+ ('35-suspended-fold',145,True,0,0,0),('36-suspended-breath-in',200,True,0,0,0),
+ ('37-suspended-breath-out',169,True,0,0,0),('38-suspended-relift',149,True,0,0,0),
 
 ]
 ACTION_COUNT=15
@@ -187,7 +189,7 @@ def premul(c,x,y):
 # landmarks from the camera-near shoulder. Camera-far forepaw is the support
 # and is never redrawn. x/y head nod is coupled to the shoulder.
 NEAR_ACTION={
- 4: ((20,39),(23,43),(23,46), 0,.65,'load'),
+ 4: ((20,39),(23,42),(23,44), 0,.65,'load'),
  5: ((20,38),(25,39),(28,38), .2,1.8,'fold'),
  6: ((20,38),(27,36),(31,35), .2,3.1,'approach'),
  7: ((21.3,38),(28.5,35.8),(32.2,33), .3,4.65,'lick'),
@@ -212,6 +214,10 @@ NEAR_ACTION={
  31:((19.0,37.1),(22.3,33.8),(25.4,32.3), -.44,3.85,'ear-release'),
  32:((19.7,38.2),(24.3,37.5),(27.1,38.8), -.18,2.1,'ear-recover'),
  33:((20.0,39.1),(22.1,43.6),(22.6,46.7), 0,.9,'ear-ground'),
+ 35:((20.2,39.5),(23.7,40.3),(26.1,42.1), -.08,1.35,'suspended-fold'),
+ 36:((20.0,39.9),(23.1,40.5),(25.1,43.0), -.17,.92,'suspended-breath-in'),
+ 37:((20.0,39.5),(23.1,40.4),(25.0,42.7), -.06,1.16,'suspended-breath-out'),
+ 38:((20.3,38.9),(24.2,39.8),(27.0,40.9), .09,1.57,'suspended-relift'),
 
 }
 
@@ -348,32 +354,36 @@ def contact_sheet(cels,path):
     sheet.png(path)
 
 def wash_timeline(frames):
-    # The accepted sit-in and release poses retain their old timing. A wash
-    # is a series of rewet-and-wipe phrases punctuated by brief seated breaths.
-    # Differences between phrases come from extra remouthing or a second
-    # wipe, not arbitrary frame stretching or a sustained held paw.
+    # Lift once from the accepted sit. The camera-near wrist stays tucked
+    # above the ground through every rewet, breath and wipe. The far paw
+    # holds the same load until the active near paw finally comes down.
     recipe=[
         ('short',188,230),('cheek',189,243),('ear',177,215),('short',193,385),
         ('ear',191,210),('cheek',197,326),('short',191,262),('ear',183,301),
         ('cheek',198,195),
     ]
     cues=[[i,frames[i]['holdMs']] for i in range(4)]
+    cues.append([4,129])
     accent={
-        'short':[[21,148],[22,144],[23,134],[24,135],[13,129]],
-        'cheek':[[8,122],[9,177],[10,144],[11,132],[12,130],[13,125]],
-        'ear':[[25,118],[26,112],[27,118],[28,155],[29,137],[30,118],[31,123],[32,133],[33,120]],
+        'short':[[21,148],[22,144],[23,134],[24,135],[35,129]],
+        'cheek':[[8,122],[9,177],[10,144],[11,132],[12,130],[35,125]],
+        'ear':[[25,118],[26,112],[27,118],[28,155],[29,137],[30,118],[31,123],[32,133],[35,120]],
     }
     for idx,(kind,wet,rest) in enumerate(recipe):
-        cues.extend([[4,129],[5,137],[6,118],[7,wet]])
+        if idx:cues.append([38,129])
+        cues.extend([[5,137],[6,118],[7,wet]])
         if idx in (1,4,7):cues.extend([[6,104],[7,140]])
         cues.extend(accent[kind])
-        if idx in (2,6):cues.extend([[34,154]])
-        cues.append([14,rest])
+        if idx in (2,6):cues.append([37,154])
+        if idx!=len(recipe)-1:cues.extend([[36,(rest+1)//2],[37,rest//2]])
+    cues.extend([[37,111],[15,90],[16,95],[17,75],[14,195]])
     onset=next(i for i,(cel,_) in enumerate(cues) if cel==7)
     end=max(i for i,(cel,_) in enumerate(cues) if cel in (10,22,29))+1
     onset_ms=sum(ms for _,ms in cues[:onset])
     wash_ms=sum(ms for _,ms in cues[onset:end])
     assert wash_ms>=15000,(onset_ms,wash_ms)
+    lifted={4,5,6,7,8,9,10,11,12,21,22,23,24,25,26,27,28,29,30,31,32,35,36,37,38}
+    assert all(cel in lifted for cel,_ in cues[4:-4])
     return cues,onset_ms,wash_ms
 
 def build_outputs(directory,contact=None):
