@@ -1,4 +1,4 @@
-import {createCanopyGust} from './target-canopy-gust.js?v=168';
+import {createCanopyGust} from './target-canopy-gust.js?v=191-map';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {deformEdge} from "./target-edge-deformation.js?v=180-veil";
 export {edgeGroveWind} from "./target-edge-deformation.js?v=180-veil";
