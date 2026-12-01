@@ -4991,6 +4991,40 @@
       }
     },
     {
+      "id": "fence-east-foot-shadow-native",
+      "group": "architecture",
+      "title": "東側柵欄下一格的深色草葉層",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/fence-east-foot-shadow-native.png",
+      "qa": "只還原一格原位置的後層陰影，去除霧綠方塊，保留木條、藤蔓、花及風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 49,
+          "height": 29
+        },
+        "pivotInBoxPx": {
+          "x": 24,
+          "y": 16
+        },
+        "topLeftInScenePx": {
+          "x": 950,
+          "y": 246
+        }
+      },
+      "targetPng": {
+        "width": 49,
+        "height": 29,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 201,
+        "height": 83
+      }
+    },
+    {
       "id": "fence-west-woodland-backing-native",
       "group": "architecture",
       "title": "西中段柵欄後方的深青色遠景葉簇",
