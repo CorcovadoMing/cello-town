@@ -3,6 +3,7 @@ import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion,heroLocomotionSupport,heroRunLift} from './target-authored-walk.js?v=210-touch-cadence';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
 import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
+import {patch as plateSource} from './target-motion-assets.js?v=077';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=087';
@@ -11,11 +12,13 @@ import {createTargetRoom} from './target-room.js?v=183-fps';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
+import {pondStoneArt} from './target-pond-stones-art.js?v=094';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=138';
+import {patioArt} from './target-patio-art.js?v=096';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=112';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose} from './target-bench.js?v=080';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -75,21 +78,8 @@ const loadRun=()=>import('./target-authored-hero-run.js?v=210-touch-cadence').th
  return null;
 });
 const runJob=wantsBatch?referenceJob.then(loadRun,()=>null):Promise.resolve(null);
-function importLegacyBitmaps(){
- return Promise.all([
-  import('./target-pond-stones-art.js?v=094'),
-  import('./target-patio-art.js?v=096'),
-  import('./target-motion-assets.js?v=077'),
- ]);
-}
-// Explicit legacy previews know immediately that they need these modules.
-// Keep that transfer parallel without putting the modules on native boot.
-const legacyPreview=!canonicalStartup;
-// Keep error handling attached across the concurrent scene requests.
-const [original,batch,prefetchedLegacyBitmaps]=await Promise.all([
- referenceJob.then(value=>{startupStage('reference');return value;}),batchJob,
- legacyPreview?importLegacyBitmaps():null
-]);
+// Keep error handling attached to both concurrent jobs, and the progress UI ordered.
+const [original,batch]=await Promise.all([referenceJob.then(value=>{startupStage('reference');return value;}),batchJob]);
 startupStage('assets');
 if(batch){
  const artCurrent=document.querySelector('#art-current');
@@ -109,19 +99,15 @@ const buffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height
 const batchPlant=batch?.makePlant(buffer,hostaBounds),batchFurniture=batch?.makeFurniture(buffer),batchOak=batch?.makeOak(buffer),batchPondPlants=batch?.makePondPlants(buffer),batchPlate=batch?.makePlate(buffer),batchOutdoors=batch?.makeOutdoorPlants(buffer);
 // The canonical batch already supplies its own ground, plants and pond.
 // Only prepare the older compositing buffers on pages that can show them.
-const wantsLegacy=!batch||legacyPreview;
-async function loadLegacyBitmaps(){
- const [stone,patio,patch]=prefetchedLegacyBitmaps??await importLegacyBitmaps();
- return Promise.all([stone.pondStoneArt,patio.patioArt,patch.patch].map(image));
-}
-const [fishImage,doorImage,legacyBitmaps]=await Promise.all([
- image(pondFishArt),image(cottageRetouchArtSrc),wantsLegacy?loadLegacyBitmaps():null
+const wantsLegacy=!batch||!canonicalStartup;
+const [stoneImage,fishImage,patioImage,doorImage]=await Promise.all([
+ wantsLegacy?image(pondStoneArt):null,image(pondFishArt),wantsLegacy?image(patioArt):null,image(cottageRetouchArtSrc)
 ]);
 const fish=createPondFish(fishImage,buffer,{surface:!!batch});
 const patioSeat=createPatioSeat();
 const door=createCottageDoor(),doorArt=createCottageDoorArt(original,buffer,null,doorImage,batch?.doorAjar);
 let lastDoor=0,pondWind=0;
-function prepareLegacy([stoneImage,patioImage,cleanPatch]){
+async function prepareLegacy(){
  const hosta=makeAuthoredHosta(original,buffer);hosta.advance(0);
  const shorePlate=makeClearPondPlate(original,stoneImage,buffer);
  const lilies=createSurfaceLife(original,buffer),pondPixels=createPondPixelLayer(shorePlate,original,buffer);
@@ -131,6 +117,7 @@ function prepareLegacy([stoneImage,patioImage,cleanPatch]){
  const roadRest=makeRoadDapple(furnished,buffer);roadRest.render(0,null);
  cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);
  fish.reset();fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);
+ const cleanPatch=await image(plateSource);
  const backdrop=buffer(W,H),bg=backdrop.getContext('2d',{alpha:false});
  bg.drawImage(shorePlate,0,0);
  // The old preview uses the reference with the actor area inpainted.
@@ -139,7 +126,7 @@ function prepareLegacy([stoneImage,patioImage,cleanPatch]){
  return {hosta,lilies,pondWaves,pondPixels,patio,furnished,roadRest,backdrop,roadWalk};
 }
 const {hosta,lilies,pondWaves,pondPixels,patio,furnished,roadRest,backdrop,roadWalk}=
- wantsLegacy?prepareLegacy(legacyBitmaps):{};
+ wantsLegacy?await prepareLegacy():{};
 const [heroPoses,petPoses,heroMotion,petMotion,petStretch,seatFrames,[heroAuthored,catAuthored],heroRunAuthored]=await Promise.all(
  [...[heroIdle,catIdle,heroSteps,catSteps,catStretch,heroSeating].map(prepareAtlas),batch?authoredJob:Promise.resolve([null,null]),batch?runJob:Promise.resolve(null)]
 );
