@@ -151,3 +151,26 @@ test('SE reach does not dip backwards, and release advances through a mid-height
  assert.ok(grip<release&&release<settle,JSON.stringify(skinCenterY));
  assert.ok(Math.max(...skinCenterY.slice(1).map((y,i)=>Math.abs(y-skinCenterY[i])))<6.5,JSON.stringify(skinCenterY));
 });
+
+test('NW active wrist edge has no detached paint islands and belongs to the single connected forearm',async()=>{
+ const {heroStrapByFacing}=await import('../target-authored-hero-strap.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const asset=heroStrapByFacing[5],a=decodePng(Buffer.from(asset.source.split(',')[1],'base64'));
+ for(const c of [1,2,3,4]){
+  const [sx,sy,w,h]=asset.frames[c].rect;
+  const alpha=(x,y)=>a.pixels[((sy+y)*a.width+sx+x)*4+3];
+  for(const th of [5,80,180,230]){
+   const visited=new Uint8Array(w*h),queue=[[54,113]];visited[113*w+54]=1;
+   for(let i=0;i<queue.length;i++){
+    const [x,y]=queue[i];
+    for(let b=y-1;b<=y+1;b++)for(let d=x-1;d<=x+1;d++){
+     if(d<0||b<0||d>=w||b>=h||visited[b*w+d]||alpha(d,b)<th)continue;
+     visited[b*w+d]=1;queue.push([d,b]);
+    }
+   }
+   for(let y=92;y<=117;y++)for(let x=32;x<=42;x++){
+    if(alpha(x,y)>=th)assert.ok(visited[y*w+x],`detached c${c} alpha>=${th} at ${x},${y}`);
+   }
+  }
+ }
+});
