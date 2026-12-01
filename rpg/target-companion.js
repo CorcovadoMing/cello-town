@@ -1,4 +1,4 @@
-import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,companionYieldPoint} from './target-companion-clearance.js?v=255-outdoor-visible-yield';
+import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,companionYieldPoint} from './target-companion-clearance.js?v=256-outdoor-bed-pocket';
 // Character-specific companion. Village cats keep their own schedules.
 // All points use the camera/scene's world coordinates; never snap across walls.
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

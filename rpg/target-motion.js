@@ -12,7 +12,7 @@ import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=254-outdoor-visible-yield';
+import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=217-no-ground-squash';
 import {createTargetRoom} from './target-room.js?v=257-neutral-pet-cancel';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';

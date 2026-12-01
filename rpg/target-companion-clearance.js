@@ -73,14 +73,19 @@ export function companionYieldPoint(nav,cat,player,{visibleOnly=false}={}){
  const cross={x:player.x+x*ahead,y:player.y+y*ahead};
  const candidates=[];
  for(const sign of [-1,1]){
-  for(const clearance of [47,39]){
-   const offset=sign*clearance-side,p={x:cat.x-y*offset,y:cat.y+x*offset};
+  for(const clearance of visibleOnly?[47,39,30,27]:[47,39]){
+   const offset=sign*clearance-side;
+   if(visibleOnly&&Math.abs(offset)<2)continue;
+   const p={x:cat.x-y*offset,y:cat.y+x*offset};
    if(!nav.isWalkable(p.x,p.y)||!nav.lineClear(cat,p)||!companionSegmentClear(cat,p,player,21))continue;
    // A clear floor gap alone is not enough. In the room's fixed camera
    // a lower foot contact sorts in front; an equally safe sideways step
    // behind the heroine can hide the entire cat under her silhouette.
    const horizontal=Math.abs(p.x-cross.x),depth=p.y-cross.y;
    if(visibleOnly&&depth<0&&horizontal<45)continue;
+   // A narrow pocket is reserved for the foreground. Never tighten a
+   // behind-the-actor dodge or have the cat step back into the lane.
+   if(clearance<39&&(depth<24||Math.abs(side)>=clearance-2))continue;
    const occlusion=depth<0?Math.max(0,45-horizontal)*1.8:0;
    candidates.push({p,cost:Math.abs(offset)*.20- Math.min(horizontal,42)*.28
      -Math.min(Math.max(depth,0),42)*.33+occlusion+(47-clearance)*.25});

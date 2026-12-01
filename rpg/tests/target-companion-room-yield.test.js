@@ -37,3 +37,15 @@ test('outdoor sidestep keeps the cat in view, or leaves existing following alone
  assert.ok(companionYieldPoint(onlyRear,cat,player));
  assert.equal(companionYieldPoint(onlyRear,cat,player,{visibleOnly:true}),null);
 });
+
+test('real raised garden edge admits the narrow foreground pocket without changing clearance',async()=>{
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const {previewPatioLayout}=await import('../target-patio.js');
+ const floor=createTargetNavigation(13,new Set(),previewPatioLayout.objects);
+ const h={x:856,y:641.6,walkDirection:{x:-.9934,y:-.1149},walking:true};
+ const c={x:790,y:622.7};
+ const p=companionYieldPoint(floor,c,h,{visibleOnly:true});
+ assert.ok(p&&p.y>657&&p.y<665,JSON.stringify(p));
+ assert.ok(floor.isWalkable(p.x,p.y)&&floor.lineClear(c,p));
+ assert.ok(!floor.isWalkable(784.2,672.5),'normal foreground pocket remains blocked');
+});
