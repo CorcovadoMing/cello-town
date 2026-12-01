@@ -86,3 +86,24 @@ test('a late sample cannot skip either of the two exit cels',()=>{
  assert.equal(action.sample(6200,hero,cat,clear),null);
  assert.equal(typeof action.takeReady(),'function');
 });
+
+test('a tap while still standing never creates a withdrawal that was not needed',()=>{
+ const hero=heroPetApproach(cat,nav),action=createHeroPetContact(),clear={clear:true},ran=[];
+ assert.equal(action.begin(0,hero,cat,clear),true);
+ assert.equal(action.sample(8,hero,cat,clear).frame,0);
+ action.queue(20,()=>ran.push('previous'));
+ action.queue(23,()=>ran.push('latest'));
+ assert.equal(action.sample(30,hero,cat,clear),null);
+ assert.equal(action.active(),false);
+ action.takeReady()?.();action.takeReady()?.();
+ assert.deepEqual(ran,['latest']);
+});
+
+test('cancelling after the hand has started reaching still draws withdrawal',()=>{
+ const hero=heroPetApproach(cat,nav),action=createHeroPetContact(),clear={clear:true};
+ action.begin(0,hero,cat,clear);
+ assert.equal(action.sample(110,hero,cat,clear).frame,1);
+ action.queue(119,()=>{});
+ assert.equal(action.sample(130,hero,cat,clear).frame,4);
+ assert.equal(action.takeReady(),null);
+});

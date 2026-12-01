@@ -32,6 +32,7 @@ export function heroPetApproach(cat,navigation,scaleAt=outdoorActorScale){
 export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
  let action=null,queued=null,ready=null;
  const cancel=()=>{action=queued=ready=null;};
+ const finish=()=>{action=null;ready=queued;queued=null;return null;};
  return {
   cancel,
   active:()=>!!action,
@@ -48,7 +49,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(action||!Number.isFinite(now)||!clear||reduced)return false;
    const marks=petContacts(hero,cat,scaleAt);
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
-   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null};
+   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){
@@ -60,6 +61,10 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
    const exitAt=action.exitAt??((action.strokeAt??Infinity)+petStrokeMs);
    if(time>=exitAt){
+    // Cel zero is the exact neutral standing pose. If no reaching cel
+    // has been displayed, going directly to withdraw would invent a
+    // crouch after the user has already asked to walk away.
+    if(action.exitAt!==null&&action.lastFrame===0)return finish();
     // Count holds from when the renderer first sees each cel, not from the
     // event timestamp. A late frame cannot skip withdrawing or standing.
     action.withdrawAt??=time;
@@ -67,7 +72,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     else{
      action.standAt??=time;
      if(time-action.standAt>=contactHold[5]){
-      action=null;ready=queued;queued=null;return null;
+      return finish();
      }
      frame=5;
     }
@@ -77,6 +82,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     const stroke=(time-(action.strokeAt??intro))%(contactHold[2]+contactHold[3]);
     frame=stroke<contactHold[2]?2:3;
    }
+   action.lastFrame=frame;
    return {frame,key:'pet:'+frame,contact:action.marks[frame]};
   }
  };

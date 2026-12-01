@@ -4,7 +4,7 @@ import {catStretchTiming,createCatStretchIdle,createCatStandChoice} from './targ
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
-import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=219-long-pet';
+import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=229-neutral-cancel';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';
@@ -15,7 +15,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=253-room-yield';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=217-no-ground-squash';
-import {createTargetRoom} from './target-room.js?v=256-clean-cat-donors';
+import {createTargetRoom} from './target-room.js?v=257-neutral-pet-cancel';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=239-tail-spread';
