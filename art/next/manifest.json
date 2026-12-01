@@ -3929,6 +3929,36 @@
       }
     },
     {
+      "id": "foreground-path-west-clover-fan-native",
+      "group": "outdoors",
+      "title": "前景小徑西緣的寬葉草簇",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/foreground-path-west-clover-fan-native.png",
+      "qa": "只擷取原圖草簇寬葉與重疊葉面，置於活動的岸邊白花後面，保留小徑、石面及原有風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 35,
+          "height": 30
+        },
+        "pivotInBoxPx": {
+          "x": 12,
+          "y": 26
+        },
+        "topLeftInScenePx": {
+          "x": 476,
+          "y": 780
+        }
+      },
+      "targetPng": {
+        "width": 35,
+        "height": 30,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "foreground-path-earth-native",
       "group": "outdoors",
       "title": "前景小徑的土面與嵌石",
