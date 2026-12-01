@@ -7,40 +7,6 @@
   },
   "assets": [
     {
-      "id": "fence-east-leaf-twigs-native",
-      "group": "vegetation",
-      "title": "中央東側柵欄後的枝葉層",
-      "pngMode": "alpha",
-      "status": "ready",
-      "path": "art/next/source/reference-match-01/fence-east-leaf-twigs-native.png",
-      "qa": "獨立的深層細枝與覆疊葉片，位於欄木及近處活動藤蔓後；不含木材、近景植物或地面。",
-      "sceneId": "outdoor-play",
-      "placement": {
-        "status": "fixed",
-        "boxPx": {
-          "width": 131,
-          "height": 39
-        },
-        "pivotInBoxPx": {
-          "x": 66,
-          "y": 39
-        },
-        "topLeftInScenePx": {
-          "x": 871,
-          "y": 245
-        }
-      },
-      "targetPng": {
-        "width": 131,
-        "height": 39,
-        "basis": "per-image"
-      },
-      "sourceMinimumPx": {
-        "width": 131,
-        "height": 39
-      }
-    },
-    {
       "id": "fence-center-understory-native",
       "group": "vegetation",
       "title": "中央欄杆後的深綠低灌木",
