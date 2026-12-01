@@ -96,14 +96,19 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
  dotContext.fillStyle=glint;dotContext.fillRect(0,0,32,32);
  let last=-1;
  let readback={samples:0,casters:images.length};
+ function paintCaster(c,ms){
+  const {g}=c;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.w,c.h);
+  g.translate(-c.x,-c.y);c.paint(g,ms);
+ }
  function sample(ms) {
   if(last===ms)return;
   last=ms;
   for(const c of images){
    if(c.raster){c.surface=c.raster(ms);continue;}
-   const {g}=c;
-   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.w,c.h);
-   g.translate(-c.x,-c.y); c.paint(g,ms);
+   // An authored shadow caster does not draw in the ground-shadow pass.
+   // Build its coarse dust mask only after at least one ray needs it.
+   if(!c.authoredGround)paintCaster(c,ms);
   }
   s.clearRect(0,0,shadow.width,shadow.height);
   s.save();s.scale(.5,.5);
@@ -179,6 +184,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
     const {direction}=rayToSun(point);
     emit.push([p,x,y,z,alphaBase,opticalSamples(point,direction,dirty),opticalSamples(point,BATCH_CAMERA_RAY,dirty)]);
    }
+   for(const [c] of dirty)if(c.authoredGround&&!c.raster)paintCaster(c,last);
    readMasks(dirty);
    for(const [p,x,y,z,alphaBase,sun,eye] of emit){
     const prior=opticalVisibility(sun)*opticalVisibility(eye);
