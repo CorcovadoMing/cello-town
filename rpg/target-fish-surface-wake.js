@@ -51,9 +51,9 @@ export function surfaceWakeBands(ms,contains=safe,tailAt=tailSample){
 function ribbon(ctx,b,shift,width){
  const {x,y,ux,uy,span:l,curve:k}=b,nx=-uy,ny=ux;
  ctx.beginPath();
- const start=(f,o)=>ctx.moveTo(x+f*l*ux+(o+k)*nx,y+f*l*uy+(o+k)*ny);
- const q=(f,o)=>ctx.quadraticCurveTo(x+(o-k)*nx,y+(o-k)*ny,x+f*l*ux+(o+k)*nx,y+f*l*uy+(o+k)*ny);
- start(-1,shift);q(1,shift);
+ const edge=shift+k, middle=shift-k;
+ ctx.moveTo(x-l*ux+edge*nx,y-l*uy+edge*ny);
+ ctx.quadraticCurveTo(x+middle*nx,y+middle*ny,x+l*ux+edge*nx,y+l*uy+edge*ny);
  // Thin at both ends, thicker at the middle, like a wave slope.
  ctx.quadraticCurveTo(x+(shift-k+width*2)*nx,y+(shift-k+width*2)*ny,x-l*ux+(shift+k)*nx,y-l*uy+(shift+k)*ny);
  ctx.closePath();
@@ -83,7 +83,7 @@ export function makeFishSurfaceWake(buffer,pondClip){
    // Three paired slopes create a transparent convex lens. Offset is
    // greatest at the inner ridge and falls off toward the undisturbed water.
    const slopes=bow?3:2;
-   for(const side of [-1,1])for(let n=0;n<slopes;n++){
+   for(let side=-1;side<=1;side+=2)for(let n=0;n<slopes;n++){
     const r=(n+.5)/slopes,outer=(n+1)/slopes,width=height/slopes+.22;
     ctx.save();ribbon(ctx,b,side<0?-height*outer:height*n/slopes,width);ctx.clip();
     const offset=side*(.50+(bow?3.3:4.4)*amp)*(1-r*.83);
