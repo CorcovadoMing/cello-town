@@ -1,6 +1,6 @@
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=226-target-loss';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=220-load-soles';
-import {catStretchTiming,createCatStretchIdle,createCatStandChoice} from './target-cat-stretch-idle.js?v=214-alert-choice';
+import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn} from './target-cat-stretch-idle.js?v=230-grounded-return';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
@@ -206,6 +206,7 @@ const hero={idle:heroPoses,steps:heroMotion,stride:23,authored:heroAuthored};
 const canRun=heroAuthored?.length===72&&heroRunAuthored?.length===72;
 const pet={idle:petPoses,steps:petMotion,stride:15,authored:catAuthored};
 const catGroomIdle=createCatGroomIdle();
+const catStretchReturn=createCatStretchReturn();
 const catStretchIdle=createCatStretchIdle();
 const catAlertIdle=createCatStretchIdle(1280,24000);
 const catStandChoice=createCatStandChoice();
@@ -334,7 +335,7 @@ function reset(){
  if(room.active())room.exit();
  roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
- catLoafIdle.reset();catStretchIdle.reset();catAlertIdle.reset();catStandChoice.reset();player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
+ catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catStandChoice.reset();player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
  if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}
  status.textContent=canRun?'點一下走，同地連點維持跑。途中點新位置即可改路。':'草地和小徑都可以走，點地面讓橘白貓跟上。';
@@ -519,7 +520,7 @@ function useCottage(now,mode=()=> 'walk'){
 const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 function loop(t){
  if(room.active()){
-  catGroomIdle.reset();heroNotice.reset();
+  catGroomIdle.reset();heroNotice.reset();catStretchReturn.reset();
   const blocked=!room.canCallCat();
   if(catCallButton&&catCallButton.disabled!==blocked)catCallButton.disabled=blocked;
   requestAnimationFrame(loop);return;
@@ -595,8 +596,12 @@ function loop(t){
   groomCel=catGroomIdle.sample(t,{heading:catHeading,departure:catDeparting,hardReset:still.matches||document.hidden},catGroomAssets?.frame);
  // Keep the existing pursuit state; only hold its integration until the
  // planted recovery reaches standing. No rebase, reset or replan here.
+ const stretchRecovery=catStretchReturn.sample(t,{
+  from:catStretchIdle.active()?lastCat.standingStretchCel:-1,requested:catDeparting,
+  snap:still.matches||document.hidden||!!lap||pettingCat,
+ });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
- c??=(groomCel>=0||restCel>=0||pettingCat||stretchStill)?companion.view():wake?companion.follow(player,dt,{roamAllowed:!bench&&!stretch&&!path.length&&!keys.size&&!roomIntent&&!still.matches&&!patioSeat.phase()}):companion.view();
+ c??=(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0)?companion.view():wake?companion.follow(player,dt,{roamAllowed:!bench&&!stretch&&!path.length&&!keys.size&&!roomIntent&&!still.matches&&!patioSeat.phase()}):companion.view();
  if(c.walking){
   const dx=c.x-lastCat.x,dy=c.y-lastCat.y,heading=headingFor(dx,dy,catHeading);
   catHeading=catAuthored&&lastCat.walking?stableWalkHeading(heading,dx,dy,catHeading):heading;
@@ -606,10 +611,11 @@ function loop(t){
  const groomingAllowed=wake&&!c.walking&&!catDeparting&&!still.matches&&!document.hidden&&companion.behavior().mode==='follow';
  const frontRoom=!!standingStretch&&c.heading===1&&nav.lineClear(c,{x:c.x+25,y:c.y});
  c.loafCel=lap?-1:restCel;
- const standingAllowed=restCel<0&&groomingAllowed&&!pauseForGroom&&c.heading===1;
+ const standingAllowed=stretchRecovery<0&&restCel<0&&groomingAllowed&&!pauseForGroom&&c.heading===1;
  const standAction=catStandChoice.sample(standingAllowed,frontRoom,!!standingAlert,t);
  const wasStandingIdle=catStretchIdle.active()||catAlertIdle.active();
- c.standingStretchCel=catStretchIdle.sample(t,standAction==='stretch'&&frontRoom,standingStretch?.timing);
+ const scheduledStretch=catStretchIdle.sample(t,standAction==='stretch'&&frontRoom,standingStretch?.timing);
+ c.standingStretchCel=stretchRecovery>=0?stretchRecovery:scheduledStretch;
  c.alertCel=catAlertIdle.sample(t,standAction==='alert',standingAlert?.timing);
  if(c.standingStretchCel>=0||c.alertCel>=0)catStandChoice.begin();
  else if(standingAllowed&&wasStandingIdle)catStandChoice.finish(t);

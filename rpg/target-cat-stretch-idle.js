@@ -51,3 +51,25 @@ export function createCatStandChoice(gap=650){
   }
  };
 }
+
+// Manual motion starts immediately. The cat alone keeps its supporting
+// paws planted while the native weight and shoulders return to standing.
+export function createCatStretchReturn(){
+ let plan=null,index=0,at=0;
+ const reset=()=>{plan=null;index=0;at=0;};
+ return {reset,sample(now,{from=-1,requested=false,snap=false}={}){
+  if(snap||!Number.isFinite(now)){reset();return -1;}
+  if(!plan){
+   if(!requested||!Number.isInteger(from)||from<2||from>11)return -1;
+   const cels=from<=3?Array.from({length:from+1},(_,i)=>from-i):
+    [...(from<8?[from]:[]),...Array.from({length:13-Math.max(8,from)},(_,i)=>Math.max(8,from)+i)];
+   plan=cels.map((cel,i)=>[cel,i===0?38:cel===12||cel===0?40:56]);
+   index=0;at=now;
+  }
+  if(now-at>=plan[index][1]){
+   if(++index===plan.length){reset();return -1;}
+   at=now; // one displayed recovery cel per available frame
+  }
+  return plan[index][0];
+ }};
+}

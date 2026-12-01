@@ -33,3 +33,17 @@ test('native artwork has exact standing endpoints and real registered stretch ce
  assert.ok(Array.from({length:10},(_,i)=>px(atlas,l+43+i,t+49)[3]).some(a=>a>140),'forward paw reaches original ground');
  assert.ok(Array.from({length:8},(_,i)=>px(atlas,l+11+i,t+46)[3]).some(a=>a>140),'rear support is still planted');
 });
+
+test('an interrupted extended stretch rises on its own paws instead of cutting to gait',async()=>{
+ const {createCatStretchReturn}=await import('../target-cat-stretch-idle.js');
+ const r=createCatStretchReturn(),out=[];
+ for(let t=0;t<470;t+=8){
+  const cel=r.sample(t,{from:t===0?6:-1,requested:true});
+  if(cel>=0&&out.at(-1)!==cel)out.push(cel);
+ }
+ assert.deepEqual(out,[6,8,9,10,11,12]);
+ assert.equal(r.sample(480,{from:0,requested:true}),-1);
+ assert.equal(r.sample(500,{from:2,requested:true}),2);
+ assert.equal(r.sample(545),1);
+ assert.equal(r.sample(550,{snap:true}),-1);
+});
