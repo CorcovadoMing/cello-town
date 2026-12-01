@@ -3,12 +3,12 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {catFaceGroom,catFaceGroomDuration,catFaceGroomFrame,catFaceGroomTimeline,catFaceGroomOnsetMs,catFaceGroomActiveMs} from '../target-authored-cat-groom.js';
 const source=n=>readFileSync(new URL('../../art/next/source/actors/cat-face-groom-authored.'+n,import.meta.url));
-test('authored PNG has twenty-one anchored individual cels matching the runtime export',()=>{
+test('authored PNG has thirty-five anchored individual cels matching the runtime export',()=>{
  const png=source('png');
  assert.ok(png.equals(Buffer.from(catFaceGroom.source.split(',')[1],'base64')));
- assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[270,204]);
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[270,306]);
  assert.deepEqual(catFaceGroom.frames,JSON.parse(source('json')));
- assert.equal(new Set(catFaceGroom.frames.map(f=>f.cel)).size,21);
+ assert.equal(new Set(catFaceGroom.frames.map(f=>f.cel)).size,35);
  assert.ok(catFaceGroom.frames.slice(3,15).every(f=>f.seated));
  assert.ok(catFaceGroom.frames.every(f=>f.ground===51&&f.rect[3]===51&&f.foot===22));
 });
@@ -18,7 +18,7 @@ test('long wash has actual timed rewet-and-wipe phrases and still ends on a seat
   if(i===7){firstWet??=t;wets++;}
   assert.equal(catFaceGroomFrame(t),i);
   t+=holdMs; assert.equal(catFaceGroomFrame(t-.01),i);
-  if(i===10){lastWipe=t;wipes++;}
+  if([10,22,29].includes(i)){lastWipe=t;wipes++;}
  }
  assert.equal(t,catFaceGroomDuration);
  assert.equal(firstWet,catFaceGroomOnsetMs);
@@ -65,4 +65,14 @@ test('near paw licks and wipes without swapping and the other leg remains plante
  }
  assert.ok(frames[7].paw[0]>frames[9].paw[0],'lick near nose then sweep toward its own cheek');
  assert.ok(frames[7].paw[1]>frames[9].paw[1],'contact arcs upward from lick to cheek');
+});
+
+test('muzzle, cheek and ear accents use their own contact tracks instead of repeating a cloned stroke',()=>{
+ const f=catFaceGroom.frames;
+ const poseIds=catFaceGroomTimeline.map(([i])=>i);
+ assert.ok(poseIds.includes(21)&&poseIds.includes(9)&&poseIds.includes(28));
+ for(const point of [f[21].paw,f[9].paw,f[28].paw])assert.equal(point.length,2);
+ assert.ok(f[28].paw[1]<f[9].paw[1]-6&&f[29].paw[0]<f[28].paw[0]);
+ assert.ok(f[21].paw[0]>f[9].paw[0]+3&&f[21].paw[1]>f[9].paw[1]);
+ assert.ok(poseIds.includes(24)&&poseIds.includes(33),'separate low and high recoveries');
 });

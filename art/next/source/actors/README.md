@@ -25,6 +25,10 @@
 
 2D 分格參考：[Elthen 的 32px 貓咪](https://elthen.itch.io/2d-pixel-art-cat-sprites)。作者 GIF 中兩種清潔各以 100ms 短格表達，嘴舌接觸和向上擦各有清楚關鍵格，臀部與另一隻爪留在地線。我們只參考節奏及剪影可讀性，沒有引用其像素。原片逐時確認 17.6–17.8 秒以靠鏡頭的同一隻前爪承接嘴部；18.2–18.6 秒轉到同側臉頰，另一側前腳仍支撐。新版每格手調同一個肩、前肘與腕部的接觸控制點，保留已確認的坐姿與起身來源。
 
+後續動作校準參考 [Just Make Animation 影片](https://www.youtube.com/watch?v=mjmVBVQS0F0) 的創作者影格預覽：3:50–4:10 室內側視、4:20–4:30 草地斜視、6:30–7:00 橘貓戶外及局部特寫。預覽每 10 秒一格，只用於確認角度與支撐，不拿來量擦臉速度。[Veikk0.ma 的橘貓影片（CC BY-SA 4.0）](https://commons.wikimedia.org/wiki/File:Red-white_tabby_cat_washing_itself_in_the_evening_sun.webm) 10.0–12.2 秒顯示頭肩一同移動、收回前腿時不完全反走原路；牠是半躺，故不採用其支撐姿勢。節奏仍以實拍 Learnerktm 密集取樣及原創者 Elthen 的像素示範交叉觀察；沒有取用任何第三方像素。
+
+這一版有三種速度和輪廓都不同的動作：短擦嘴鼻、同側擦臉頰、更高地往耳後擦。較高的擦拭有頭肩旋轉，接觸才短暫瞇眼；回收有不同路徑，另一隻腳仍留在原位。
+
 洗臉採短句式的舔爪、擦拭與坐姿喘息，動作本身超過 15 秒；不是延長單一影格。起坐／離開速度不變，呼喚或移動仍可中斷並自然收爪。
 
 重建：`python3 art/next/draw-cat-groom.py`，保留的坐下與起身姿勢稿存於 `cat-seated-acting-guide.png`。檢查 PNG、接地錨點和內嵌模組是否可重建：`python3 art/next/draw-cat-groom.py --check`，可加 `--contact /tmp/cat-groom-frames.png` 輸出編號接觸表。

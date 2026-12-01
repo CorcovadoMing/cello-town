@@ -35,3 +35,13 @@ test('reduced motion skips transitions, and absent asset or wrong heading never 
  assert.equal(c.sample(3801,{...yes,heading:2},catFaceGroomFrame),-1);
  assert.equal(c.sample(8100,yes,null),-1);
 });
+test('interrupted over-ear contact has a grounded high-to-low recovery before rising',()=>{
+ const c=start(),custom=()=>28;
+ assert.equal(c.sample(3900,yes,custom),28);
+ const interrupt={...yes,departure:true};
+ assert.equal(c.sample(3970,interrupt,custom),28);
+ assert.equal(c.sample(4030,interrupt,custom),32);
+ assert.equal(c.sample(4130,interrupt,custom),33);
+ assert.equal(c.sample(4235,interrupt,custom),17);
+ assert.equal(c.sample(4590,interrupt,custom),-1);
+});

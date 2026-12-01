@@ -14,7 +14,10 @@ export function createCatGroomIdle(seed=0xb87c28){
   if(latest<=0){reset();return;}
   // If a stroke is interrupted, retain the exact current cel briefly, then
   // fold the paw down. Seated cats with both paws down can rise directly.
-  sequence=latest>=4&&latest<=12?[[latest,55],...recovery]:
+  const highEar=latest>=25&&latest<=31;
+  const raised=latest>=4&&latest<=12||latest>=21&&latest<=24||latest===32;
+  sequence=highEar?[[latest,45],[32,105],[33,90],...recovery.slice(2)]:
+    raised?[[latest,55],...recovery]:
     latest===1||latest===2?recovery.slice(3):recovery.slice(2);
   at=now;phase='recover';
  }

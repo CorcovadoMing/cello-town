@@ -2,7 +2,7 @@
 """Exact approved SE standing cat with independently drawn far-paw animation."""
 import argparse, base64, hashlib, json, struct, tempfile, zlib
 from pathlib import Path
-from math import hypot,sqrt
+from math import hypot,cos,sin
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'source'/'actors'
 W,H,FOOT=45,51,22
@@ -90,6 +90,14 @@ POSES=[
  ('15-exit-recenter',90,True,4,4,0),('16-exit-paw-down',90,True,4,0,.58),
  ('17-exit-seated',75,True,0,0,0),('18-exit-rise',115,False,0,5,.53),
  ('19-exit-weight-forward',95,False,5,-1,.68),('20-exit-standing',70,False,-1,-1,0),
+ ('21-muzzle-contact',145,True,0,0,0),('22-muzzle-short-pass',128,True,0,0,0),
+ ('23-muzzle-withdraw',125,True,0,0,0),('24-muzzle-half-rest',150,True,0,0,0),
+ ('25-ear-entry',122,True,0,0,0),('26-ear-fold',118,True,0,0,0),
+ ('27-ear-rise',118,True,0,0,0),('28-ear-over',155,True,0,0,0),
+ ('29-ear-back',135,True,0,0,0),('30-ear-sweep-down',123,True,0,0,0),
+ ('31-ear-release',135,True,0,0,0),('32-ear-recover',124,True,0,0,0),
+ ('33-ear-ground',143,True,0,0,0),('34-seated-reset',180,True,0,0,0),
+
 ]
 ACTION_COUNT=15
 # Tail curl, rump, shoulder, near load paw, far/active paw, cheek, ears.
@@ -191,6 +199,20 @@ NEAR_ACTION={
  13:((20.2,38.5),(22.8,43),(23,46), 0,.65,'land'),
  15:((20,38.2),(25,39),(27.2,41), 0,1.5,'interrupt-lower'),
  16:((20,38.7),(22.8,43),(23,46), 0,.65,'interrupt-land'),
+ 21:((20,38),(27.7,35),(32.7,33.0), .46,4.8,'short-contact'),
+ 22:((19.8,38.4),(27.3,35),(31.1,34.3), .35,4.2,'short-pass'),
+ 23:((20.1,38.4),(25.8,36.1),(29.2,36.7), .21,3.2,'short-withdraw'),
+ 24:((20.4,38.6),(24.9,39.5),(26.6,41.9), 0,1.4,'short-hold'),
+ 25:((19.7,36.9),(24.7,32.5),(29.0,30.2), -.55,4.75,'ear-entry'),
+ 26:((19.2,36.1),(21.6,30.1),(26.0,27.1), -.83,5.25,'ear-fold'),
+ 27:((18.7,34.9),(20.1,28.1),(23.2,24.8), -.85,5.85,'ear-rise'),
+ 28:((18.1,33.8),(18.8,25.8),(21.0,21.1), -1.45,6.55,'ear-over'),
+ 29:((17.8,34.9),(18.1,27.3),(19.1,23.7), -1.17,6.35,'ear-back'),
+ 30:((18.2,36.1),(19.6,30.5),(21.7,27.9), -.8,5.10,'ear-down'),
+ 31:((19.0,37.1),(22.3,33.8),(25.4,32.3), -.44,3.85,'ear-release'),
+ 32:((19.7,38.2),(24.3,37.5),(27.1,38.8), -.18,2.1,'ear-recover'),
+ 33:((20.0,39.1),(22.1,43.6),(22.6,46.7), 0,.9,'ear-ground'),
+
 }
 
 def near_motion(base,index):
@@ -202,7 +224,21 @@ def near_motion(base,index):
         for x in range(W):
             reach=min(1,max(0,(x-12)/12))*min(1,max(0,(42-y)/14))
             turn=min(1,max(0,(40-y)/15))
-            rgb,a=premul(base,x-lean*reach,y-nod*reach*turn)
+            sx=x-lean*reach;sy=y-nod*reach*turn
+            # Over-ear wipes push the head forward and turn the cheek into
+            # the paw. Rotate the continuous head field; do not move eyes
+            # or ears as separately assembled pieces.
+            roll={25:-.04,26:-.08,27:-.12,28:-.19,29:-.17,30:-.11,31:-.06}.get(index,0)*reach*turn
+            if roll:
+                cx,cy=sx-29,sy-22
+                sx=29+cx*cos(roll)-cy*sin(roll)
+                sy=22+cx*sin(roll)+cy*cos(roll)
+            # One gentle contact-specific blink; no stationary eye swapping.
+            squeeze={7:.13,9:.16,21:.20,28:.32,29:.21}.get(index,0)
+            if squeeze:
+                eye=max(0,1-abs(sx-29)/7.5)*max(0,1-abs(sy-20)/4)
+                sy+=(sy-20)*squeeze*eye
+            rgb,a=premul(base,sx,sy)
             if a<5:continue
             q=(y*W+x)*4
             c.buf[q:q+4]=bytes([round(v/a) for v in rgb]+[round(a)])
@@ -225,7 +261,7 @@ def near_motion(base,index):
     limb=Cel()
     core=[]
     pigment=[px(base,25,40)[:3],px(base,28,40)[:3],px(base,28,34)[:3],px(base,21,35)[:3]]
-    for y in range(24,51):
+    for y in range(16,51):
         for x in range(15,39):
             dist=80;best=None
             for k,(((ax,ay),ra),((bx,by),rb)) in enumerate(zip(knots,knots[1:])):
@@ -317,25 +353,24 @@ def wash_timeline(frames):
     # Differences between phrases come from extra remouthing or a second
     # wipe, not arbitrary frame stretching or a sustained held paw.
     recipe=[
-        (182,178,275,'single'),
-        (190,185,310,'rewet'),
-        (173,182,240,'double'),
-        (203,185,350,'single'),
-        (185,194,295,'double'),
-        (192,178,318,'rewet'),
-        (184,189,260,'double'),
-        (190,188,262,'single'),
-        (197,179,205,'single'),
+        ('short',188,230),('cheek',189,243),('ear',177,215),('short',193,385),
+        ('ear',191,210),('cheek',197,326),('short',191,262),('ear',183,301),
+        ('cheek',198,195),
     ]
     cues=[[i,frames[i]['holdMs']] for i in range(4)]
-    for wet,swipe,breath,kind in recipe:
-        cues.extend([[4,130],[5,135],[6,118],[7,wet]])
-        if kind=='rewet':cues.extend([[6,103],[7,144]])
-        cues.extend([[8,116],[9,swipe],[10,139]])
-        if kind=='double':cues.extend([[8,109],[9,145],[10,127]])
-        cues.extend([[11,132],[12,127],[13,133],[14,breath]])
+    accent={
+        'short':[[21,148],[22,144],[23,134],[24,135],[13,129]],
+        'cheek':[[8,122],[9,177],[10,144],[11,132],[12,130],[13,125]],
+        'ear':[[25,118],[26,112],[27,118],[28,155],[29,137],[30,118],[31,123],[32,133],[33,120]],
+    }
+    for idx,(kind,wet,rest) in enumerate(recipe):
+        cues.extend([[4,129],[5,137],[6,118],[7,wet]])
+        if idx in (1,4,7):cues.extend([[6,104],[7,140]])
+        cues.extend(accent[kind])
+        if idx in (2,6):cues.extend([[34,154]])
+        cues.append([14,rest])
     onset=next(i for i,(cel,_) in enumerate(cues) if cel==7)
-    end=max(i for i,(cel,_) in enumerate(cues) if cel==10)+1
+    end=max(i for i,(cel,_) in enumerate(cues) if cel in (10,22,29))+1
     onset_ms=sum(ms for _,ms in cues[:onset])
     wash_ms=sum(ms for _,ms in cues[onset:end])
     assert wash_ms>=15000,(onset_ms,wash_ms)
@@ -356,7 +391,7 @@ def build_outputs(directory,contact=None):
         atlas.paste(cel,x,y)
         frames.append(dict(rect=[x,y,W,51],foot=FOOT,ground=51,holdMs=hold,cel=name,seated=seated,paw=NEAR_ACTION[i][2] if i in NEAR_ACTION else None))
         cels.append(cel)
-    assert cels[0].buf==base.buf==cels[-1].buf
+    assert cels[0].buf==base.buf==cels[20].buf
     assert all(f['seated'] for f in frames[3:ACTION_COUNT])
     assert all(px(c,FOOT,50)[3]>100 for i,c in enumerate(cels) if i not in NEAR_ACTION)
     assert all(px(cels[i],29,47)==px(keys[0],29,47) for i in NEAR_ACTION)

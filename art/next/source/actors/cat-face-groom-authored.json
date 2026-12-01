@@ -328,5 +328,240 @@
     "cel": "20-exit-standing",
     "seated": false,
     "paw": null
+  },
+  {
+    "rect": [
+      135,
+      153,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 145,
+    "cel": "21-muzzle-contact",
+    "seated": true,
+    "paw": [
+      32.7,
+      33.0
+    ]
+  },
+  {
+    "rect": [
+      180,
+      153,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 128,
+    "cel": "22-muzzle-short-pass",
+    "seated": true,
+    "paw": [
+      31.1,
+      34.3
+    ]
+  },
+  {
+    "rect": [
+      225,
+      153,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 125,
+    "cel": "23-muzzle-withdraw",
+    "seated": true,
+    "paw": [
+      29.2,
+      36.7
+    ]
+  },
+  {
+    "rect": [
+      0,
+      204,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 150,
+    "cel": "24-muzzle-half-rest",
+    "seated": true,
+    "paw": [
+      26.6,
+      41.9
+    ]
+  },
+  {
+    "rect": [
+      45,
+      204,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 122,
+    "cel": "25-ear-entry",
+    "seated": true,
+    "paw": [
+      29.0,
+      30.2
+    ]
+  },
+  {
+    "rect": [
+      90,
+      204,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 118,
+    "cel": "26-ear-fold",
+    "seated": true,
+    "paw": [
+      26.0,
+      27.1
+    ]
+  },
+  {
+    "rect": [
+      135,
+      204,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 118,
+    "cel": "27-ear-rise",
+    "seated": true,
+    "paw": [
+      23.2,
+      24.8
+    ]
+  },
+  {
+    "rect": [
+      180,
+      204,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 155,
+    "cel": "28-ear-over",
+    "seated": true,
+    "paw": [
+      21.0,
+      21.1
+    ]
+  },
+  {
+    "rect": [
+      225,
+      204,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 135,
+    "cel": "29-ear-back",
+    "seated": true,
+    "paw": [
+      19.1,
+      23.7
+    ]
+  },
+  {
+    "rect": [
+      0,
+      255,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 123,
+    "cel": "30-ear-sweep-down",
+    "seated": true,
+    "paw": [
+      21.7,
+      27.9
+    ]
+  },
+  {
+    "rect": [
+      45,
+      255,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 135,
+    "cel": "31-ear-release",
+    "seated": true,
+    "paw": [
+      25.4,
+      32.3
+    ]
+  },
+  {
+    "rect": [
+      90,
+      255,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 124,
+    "cel": "32-ear-recover",
+    "seated": true,
+    "paw": [
+      27.1,
+      38.8
+    ]
+  },
+  {
+    "rect": [
+      135,
+      255,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 143,
+    "cel": "33-ear-ground",
+    "seated": true,
+    "paw": [
+      22.6,
+      46.7
+    ]
+  },
+  {
+    "rect": [
+      180,
+      255,
+      45,
+      51
+    ],
+    "foot": 22,
+    "ground": 51,
+    "holdMs": 180,
+    "cel": "34-seated-reset",
+    "seated": true,
+    "paw": null
   }
 ]
