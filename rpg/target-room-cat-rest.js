@@ -7,8 +7,8 @@ import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=233-loaf-forepaw';
 // navigation/foreground/mirror eligibility stays with the room renderer.
 export function createRoomCatRest({cooldown=71000}={}){
  const gesture=createCatStretchIdle(620);
- let standingDone=false,standingActive=null,standingChoice='alert';
- const stopStanding=()=>{gesture.reset();standingActive=null;};
+ let standingDone=false,standingActive=null,standingChoice='alert',standingCel=-1,alertRelease=null;
+ const stopStanding=()=>{gesture.reset();standingActive=alertRelease=null;standingCel=-1;};
  const wash=createCatGroomIdle(),loaf=createRoomCatLoaf({cooldown});
  let nextKind='wash',phase=null,leaving=false,next=0;
  const clear=()=>{wash.reset();loaf.reset();phase=null;leaving=false;};
@@ -32,6 +32,18 @@ export function createRoomCatRest({cooldown=71000}={}){
     const current=loaf.sample(now,{eligible,departing});
     return current??finish(now);
    }
+   if(!alertRelease&&departing&&standingActive==='alert'&&standingCel>=7&&standingCel<=10)
+    alertRelease={cel:10,at:now};
+   if(alertRelease){
+    const {cel,at}=alertRelease;
+    if(now-at>=(cel===10?55:cel===11?50:36)){
+     if(cel===12){stopStanding();return null;}
+     alertRelease={cel:cel+1,at:now};
+    }
+    // This affects the companion only; the heroine route already started.
+    const frame=alertRelease.cel;
+    return {atlas:'alert',cel:frame,phase:'release',key:'alert:'+frame};
+   }
    const ready=eligible&&!departing&&now>=next;
    // Only one standing action per visit. Alternate when the player
    // returns; if the stretched profile does not fit, use the compact look.
@@ -40,6 +52,7 @@ export function createRoomCatRest({cooldown=71000}={}){
     const timing=kind==='stretch'?(standingActive&&!stretchClear()?null:stretchTiming):alertTiming;
     const cel=gesture.sample(now,ready,timing);
     if(cel>=0){
+     standingCel=cel;
      if(!standingActive){standingActive=kind;standingDone=true;standingChoice=kind==='alert'?'stretch':'alert';}
      return {atlas:kind,cel,phase:'action',key:kind+':'+cel};
     }

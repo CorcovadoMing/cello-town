@@ -76,3 +76,19 @@ test('a later room visit alternates into real stretch only with clear forepaw sp
  assert.equal(r.sample(3836,{...opts,departing:true}),null);
  assert.equal(r.sample(3852,opts),null);
 });
+
+test('a departure during strong looking-across preserves the native planted recenter cels',()=>{
+ const r=createRoomCatRest(),opts={...options,alertTiming:{frame:t=>t<10?0:9}};
+ r.sample(0,opts);
+ assert.equal(r.sample(620,opts)?.key,'alert:0');
+ assert.equal(r.sample(950,opts)?.key,'alert:9');
+ const seen=[];
+ for(let t=966;t<1140;t+=8){
+  const p=r.sample(t,{...opts,eligible:false,departing:true});
+  if(p?.key&&p.key!==seen.at(-1))seen.push(p.key);
+ }
+ assert.deepEqual(seen,['alert:10','alert:11','alert:12']);
+ assert.equal(r.sample(1142,{...opts,departing:true}),null);
+ r.reset();r.sample(0,opts);r.sample(620,opts);r.sample(950,opts);
+ assert.equal(r.sample(966,{...opts,departing:true,hardReset:true}),null);
+});
