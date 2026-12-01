@@ -3,7 +3,7 @@ import {makeBatchGarden} from './target-batch-garden.js?v=165-depth';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=166-native-pink';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=183-full-crown';
 import {makeBatchSun} from './target-batch-sun.js?v=189-crop';
-import {makeFarBackground} from './target-batch-far.js?v=157';
+import {makeFarBackground} from './target-batch-far.js?v=190-understory';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=188-column-cache';
 import {makeBatchOak} from './target-batch-oak.js?v=183-full-crown';
@@ -43,7 +43,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-shore-bend-main-stone-native.js')),
   import('./target-batch-01-pond-lilies-native.js').then(async({source,parts})=>({image:await image(source),parts})),
   decode(import('./target-batch-01-shore-reed.js')),decode(import('./target-batch-01-shore-daisies.js')),
-  import('./target-batch-01-shore-registered.js').then(async({artwork,placements,bankRock,bankRockSource})=>({plants:await Promise.all(placements.map(async placement=>({...placement,image:await image(artwork[placement.name])}))),rock:{...bankRock,image:await image(bankRockSource)}}))
+  import('./target-batch-01-shore-registered.js?v=190-bank').then(async({artwork,placements,bankRock,bankRockSource})=>({plants:await Promise.all(placements.map(async placement=>({...placement,image:await image(artwork[placement.name])}))),rock:{...bankRock,image:await image(bankRockSource)}}))
  ]);
  const outdoors=Promise.all([
   decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
