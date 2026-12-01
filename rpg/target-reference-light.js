@@ -59,7 +59,14 @@ const pools=[
  [205,694,231,70,'#285044',.37],[135,699,170,43,'#245944',.29],
  [228,749,193,57,'#26594b',.28],[265,779,141,62,'#2b5d48',.22],
 ];
-const opacity=(rgba,a)=>rgba+Math.round(clamp(a)*255).toString(16).padStart(2,'0');
+// Canvas sees the exact same quantized CSS colours. Reuse the finite
+// palette instead of allocating and formatting these strings every frame.
+const alphaCSS=Array.from({length:256},(_,a)=>a.toString(16).padStart(2,'0'));
+const opacityPalette=Object.create(null);
+const opacity=(rgb,a)=>{
+ const table=opacityPalette[rgb]??=([]),level=Math.round(clamp(a)*255);
+ return table[level]??=(rgb+alphaCSS[level]);
+};
 export function paintedLightMotion(time,phase,amplitude=1){
  if(!(time>0))return {x:0,y:0,lit:1};
  const t=time/1000;
