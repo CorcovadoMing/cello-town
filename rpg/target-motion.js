@@ -149,6 +149,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batchOutdoors.garden.paintFront(cx,ms,batchOak.root.y);
  batch.paintCottageRearLeaves(cx,ms);
  batchOutdoors.cottage.paint(cx,ms);
+ batch.paintCottageBench(cx);
  batch.paintRearOakShrub(cx,ms);
  batch.paintRightRootLawn(cx);
  batchOutdoors.edge.paintTrunk(cx);
@@ -342,7 +343,7 @@ function loop(t){
     if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(v.actor.x>1550&&v.actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     for(const o of silhouettes)if(['cottage','planter',townBench.id].includes(o.id)&&!((v.actor.seat!=null||v.actor.placeAboveBench)&&o.id===townBench.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){
-     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage')doorArt.paint(cx,doorFrame,false);cx.restore();
+     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage')doorArt.paint(cx,doorFrame,false);if(o.id===townBench.id)batch.paintCottageBench(cx);cx.restore();
     }
    }
    // Leaves above the path are one foreground pass; never let a depth

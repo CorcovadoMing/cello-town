@@ -3033,6 +3033,36 @@
       }
     },
     {
+      "id": "cottage-bench-wood-native",
+      "group": "furniture",
+      "title": "石屋長凳的坐板與木腳",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-bench-wood-native.png",
+      "qa": "保留參考圖坐板及可見木腳，凳下投影、草與石片不上素材；既有可坐互動與角色遮擋保持。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 150,
+          "height": 70
+        },
+        "pivotInBoxPx": {
+          "x": 74,
+          "y": 58
+        },
+        "topLeftInScenePx": {
+          "x": 1402,
+          "y": 399
+        }
+      },
+      "targetPng": {
+        "width": 150,
+        "height": 70,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
