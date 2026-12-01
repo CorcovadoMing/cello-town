@@ -55,3 +55,13 @@ export function heroSupportOffset(stride,direction){
  const phase=Math.max(0,Math.min(1,stride.fraction));
  return 3.5*horizontal*(stride.frame%2?2*phase-1:1-2*phase);
 }
+
+// Cat contact poses have much shorter paw spans than the hero's sole.
+// Keep the artwork nearer the same planted paw during the two contact
+// cels; only E/W are calibrated. Navigation and the authored atlas stay put.
+export function catSupportOffset(stride,heading){
+ if(!stride||!Number.isFinite(stride.fraction)||(heading!==2&&heading!==6))return 0;
+ const phase=Math.max(0,Math.min(1,stride.fraction));
+ const gain=heading===2?1.70:-1.45;
+ return gain*(stride.frame%2?2*phase-1:1-2*phase);
+}

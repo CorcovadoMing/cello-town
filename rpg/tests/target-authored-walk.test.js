@@ -43,3 +43,19 @@ test('contact frames use different travel lengths and turning preserves foot pha
  assert.equal(stableWalkHeading(3,1,-.43,2),2);
  assert.equal(stableWalkHeading(3,1,-1,2),3);
 });
+
+test('horizontal cat contact offsets follow measured paw size and do not alter turns',async()=>{
+ const {catSupportOffset,walkTraversal}=await import('../target-authored-walk.js');
+ for(const heading of [2,6]){
+  const direction=heading===2?1:-1;
+  for(const frame of [0,2]){
+   const start=catSupportOffset({frame,fraction:0},heading),end=catSupportOffset({frame,fraction:1},heading);
+   const unchanged=direction*walkTraversal.cat[heading][frame];
+   assert.ok(Math.abs(unchanged+end-start)<Math.abs(unchanged));
+   assert.equal(catSupportOffset({frame:frame+1,fraction:0},heading),end);
+   assert.ok(Math.abs(start)<2);
+  }
+ }
+ for(const heading of [0,1,3,4,5,7])assert.equal(catSupportOffset({frame:2,fraction:.25},heading),0);
+ assert.equal(catSupportOffset(null,2),0);
+});
