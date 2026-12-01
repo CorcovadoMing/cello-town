@@ -1,5 +1,5 @@
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
-import {makeBatchGarden} from './target-batch-garden.js?v=208-sedge';
+import {makeBatchGarden} from './target-batch-garden.js?v=213-arch-fern';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=207-barrel';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=209-spires';
 import {makeBatchSun} from './target-batch-sun.js?v=196-dust';
