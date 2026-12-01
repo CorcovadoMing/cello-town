@@ -35,3 +35,30 @@ test('a call mid same-paw high stroke performs the original grounded release, wi
  assert.equal(action.key,'seated:sit:0');
  assert.equal(r.sample(17201,{...options,hardReset:true}),null);
 });
+
+test('shared alert plays once per visit and does not displace a seated action',()=>{
+ const r=createRoomCatRest(),timing={frame:t=>t<2400?Math.floor(t/200):-1};
+ const opts={...options,alertTiming:timing};
+ assert.equal(r.sample(0,opts),null);
+ assert.equal(r.sample(619,opts),null);
+ assert.deepEqual(r.sample(620,opts),{atlas:'alert',cel:0,phase:'action',key:'alert:0'});
+ assert.equal(r.sample(2820,opts)?.key,'alert:11');
+ let firstWash=null,seen=[];
+ for(let t=3020;t<99000;t+=10){
+  const p=r.sample(t,opts);
+  if(p?.atlas==='seated')firstWash??=p;
+  if(p?.atlas==='alert')seen.push(t);
+ }
+ assert.equal(firstWash.key,'wash:action:0');
+ assert.deepEqual(seen,[]);
+});
+test('movement or reduced motion clears alert immediately and preserves idle choice',()=>{
+ const r=createRoomCatRest(),opts={...options,alertTiming:{frame:()=>3}};
+ r.sample(0,opts);assert.equal(r.sample(620,opts)?.key,'alert:3');
+ assert.equal(r.sample(630,{...opts,departing:true}),null);
+ assert.equal(r.sample(640,{...opts,hardReset:true}),null);
+ for(let t=650;t<6000;t+=10){
+  const p=r.sample(t,opts);if(p){assert.equal(p.key,'wash:action:0');return;}
+ }
+ assert.fail('a cancelled alert should allow ordinary wash later');
+});

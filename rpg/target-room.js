@@ -1,5 +1,5 @@
 import {roomLoafVisible} from './target-room-cat-loaf.js?v=223-seated-handoff';
-import {createRoomCatRest} from './target-room-cat-rest.js';
+import {createRoomCatRest} from './target-room-cat-rest.js?v=224-shared-alert';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=219-long-pet';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
@@ -375,7 +375,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
   if(!catAwake&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open)catAwake=true;
   if(catAwake){
-   if(!catRestAtlas&&pet.authored){
+   if((!catRestAtlas||!catRestAtlas.alert)&&pet.authored){
     const loaded=catRestFrames();
     if(loaded?.loaf?.length>=21&&loaded?.seated?.length>20)catRestAtlas=loaded;
    }
@@ -383,7 +383,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     companion.behavior().mode==='called'||!!root?.d.open;
    const safe=!!catRestAtlas&&catRestSafe(cat);
    catRest=catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
-    departing,groomFrame:catRestAtlas?.groomFrame,hardReset:media.matches||document.hidden||!safe});
+    departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,hardReset:media.matches||document.hidden||!safe});
    if(catRest||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden)
     cat=companion.yieldTo(actor,dt)??companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});
