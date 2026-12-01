@@ -103,10 +103,10 @@ export function balancedHeroSupport(stride,dx){
 // separate cadence from movement speed using atlas-specific stride distance.
 // The shared phase representation preserves left/right support when turning
 // or switching mode without resetting the accumulated navigation distance.
-export const heroLocomotionSpeed=Object.freeze({walk:185,run:240});
+export const heroLocomotionSpeed=Object.freeze({walk:185,run:296});
 export const heroLocomotionCycles=Object.freeze({
  walk:Object.freeze([96,96,108,100,96,100,108,96]),
- run:Object.freeze([124,126,137,130,124,130,137,126]),
+ run:Object.freeze([146,148,158,149,146,149,158,148]),
 });
 export function advanceHeroLocomotion(previous,travel,heading,scale=1,mode='walk'){
  const distance=heroLocomotionCycles[mode==='run'?'run':'walk'];
@@ -122,15 +122,4 @@ export function heroLocomotionSupport(stride,dx,mode='walk'){
  const phase=((stride.frame%4)+stride.fraction)/4;
  const strength=mode==='run'?3.1:4.4;
  return Math.max(-1,Math.min(1,dx))*strength*Math.cos(2*Math.PI*phase);
-}
-
-// Rendered pelvis/atlas lift for the run's push/flight, in atlas-space
-// pixels. Footprint, collision and ground shadow stay on the world plane.
-const runFlight=Object.freeze([0,0,1,7]);
-export function heroRunLift(stride){
- if(!stride)return 0;
- const frame=((stride.frame??0)%4+4)%4;
- const t=Math.max(0,Math.min(1,stride.fraction??0));
- const eased=t*t*(3-2*t);
- return runFlight[frame]+(runFlight[(frame+1)%4]-runFlight[frame])*eased;
 }

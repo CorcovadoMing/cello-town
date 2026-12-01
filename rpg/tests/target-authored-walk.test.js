@@ -96,7 +96,7 @@ test('remade hero walks equally far on both halves at every heading and keeps tu
 
 test('walk keeps 185 speed, run is faster, both have slower balanced foot cadence',async()=>{
  const {heroLocomotionSpeed: speed,heroLocomotionCycles: cycles,heroEightPhaseCycle: old,advanceHeroLocomotion: advance}=await import('../target-authored-walk.js');
- assert.deepEqual(speed,{walk:185,run:240});
+ assert.deepEqual(speed,{walk:185,run:296});
  for(let h=0;h<8;h++){
   for(const mode of ['walk','run']){
    const distance=cycles[mode][h], a=advance(null,0,h,1,mode);
@@ -110,13 +110,16 @@ test('walk keeps 185 speed, run is faster, both have slower balanced foot cadenc
  }
 });
 
-test('run flight lifts visually but joins the next planted contact without a hop discontinuity',async()=>{
- const {heroRunLift:lift}=await import('../target-authored-walk.js');
- for(const phase of [0,4]){
-  assert.equal(lift({frame:phase,fraction:0}),0);
-  assert.equal(lift({frame:phase+1,fraction:0}),0);
-  assert.equal(lift({frame:phase+3,fraction:0}),7);
-  assert.equal(lift({frame:phase+3,fraction:1}),0);
+test('only run flight cels clear their sole, symmetrically and without a discontinuity',async()=>{
+ const {registeredHeroPose:pose}=await import('../target-hero-pose-registration.js');
+ for(const heading of Array.from({length:8},(_,i)=>i)){
+  for(const frame of [0,1,2,4,5,6])assert.equal(pose({frame,fraction:.5},heading,'run').clearance,0);
+  for(const frame of [3,7]){
+   assert.equal(pose({frame,fraction:0},heading,'run').clearance,0);
+   assert.ok(Math.abs(7-pose({frame,fraction:.5},heading,'run').clearance)<1e-9);
+   assert.ok(pose({frame,fraction:1},heading,'run').clearance<1e-9);
+   assert.equal(pose({frame,fraction:.5},heading,'walk').clearance,0);
+  }
  }
 });
 
@@ -132,4 +135,13 @@ test('the independent eight-way RUN atlas is tracked, distinct from WALK, and wi
   poses.add(key);
  }
  assert.equal(poses.size,64);
+});
+
+test('locomotion registration cancels the measured run tuck and southwest walk wrap art jumps',async()=>{
+ const {registeredHeroPose:pose}=await import('../target-hero-pose-registration.js');
+ for(const [mode,heading,rawContact,rawFlight] of [['run',2,-154,-143],['run',4,-156,-136],['walk',7,-153,-145]]){
+  const contact=pose({frame:0,fraction:0},heading,mode);
+  const wrap=pose({frame:7,fraction:1},heading,mode);
+  assert.ok(Math.abs(rawContact+contact.y-(rawFlight+wrap.y))<1e-8);
+ }
 });

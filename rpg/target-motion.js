@@ -1,6 +1,7 @@
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=210-touch-cadence';
+import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=212-registered-stride';
 import {makeTownFps} from './target-fps.js?v=183';
-import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion,heroLocomotionSupport,heroRunLift} from './target-authored-walk.js?v=210-touch-cadence';
+import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
 import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
@@ -263,7 +264,8 @@ function paint(layer,actor,now){
  const run=!isPet&&!!gait&&canRun&&actor.locomotionMode==='run';
  const authored=run?heroRunAuthored:layer.authored;
  const direct=seat==null&&step<0&&authored?.[frameFromStride(span,isPet?authoredCatStride:authoredHeroStride,!!gait)];
- const desired=gait&&direct?(isPet?catSupportOffset(authoredCatStride,span):heroAuthored.length===72?heroLocomotionSupport(authoredHeroStride,actor.walkDirection?.x,run?'run':'walk'):heroSupportOffset(authoredHeroStride,actor.walkDirection))*zoom:0;
+ const registered=!isPet&&gait&&direct&&heroAuthored.length===72?registeredHeroPose(authoredHeroStride,span,run?'run':'walk'):null;
+ const desired=gait&&direct?(isPet?catSupportOffset(authoredCatStride,span):heroAuthored.length===72?0:heroSupportOffset(authoredHeroStride,actor.walkDirection))*zoom:0;
  const corrected=settleAuthoredSupport(isPet?catDrawSupport:heroDrawSupport,{
   now,desired,moving:!!(gait&&direct),heading:span+(run?8:0),snap:!direct||still.matches||!!actor.placeAboveBench,
  });
@@ -280,7 +282,13 @@ function paint(layer,actor,now){
  if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east')cx.scale(-1,1);
  cx.imageSmoothingEnabled=false;
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;
- if(gait&&direct)cx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h-(run?heroRunLift(authoredHeroStride):0),w,h);
+ if(registered){
+  const [sx,sy]=pose.rect, lower=Math.min(h-1,70), top=h-lower;
+  const x=registered.x-pose.foot,y=registered.y-h;
+  cx.drawImage(pose.sheet,sx,sy,w,top,x,y,w,top);
+  cx.drawImage(pose.sheet,sx,sy+top,w,lower,x,y+top,w,lower+registered.lower);
+ }
+ else if(gait&&direct)cx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
  else if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span,blend,hero.steps);}
  else if(seat==null&&step<0&&actor.body&&actor.body.key!=='0'){
   paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body);

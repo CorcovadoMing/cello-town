@@ -10,7 +10,7 @@ test('first touch immediately walks; a same-cluster second accelerates only that
  assert.equal(r.destination(p(190)),'walk');
  assert.equal(r.destination(p(491)),'walk');
  assert.equal(r.destination(p(560)),'run');
- assert.deepEqual(['walk','run',null].map(touchLocomotionSpeed),[185,240,185]);
+ assert.deepEqual(['walk','run',null].map(touchLocomotionSpeed),[185,296,185]);
 });
 test('a different spot walks and immediately starts its own double-tap cluster',()=>{
  const r=createTouchRoute();
