@@ -85,23 +85,23 @@ export function gradeOakDirectionalPixel(data,k,light){
 }
 const hash=(a,b)=>{const n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);};
 export function oakSprayPose(ms,index){
- const time=Math.max(0,ms)/1000,jitter=hash(index,11);
+ const time=Math.max(0,ms)/1700,jitter=hash(index,11),rise=ease(0,850,ms);
  if(!(ms>0))return {angle:0,x:0,y:0};
  // Gusts arrive on the left first, then follow the branches rightward.
  const gust=Math.sin(time*1.72-index*.044)+.42*Math.sin(time*2.91+index*.027+.51);
  const flutter=Math.sin(time*(3.50+jitter*1.55)+index*.81);
- return {angle:.025*gust+.011*flutter,x:.38*gust,y:.27*flutter};
+ return {angle:rise*(.016*gust+.005*flutter),x:rise*.24*gust,y:rise*.15*flutter};
 }
 function leafCoefficients(index,twig){
  return [hash(index,twig+9)*TAU,3.0+hash(index,twig+2)*1.8];
 }
-function leafPoseAt(time,phase,rate){
+function leafPoseAt(time,phase,rate,rise=1){
  const flex=Math.sin(time*rate+phase),tremble=Math.sin(time*2.9+phase*.61);
- return {rotation:.11*flex+.055*tremble,scale:1+.038*Math.sin(time*3.3+phase)};
+ return {rotation:rise*(.067*flex+.026*tremble),scale:1+rise*.021*Math.sin(time*3.3+phase)};
 }
 export function oakLeafPose(ms,index,twig){
  if(!(ms>0))return {rotation:0,scale:1};
- return leafPoseAt(ms/1000,...leafCoefficients(index,twig));
+ return leafPoseAt(ms/1700,...leafCoefficients(index,twig),ease(0,850,ms));
 }
 function cropRGBA(img,buffer){
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
@@ -138,6 +138,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
+import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
@@ -272,21 +273,44 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   strayTrim.closePath();
  }
  let paintedAt=null,shadowAt=null;
+ // Retain only the already-visible rest foliage as a thin backing support.
+ // This prevents a moving cutout from exposing a false hole in a dense
+ // joint but never paints over the real view through the tree at rest.
+ const anchored=!!(nativeFork||nativeWestCrown||nativeEastCrown);
+ let jointSupport=null,restInfill=null;
+ function supportForRest(){
+  const support=buffer(canopy.width,canopy.height),ink=support.getContext('2d',{willReadFrequently:true});
+  ink.drawImage(canopy,0,0);
+  const d=ink.getImageData(0,0,support.width,support.height),p=d.data,w=support.width,h=support.height;
+  restInfill=buffer(w,h);
+  const mortar=restInfill.getContext('2d'),repairs=mortar.createImageData(w,h);
+  repairs.data.set(interiorCanopyMatte(p,w,h));
+  mortar.putImageData(repairs,0,0);
+  const alpha=Uint8Array.from({length:w*h},(_,i)=>p[4*i+3]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=y*w+x;
+   if(alpha[k]<170){p[4*k+3]=0;continue;}
+   const interior=x>1&&x<w-2&&y>1&&y<h-2&&Math.min(alpha[k-2],alpha[k+2],alpha[k-2*w],alpha[k+2*w])>=170;
+   p[4*k+3]=interior?217:34;
+  }
+  ink.putImageData(d,0,0);return support;
+ }
  const restLeaf={rotation:0,scale:1};
  function sample(ms){
   if(ms===paintedAt)return;
-  paintedAt=ms;const t=ms>0?ms/1000:0;
+  if(anchored&&ms>0&&!jointSupport)sample(0);
+  paintedAt=ms;const t=ms>0?ms/1700:0,rise=ease(0,850,ms);
   c.clearRect(0,0,canopy.width,canopy.height);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   for(const b of paintList){
    const m=oakSprayPose(ms,b.i),x=b.x+edge+m.x,y=b.y+155+m.y;
    c.save();c.translate(x,y);c.scale(b.mirror?-1:1,1);c.rotate(b.angle+m.angle);
-   if(t||faithful)c.drawImage(b.ready,-b.w*b.pivot[0],-b.h*b.pivot[1]);
+   if(t||faithful||anchored)c.drawImage(b.ready,-b.w*b.pivot[0],-b.h*b.pivot[1]);
    else blit(c,b.sprite,-b.w*b.pivot[0],-b.h*b.pivot[1],b.w,b.h);
    for(const p of b.points){
-    const k=t?leafPoseAt(t,p.phase,p.rate):restLeaf;
+    const k=t?leafPoseAt(t,p.phase,p.rate,rise):restLeaf;
     c.save();c.translate(p.x,p.y);c.rotate(p.angle+k.rotation);c.scale(1,k.scale);
-    c.globalAlpha=.91;if(t||faithful)c.drawImage(p.ready,-p.w*.08,-p.h*.83);
+    c.globalAlpha=.91;if(t||faithful||anchored)c.drawImage(p.ready,-p.w*.08,-p.h*.83);
     else blit(c,tip,-p.w*.08,-p.h*.83,p.w,p.h);c.restore();
    }
    c.restore();
@@ -295,12 +319,12 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    const m=oakSprayPose(ms,pad.i);
    c.save();c.translate(pad.jointX+edge+m.x,pad.jointY+155+m.y);c.rotate(.68*m.angle);
    for(const p of pad.points){
-    const k=t?leafPoseAt(t,p.phase,p.rate):restLeaf;
+    const k=t?leafPoseAt(t,p.phase,p.rate,rise):restLeaf;
     c.save();c.translate(p.x,p.y);
     // The source petiole lies near lower-left, so rotation starts from
     // its native direction rather than turning the blade from its center.
     c.rotate(p.orientation+.56+k.rotation);c.scale(1,(p.mirror?-1:1)*k.scale);
-    c.globalAlpha=.96;if(t)c.drawImage(p.ready,-p.w*.075,-p.h*.82);
+    c.globalAlpha=.96;if(t||anchored)c.drawImage(p.ready,-p.w*.075,-p.h*.82);
     else blit(c,leafTones[p.shade],-p.w*.075,-p.h*.82,p.w,p.h);c.restore();
    }
    c.restore();
@@ -349,6 +373,13 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
     c.rotate(branch.angle*.56+tip.rotation*.16);
     c.drawImage(nativeFork.image,sx,0,w,h,x-ax,y-ay,w,h);c.restore();
    }
+  }
+  if(anchored&&!jointSupport)jointSupport=supportForRest();
+  if(restInfill){
+   c.save();c.globalCompositeOperation='destination-over';c.drawImage(restInfill,0,0);c.restore();
+  }
+  if(ms>0&&jointSupport){
+   c.save();c.globalCompositeOperation='destination-over';c.globalAlpha=rise;c.drawImage(jointSupport,0,0);c.restore();
   }
  }
  function simpleShadowAt(ms){

@@ -1,4 +1,4 @@
-import {deformEdge} from './target-edge-deformation.js?v=113';
+import {deformEdge} from './target-edge-deformation.js?v=180-veil';
 const jobs=new Map();
 self.onmessage=({data:m})=>{
  if(m.type==='init'){jobs.set(m.key,m);return;}

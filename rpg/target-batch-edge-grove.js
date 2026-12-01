@@ -1,5 +1,6 @@
-import {deformEdge} from "./target-edge-deformation.js?v=113";
-export {edgeGroveWind} from "./target-edge-deformation.js?v=113";
+import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
+import {deformEdge} from "./target-edge-deformation.js?v=180-veil";
+export {edgeGroveWind} from "./target-edge-deformation.js?v=180-veil";
 // Independent generated cutouts, registered to the original 1672×941 view.
 // Keep the tall right root in the camera crop, its leaves higher and farther
 // left, and the two low shade pockets distinct from the reeds and flower bed.
@@ -80,7 +81,7 @@ function alphaCrop(img,buffer,fraction=[0,1]){
 function createEdgePrefetch(){
  if(typeof Worker!=='function'||typeof document==='undefined')return null;
  let worker;
- try{worker=new Worker(new URL('./target-edge-render-worker.js?v=113',import.meta.url),{type:'module'});}catch{return null;}
+ try{worker=new Worker(new URL('./target-edge-render-worker.js?v=180-veil',import.meta.url),{type:'module'});}catch{return null;}
  const records=new Map();
  worker.onmessage=({data:{key,tick,gust,data}})=>{
   const r=records.get(key);if(!r||r.pending!==tick||r.gust!==gust)return;
@@ -174,6 +175,15 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }else if(dynamic) a.drawImage(img,...bounds,6,6,w-12,h-12);
  else a.drawImage(img,...bounds,0,0,w,h);
  const source=a.getImageData(0,0,w,h),ink=source.data,active=[];
+ const steadyCrown=key==='canopy'&&native;
+ if(steadyCrown){
+  const repairs=interiorCanopyMatte(ink,w,h);
+  for(let i=0;i<ink.length;i+=4)if(repairs[i+3]){
+   const over=ink[i+3],back=repairs[i+3]*(1-over/255),alpha=over+back;
+   for(let n=0;n<3;n++)ink[i+n]=(ink[i+n]*over+repairs[i+n]*back)/alpha;
+   ink[i+3]=alpha;
+  }
+ }
  const weight=new Uint8Array(w*h),zone=new Uint8Array(w*h),neighbor=new Uint8Array(w*h),blend=new Uint8Array(w*h);
  let paintedPixels=0;
  for(let k=0;k<w*h;k++){
@@ -205,7 +215,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
    // Dark bark stays still; even yellow-green laminae can flutter.
    const rgb=k*4,green=(!ink[rgb+3]||ink[rgb+1]-ink[rgb+2]>15&&ink[rgb+1]>=ink[rgb]-27)?1:.19;
    const atEdge=1-ease(.76,1,col/w);
-   reach=ease(2,57,Math.sqrt(d))*green*(.73+.27*atEdge);
+   reach=ease(2,57,Math.sqrt(d))*green*(.73+.27*atEdge)*(native?.52:1);
    neighbor[k]=j;blend[k]=Math.round(128*(1-ease(0,27,Math.sqrt(second)-Math.sqrt(d))));
   }else{
    z=(Math.floor(col/(w*.28))+Math.floor(row/(h*.33))*3+(key==='left'?12:26))%53;
@@ -214,21 +224,21 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
   if(reach<.026)continue;
   active.push(k);weight[k]=Math.round(reach*255);zone[k]=z;
  }
- const deformation={ink,w,h,active,zone,neighbor,weight,blend};
+ const deformation={ink,w,h,active,zone,neighbor,weight,blend,steadyCrown};
  prefetch?.register(key,deformation);
  let stamp=NaN,wind=NaN;
  function get(ms=0,bough=0){
   if(!(ms>0))return s;
   // Subpixel movement below this temporal interval is under half a
   // stage pixel. Offset the three assets to avoid one heavy redraw spike.
-  const offset=key==='canopy'?0:key==='left'?24:48;
-  const tick=Math.max(.001,Math.floor((ms+offset)/72)*72-offset);
-  const gust=Math.round(bough*10)/10;
+  const offset=key==='canopy'?0:key==='left'?24:48,interval=steadyCrown?1000/30:72;
+  const tick=Math.max(.001,Math.floor((ms+offset)/interval)*interval-offset);
+  const gust=steadyCrown?Math.round(bough*19.2)/40:Math.round(bough*10)/10;
   if(stamp===tick&&wind===gust)return c;
   stamp=tick;wind=gust;
   // Only use finished data for the exact requested tick and wind; otherwise
   // take the original synchronous path, never show a stale pose.
-  const next=(Math.floor((ms+offset)/72)+1)*72-offset;
+  const next=(Math.floor((ms+offset)/interval)+1)*interval-offset;
   if(prefetch?.use(key,tick,gust,next,frame)){g.putImageData(frame,0,0);return c;}
   deformEdge(deformation,frame.data,tick,gust);
   g.putImageData(frame,0,0);return c;

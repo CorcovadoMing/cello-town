@@ -43,7 +43,7 @@ const wantsBatch=document.body.dataset.townArt==='batch-01';
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=179-doorless').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=180-anchored').then(m=>m.loadArtBatch(image,variant,showWoodland)).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -162,7 +162,7 @@ function paintBatchGround(ms=0,doorFrame=0){
  batch.paintRightRootLeaf(cx,ms);
  batchOutdoors.edge.paintPlants(cx,ms);
 }
-let batchLast=-Infinity;
+let batchLast=-Infinity,batchMotionOrigin=null;
 function reset(){
  if(room.active())room.exit();
  roomEpoch++;roomIntent=null;patioSeat.reset();heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
@@ -328,7 +328,11 @@ function loop(t){
  const heroDraw={...figure,body:heroBody};
  const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,walkingFrame(player.travel,hero.stride,2),c.x,c.y,c.heading,c.walking,walkingFrame(c.travel,pet.stride,2),stretchPose,still.matches,c.placeAboveBench,c.body?.key??'0',heroBody?.key??'0'].join('|');
  if(batch){
-  const at=still.matches?0:Math.floor(t*0.06)/0.06;
+  // The browser timestamp also includes loading time. Start wind from
+  // the parked pose instead of jumping to a late gust on the first frame.
+  if(still.matches)batchMotionOrigin=null;
+  else batchMotionOrigin??=t;
+  const at=batchMotionOrigin===null?0:Math.floor((t-batchMotionOrigin)*0.06)/0.06;
   const doorFrame=door.advance(t,still.matches);
   const frame=at-batchLast>16.6||key!==lastDraw||doorFrame!==lastDoor;lastDoor=doorFrame;
   if(roomIntent!==null&&doorFrame===1){
