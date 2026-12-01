@@ -5,7 +5,7 @@ import {makeEdgeGrove} from './target-batch-edge-grove.js?v=191-canopy';
 import {makeBatchSun} from './target-batch-sun.js?v=196-dust';
 import {makeFarBackground} from './target-batch-far.js?v=190-understory';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
-import {makeBatchShore} from './target-batch-shore.js?v=201-lower-stone';
+import {makeBatchShore} from './target-batch-shore.js?v=202-shore-redraw';
 import {makeBatchOak} from './target-batch-oak.js?v=191-canopy';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=138';
 // This experiment uses two independent source images. It never snips the
@@ -45,7 +45,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-shore-bend-main-stone-native.js')),
   import('./target-batch-01-pond-lilies-native.js').then(async({source,parts})=>({image:await image(source),parts})),
   decode(import('./target-batch-01-shore-reed.js')),decode(import('./target-batch-01-shore-daisies.js')),
-  import('./target-batch-01-shore-registered.js?v=190-bank').then(async({artwork,placements,bankRock,bankRockSource})=>({plants:await Promise.all(placements.map(async placement=>({...placement,image:await image(artwork[placement.name])}))),rock:{...bankRock,image:await image(bankRockSource)}}))
+  import('./target-batch-01-shore-registered.js?v=202-sedge').then(async({artwork,placements,bankRock,bankRockSource})=>({plants:await Promise.all(placements.map(async placement=>({...placement,image:await image(artwork[placement.name])}))),rock:{...bankRock,image:await image(bankRockSource)}}))
  ]);
  const outdoors=Promise.all([
   decode(import('./target-batch-01-garden-pink.js')),decode(import('./target-batch-01-garden-gold.js')),
