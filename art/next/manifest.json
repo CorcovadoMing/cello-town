@@ -3543,6 +3543,36 @@
       }
     },
     {
+      "id": "cottage-roof-west-foliage-native",
+      "group": "outdoors",
+      "title": "屋頂左後方亮綠樹葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-roof-west-foliage-native.png",
+      "qa": "只取露於屋頂西側外的亮葉，陰影林相與屋瓦留在各自原層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 72,
+          "height": 54
+        },
+        "pivotInBoxPx": {
+          "x": 34,
+          "y": 53
+        },
+        "topLeftInScenePx": {
+          "x": 1026,
+          "y": 3
+        }
+      },
+      "targetPng": {
+        "width": 72,
+        "height": 54,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-eave-rim-native",
       "group": "outdoors",
       "title": "木屋右側瓦檐下緣四片瓦唇",
