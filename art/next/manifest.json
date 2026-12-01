@@ -2793,6 +2793,36 @@
       }
     },
     {
+      "id": "far-fence-cool-underleaf-native",
+      "group": "vegetation",
+      "title": "柵欄後低處冷綠枝葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/far-fence-cool-underleaf-native.png",
+      "qa": "只取欄柱西側原圖可見的低層冷綠葉。前方藤、木 rail 和深青主葉為別層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 91,
+          "height": 89
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 78
+        },
+        "topLeftInScenePx": {
+          "x": 620,
+          "y": 118
+        }
+      },
+      "targetPng": {
+        "width": 91,
+        "height": 89,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "oak-west-upper-lip-native",
       "group": "vegetation",
       "title": "左橡樹左上暗葉輪廓",
