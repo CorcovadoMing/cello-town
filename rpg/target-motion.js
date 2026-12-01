@@ -1,5 +1,5 @@
 import {makeTownFps} from './target-fps.js?v=183';
-import {advanceAuthoredStride,frameFromStride,outdoorActorScale,stableWalkHeading} from './target-authored-walk.js?v=182-traversal';
+import {advanceAuthoredStride,frameFromStride,heroSupportOffset,outdoorActorScale,stableWalkHeading} from './target-authored-walk.js?v=184-support';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
 import {cottageRetouchArtSrc} from './target-cottage-retouch-art.js?v=091';
 import {patch as plateSource} from './target-motion-assets.js?v=077';
@@ -198,15 +198,16 @@ function paint(layer,actor,now){
  const gait=seat==null&&step<0&&actor.walking&&!still.matches?
   (isPet?walkingGait(actor.travel,stride,span,true):humanWalkSample(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection)):null;
  const blend=gait&&!isPet?humanPoseBlend(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection):null;
- if(isPet)petGait=gait;else heroGait=gait?{...gait,transition:blend?.mix??null}:null;
  const direct=seat==null&&step<0&&layer.authored?.[frameFromStride(span,isPet?authoredCatStride:authoredHeroStride,!!gait)];
+ const support=gait&&direct&&!isPet?heroSupportOffset(authoredHeroStride,actor.walkDirection)*zoom:0;
+ if(isPet)petGait=gait;else heroGait=gait?{...gait,transition:blend?.mix??null,drawSupport:support}:null;
  const pose=seat!=null?seatFrames[seat]:step>=0?petStretch[step]:direct||(gait
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]);
  if(!pose)return;
  const lift=isPet&&actor.placeAboveBench;
- if(!lift)marker(actor.x,actor.y,zoom*(isPet?.48:1));
- cx.save();cx.translate(actor.x,actor.y);cx.scale(zoom,zoom);
+ if(!lift)marker(actor.x+support,actor.y,zoom*(isPet?.48:1));
+ cx.save();cx.translate(actor.x+support,actor.y);cx.scale(zoom,zoom);
  if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east')cx.scale(-1,1);
  cx.imageSmoothingEnabled=false;
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;

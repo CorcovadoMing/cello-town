@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import {authoredPoseIndex} from '../target-authored-walk.js';
 import {heroAuthored,catAuthored} from '../target-authored-actor-assets.js';
 import {validateFrames} from '../../art/next/actor-sprites.mjs';
+import {heroSupportOffset} from '../target-authored-walk.js';
+
+test('support correction lowers sole drift, reconciles all cel boundaries, and stays out of front walks',()=>{
+ for(const dir of [-1,1]){
+  const d={x:dir};
+  for(let frame=0;frame<4;frame++){
+   const start=heroSupportOffset({frame,fraction:0},d),end=heroSupportOffset({frame,fraction:1},d);
+   assert.equal(end,heroSupportOffset({frame:(frame+1)%4,fraction:0},d));
+   if(!(frame%2))assert.equal(Math.abs(26*dir+end-start),19);
+  }
+ }
+ assert.ok(Math.abs(heroSupportOffset({frame:0,fraction:.25},{x:.64}))===0);
+ assert.equal(heroSupportOffset(null,{x:1}),0);
+});
 test('each direction has its own idle and four cyclic walking rectangles per actor',()=>{
  for(const atlas of [heroAuthored,catAuthored]){
   const bytes=Buffer.from(atlas.source.split(',')[1],'base64');

@@ -44,3 +44,14 @@ export function frameFromStride(heading,stride,moving){
  const h=Number.isInteger(heading)&&heading>=0&&heading<8?heading:1;
  return moving&&stride?(stride.frame+1)*8+h:h;
 }
+
+// Offset the artwork, not the navigation root. The visible support sole
+// advances less during a contact cel; the passing cel returns the offset.
+// This stays continuous at the cel boundaries and only affects mostly
+// horizontal directions, for which the painted contact soles were measured.
+export function heroSupportOffset(stride,direction){
+ if(!stride||!direction||!Number.isFinite(direction.x)||!Number.isFinite(stride.fraction))return 0;
+ const horizontal=Math.max(0,Math.min(1,(Math.abs(direction.x)-.72)/.28))*Math.sign(direction.x);
+ const phase=Math.max(0,Math.min(1,stride.fraction));
+ return 3.5*horizontal*(stride.frame%2?2*phase-1:1-2*phase);
+}
