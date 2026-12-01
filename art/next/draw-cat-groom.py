@@ -257,8 +257,16 @@ def near_motion(base,index):
         hi=26 if y<49 else 27
         for x in range(lo,hi):
             q=(y*W+x)*4
-            if y<=39 and c.buf[q+3]>170:
-                c.buf[q:q+4]=bytes([int(z*.80+v*.20) for z,v in zip(shadow,px(base,21,36))]+[255])
+            # Taper the end of the chest by the physical lower fur curve,
+            # not a flat opaque line across y=39. One subpixel fringe
+            # belongs to the real belly silhouette, never to the active paw.
+            reach=max(0,1-((x-21.6)/4.65)**2)
+            belly=37.95+2.45*reach
+            edge=max(0,min(1,belly-y+.40))
+            if edge>0 and c.buf[q+3]>170:
+                hue=px(base,min(25,x+1),36)[:3]
+                blend=.48+.37*(1-edge)
+                c.buf[q:q+4]=bytes([round(z*blend+v*(1-blend)) for z,v in zip(shadow,hue)]+[round(c.buf[q+3]*edge)])
             else:c.buf[q:q+4]=bytes(4)
     # One connected limb, rooted in the same near shoulder in every cel.
     # The soft-fur rim is opaque except at its true outer silhouette.

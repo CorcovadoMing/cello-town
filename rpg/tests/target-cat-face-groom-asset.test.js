@@ -89,3 +89,15 @@ test('one continuous midwash lift: every visible working-paw outline clears the 
  }
  assert.deepEqual(catFaceGroomTimeline.slice(-4).map(([i])=>i),[15,16,17,14]);
 });
+
+test('the under-chest silhouette tapers in cheek and ear washes instead of a rectangular erase',()=>{
+ const groom=decodePng(asset('cat-face-groom-authored'));
+ for(const id of [9,28]){
+  const f=catFaceGroom.frames[id],[x,y]=f.rect;
+  const a=(u,v)=>sample(groom,x+u,y+v)[3];
+  assert.ok(a(22,40)>150&&a(22,40)<250,f.cel);
+  assert.ok(a(22,40)>a(25,40)+100,f.cel);
+  assert.ok(a(25,39)>0&&a(25,39)<220,f.cel);
+  assert.equal(a(23,41),0,f.cel);
+ }
+});
