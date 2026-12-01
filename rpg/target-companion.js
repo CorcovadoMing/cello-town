@@ -1,4 +1,4 @@
-import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,companionYieldPoint} from './target-companion-clearance.js?v=254-room-visible-yield';
+import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,companionYieldPoint} from './target-companion-clearance.js?v=255-outdoor-visible-yield';
 // Character-specific companion. Village cats keep their own schedules.
 // All points use the camera/scene's world coordinates; never snap across walls.
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -49,9 +49,9 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
  }
 
- function yieldTo(player,dt){
+ function yieldTo(player,dt,options){
   if(!Number.isFinite(dt)||dt<=0)return null;
-  const goal=companionYieldPoint(navigation,cat,player);
+  const goal=companionYieldPoint(navigation,cat,player,options);
   if(!goal)return null;
   // Keep the breadcrumb input current; never pursue a stale retarget
   // after the short avoidance step.

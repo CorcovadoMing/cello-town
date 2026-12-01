@@ -27,3 +27,13 @@ test('a fast reversal continues the leader route and avoids passing through the 
  assert.ok(min>=26,min);
  assert.equal(pet.yieldTo({x:156,y:0,walking:false},1/60),null);
 });
+
+test('outdoor sidestep keeps the cat in view, or leaves existing following alone if boxed in',()=>{
+ const player={x:800,y:645,walking:true,walkDirection:{x:-106,y:-49}};
+ const cat={x:740,y:616};
+ const spot=companionYieldPoint(nav,cat,player,{visibleOnly:true});
+ assert.ok(spot.y>cat.y+30);
+ const onlyRear={...nav,isWalkable:(x,y)=>y<cat.y};
+ assert.ok(companionYieldPoint(onlyRear,cat,player));
+ assert.equal(companionYieldPoint(onlyRear,cat,player,{visibleOnly:true}),null);
+});

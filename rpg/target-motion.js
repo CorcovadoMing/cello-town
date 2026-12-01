@@ -12,7 +12,7 @@ import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=253-room-yield';
+import {createCompanion} from './target-companion.js?v=254-outdoor-visible-yield';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=217-no-ground-squash';
 import {createTargetRoom} from './target-room.js?v=257-neutral-pet-cancel';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
@@ -601,7 +601,12 @@ function loop(t){
   snap:still.matches||document.hidden||!!lap||pettingCat,
  });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
- c??=(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0)?companion.view():wake?companion.follow(player,dt,{roamAllowed:!bench&&!stretch&&!path.length&&!keys.size&&!roomIntent&&!still.matches&&!patioSeat.phase()}):companion.view();
+ const catWalkingFree=!bench&&!stretch&&!roomIntent&&!patioSeat.phase();
+ if(c==null){
+  if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||!wake)c=companion.view();
+  else c=(catWalkingFree?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
+   companion.follow(player,dt,{roamAllowed:catWalkingFree&&!path.length&&!keys.size&&!still.matches});
+ }
  if(c.walking){
   const dx=c.x-lastCat.x,dy=c.y-lastCat.y,heading=headingFor(dx,dy,catHeading);
   catHeading=catAuthored&&lastCat.walking?stableWalkHeading(heading,dx,dy,catHeading):heading;

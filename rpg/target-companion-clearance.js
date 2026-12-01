@@ -61,9 +61,9 @@ export function visibleCompanionSide(nav,cat,leader,{separation=62,radius=24}={}
  return null;
 }
 
-// Room-only proactive yield. Aim sideways before the heroine reaches the
+// Proactive yield from the player's actual movement direction. Aim sideways before the heroine reaches the
 // cat, without slowing her or introducing a new stationary preference.
-export function companionYieldPoint(nav,cat,player){
+export function companionYieldPoint(nav,cat,player,{visibleOnly=false}={}){
  const dir=player.walkDirection;
  const norm=Math.hypot(dir?.x,dir?.y);
  if(!player.walking||!Number.isFinite(norm)||norm<.0001)return null;
@@ -80,6 +80,7 @@ export function companionYieldPoint(nav,cat,player){
    // a lower foot contact sorts in front; an equally safe sideways step
    // behind the heroine can hide the entire cat under her silhouette.
    const horizontal=Math.abs(p.x-cross.x),depth=p.y-cross.y;
+   if(visibleOnly&&depth<0&&horizontal<45)continue;
    const occlusion=depth<0?Math.max(0,45-horizontal)*1.8:0;
    candidates.push({p,cost:Math.abs(offset)*.20- Math.min(horizontal,42)*.28
      -Math.min(Math.max(depth,0),42)*.33+occlusion+(47-clearance)*.25});
