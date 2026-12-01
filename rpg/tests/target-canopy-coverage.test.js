@@ -28,3 +28,20 @@ test('only enclosed interior pinholes and lost painted leaf coverage get support
  assert.equal(steadiedAlpha(true,0,0),0);
  assert.equal(steadiedAlpha(false,230,0),0);
 });
+
+test('the shared woodland broad gust moves whole crown regions while branch seats stay anchored',async()=>{
+ const {canopyWindPose,createCanopyGust}=await import('../target-canopy-gust.js');
+ const reach=(side,x,y)=>Math.max(...Array.from({length:45},(_,i)=>Math.hypot(...canopyWindPose(1000+i*80,side,x,y))));
+ for(const [side,witnesses,pin] of [['left',[[82,72],[290,25],[455,56],[618,121]],[286,190]],['right',[[1546,360],[1590,250],[1614,464]],[1654,335]]]){
+  for(const [x,y] of witnesses)assert.ok(reach(side,x,y)>1.30&&reach(side,x,y)<4.05);
+  assert.ok(reach(side,...pin)<.5);
+  assert.deepEqual(canopyWindPose(0,side,...witnesses[0]).map(v=>v+0),[0,0]);
+ }
+ const w=36,h=24,rgba=new Uint8ClampedArray(w*h*4),dist=(x,y)=>4*(y*w+x);
+ for(let y=5;y<20;y++)for(let x=7;x<30;x++)if(x<12||x>22)rgba.set([69+x,96+y,37,255],dist(x,y));
+ const frame=new Uint8ClampedArray(rgba.length),pose=createCanopyGust({rgba,w,h,x:5,y:5,side:'left'});
+ pose(frame,0);assert.deepEqual(frame,rgba);
+ pose(frame,1650);assert.notDeepEqual(frame,rgba);
+ for(let i=3;i<frame.length;i+=4)if(rgba[i]>=170)assert.ok(frame[i]>=134);
+ assert.equal(frame[dist(18,10)+3],0,'real branch gaps stay open');
+});

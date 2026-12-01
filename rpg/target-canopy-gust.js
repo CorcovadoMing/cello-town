@@ -1,0 +1,56 @@
+// Shared woodland wind: broad coherent pulses travel across each crown,
+// without giving each leaf an independent fast oscillation.
+const ease=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q);};
+const PINS={left:[[203,133],[286,190],[367,162],[470,126]],right:[[1630,300],[1654,335],[1640,418]]};
+export function canopyWindField(side,x,y){
+ const left=side==='left',pins=PINS[side];
+ let distance=Infinity;
+ for(const [a,b] of pins)distance=Math.min(distance,(x-a)**2+(y-b)**2);
+ const t=left?(x-310)/310:(x-1625)/125,g=left?(y-105)/140:(y-312)/170;
+ const hinge=.12+.88*ease(9,left?53:45,Math.sqrt(distance));
+ const reach=hinge*(left?1:.85);
+ const phase=t*.90+g*.31;
+ return {reach,cos:Math.cos(phase),sin:Math.sin(phase),cos2:Math.cos(t*.65-g*.52),sin2:Math.sin(t*.65-g*.52)};
+}
+function wind(ms,side){
+ const t=ms/1000,p=t*1.50+(side==='right'?-.47:0),q=t*.86+.45;
+ return [ease(0,780,ms),Math.sin(p),Math.cos(p),Math.sin(q),Math.cos(q)];
+}
+function shove([fade,s,c,u,v],reach,cs,sn,cs2,sn2){
+ const a=s*cs-c*sn,b=u*cs2-v*sn2,d=c*cs+s*sn;
+ return [fade*reach*(2.78*a+1.02*b),fade*reach*(.73*d+.25*b)];
+}
+export function canopyWindPose(ms,side,x,y){
+ const f=canopyWindField(side,x,y);
+ return shove(wind(ms,side),f.reach,f.cos,f.sin,f.cos2,f.sin2);
+}
+
+export function createCanopyGust({rgba,w,h,x,y,side}){
+ const active=[],fields=[];
+ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
+  const k=j*w+i;
+  const colLeft=Math.max(0,i-4),colRight=Math.min(w-1,i+4);
+  if(!(rgba[k*4+3]||rgba[(j*w+colLeft)*4+3]||rgba[(j*w+colRight)*4+3]||rgba[(k-w)*4+3]||rgba[(k+w)*4+3]))continue;
+  const f=canopyWindField(side,x+i,y+j);
+  active.push(k);fields.push(f.reach,f.cos,f.sin,f.cos2,f.sin2);
+ }
+ const field=Float32Array.from(fields);
+ return (out,ms)=>{
+  out.set(rgba);if(!(ms>0))return out;
+  const [fade,s,c,u,v]=wind(ms,side);
+  for(let i=0;i<active.length;i++){
+   const k=active[i],z=i*5,row=k/w|0,col=k%w;
+   const gain=fade*field[z],cs=field[z+1],sn=field[z+2],b=u*field[z+3]-v*field[z+4];
+   const dx=gain*(2.78*(s*cs-c*sn)+1.02*b),dy=gain*(.73*(c*cs+s*sn)+.25*b);
+   const xx=Math.max(0,Math.min(w-1.001,col-dx)),yy=Math.max(0,Math.min(h-1.001,row-dy));
+   const x0=xx|0,y0=yy|0,m=xx-x0,n=yy-y0;
+   const j=(y0*w+x0)*4,j1=j+4,j2=j+w*4,j3=j2+4,k4=k*4;
+   const a0=(1-m)*(1-n)*rgba[j+3],a1=m*(1-n)*rgba[j1+3],a2=(1-m)*n*rgba[j2+3],a3=m*n*rgba[j3+3],alpha=a0+a1+a2+a3;
+   const patch=rgba[k4+3]>=170?Math.max(0,rgba[k4+3]*.79-alpha):0;
+   const total=alpha+patch;
+   out[k4+3]=total;
+   for(let q=0;q<3;q++)out[k4+q]=total<.5?0:(a0*rgba[j+q]+a1*rgba[j1+q]+a2*rgba[j2+q]+a3*rgba[j3+q]+patch*rgba[k4+q])/total;
+  }
+  return out;
+ };
+}

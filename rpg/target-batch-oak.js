@@ -138,6 +138,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
+import {createCanopyGust} from './target-canopy-gust.js?v=168';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {canopyArtwork} from './target-canopy-palette.js?v=123';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor}){
@@ -273,32 +274,34 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   strayTrim.closePath();
  }
  let paintedAt=null,shadowAt=null;
- // Retain only the already-visible rest foliage as a thin backing support.
- // This prevents a moving cutout from exposing a false hole in a dense
- // joint but never paints over the real view through the tree at rest.
+ // Build the repaired native crown once, then move the coherent painted
+ // volumes. The old synthetic rig is retained only for the legacy variants.
  const anchored=!!(nativeFork||nativeWestCrown||nativeEastCrown);
- let jointSupport=null,restInfill=null;
- function supportForRest(){
-  const support=buffer(canopy.width,canopy.height),ink=support.getContext('2d',{willReadFrequently:true});
-  ink.drawImage(canopy,0,0);
-  const d=ink.getImageData(0,0,support.width,support.height),p=d.data,w=support.width,h=support.height;
-  restInfill=buffer(w,h);
-  const mortar=restInfill.getContext('2d'),repairs=mortar.createImageData(w,h);
-  repairs.data.set(interiorCanopyMatte(p,w,h));
-  mortar.putImageData(repairs,0,0);
-  const alpha=Uint8Array.from({length:w*h},(_,i)=>p[4*i+3]);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const k=y*w+x;
-   if(alpha[k]<170){p[4*k+3]=0;continue;}
-   const interior=x>1&&x<w-2&&y>1&&y<h-2&&Math.min(alpha[k-2],alpha[k+2],alpha[k-2*w],alpha[k+2*w])>=170;
-   p[4*k+3]=interior?217:34;
-  }
-  ink.putImageData(d,0,0);return support;
+ let nativeRest=null,nativeWind=null,nativeFrame=null,windStep=null;
+ function finishNativeRest(){
+  const w=canopy.width,h=canopy.height;
+  const holes=buffer(w,h),ink=holes.getContext('2d'),repair=ink.createImageData(w,h);
+  repair.data.set(interiorCanopyMatte(c.getImageData(0,0,w,h).data,w,h));
+  ink.putImageData(repair,0,0);
+  c.save();c.globalCompositeOperation='destination-over';c.drawImage(holes,0,0);c.restore();
+  nativeRest=c.getImageData(0,0,w,h);nativeFrame=c.createImageData(w,h);
+  nativeWind=createCanopyGust({rgba:nativeRest.data,w,h,x:-edge,y:-155,side:'left'});
  }
  const restLeaf={rotation:0,scale:1};
  function sample(ms){
   if(ms===paintedAt)return;
-  if(anchored&&ms>0&&!jointSupport)sample(0);
+  if(anchored){
+   if(ms>0&&!nativeRest)sample(0);
+   if(nativeRest){
+    const step=Math.round(ms*30/1000)*1000/30;
+    if(windStep!==step){
+     if(step===0)c.putImageData(nativeRest,0,0);
+     else {nativeWind(nativeFrame.data,step);c.putImageData(nativeFrame,0,0);}
+     windStep=step;
+    }
+    paintedAt=ms;return;
+   }
+  }
   paintedAt=ms;const t=ms>0?ms/1700:0,rise=ease(0,850,ms);
   c.clearRect(0,0,canopy.width,canopy.height);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
@@ -374,13 +377,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
     c.drawImage(nativeFork.image,sx,0,w,h,x-ax,y-ay,w,h);c.restore();
    }
   }
-  if(anchored&&!jointSupport)jointSupport=supportForRest();
-  if(restInfill){
-   c.save();c.globalCompositeOperation='destination-over';c.drawImage(restInfill,0,0);c.restore();
-  }
-  if(ms>0&&jointSupport){
-   c.save();c.globalCompositeOperation='destination-over';c.globalAlpha=rise;c.drawImage(jointSupport,0,0);c.restore();
-  }
+  if(anchored){finishNativeRest();windStep=0;}
  }
  function simpleShadowAt(ms){
   sample(ms);

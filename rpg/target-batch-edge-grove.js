@@ -1,3 +1,4 @@
+import {createCanopyGust} from './target-canopy-gust.js?v=168';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {deformEdge} from "./target-edge-deformation.js?v=180-veil";
 export {edgeGroveWind} from "./target-edge-deformation.js?v=180-veil";
@@ -197,6 +198,16 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  a.putImageData(source,0,0);
  if(!dynamic)return {box,paintedPixels,get:()=>s,last:()=>0};
  const c=buffer(w,h),g=c.getContext('2d'),frame=g.createImageData(w,h);
+ if(steadyCrown){
+  const pose=createCanopyGust({rgba:ink,w,h,x,y,side:'right'});
+  let stamp=0;
+  return {box,paintedPixels,active:paintedPixels,last:()=>stamp,get(ms=0){
+   const step=Math.round(Math.max(ms,0)*30/1000)*1000/30;
+   if(!step){stamp=0;return s;}
+   if(step!==stamp){pose(frame.data,step);g.putImageData(frame,0,0);stamp=step;}
+   return c;
+  }};
+ }
  // Build a small fringe around actual alpha so a leaf can reveal new
  // background as it travels; no opaque face between leaves can be moved.
  for(let k=0;k<w*h;k++){
