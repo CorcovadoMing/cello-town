@@ -8,9 +8,10 @@
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center}
-main{width:min(100vw,calc((100svh - 24px) * 1.77683),1672px)}
+main{width:min(100vw,calc((100svh - 44px) * 1.77683),1672px)}
 canvas{display:block;width:100%;height:auto;aspect-ratio:1672/941;touch-action:manipulation}
 canvas:focus-visible{outline:1px solid #f2cf8b;outline-offset:-1px}
+#town-fps{display:block;min-height:20px;line-height:20px;padding-inline:8px;text-align:right;color:#dedccb;font:11px/20px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #version{display:block;text-align:right;font-size:10px;line-height:24px;color:#c4c3ad;padding-inline:8px;font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 dialog button{border:1px solid #969984;background:transparent;border-radius:10px;color:#f4eedf;font:inherit}
@@ -18,7 +19,8 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 </head>
 <body data-town-art="batch-01"><main>
 <canvas width="1672" height="941" tabindex="0" aria-label="弓弦小鎮。點地面走路、點石屋進琴房、點門口離開。鍵盤用方向鍵、E 互動、Esc 離開琴房。"></canvas>
-<small id="version">Next 168 · <span id="art-current"></span> · <a href="./" style="color:inherit">動態</a> · <a href="?plant=still" style="color:inherit">原稿對照</a> · <a id="far-toggle" href="?woods=off" style="color:inherit">關閉遠樹</a> · <a href="visual-concept-walk.html" style="color:inherit">舊版對照</a></small>
+<small id="town-fps" title="FPS 是遊戲迴圈頻率；畫布是實際重繪；步伐是走動時主角每秒換格；慢幀為第 95 百分位">FPS 量測中…</small>
+<small id="version">Next 169 · <span id="art-current"></span> · <a href="./" style="color:inherit">動態</a> · <a href="?plant=still" style="color:inherit">原稿對照</a> · <a id="far-toggle" href="?woods=off" style="color:inherit">關閉遠樹</a> · <a href="visual-concept-walk.html" style="color:inherit">舊版對照</a></small>
 <p id="status" class="sr-only" role="status"></p>
-</main><script type="module" src="target-motion.js?v=182-traversal-canopy"></script></body>
+</main><script type="module" src="target-motion.js?v=183-fps"></script></body>
 </html>

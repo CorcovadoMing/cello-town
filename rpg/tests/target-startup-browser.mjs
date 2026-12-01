@@ -29,7 +29,7 @@ try{
  };
  const ready=async()=>{
   await loader.waitFor({state:'hidden',timeout:60000});
-  assert.equal(await page.locator('#version').innerText(),'Next 168');
+  assert.equal(await page.locator('#version').innerText(),'Next 169');
   assert.ok(await canvas.evaluate(e=>!e.inert&&!e.hasAttribute('aria-busy')));
   assert.equal(await page.evaluate(()=>Boolean(window.__townMotion?.().ready)),true);
   const art=await canvas.evaluate(e=>Array.from(e.getContext('2d').getImageData(1200,150,1,1).data));
@@ -66,7 +66,7 @@ try{
  await page.getByRole('button',{name:'重新載入'}).waitFor();
  assert.equal(await loader.getAttribute('data-stage'),'error');
  assert.equal(await canvas.evaluate(e=>e.inert),true);
- assert.equal(await page.locator('#version').innerText(),'Next 168');
+ assert.equal(await page.locator('#version').innerText(),'Next 169');
  await page.getByRole('button',{name:'重新載入'}).click();await ready();
  console.log('missing batch dependency triggers retry rather than displaying the old scene');
 

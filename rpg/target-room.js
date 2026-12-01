@@ -111,7 +111,7 @@ function overlay(canvas){
   d.showModal();
  }};
 }
-export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
+export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
  const paintHumanStride=makeHumanWalkPainter(buffer);
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
@@ -233,7 +233,10 @@ export function createTargetRoom({canvas,status,hero,pet,onExit=()=>{},art=new U
    oldCat=cat;
   }
   const key=[actor.x,actor.y,actor.heading,actor.walking,cat.x,cat.y,cat.walking,cat.heading,catAwake,media.matches,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
-  if(key!==lastKey){lastKey=key;render(t);}
+  const drew=key!==lastKey;
+  if(drew){lastKey=key;render(t);}
+  const pose=actor.walking&&!media.matches?actor.heading+':'+humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose:null;
+  onFrame(t,drew,pose);
   raf=requestAnimationFrame(loop);
  }
  function click(e){
