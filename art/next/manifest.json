@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "fence-center-understory-native",
+      "group": "vegetation",
+      "title": "中央欄杆後的深綠低灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-center-understory-native.png",
+      "qa": "只覆蓋欄杆下方露出的遠處灌木；木欄、垂藤、蕨葉和草地接點按原有次序獨立繪製。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 158,
+          "height": 29
+        },
+        "pivotInBoxPx": {
+          "x": 79,
+          "y": 29
+        },
+        "topLeftInScenePx": {
+          "x": 626,
+          "y": 244
+        }
+      },
+      "targetPng": {
+        "width": 158,
+        "height": 29,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 158,
+        "height": 29
+      }
+    },
+    {
       "id": "left-oak-root-contact-native",
       "group": "outdoors",
       "title": "左橡樹根部｜接地暗面與地表紋理",
