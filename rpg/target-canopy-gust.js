@@ -32,24 +32,33 @@ export function createCanopyGust({rgba,w,h,x,y,side}){
   const colLeft=Math.max(0,i-4),colRight=Math.min(w-1,i+4);
   if(!(rgba[k*4+3]||rgba[(j*w+colLeft)*4+3]||rgba[(j*w+colRight)*4+3]||rgba[(k-w)*4+3]||rgba[(k+w)*4+3]))continue;
   const f=canopyWindField(side,x+i,y+j);
-  active.push(k);fields.push(f.reach,f.cos,f.sin,f.cos2,f.sin2);
+  // The native canvas is below the 16-bit limit on either axis. Pack
+  // integer coordinates once so each pose avoids row division and modulo.
+  active.push((j<<16)|i);fields.push(f.reach,f.cos,f.sin,f.cos2,f.sin2);
  }
- const field=Float32Array.from(fields);
+ const field=Float32Array.from(fields),pixels=Uint32Array.from(active);
  return (out,ms)=>{
   out.set(rgba);if(!(ms>0))return out;
   const [fade,s,c,u,v]=wind(ms,side);
-  for(let i=0;i<active.length;i++){
-   const k=active[i],z=i*5,row=k/w|0,col=k%w;
+  for(let i=0;i<pixels.length;i++){
+   const xy=pixels[i],row=xy>>>16,col=xy&65535,z=i*5;
    const gain=fade*field[z],cs=field[z+1],sn=field[z+2],b=u*field[z+3]-v*field[z+4];
    const dx=gain*(2.78*(s*cs-c*sn)+1.02*b),dy=gain*(.73*(c*cs+s*sn)+.25*b);
    const xx=Math.max(0,Math.min(w-1.001,col-dx)),yy=Math.max(0,Math.min(h-1.001,row-dy));
    const x0=xx|0,y0=yy|0,m=xx-x0,n=yy-y0;
-   const j=(y0*w+x0)*4,j1=j+4,j2=j+w*4,j3=j2+4,k4=k*4;
+   const j=(y0*w+x0)*4,j1=j+4,j2=j+w*4,j3=j2+4,k4=(row*w+col)*4;
    const a0=(1-m)*(1-n)*rgba[j+3],a1=m*(1-n)*rgba[j1+3],a2=(1-m)*n*rgba[j2+3],a3=m*n*rgba[j3+3],alpha=a0+a1+a2+a3;
    const patch=rgba[k4+3]>=170?Math.max(0,rgba[k4+3]*.79-alpha):0;
    const total=alpha+patch;
    out[k4+3]=total;
-   for(let q=0;q<3;q++)out[k4+q]=total<.5?0:(a0*rgba[j+q]+a1*rgba[j1+q]+a2*rgba[j2+q]+a3*rgba[j3+q]+patch*rgba[k4+q])/total;
+   // Share the transparent branch; retain the channel sum/divide order.
+   if(total<.5){
+    out[k4]=out[k4+1]=out[k4+2]=0;
+   }else{
+    out[k4]=(a0*rgba[j]+a1*rgba[j1]+a2*rgba[j2]+a3*rgba[j3]+patch*rgba[k4])/total;
+    out[k4+1]=(a0*rgba[j+1]+a1*rgba[j1+1]+a2*rgba[j2+1]+a3*rgba[j3+1]+patch*rgba[k4+1])/total;
+    out[k4+2]=(a0*rgba[j+2]+a1*rgba[j1+2]+a2*rgba[j2+2]+a3*rgba[j3+2]+patch*rgba[k4+2])/total;
+   }
   }
   return out;
  };
