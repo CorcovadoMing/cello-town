@@ -24,7 +24,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=227-seat-intent';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=239-chair-turn';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=239-root-footprint';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -452,7 +452,7 @@ function usePatio(object,now,mode=()=> 'walk'){
  const route=patioSeat.go(object,player,nav);
  if(!route)return false;
  cancelRoom();stopBench(now);keys.clear();path=route;player.locomotionMode=mode();wake=true;holdStrapArrival();
- if(!path.length&&patioSeat.arrive(now,player))status.textContent='你在庭院木椅上坐了一會。';
+ if(!path.length&&patioSeat.arrive(now,player,still.matches))status.textContent='你在庭院木椅上坐了一會。';
  else status.textContent=player.locomotionMode==='run'?'你跑向庭院木椅。':'你走向庭院木椅。';
  return true;
 }
@@ -547,7 +547,7 @@ function loop(t){
   else player.heading=bench.turn[i];
  }
  patioSeat.figure(t,player,still.matches);
- if(bench?.state==='turning'||bench?.state==='seated'||bench?.state==='standing'||['seated','standing'].includes(patioSeat.phase())){
+ if(bench?.state==='turning'||bench?.state==='seated'||bench?.state==='standing'||['turning','seated','standing'].includes(patioSeat.phase())){
   // Ground pose stays at the reachable spot; the actor visually settles on
   // the seat without violating the collider or moving the companion anchor.
  }else if(!strapRelease&&!noticeRelease&&keys.size){
@@ -561,7 +561,7 @@ function loop(t){
   return {arrived,spent:player.travel-before};
  })){
   if(!path.length&&door.state()==='approach')arriveCottage(t);
-  if(!path.length&&patioSeat.arrive(t,player)){player.walking=false;status.textContent='你在庭院木椅上坐了一會。';}
+  if(!path.length&&patioSeat.arrive(t,player,still.matches)){player.walking=false;status.textContent='你在庭院木椅上坐了一會。';}
   if(!path.length&&bench?.state==='approach')seatBench(t);
  }
  if(!player.walking&&!path.length)player.locomotionMode='walk';
@@ -651,7 +651,7 @@ function loop(t){
   if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches}))status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }
  heroPetPose=heroPet.sample(t,figure,c,{clear:petClear,reduced:still.matches||document.hidden});
- const idleEligible=bench?.state!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
+ const idleEligible=bench?.state!=='turning'&&patioSeat.phase()!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
  // Looking for a sightline has no consumer while an actor is moving,

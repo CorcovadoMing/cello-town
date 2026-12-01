@@ -64,3 +64,24 @@ test('latest seat tap during standing waits for release, then supersedes the ear
  assert.equal(seq.phase(),'approach');assert.ok(seq.arrive(950,b.approach));
  assert.equal(seq.figure(1345,b.approach).seatId,b.id);
 });
+
+test('patio chair aligns through native compass headings on fixed feet before lowering',()=>{
+ const o=patioSeats[0],actor={...o.approach,heading:4},seq=createPatioSeat();
+ seq.go(o,actor,nav);assert.ok(seq.arrive(100,actor));
+ for(const [t,h] of [[100,4],[164,3],[228,2]]){
+  assert.equal(seq.phase(),'turning');
+  assert.equal(seq.figure(t,actor),actor);assert.equal(actor.heading,h);
+  assert.deepEqual({x:actor.x,y:actor.y},o.approach);
+ }
+ assert.equal(seq.figure(292,actor).seatId,o.id);assert.equal(seq.phase(),'seated');
+ seq.leave(500);assert.equal(seq.figure(900,actor),actor);assert.equal(actor.heading,2);
+});
+
+test('a new ground input cancels the dry turn without committing a seated frame, and reduced motion skips it',()=>{
+ const o=patioSeats[0],actor={...o.approach,heading:4},seq=createPatioSeat();
+ seq.go(o,actor,nav);seq.arrive(100,actor);seq.figure(164,actor);
+ assert.equal(seq.leave(170),false);assert.equal(seq.phase(),null);
+ assert.equal(seq.figure(410,actor),actor);assert.equal(actor.heading,3);
+ seq.go(o,actor,nav);seq.arrive(500,actor,true);
+ assert.equal(seq.figure(500,actor,true).y,o.seat.y);assert.equal(actor.heading,2);
+});

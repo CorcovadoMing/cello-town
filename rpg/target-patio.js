@@ -1,3 +1,4 @@
+import {benchTurnHeadings,benchTurnStepMs} from './target-bench.js';
 // Placement and collision only. There is no fallback drawing: render
 // exclusively the approved/generated transparent furniture pixels.
 // The lawn is seen in perspective: bring the setting forward from the
@@ -144,13 +145,16 @@ export function createPatioSeat(){
   else mode={phase:'approach',o};
   return route;
  }
- function arrive(now,actor){
+ function arrive(now,actor,reduced=false){
   if(mode?.phase!=='approach'||Math.hypot(actor.x-mode.o.approach.x,actor.y-mode.o.approach.y)>2)return false;
-  mode.phase='seated';mode.at=now;return true;
+  const headings=reduced?[]:benchTurnHeadings(actor.heading,mode.o.seat.heading);
+  if(headings.length){mode.phase='turning';mode.at=now;mode.headings=headings;}
+  else{mode.phase='seated';mode.at=now;if(Number.isInteger(actor.heading))actor.heading=mode.o.seat.heading;}
+  return true;
  }
  function leave(now){
   if(!mode)return false;
-  if(mode.phase==='approach'){mode=null;return false;}
+  if(mode.phase==='approach'||mode.phase==='turning'){mode=null;return false;}
   if(mode.phase==='seated'){
    const u=clamp((now-mode.at)/SIT,0,1);
    mode.phase='standing';mode.at=now;mode.start=u;
@@ -159,6 +163,11 @@ export function createPatioSeat(){
  }
  function figure(now,actor,reduced=false){
   if(!mode||mode.phase==='approach')return actor;
+  if(mode.phase==='turning'){
+   const i=Math.max(0,Math.floor((now-mode.at)/benchTurnStepMs));
+   if(!reduced&&i<mode.headings.length){actor.heading=mode.headings[i];return actor;}
+   mode.phase='seated';mode.at=now;actor.heading=mode.o.seat.heading;
+  }
   const {phase,o,at,start}=mode,t=clamp((now-at)/SIT,0,1);
   const u=phase==='seated'?(reduced?1:t):(reduced?0:start-t);
   if(phase==='standing'&&u<=0){mode=mode.next?{phase:'approach',o:mode.next}:null;return actor;}
