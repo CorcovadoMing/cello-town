@@ -1,5 +1,6 @@
 // Classifies only completed outdoor ground taps. Route replacement itself is synchronous.
-export const touchLocomotionSpeed=mode=>mode==='run'?240:185;
+import {heroLocomotionSpeed} from './target-authored-walk.js?v=210-touch-cadence';
+export const touchLocomotionSpeed=mode=>mode==='run'?heroLocomotionSpeed.run:heroLocomotionSpeed.walk;
 const DOUBLE_MS=300, DOUBLE_RADIUS=24, HOLD_MS=340, DRAG_RADIUS=11;
 const at=e=>({x:e.clientX,y:e.clientY,t:e.timeStamp});
 const near=(a,b,r)=>((a.x-b.x)**2+(a.y-b.y)**2)<=r*r;
