@@ -1,0 +1,62 @@
+const range=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+// The actor's foot contact is a small, local dynamic obstacle for the cat,
+// not a change to town collision or to authored lap/petting contacts.
+export function companionSegmentClear(a,b,leader,radius){
+ const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
+ const ax=a.x-leader.x,ay=a.y-leader.y,d0=Math.hypot(ax,ay);
+ if(l<1e-12)return d0>=radius-.001;
+ if(d0<radius-.001)return ax*dx+ay*dy>=-.001&&range(b,leader)>d0+1e-6;
+ const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l));
+ return Math.hypot(ax+t*dx,ay+t*dy)>=radius-.001;
+}
+
+export function aroundCompanionLeader(nav,a,b,leader,radius){
+ const clear=(p,q)=>companionSegmentClear(p,q,leader,radius)&&nav.lineClear(p,q);
+ if(clear(a,b))return [b];
+ if(range(b,leader)<radius)return null;
+ const nodes=[a,b],r=radius+13;
+ for(let i=0;i<12;i++){
+  const t=i*Math.PI/6,p={x:leader.x+r*Math.cos(t),y:leader.y+r*Math.sin(t)};
+  if(nav.isWalkable(p.x,p.y))nodes.push(p);
+ }
+ const cost=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),seen=new Set();
+ cost[0]=0;
+ while(seen.size<nodes.length){
+  let i=-1;for(let j=0;j<nodes.length;j++)if(!seen.has(j)&&(i<0||cost[j]<cost[i]))i=j;
+  if(i<0||!Number.isFinite(cost[i]))break;
+  if(i===1){
+   const path=[];
+   for(let j=1;j>0;j=prev[j])path.unshift(nodes[j]);
+   return path;
+  }
+  seen.add(i);
+  for(let j=1;j<nodes.length;j++){
+   if(seen.has(j)||!clear(nodes[i],nodes[j]))continue;
+   const c=cost[i]+range(nodes[i],nodes[j]);
+   if(c<cost[j]-.0001){cost[j]=c;prev[j]=i;}
+  }
+ }
+ return null;
+}
+
+export function visibleCompanionSide(nav,cat,leader,{separation=62,radius=24}={}){
+ const preferred=cat.x<leader.x-4?-1:1;
+ for(const sign of [preferred,-preferred]){
+  for(const dy of [18,32,0,-18]){
+   const p={x:leader.x+sign*separation,y:leader.y+dy};
+   if(!nav.isWalkable(p.x,p.y)||!nav.lineClear(leader,p))continue;
+   const path=nav.findPath(cat,p);
+   if(!Array.isArray(path)||!path.length)continue;
+   let from=cat;
+   const result=[];
+   for(const dst of path){
+    const section=aroundCompanionLeader(nav,from,dst,leader,radius);
+    if(!section){result.length=0;break;}
+    result.push(...section);from=dst;
+   }
+   if(result.length)return {p,path:result};
+  }
+ }
+ return null;
+}

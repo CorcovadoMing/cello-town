@@ -1,18 +1,21 @@
+import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide} from './target-companion-clearance.js?v=238';
 // Character-specific companion. Village cats keep their own schedules.
 // All points use the camera/scene's world coordinates; never snap across walls.
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=(p)=>({x:p.x,y:p.y});
 const valid=(p)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
-export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace,temperament=false}){
+export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace,temperament=false,idleClearance=false}){
  if(!valid(initial)||!navigation.isWalkable(initial.x,initial.y)||!navigation.findPath||!navigation.lineClear)throw new TypeError('Companion must start on navigable ground');
  let cat={...point(initial),facing:'right',walking:false,travel:0},trail=[],route=[],lastGoal=null,queued=null,rejoining=false,leaderLast=null;
  const spacing=Math.max(2,gap/9);
  const calm=temperament===true?{}:temperament;
  const radius=calm?.radius??106;
  const wait=calm?.idleDelay??6.4;
+ const clearance=idleClearance===true?{}:idleClearance,r=clearance?.radius??24;
+ let leader=null,side=null;
  let age=0,idle=0,quietUntil=wait,outing=null,called=false,expedition=0,mode='follow',desiredGap=gap;
  function resetTemper(){
-  idle=0;quietUntil=age+wait;outing=null;called=false;mode='follow';desiredGap=gap;
+  idle=0;quietUntil=age+wait;outing=null;called=false;mode='follow';desiredGap=gap;leader=side=null;
  }
  function clearRoute(){route=[];lastGoal=queued=null;}
  function pickOuting(player){
@@ -30,7 +33,13 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
  }
  function moveRoute(left){
   for(let i=0;i<5&&route.length&&left>1e-6;i++){
-   const aim=route[0],dx=aim.x-cat.x,dy=aim.y-cat.y,range=Math.hypot(dx,dy);
+   let aim=route[0];
+   if(clearance&&leader&&!companionSegmentClear(cat,aim,leader,r)){
+    const around=aroundCompanionLeader(navigation,cat,aim,leader,r);
+    if(!around){clearRoute();break;}
+    route.splice(0,1,...around);aim=route[0];
+   }
+   const dx=aim.x-cat.x,dy=aim.y-cat.y,range=Math.hypot(dx,dy);
    if(range<1e-6){route.shift();continue;}
    const step=Math.min(left,range),ratio=step/range,next={x:cat.x+dx*ratio,y:cat.y+dy*ratio};
    if(!navigation.isWalkable(next.x,next.y)||!navigation.lineClear(cat,next)){clearRoute();break;}
@@ -58,15 +67,21 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
+  leader=clearance?player:null;
   const running=player.locomotionMode==='run';
   if(calm){
    age+=dt;
    const moving=player.walking===true||leadSpeed>8;
+   if(moving||!roamAllowed){
+    if(side&&!side.arrived)clearRoute();
+    side=null;
+   }
+   if(clearance&&moving&&called){called=rejoining=false;clearRoute();}
    if(moving||!roamAllowed||called){
     idle=0;quietUntil=age+wait;
     if(outing){outing=null;clearRoute();rejoining=true;}
    }else idle+=dt;
-   if(!outing&&!called&&!moving&&roamAllowed&&idle>=wait&&age>=quietUntil&&distance<=radius&&navigation.lineClear(cat,player)){
+   if(!outing&&!called&&!moving&&roamAllowed&&(!side||side.arrived)&&idle>=wait&&age>=quietUntil&&distance<=radius&&navigation.lineClear(cat,player)){
     outing=pickOuting(player);quietUntil=age+wait+1.8;
    }
    if(outing){
@@ -83,6 +98,26 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     }
    }
    mode=called?'called':'follow';
+   if(clearance&&!moving&&(called||roamAllowed)){
+    const separated=Math.abs(cat.x-player.x)>=(clearance.visibleX??54);
+    if(!side&&(called||(!separated&&distance<=radius))){
+     const chosen=visibleCompanionSide(navigation,cat,player,{...clearance,radius:r});
+     if(chosen){side={...chosen,leader:point(player),arrived:false};route=chosen.path.slice();}
+    }
+    if(side&&d(side.leader,player)<4){
+     cat.walking=false;
+     if(!side.arrived){
+      if(!route.length&&d(cat,side.p)>1){side=null;}
+      else{
+       moveRoute(dt*pace*(called?1:.78));
+       if(d(cat,side.p)<.75){
+        side.arrived=true;clearRoute();called=rejoining=false;mode='follow';idle=0;quietUntil=age+wait;
+       }
+      }
+     }
+     if(side)return {...cat};
+    }else if(side){side=null;clearRoute();}
+   }
    // Personal space changes while following a moving leader, not while
    // sharing a settled spot. Otherwise the shrinking idle target crosses
    // the cat's current distance every few seconds and cues one-tick steps.
@@ -109,7 +144,18 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   if(clearWhenClose&&!steady&&(rejoining?distance<(called?gap*.49:activeGap*.62):close)){
    clearRoute();rejoining=false;called=false;mode='follow';return {...cat};
   }
-  const goal=steady?crumb:close||rejoining?player:crumb;
+  let goal=steady?crumb:close||rejoining?player:crumb;
+  if(clearance&&d(goal,player)<r+.25){
+   // A rejoin used to target the player's exact root when there was no
+   // accessible breadcrumb. That point is now a dynamic obstacle too.
+   if(d(crumb,player)>r+3&&navigation.isWalkable(crumb.x,crumb.y))goal=crumb;
+   else{
+    const legal=visibleCompanionSide(navigation,cat,player,{...clearance,radius:r});
+    if(!legal){clearRoute();return {...cat};}
+    route=legal.path;lastGoal=legal.p;queued=null;
+    moveRoute(left);return {...cat};
+   }
+  }
   if(steady)left=dt*Math.max(0,Math.min(limit,leadSpeed+(crumbDistance-1.4)*6));
   // Prefer the player’s breadcrumb. Only plan around a bend when the
   // original navigation cannot move there directly.
@@ -130,7 +176,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
  }
  function call(){
   if(!calm)return false;
-  outing=null;clearRoute();called=true;rejoining=true;mode='called';idle=0;quietUntil=age+wait;
+  outing=null;side=null;clearRoute();called=true;rejoining=true;mode='called';idle=0;quietUntil=age+wait;
   return true;
  }
  return {follow,rebase,call,behavior:()=>({mode,desiredGap,outing:outing?point(outing.goal):null}),view:()=>({...cat})};

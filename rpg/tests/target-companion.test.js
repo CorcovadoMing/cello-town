@@ -158,3 +158,55 @@ test('after the initial walk-up, idle-spawn gap holds instead of toggling into s
  assert.ok(dist(cat.view(),p)<dist(start,p)-15);
  assert.equal(cat.behavior().mode,'follow');
 });
+
+test('outdoor cat finds one visibly lateral idle spot and holds it for its next action',()=>{
+ const nav=createNavigation({width:650,height:500,tileSize:10}),p={x:300,y:310,walking:false};
+ const cat=createCompanion({navigation:nav,initial:{x:304,y:252},gap:62,pace:230,temperament:{idleDelay:600},idleClearance:true});
+ const moved=[];
+ for(let i=0;i<360;i++){
+  const prior=cat.view(),q=cat.follow(p,1/60);
+  if(dist(prior,q)>1e-6)moved.push(i);
+ }
+ const end=cat.view();
+ assert.ok(Math.abs(end.x-p.x)>=62&&Math.abs(end.y-p.y)<=32);
+ assert.deepEqual(moved,Array.from({length:moved.length},(_,i)=>i));
+ assert.ok(moved.length>10&&moved.length<100);
+ assert.equal(cat.behavior().mode,'follow');
+ assert.equal(end.walking,false);
+});
+
+test('outdoor cat routes around live feet when the visible slot is on the opposite side',async()=>{
+ const {companionSegmentClear}=await import('../target-companion-clearance.js');
+ const nav=createNavigation({width:650,height:500,tileSize:10,blocked:x=>x>=348}),p={x:300,y:310,walking:false};
+ const start={x:335,y:310};
+ assert.equal(companionSegmentClear(start,{x:238,y:328},p,24),false);
+ const cat=createCompanion({navigation:nav,initial:start,gap:62,pace:230,temperament:{idleDelay:600},idleClearance:true});
+ const moved=[];
+ for(let i=0;i<360;i++){
+  const prior=cat.view(),q=cat.follow(p,1/60);
+  if(dist(prior,q)>1e-6){assert.ok(companionSegmentClear(prior,q,p,24),JSON.stringify({prior,q}));moved.push(i);}
+  assert.ok(nav.isWalkable(q.x,q.y));
+ }
+ assert.ok(moved.length>20);
+ assert.deepEqual(moved,Array.from({length:moved.length},(_,i)=>i));
+ assert.ok(cat.view().x<=238&&dist(cat.view(),p)>=62);
+ assert.equal(cat.view().walking,false);
+});
+
+test('the actual flowerbed can force the cat around the hero to the other visible side',async()=>{
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const {companionSegmentClear}=await import('../target-companion-clearance.js');
+ const nav=createTargetNavigation(),p={x:643,y:734,walking:false},start={x:675,y:734};
+ assert.equal(companionSegmentClear(start,{x:581,y:752},p,24),false);
+ const cat=createCompanion({navigation:nav,initial:start,gap:62,pace:230,temperament:{idleDelay:600},idleClearance:true});
+ let min=Infinity,front=Infinity,back=-Infinity;
+ for(let i=0;i<180;i++){
+  const prev=cat.view(),q=cat.follow(p,1/60);
+  if(dist(prev,q)>.000001)assert.ok(companionSegmentClear(prev,q,p,24));
+  if(Math.abs(q.x-p.x)<5){front=Math.min(front,q.y);back=Math.max(back,q.y);}
+  min=Math.min(min,dist(q,p));
+ }
+ assert.ok(min>=24&&back>=p.y+34&&front>=p.y+30,{min,front,back});
+ assert.ok(dist(cat.view(),{x:581,y:752})<1);
+ assert.equal(cat.view().walking,false);
+});
