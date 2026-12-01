@@ -4203,6 +4203,36 @@
       }
     },
     {
+      "id": "pond-mid-shelf-light-native",
+      "group": "vegetation",
+      "title": "池岸中段蘆葉下的淺水暖色碎影",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-mid-shelf-light-native.png",
+      "qa": "只還原水下淺台的橄欖暖色碎影；保留岸石、草葉、亮波紋、水界及魚的動畫。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 53,
+          "height": 27
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 271,
+          "y": 684
+        }
+      },
+      "targetPng": {
+        "width": 53,
+        "height": 27,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-north-moss-toe-native",
       "group": "vegetation",
       "title": "池塘左上原岸石下方的薄層水影",
