@@ -73,7 +73,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=272-fence-doorway').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=273-reed-lap-cat').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;

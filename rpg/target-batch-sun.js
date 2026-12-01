@@ -13,6 +13,7 @@ const seed=(i,k)=>{
  return h-Math.floor(h);
 };
 const roof={min:{x:1047,y:238,z:0},max:{x:1622,y:410,z:265}};
+const roofVolumes=[roof];
 const dots=Array.from({length:31},(_,i)=>({
  x:145+seed(i,1)*1150,y:307+seed(i,2)*346,z:21+seed(i,3)*74,
  phase:seed(i,4)*Math.PI*2,d:1.7+seed(i,5)*2.3
@@ -170,7 +171,8 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    let visible=0;
    const t=ms/1000;
    ctx.save();const emit=[],dirty=new Map();
-   for(const [i,p] of dots.entries()){
+   for(let i=0;i<dots.length;i++){
+    const p=dots[i];
     const x=p.x+Math.sin(t*.38+p.phase)*(18+p.d*6)+Math.sin(t*.09+i)*7;
     const y=p.y+Math.sin(t*.44+p.phase*2)*17,z=p.z+Math.sin(t*.43+p.phase)*9;
     const lane=Math.max(0,1-Math.abs((x-y*1.07)-173)/530);
@@ -180,7 +182,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
     // upper bound is already invisible, no mask can make it visible.
     if(onlyAttenuates&&alphaBase<.035)continue;
     const point={x,y,z};
-    if(!sunVisibility(point,[roof])||traceSunBox(point,BATCH_CAMERA_RAY,roof))continue;
+    if(!sunVisibility(point,roofVolumes)||traceSunBox(point,BATCH_CAMERA_RAY,roof))continue;
     const {direction}=rayToSun(point);
     emit.push([p,x,y,z,alphaBase,opticalSamples(point,direction,dirty),opticalSamples(point,BATCH_CAMERA_RAY,dirty)]);
    }
