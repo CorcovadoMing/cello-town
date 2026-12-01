@@ -6,8 +6,9 @@ import {companionYieldPoint} from '../target-companion-clearance.js';
 const nav={isWalkable:()=>true,lineClear:()=>true,findPath:(_,b)=>[b]};
 test('an oncoming leader produces a lateral step using only clear floor',()=>{
  const player={x:0,y:0,walking:true,walkDirection:{x:1,y:0}},cat={x:68,y:-6};
- assert.deepEqual(companionYieldPoint(nav,cat,player),{x:68,y:-39});
- assert.deepEqual(companionYieldPoint({...nav,isWalkable:(x,y)=>y>=0},cat,player),{x:68,y:39});
+ assert.deepEqual(companionYieldPoint(nav,cat,player),{x:68,y:47});
+ assert.deepEqual(companionYieldPoint({...nav,isWalkable:(x,y)=>y>=0},cat,player),{x:68,y:47});
+ assert.deepEqual(companionYieldPoint({...nav,isWalkable:(x,y)=>y<0},cat,player),{x:68,y:-47});
  assert.equal(companionYieldPoint({...nav,lineClear:()=>false},cat,player),null);
  assert.equal(companionYieldPoint(nav,cat,{...player,walking:false}),null);
  assert.equal(companionYieldPoint(nav,{x:68,y:40},player),null);
