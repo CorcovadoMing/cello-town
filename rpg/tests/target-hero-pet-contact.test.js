@@ -41,3 +41,15 @@ test('contact route faces southeast on an ordinary final approach, and never rou
  assert.equal(heroPetRoute({...hero,seat:0},cat,walk),null);
  assert.equal(heroPetRoute(hero,cat,{...walk,findPath:()=>null}),null);
 });
+
+test('the indoor scale fits contact without shifting the cat or borrowing the outdoor planar offset',()=>{
+ const camera=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
+ const inside={...cat,x:710,y:810},hero=heroPetApproach(inside,nav,camera);
+ assert.ok(Math.abs((inside.x-hero.x)-53)>8);
+ assert.ok(petContacts(hero,inside,camera).every(m=>!m||m.error<2.2));
+ assert.ok(petContacts(hero,inside).some(m=>m&&m.error>3));
+ const action=createHeroPetContact({scaleAt:camera});
+ assert.equal(action.begin(0,hero,inside,{clear:true}),true);
+ assert.equal(action.sample(350,hero,inside,{clear:true}).frame,2);
+ assert.equal(action.sample(351,hero,inside,{clear:false}),null);
+});

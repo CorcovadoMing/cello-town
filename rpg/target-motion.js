@@ -10,7 +10,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=217-room-strap';
+import {createTargetRoom} from './target-room.js?v=218-room-contact';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
@@ -175,7 +175,7 @@ const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffe
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null;
 function cancelRoom(){roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
-const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlas;},onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
+const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlas;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
  last=undefined;lastDraw='';path=[];touchRoute.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
