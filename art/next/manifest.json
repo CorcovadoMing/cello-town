@@ -5355,6 +5355,36 @@
       }
     },
     {
+      "id": "fence-east-opening-pale-slab-native",
+      "group": "outdoors",
+      "title": "東段欄間的陰葉與內縮木面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-east-opening-pale-slab-native.png",
+      "qa": "只替換底圖單一欄間亮色直塊，保留原木欄、動態藤葉及下方植栽。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 15,
+          "height": 23
+        },
+        "pivotInBoxPx": {
+          "x": 7,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 958,
+          "y": 212
+        }
+      },
+      "targetPng": {
+        "width": 15,
+        "height": 23,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-east-foot-shadow-native",
       "group": "architecture",
       "title": "東側柵欄下一格的深色草葉層",

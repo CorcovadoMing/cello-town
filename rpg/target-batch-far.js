@@ -223,7 +223,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fenceEastFootShadow,fenceEastTerminalPlantingDepth,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
+export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fenceEastFootShadow,fenceEastPaleSlab,fenceEastTerminalPlantingDepth,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  if(fanBankGround?.length===2){
@@ -292,6 +292,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
  bg.putImageData(rails,0,0);
  // Reinstate only the visible trough of the original west woodland.
  if(show&&westWoodlandBacking)bg.drawImage(westWoodlandBacking,503,151);
+ if(show&&fenceEastPaleSlab)bg.drawImage(fenceEastPaleSlab,958,212);
  if(show&&fenceEastFootShadow)bg.drawImage(fenceEastFootShadow,950,246);
  if(show&&fenceEastTerminalPlantingDepth)bg.drawImage(fenceEastTerminalPlantingDepth,1036,244);
  // Shaded substrate at the bottom of one west opening, behind all rail art.
