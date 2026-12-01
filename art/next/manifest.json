@@ -4567,6 +4567,36 @@
       }
     },
     {
+      "id": "cottage-white-basal-overleaf-native",
+      "group": "outdoors",
+      "title": "左門柱旁白花下方的寬葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-white-basal-overleaf-native.png",
+      "qa": "保留原圖單一寬葉的折面和葉脈，與前方粉花分離；葉柄固定，僅葉尖微動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 28,
+          "height": 27
+        },
+        "pivotInBoxPx": {
+          "x": 3,
+          "y": 4
+        },
+        "topLeftInScenePx": {
+          "x": 1139,
+          "y": 397
+        }
+      },
+      "targetPng": {
+        "width": 28,
+        "height": 27,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-white-rear-stem-native",
       "group": "vegetation",
       "title": "屋旁白花後方的枝葉",
