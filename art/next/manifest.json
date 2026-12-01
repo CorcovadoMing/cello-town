@@ -3613,6 +3613,36 @@
       }
     },
     {
+      "id": "cottage-path-edge-stone-group-native",
+      "group": "outdoors",
+      "title": "小徑北側的三顆嵌地路石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-path-edge-stone-group-native.png",
+      "qa": "重建三顆嵌石的原位外露輪廓、表面節理與接地；保留路寬、土面和草植。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 215,
+          "height": 123
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 845,
+          "y": 444
+        }
+      },
+      "targetPng": {
+        "width": 215,
+        "height": 123,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "foreground-path-earth-native",
       "group": "outdoors",
       "title": "前景小徑的土面與嵌石",
