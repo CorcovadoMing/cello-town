@@ -1,5 +1,6 @@
+import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=219-long-pet';
-import {createHeroStrapIdle,strapHeading} from './target-hero-idle-action.js?v=221-strap-anchor';
+import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
@@ -118,11 +119,11 @@ function overlay(canvas){
 }
 // Keep the original room walking pace and use the outdoors walk/run ratio.
 export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocomotionSpeed('walk');
-export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
+export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,carryPreview={},onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png',import.meta.url)}){
  const paintHumanStride=makeHumanWalkPainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let heroStride=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
- const strapIdle=createHeroStrapIdle();
+ const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
@@ -238,8 +239,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const moving=a.walking&&!media.matches,z=cameraScale(a.y);
   if(!moving&&layer===hero&&heading===1&&petPose&&petAtlas?.[petPose.frame])
    return {pose:petAtlas[petPose.frame],registered:null,gait:null};
-  if(!moving&&layer===hero&&heading===strapHeading&&strapBody&&strapAtlas?.[strapBody.frame])
-   return {pose:strapAtlas[strapBody.frame],registered:null,gait:null,standingBasis:hero.authored[strapHeading]};
+  if(!moving&&layer===hero){
+   // Projection selects real art for the displayed facing without changing
+   // the action frame or the player's actual heading.
+   const display=carryPreview.body?.[heading]??(strapBody?strapAtlas?.[heading]:null);
+   const pose=display?.[strapBody?.frame??seCarry.standingFrame];
+   if(pose)return {pose,registered:null,gait:null,standingBasis:hero.authored[heading]};
+  }
   const mode=layer===hero&&canRun&&a.locomotionMode==='run'?'run':'walk';
   const atlas=mode==='run'?heroRun:((layer===hero&&authoredHero)||layer===pet)?layer.authored:null;
   const stride=layer===hero?heroStride:catStride;
@@ -276,7 +282,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    actor:a,layer:l,sprite:heading=>sprite(l,a,heading)}));
   reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
   scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
+  const {parked:casePose}=carryPreview,parked={x:roomSpawn.x+92,y:roomSpawn.y-21,scale:cameraScale(roomSpawn.y-21)};
+  let caseDrawn=!casePose;
   for(const {a,l} of actors){
+   if(!caseDrawn&&a.y>=parked.y){paintParkedCase(ctx,casePose,parked);caseDrawn=true;}
    painter(l,a,now);
    for(const o of roomObjects){
     if(a.y>=o.depth)continue;
@@ -287,6 +296,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     ctx.restore();
    }
   }
+  if(!caseDrawn)paintParkedCase(ctx,casePose,parked);
  }
  function loop(t){
   if(!inside)return;
@@ -317,9 +327,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // No new action or orientation: use the same optional six-cel outdoor
   // strap adjustment only when the player is quietly facing its authored way.
   const strapEligible=!petApproach&&!touchPet.active()&&authoredHero&&!actor.walking&&!keys.size&&!route.length&&!pending&&!root?.d.open
-    &&!media.matches&&!document.hidden&&actor.heading===strapHeading;
+    &&!media.matches&&!document.hidden;
   if(strapEligible&&!strapAtlas)strapAtlas=strapFrames();
-  strapBody=strapRelease??strapIdle.sample(t,{eligible:strapEligible&&!!strapAtlas,heading:actor.heading});
+  strapBody=strapRelease??strapIdle.sample(t,{eligible:strapEligible&&!!strapAtlas?.[actor.heading],heading:actor.heading});
 
   // The approved painted cat stays where it is until an actual walk,
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
@@ -343,7 +353,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
   if(petPose){strapIdle.reset();strapBody=null;}
-  const key=[petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catAwake,media.matches,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
   const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;

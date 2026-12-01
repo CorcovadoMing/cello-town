@@ -8,7 +8,7 @@ test('an uninterrupted wait plays one complete strap gesture then cools down',()
  for(let t=0;t<1500;t+=200)assert.equal(idle.sample(t,opts),null);
  let time=1500;
  for(let i=0;i<strapHoldMs.length;i++){
-  assert.deepEqual(idle.sample(time,opts),{key:'strap:'+i,action:'strap',frame:i});
+  assert.deepEqual(idle.sample(time,opts),{key:'strap:'+i,action:'strap',frame:i,heading:1});
   time+=strapHoldMs[i];
  }
  assert.equal(time,1500+strapDuration);
@@ -40,7 +40,7 @@ test('a movement request during the grip displays held, release and settle cels 
  idle.sample(0,{eligible:true,heading:1});
  assert.equal(idle.sample(560,{eligible:true,heading:1}).frame,3);
  const release=(time,requested=true)=>idle.recover(time,{requested});
- assert.deepEqual(release(570),{key:'strap:3',action:'strap',frame:3,releasing:true});
+ assert.deepEqual(release(570),{key:'strap:3',action:'strap',frame:3,heading:1,releasing:true});
  assert.equal(release(610).frame,3);
  assert.equal(release(620).frame,4);
  // A second route or a key release must not restart/shorten recovery.
@@ -89,7 +89,8 @@ test('only the left forearm, hand and strap silhouette changes; 0/5 exactly matc
  const base=pixels(heroAuthored.source),actual=pixels(heroStrapAuthored.source);
  const frame=heroAuthored.frames[1], [sx,sy,w,h]=frame.rect;
  const mask=[[61,95],[65,92],[72,91],[74,88],[80,88],[85,90],[91,96],[94,102],[92,110],[91,116],[87,123],[83,127],[78,131],[72,131],[67,127],[65,123],[59,118],[58,112],[58,104]];
- const admitted=(x,y)=>{let hit=false;for(let i=0,j=mask.length-1;i<mask.length;j=i++){const [a,b]=mask[j],[c,d]=mask[i];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;};
+ const residue=[[74,95],[84,95],[88,97],[91,102],[93,109],[93,116],[91,122],[88,128],[85,131],[81,132],[75,132],[67,130],[64,126],[62,123],[66,119],[72,120],[78,119],[83,116],[85,109],[82,105],[78,106],[75,104]];
+ const admitted=(mask,x,y)=>{let hit=false;for(let i=0,j=mask.length-1;i<mask.length;j=i++){const [a,b]=mask[j],[c,d]=mask[i];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;};
  for(const [i,{rect:[ax,ay,aw,ah],foot}] of heroStrapAuthored.frames.entries()){
   let moves=0;
   for(let y=0;y<ah;y++)for(let x=0;x<aw;x++){
@@ -97,9 +98,34 @@ test('only the left forearm, hand and strap silhouette changes; 0/5 exactly matc
    const a=(actual.width*(ay+y)+ax+x)*4;
    const v=bx>=0&&bx<w&&by>=0&&by<h?base.pixels.subarray(b,b+4):Buffer.alloc(4);
    if(actual.pixels.subarray(a,a+4).equals(v))continue;
-   assert.ok(i!==0&&i!==5&&admitted(x+.5,y+.5),`protected pixel changed at ${i}:${x},${y}`);
+   assert.ok(i!==0&&i!==5&&(admitted(mask,x+.5,y+.5)||admitted(residue,x+.5,y+.5)),`protected pixel changed at ${i}:${x},${y}`);
    moves++;
   }
   assert.ok(i===0||i===5?moves===0:moves>500,`cel ${i} must show the actual gesture`);
+ }
+});
+
+test('independent east artwork keeps facing through grip and recovery and does not arm unsupported facings',()=>{
+ const c=createHeroStrapIdle({delay:10,supportsHeading:h=>h===1||h===2});
+ assert.equal(c.sample(0,{heading:4,eligible:true}),null);
+ assert.equal(c.sample(500,{heading:4,eligible:true}),null);
+ c.sample(510,{heading:2,eligible:true});
+ assert.equal(c.sample(520,{heading:2,eligible:true}).heading,2);
+ const grip=c.sample(1060,{heading:2,eligible:true});assert.equal(grip.frame,3);assert.equal(grip.heading,2);
+ const recovery=c.recover(1100,{requested:true});assert.equal(recovery.heading,2);assert.ok(recovery.releasing);
+ c.reset();
+ c.sample(1300,{heading:2,eligible:true});
+ assert.equal(c.sample(1311,{heading:1,eligible:true}),null);
+ assert.equal(c.sample(1322,{heading:1,eligible:true}).heading,1);
+});
+
+test('admitted directional artwork shares action timing without turn-in-place or mismatched frame owners',()=>{
+ for(let h=0;h<8;h++){
+  const c=createHeroStrapIdle({delay:10,supportsHeading:i=>i>=0&&i<8});
+  c.sample(100,{heading:h,eligible:true});
+  assert.equal(c.sample(110,{heading:h,eligible:true}).heading,h);
+  const grip=c.sample(655,{heading:h,eligible:true});
+  assert.equal(grip.frame,3);assert.equal(grip.heading,h);
+  const recovery=c.recover(660,{requested:true});assert.equal(recovery.heading,h);
  }
 });

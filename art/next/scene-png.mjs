@@ -53,10 +53,18 @@ function chunk(type,data){
 export function cropPng(buf,rect){
  const {width,height,bpp,pixels}=decodePng(buf),{sx,sy,w,h}=rect;
  if(![sx,sy,w,h].every(Number.isInteger)||sx<0||sy<0||w<1||h<1||sx+w>width||sy+h>height)throw Error('Atlas rectangle outside source PNG');
+ const tile=Buffer.alloc(w*h*bpp);
+ for(let y=0;y<h;y++){
+  const start=((sy+y)*width+sx)*bpp;pixels.copy(tile,y*w*bpp,start,start+w*bpp);
+ }
+ return encodePng({width:w,height:h,bpp,pixels:tile},buf);
+}
+export function encodePng({width:w,height:h,bpp,pixels},buf){
+ if(![3,4].includes(bpp)||pixels.length!==w*h*bpp)throw Error('Invalid PNG encoder byte count');
  const header=Buffer.alloc(13);header.writeUInt32BE(w);header.writeUInt32BE(h,4);header[8]=8;header[9]=bpp===4?6:2;
  const raw=Buffer.alloc((w*bpp+1)*h);
  for(let y=0;y<h;y++){
-  const start=((sy+y)*width+sx)*bpp;
+  const start=y*w*bpp;
   pixels.copy(raw,y*(w*bpp+1)+1,start,start+w*bpp);
  }
  // Carry the source PNG color profile/resolution when it declares one.

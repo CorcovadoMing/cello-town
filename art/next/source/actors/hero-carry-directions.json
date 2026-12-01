@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "facingOrder": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "standingAuthority": "hero-walk-remade",
+  "directions": {
+    "s": {
+      "standingFrameIndex": 0,
+      "actorLayer": "hero-strap-body-s",
+      "caseLayer": "hero-strap-case-s",
+      "strapLayer": "hero-strap-accessory-s",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    },
+    "se": {
+      "standingFrameIndex": 1,
+      "actorLayer": "hero-strap-body-se",
+      "caseLayer": "hero-strap-case-se",
+      "strapLayer": "hero-strap-accessory-se",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    },
+    "e": {
+      "standingFrameIndex": 2,
+      "actorLayer": "hero-strap-body-e",
+      "caseLayer": "hero-strap-case-e",
+      "strapLayer": "hero-strap-accessory-e",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    },
+    "ne": {
+      "standingFrameIndex": 3,
+      "actorLayer": "hero-strap-body-ne",
+      "caseLayer": "hero-strap-case-ne",
+      "strapLayer": "hero-strap-accessory-ne",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    },
+    "n": {
+      "standingFrameIndex": 4,
+      "actorLayer": "hero-strap-body-n",
+      "caseLayer": "hero-strap-case-n",
+      "strapLayer": "hero-strap-accessory-n",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se",
+      "stackOrder": [
+        "actorLayer",
+        "strapLayer",
+        "caseLayer"
+      ]
+    },
+    "nw": {
+      "standingFrameIndex": 5,
+      "actorLayer": "hero-strap-body-nw",
+      "caseLayer": "hero-strap-case-nw",
+      "strapLayer": "hero-strap-accessory-nw",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    },
+    "w": {
+      "standingFrameIndex": 6,
+      "actorLayer": "hero-strap-body-w",
+      "caseLayer": "hero-strap-case-w",
+      "strapLayer": "hero-strap-accessory-w",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    },
+    "sw": {
+      "standingFrameIndex": 7,
+      "actorLayer": "hero-strap-body-sw",
+      "caseLayer": "hero-strap-case-sw",
+      "strapLayer": "hero-strap-accessory-sw",
+      "frameMetadata": "hero-idle-strap",
+      "detachedPreview": "hero-cello-case-detached-se"
+    }
+  }
+}

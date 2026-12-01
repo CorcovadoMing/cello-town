@@ -1,5 +1,6 @@
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=202-seated-groom';
-import {createHeroStrapIdle,strapHeading} from './target-hero-idle-action.js?v=221-strap-anchor';
+import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
+import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
 import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=219-long-pet';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=214-interaction-run';
@@ -11,7 +12,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
-import {createTargetRoom} from './target-room.js?v=221-strap-anchor';
+import {createTargetRoom} from './target-room.js?v=226-carry-eight';
 import {createPondFish} from './target-pond-fish.js?v=116a';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
@@ -79,12 +80,24 @@ const loadRun=()=>import('./target-authored-hero-run.js?v=210-touch-cadence').th
  return null;
 });
 const runJob=wantsBatch?referenceJob.then(loadRun,()=>null):Promise.resolve(null);
-let heroStrapAtlas=null,strapJob=null;
+const carryMode=previewCarryMode(location.search);
+const carryPreview={body:{},parked:null};
+const heroStrapAtlases={};
+const outdoorCaseAnchor={x:670,y:596,scale:1};
+let strapJob=null;
 function warmHeroStrap(){
  if(!strapJob){
-  strapJob=import('./target-authored-hero-strap.js?v=222-strap-color')
-   .then(m=>prepareAtlas(m.heroStrapAuthored))
-   .then(frames=>{if(frames.length===6)heroStrapAtlas=frames;})
+  strapJob=import('./target-authored-hero-strap.js?v=226-carry-eight')
+   .then(async m=>{
+    await Promise.all(Object.entries(m.heroStrapByFacing).map(async ([heading,asset])=>{
+     const frames=await prepareAtlas(asset);if(frames.length===seCarry.frameCount)heroStrapAtlases[heading]=frames;
+    }));
+    if(carryMode!=='attached'){
+     const demo=await import('./target-hero-carry-preview-art.js?v=226');
+     await Promise.all(Object.entries(demo.heroCleanBodyByFacing).map(async ([heading,asset])=>{carryPreview.body[heading]=await prepareAtlas(asset);}));
+     if(carryMode==='parked')carryPreview.parked=(await prepareAtlas(demo.heroCaseDetachedSE))[0];
+    }
+   })
    .catch(()=>{});
  }
 }
@@ -176,13 +189,13 @@ const heroPet=createHeroPetContact();
 let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null;
-const heroStrapIdle=createHeroStrapIdle();let heroStrapReleasing=false,heroStrapNeutral=false;
+const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628);
 const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffer);
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null;
 function cancelRoom(){roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
-const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlas;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
+const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},carryPreview,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
  last=undefined;lastDraw='';path=[];touchRoute.reset();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
@@ -300,7 +313,10 @@ function paint(layer,actor,now){
  if(isPet)catDrawSupport=corrected;else heroDrawSupport=corrected;
  const support=corrected.offset;
  if(isPet)petGait=gait?{...gait,drawSupport:support}:null;else heroGait=gait?{...gait,transition:blend?.mix??null,drawSupport:support}:null;
- const strap=!isPet&&!gait&&seat==null&&actor.body?.action==='strap'&&heroStrapAtlas?.[actor.body.frame];
+ const frame=actor.body?.action==='strap'?actor.body.frame:null;
+ const strap=!isPet&&!gait&&!actor.walking&&seat==null&&(
+  carryPreview.body[actor.heading]?carryPreview.body[actor.heading][frame??seCarry.standingFrame]:
+  frame!=null?heroStrapAtlases[actor.body.heading]?.[frame]:null);
  const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&heroPetAtlas?.[actor.body.frame];
  const pose=petting||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??direct??(gait
    ? layer.steps[span*2+gait.pose]
@@ -529,9 +545,9 @@ function loop(t){
  const idleEligible=!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
- const strapBody=strapRelease??heroStrapIdle.sample(t,{eligible:idleEligible&&!!heroStrapAtlas&&document.visibilityState!=='hidden',heading:figure.heading});
+ const strapBody=strapRelease??heroStrapIdle.sample(t,{eligible:idleEligible&&!!heroStrapAtlases[figure.heading]&&document.visibilityState!=='hidden',heading:figure.heading});
  const breath=heroIdleMotion.sample(t,idleEligible&&!strapBody);
- const idleWeight=heroStrapAtlas&&figure.heading===strapHeading?heroStrapIdle.proceduralWeight(t):1;
+ const idleWeight=heroStrapAtlases[figure.heading]?heroStrapIdle.proceduralWeight(t):1;
  heroStrapNeutral=idleEligible&&!strapBody&&idleWeight===0;
  const groundedBreath=idleWeight===1?breath:idleWeight===0?neutralIdle:
   {...breath,key:breath.key+'@'+idleWeight,x:breath.x*idleWeight,y:breath.y*idleWeight};
@@ -539,7 +555,7 @@ function loop(t){
  const heroDraw={...figure,body:heroBody};
  const heroPoseKey=hero.authored?frameFromStride(player.heading,authoredHeroStride,player.walking):walkingFrame(player.travel,hero.stride,2);
  const fpsPose=player.walking&&!still.matches?player.locomotionMode+':'+player.heading+':'+heroPoseKey:null;
- const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,player.locomotionMode,heroPoseKey,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.groomCel,still.matches,c.placeAboveBench,c.body?.key??'0',heroBody?.key??'0'].join('|');
+ const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,player.locomotionMode,heroPoseKey,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.groomCel,still.matches,c.placeAboveBench,c.body?.key??'0',!!carryPreview.body[figure.heading],!!carryPreview.parked,heroBody?.key??'0'].join('|');
  if(batch){
   // The browser timestamp also includes loading time. Start wind from
   // the parked pose instead of jumping to a late gust on the first frame.
@@ -559,10 +575,15 @@ function loop(t){
    fish.advance(at);
    fish.paint(cx);
    cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,at);cx.restore();
+   // Match the character depth order without giving the case any actor behavior.
+   let caseDrawn=!carryPreview.parked;
    // Room actions, movement, follow and seating use the original game state.
    for(const v of [{actor:heroDraw,layer:hero},{actor:c,layer:pet}].sort((a,b)=>
     Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
     (a.actor.drawDepth??a.actor.groundY??a.actor.y)-(b.actor.drawDepth??b.actor.groundY??b.actor.y))){
+    if(!caseDrawn&&(v.actor.drawDepth??v.actor.groundY??v.actor.y)>=outdoorCaseAnchor.y){
+     paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;
+    }
     paint(v.layer,v.actor,t);batchFurniture?.occlude(cx,v.actor);
     if(v.actor.y<batchOak.root.y-24&&v.actor.x<445&&v.actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(v.actor.x>1550&&v.actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
@@ -570,6 +591,7 @@ function loop(t){
      cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);batch.paintCottageLantern(cx);doorArt.paint(cx,doorFrame,false);}if(o.id===townBench.id)batch.paintCottageBench(cx);cx.restore();
     }
    }
+   if(!caseDrawn)paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);
    // Leaves above the path are one foreground pass; never let a depth
    // correction for the bare trunk obscure a leaf again.
    batchOak.paintCanopy(cx,at);batchOutdoors.edge.paintCanopy(cx,at);
@@ -633,7 +655,9 @@ function loop(t){
   const order=[{actor:heroDraw,layer:hero},{actor:c,layer:pet}].sort((a,b)=>
    Number(!!a.actor.placeAboveBench)-Number(!!b.actor.placeAboveBench)||
    (a.actor.drawDepth??a.actor.groundY??a.actor.y)-(b.actor.drawDepth??b.actor.groundY??b.actor.y));
+  let caseDrawn=!carryPreview.parked;
   for(const v of order){
+   if(!caseDrawn&&(v.actor.drawDepth??v.actor.groundY??v.actor.y)>=outdoorCaseAnchor.y){paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;}
    paint(v.layer,v.actor,t);patio.occlude(cx,v.actor);
    // Reveal only the object in front of this actor. The same silhouette is
    // independent of the walkable ground and does not restrict the canopy.
@@ -641,6 +665,7 @@ function loop(t){
     cx.save();cx.clip(o.clip);cx.drawImage(backdrop,0,0);if(o.id==='cottage')doorArt.paint(cx,doorFrame);cx.restore();
    }
   }
+  if(!caseDrawn)paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);
   }
  }
  sampleFps(t,painted,fpsPose,"outdoor");

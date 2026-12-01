@@ -1,6 +1,7 @@
 // Track individual actor atlases and pose metadata as Git-native source files.
 // The game keeps a self-contained generated module for the static Pages build.
 import fs from 'node:fs';
+import {decodePng,encodePng} from './scene-png.mjs';
 import {pathToFileURL} from 'node:url';
 const root=new URL('./source/actors/',import.meta.url);
 const target=new URL('../../rpg/target-direction-assets.js',import.meta.url);
@@ -13,6 +14,7 @@ const authored=Object.freeze({heroAuthored:'hero-walk-remade',catAuthored:'cat-w
 const authoredTarget=new URL('../../rpg/target-authored-actor-assets.js',import.meta.url);
 const runTarget=new URL('../../rpg/target-authored-hero-run.js',import.meta.url);
 const strapTarget=new URL('../../rpg/target-authored-hero-strap.js',import.meta.url);
+const carryTarget=new URL('../../rpg/target-hero-carry-preview-art.js',import.meta.url);
 const petTarget=new URL('../../rpg/target-authored-hero-pet.js',import.meta.url);
 const read=p=>fs.readFileSync(p);
 const saved=(key,ext)=>new URL(key+'.'+ext,root);
@@ -53,21 +55,51 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  }
  if(check||init){if(read(target).toString()!==out)throw Error('Actor bundle differs from its tracked source sheets');}
  else fs.writeFileSync(target,out);
- function fromPng(key,label,count){
-  const bytes=read(saved(label,'png')),frames=JSON.parse(read(saved(label,'json')));
+ function fromPng(key,label,count,meta=label){
+  const bytes=read(saved(label,'png')),frames=JSON.parse(read(saved(meta,'json')));
   if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error(label+': not PNG');
   validateFrames(label,frames,count,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
   return 'export const '+key+' = '+JSON.stringify({source:dataUrl('image/png',bytes),frames})+';\n';
  }
  const fresh=Object.entries(authored).map(([key,label])=>fromPng(key,label,key==='heroAuthored'?72:40)).join('');
  const run=fromPng('heroRunAuthored','hero-run-authored',72);
- const strap=fromPng('heroStrapAuthored','hero-idle-strap',6);
+ // Each native pixel has a single owner; composite by replacing RGBA, not
+ // blending it again. This preserves the existing near-opaque pixel values.
+ const descriptors=JSON.parse(read(saved('hero-carry-directions','json')));
+ if(JSON.stringify(descriptors.facingOrder)!==JSON.stringify(headingOrder))throw Error('Carry facing order mismatch');
+ const compiled=[], previews=[],compiledMap=[],previewMap=[];
+ for(const [index,heading] of headingOrder.entries()){
+  const d=descriptors.directions[heading];if(!d)continue;
+  if(d.standingFrameIndex!==index)throw Error('Carry standing authority mismatch: '+heading);
+  const order=d.stackOrder??['caseLayer','actorLayer','strapLayer'];
+  if(order.length!==3||new Set(order).size!==3||!order.every(k=>['caseLayer','actorLayer','strapLayer'].includes(k)))throw Error('Invalid carry layer stack: '+heading);
+  const layers=order.map(k=>d[k]);
+  const source=read(saved(layers[0],'png')),base=decodePng(source);
+  for(const id of layers.slice(1)){
+   const top=decodePng(read(saved(id,'png')));
+   if(top.width!==base.width||top.height!==base.height||top.bpp!==4||base.bpp!==4)throw Error('Carry layer size mismatch: '+heading);
+   for(let i=0;i<top.pixels.length;i+=4)if(top.pixels[i+3])top.pixels.copy(base.pixels,i,i,i+4);
+  }
+  const label=heading==='se'?'hero-idle-strap':'hero-idle-strap-'+heading;
+  const suffix=heading.toUpperCase();
+  const flattened=saved(label,'png');
+  if(check||init){
+   if(!decodePng(read(flattened)).pixels.equals(base.pixels))throw Error('Hero strap atlas differs from its three layer sources: '+heading);
+  }else fs.writeFileSync(flattened,encodePng(base,source));
+  const attached=heading==='se'?'heroStrapAuthored':'heroStrapAuthored'+suffix, body='heroStrapBody'+suffix;
+  compiled.push(fromPng(attached,label,6,d.frameMetadata));
+  previews.push(fromPng(body,d.actorLayer,6,d.frameMetadata));
+  compiledMap.push(index+':'+attached);previewMap.push(index+':'+body);
+ }
+ const strap=compiled.join('')+'export const heroStrapByFacing={'+compiledMap.join(',')+'};\n';
+ const carry=previews.join('')+'export const heroCleanBodyByFacing={'+previewMap.join(',')+'};\n'+fromPng('heroCaseDetachedSE','hero-cello-case-detached-se',1);
  const pet=fromPng('heroPetAuthored','hero-pet-contact',6);
  if(check){
   if(read(authoredTarget).toString()!==fresh)throw Error('Authored actor bundle differs from its tracked source sheets');
   if(read(runTarget).toString()!==run)throw Error('Hero run bundle differs from its tracked source sheet');
   if(read(strapTarget).toString()!==strap)throw Error('Hero strap bundle differs from its tracked source sheet');
+  if(read(carryTarget).toString()!==carry)throw Error('Independent carry preview bundle differs from its tracked sources');
   if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(petTarget,pet);}
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);}
  console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+3)+' actor source atlases and their frame bounds.');
 }

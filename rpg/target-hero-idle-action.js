@@ -18,10 +18,10 @@ const recoveries=[
  [[0,40]], [[1,45],[0,45]], [[2,45],[1,55],[0,45]],
  [[3,48],[4,85],[5,58]], [[4,62],[5,50]], [[5,45]],
 ];
-export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800}={}){
- let started=null,last=null,due=0,lastFrame=-1,recovery=null,neutralUntil=0;
- const reset=()=>{started=last=null;due=0;lastFrame=-1;recovery=null;neutralUntil=0;};
- const body=(frame,releasing=false)=>({key:'strap:'+frame,action:'strap',frame,...(releasing?{releasing}:null)});
+export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800,supportsHeading=heading=>heading===strapHeading}={}){
+ let started=null,last=null,due=0,lastFrame=-1,activeHeading=null,recovery=null,neutralUntil=0;
+ const reset=()=>{started=last=null;due=0;lastFrame=-1;activeHeading=null;recovery=null;neutralUntil=0;};
+ const body=(frame,releasing=false)=>({key:'strap:'+frame,action:'strap',frame,heading:activeHeading,...(releasing?{releasing}:null)});
  return {reset,
   active:()=>lastFrame>=0||!!recovery,
   // Fade unrelated breathing to the literal standing pose before the first
@@ -53,9 +53,9 @@ export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800}={}){
    return body(plan[recovery.step][0],true);
   },
   sample(now,{eligible=false,heading=null}={}){
-   if(!eligible||heading!==strapHeading||!Number.isFinite(now)){reset();return null;}
-   if(last===null||now<last||now-last>maxTick){started=null;lastFrame=-1;due=now+delay;}
-   last=now;
+   if(!eligible||!supportsHeading(heading)||!Number.isFinite(now)){reset();return null;}
+   if(last===null||heading!==activeHeading||now<last||now-last>maxTick){started=null;lastFrame=-1;due=now+delay;}
+   activeHeading=heading;last=now;
    if(started===null&&now>=due)started=now;
    if(started===null)return null;
    const frame=strapFrameAt(now-started);
