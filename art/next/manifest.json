@@ -3543,6 +3543,36 @@
       }
     },
     {
+      "id": "pond-upper-bend-grass-tips-native",
+      "group": "outdoors",
+      "title": "池岸上彎石縫的窄葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-upper-bend-grass-tips-native.png",
+      "qa": "只分離草葉輪廓；水光、石面、葉間背景保留原層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 92,
+          "height": 78
+        },
+        "pivotInBoxPx": {
+          "x": 49,
+          "y": 77
+        },
+        "topLeftInScenePx": {
+          "x": 271,
+          "y": 587
+        }
+      },
+      "targetPng": {
+        "width": 92,
+        "height": 78,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-roof-west-foliage-native",
       "group": "outdoors",
       "title": "屋頂左後方亮綠樹葉",
