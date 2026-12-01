@@ -16,14 +16,14 @@ test('bow follows the head but emitted wake packets widen, move independently an
  assert.ok(later.span>selected.span);
  const shift=Math.hypot(later.x-selected.x,later.y-selected.y),fishDelta=Math.hypot(fishPose(6480,0).x-fishPose(5980,0).x,fishPose(6480,0).y-fishPose(5980,0).y);
  assert.ok(shift>=2&&Math.abs(shift-fishDelta)>.1);
- assert.ok(!surfaceWakeBands(6600).some(x=>x.i===0&&x.type==='tail'&&x.birth===selected.birth));
+ assert.ok(!surfaceWakeBands(6850).some(x=>x.i===0&&x.type==='tail'&&x.birth===selected.birth));
  assert.ok(reference.find(x=>x.type==='bow'&&x.i===0)?.birth===6480);
 });
 test('finite footprints are local and band count is bounded',()=>{
  const {x,y,w,h}=surfaceWakeTile;
  for(let t=0;t<97000;t+=77){
   const b=surfaceWakeBands(t);
-  assert.ok(b.length<=8);
+  assert.ok(b.length<=10);
   for(const q of b){
    assert.ok(q.x>=x&&q.x<x+w&&q.y>=y&&q.y<y+h&&q.amp<1);
    assert.ok(Math.abs(Math.hypot(q.ux,q.uy)-1)<1e-8);
@@ -42,4 +42,13 @@ test('the pressure crest leads the actual nose, including turns',()=>{
   if(Math.abs(v.uy)>.9)turns++;
  }
  assert.ok(turns>10);
+});
+
+test('trailing waves remain visible long enough to spread independent of the fish',()=>{
+ const at=35000;
+ const a=surfaceWakeBands(at,()=>true).filter(b=>b.i===0&&b.type==='tail');
+ const b=surfaceWakeBands(at+325,()=>true);
+ const old=new Map(a.map(x=>[x.birth,x]));
+ assert.ok(b.some(x=>x.i===0&&x.type==='tail'&&old.has(x.birth)&&x.span-old.get(x.birth).span>2));
+ assert.ok(a.some(x=>at+980-x.birth>1220&&x.span>14));
 });

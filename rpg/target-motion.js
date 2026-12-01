@@ -15,7 +15,7 @@ import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './t
 import {createTargetRoom} from './target-room.js?v=227-touch-handoff';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
-import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=238-forward-wake';
+import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=239-tail-spread';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';

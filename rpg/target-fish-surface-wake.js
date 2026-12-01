@@ -16,7 +16,7 @@ export function surfaceWakeBands(ms,contains=safe){
   const p=fishPose(t,i),d=fishForward(t,i);
   const add=(x,y,ux,uy,span,curve,amp,type,birth)=>{
    const nx=-uy,ny=ux;
-   if(amp<.025||![-1,0,1].every(f=>(type==='bow'?[-10,10]:[-6,6]).every(m=>contains(x+f*span*ux+(curve*f*f+m)*nx,y+f*span*uy+(curve*f*f+m)*ny))))return;
+   if(amp<.025||![-1,0,1].every(f=>(type==='bow'?[-10,10]:[-9,9]).every(m=>contains(x+f*span*ux+(curve*f*f+m)*nx,y+f*span*uy+(curve*f*f+m)*ny))))return;
    bands.push({i,x,y,ux,uy,span,curve,amp,type,birth});
   };
   const bow=strength(t,i,d.speed)*entrance;
@@ -26,19 +26,20 @@ export function surfaceWakeBands(ms,contains=safe){
   add(p.x+ax*nose,p.y+ay*nose-2*fishSurfaceLift(t,i),-ay,ax,10+6*bow,8,bow*.91,'bow',t);
   const beat=i?870:1030,period=beat*.5,offset=clockOffset+215+i*170;
   const newest=Math.floor((t-offset)/period);
+  const linger=1680;
   for(let n=newest;n>=Math.max(0,newest-3);n--){
    const birth=offset+n*period,age=t-birth;
-   if(age<=0||age>=1220)continue;
-   const q=fishPose(birth,i),v=fishForward(birth,i),u=age/1220;
-   const amp=strength(birth,i,v.speed)*entrance*smooth(0,.18,u)*(1-smooth(.36,1,u));
+   if(age<=0||age>=linger)continue;
+   const q=fishPose(birth,i),v=fishForward(birth,i),u=age/linger;
+   const amp=strength(birth,i,v.speed)*entrance*smooth(0,.15,u)*(1-smooth(.43,1,u));
    const tail=v.width*.47;
-   const side=n%2?1:-1,outer=side*(3+13*u);
+   const side=n%2?1:-1,outer=side*(3+21*u);
    // Leave each packet at the position the tail swept. Its wavefront
    // moves sideways and disperses even when the fish turns or dives.
    const {ux:tx,uy:ty}=v;
-   const x=q.x-tx*tail-v.ux*2*u-v.uy*outer,y=q.y-ty*tail-v.uy*2*u+v.ux*outer;
+   const x=q.x-tx*tail-v.ux*5*u-v.uy*outer,y=q.y-ty*tail-v.uy*5*u+v.ux*outer;
    const pitch=side*(.32+.30*u),c=Math.cos(pitch),s=Math.sin(pitch);
-   add(x,y,v.ux*c-v.uy*s,v.ux*s+v.uy*c,6+11*u,-side*(1.8+2*u),amp*.79,'tail',birth);
+   add(x,y,v.ux*c-v.uy*s,v.ux*s+v.uy*c,7+16*u,-side*(2.4+3.3*u),amp*.91,'tail',birth);
   }
  }
  return bands;
@@ -64,17 +65,17 @@ export function makeFishSurfaceWake(buffer,pondClip){
   for(const b of bands){
    const {ux,uy,amp}=b;
    const bow=b.type==='bow',shine=.48+.52*Math.abs(ux*.30+uy*.95);
-   const height=bow?1.65+4.2*amp:.96+3.0*amp;
+   const height=bow?1.65+4.2*amp:1.15+4.2*amp;
    // Three paired slopes create a transparent convex lens. Offset is
    // greatest at the inner ridge and falls off toward the undisturbed water.
    const slopes=bow?3:2;
    for(const side of [-1,1])for(let n=0;n<slopes;n++){
     const r=(n+.5)/slopes,outer=(n+1)/slopes,width=height/slopes+.22;
     ctx.save();ribbon(ctx,b,side<0?-height*outer:height*n/slopes,width);ctx.clip();
-    const offset=side*(.50+(bow?3.3:1.9)*amp)*(1-r*.83);
-    ctx.globalAlpha=Math.min(.80,amp*(bow?1.42:1.15)*(1-r*.67));
+    const offset=side*(.50+(bow?3.3:3.25)*amp)*(1-r*.83);
+    ctx.globalAlpha=Math.min(.80,amp*(bow?1.42:1.30)*(1-r*.67));
     ctx.drawImage(tile,x-uy*offset,y+ux*offset);
-    ctx.globalAlpha=amp*shine*(side<0?.22:.34)*(1-r)*(bow?1:.72);
+    ctx.globalAlpha=amp*shine*(side<0?.22:.34)*(1-r)*(bow?1:.88);
     ctx.fillStyle=side<0?'#24495c':'#ccdfd4';ctx.fillRect(x,y,w,h);
     ctx.restore();
    }
