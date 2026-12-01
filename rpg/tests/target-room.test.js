@@ -52,3 +52,23 @@ test('chest return and desk center apron stop a ground traverse without blocking
  assert.ok(n.lineClear(p(640,383),p(681,383)));
  assert.ok(n.lineClear(p(892,510),p(899,532)));
 });
+
+test('the indoor right jamb routes around its stone toe in both directions',()=>{
+ const inside=p(183,477),threshold=p(152,510),stone=p(173,479);
+ for(const point of [inside,threshold])assert.ok(n.isWalkable(point.x,point.y));
+ assert.equal(n.isWalkable(stone.x,stone.y),false);
+ for(const [from,to] of [[inside,threshold],[threshold,inside]]){
+  assert.equal(n.lineClear(from,to),false);
+  const around=n.findPath(from,to);assert.ok(around?.length>1);
+  let previous=from;
+  for(const next of around){assert.ok(n.lineClear(previous,next));previous=next;}
+ }
+});
+
+test('the left jamb and wood leaf stay solid without blocking the actual threshold',()=>{
+ for(const wood of [p(45,590),p(88,548)])assert.equal(n.isWalkable(wood.x,wood.y),false);
+ const threshold=p(63,589),exit=roomObjects.find(o=>o.id==='exit');
+ assert.ok(n.lineClear(threshold,exit.approach));
+ assert.ok(n.findPath(roomSpawn,exit.approach));
+ assert.equal(roomAt(p(60,527).x,p(60,527).y)?.id,'exit');
+});

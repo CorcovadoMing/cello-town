@@ -19,7 +19,7 @@ const floor=shape([[31,460],[95,414],[268,381],[338,349],[433,329],[565,339],[71
  [793,355],[919,367],[1032,422],[1080,458],[1080,608],[27,608],[31,538]]);
 const prop=(id,label,approach,hit,foot,depth,dialog)=>({id,label,approach:pt(approach),hit:shape(hit),foot:shape(foot??[]),depth:depth*S,dialog});
 export const roomObjects=[
- prop('exit','回到小鎮',[67,564],[[24,219],[79,166],[141,217],[143,512],[98,573],[35,565]],[[75,259],[139,230],[143,456],[125,538],[103,562],[77,564],[75,529]],562),
+ prop('exit','回到小鎮',[67,564],[[24,219],[79,166],[141,217],[143,512],[98,573],[35,565]],[],562),
  prop('wardrobe','衣櫃',[327,408],[[179,114],[319,93],[331,392],[268,443],[204,448],[194,388]],[[188,383],[302,359],[326,394],[270,448],[202,461],[188,424]],445,['衣櫃','柚木把手摸起來微微發亮。旁邊的全身鏡，還留著午後的光。']),
  prop('mirror','全身鏡',[390,388],[[325,188],[368,153],[408,359],[347,373],[329,334]],[[326,329],[395,319],[412,357],[365,376],[329,361]],368,['全身鏡','鏡面映著窗格和一角地毯。木框上有幾道手工雕出的花紋。']),
  prop('shelf','書架',[451,360],[[376,103],[561,108],[564,329],[444,349],[403,336]],[[408,313],[550,316],[541,340],[406,345]],345,['書架','書脊上有些字都磨掉了。最常抽出的那幾本，比旁邊薄了一圈。']),
@@ -31,6 +31,18 @@ export const roomObjects=[
  prop('chest','窗邊木箱',[899,532],[[919,493],[1003,477],[1079,465],[1080,608],[917,608]],[[919,501],[1003,479],[1079,468],[1080,608],[917,608]],608,['窗邊木箱','一疊書壓著花布，抽屜裡傳來乾木和紙張的氣味。']),
  prop('door-flowers','門邊花盆',[282,466],[[171,344],[230,341],[258,384],[249,448],[195,463],[178,427]],[[182,420],[224,410],[254,432],[246,452],[206,466],[181,447]],462,['門邊花盆','午後的光落在繡球上，背光的花瓣看起來有點紫。']),
 ];
+// The exit click target includes the opening. It is not a wall mask:
+// paint/physics use the three individual solids traced from the room plate.
+const doorwayPiece=(hit,foot,depth)=>({hit:shape(hit),foot:shape(foot),depth:depth*S});
+const doorwaySolids=[
+ doorwayPiece([[0,126],[24,136],[39,177],[40,240],[42,279],[37,321],[37,404],[43,445],[42,475],[47,515],[44,559],[47,585],[36,608],[0,608]],
+  [[0,414],[38,413],[43,445],[42,482],[47,515],[44,552],[48,587],[35,608],[0,608]],608),
+ doorwayPiece([[145,159],[179,156],[183,206],[185,305],[180,379],[177,447],[172,483],[164,498],[135,500],[135,233],[132,184]],
+  [[133,414],[174,404],[177,443],[172,476],[165,494],[145,502],[132,497]],500),
+ doorwayPiece([[74,291],[77,252],[91,225],[106,211],[122,210],[132,224],[134,459],[130,499],[114,536],[98,558],[79,561],[75,552]],
+  [[74,443],[130,427],[134,470],[127,506],[111,539],[98,558],[78,561],[75,525]],560),
+];
+const roomOccluders=[...doorwaySolids,...roomObjects.filter(o=>o.id!=='exit')];
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
 const rightDesk=shape([[663,319],[758,318],[767,333],[757,353],[669,351]]);
@@ -59,7 +71,7 @@ export function createRoomNavigation(radius=10){
  const solid=new Uint8Array(cols*rows);
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=(i+.5)*stride,y=(j+.5)*stride;
-  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomObjects.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
+  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomOccluders.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
  }
  return createNavigation({width,height,tileSize:30,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
@@ -292,7 +304,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   for(const {a,l} of actors){
    if(!caseDrawn&&a.y>=parked.y){paintParkedCase(ctx,casePose,parked);caseDrawn=true;}
    painter(l,a,now);
-   for(const o of roomObjects){
+   for(const o of roomOccluders){
     if(a.y>=o.depth)continue;
     let minX=Infinity,maxX=-Infinity;for(const q of o.hit){minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);}
     if(a.x+85<minX||a.x-85>maxX)continue;
