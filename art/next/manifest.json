@@ -3543,6 +3543,36 @@
       }
     },
     {
+      "id": "cottage-eave-rim-native",
+      "group": "outdoors",
+      "title": "木屋右側瓦檐下緣四片瓦唇",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-eave-rim-native.png",
+      "qa": "只取瓦片表面和各瓦口輪廓；不含木梁、樹葉和遠景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 142,
+          "height": 48
+        },
+        "pivotInBoxPx": {
+          "x": 72,
+          "y": 33
+        },
+        "topLeftInScenePx": {
+          "x": 1414,
+          "y": 149
+        }
+      },
+      "targetPng": {
+        "width": 142,
+        "height": 48,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-front-rail-sprig-native",
       "group": "outdoors",
       "title": "柵欄前層的淺綠藤芽",
