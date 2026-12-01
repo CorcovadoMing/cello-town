@@ -26,7 +26,7 @@ function maskUntappedOakMargin(bytes){
  }
  return encodePng(spec,bytes,{adaptive:true});
 }
-const publishBounds=new Set(['oak-spray-left','oak-spray-right','oak-leaf-registered','oak-fork-west-large','far-tree-a','far-tree-b','far-warm-low','far-cool-tall','far-amber-loma']);
+const publishBounds=new Set(['garden-daisy-front','oak-spray-left','oak-spray-right','oak-leaf-registered','oak-fork-west-large','far-tree-a','far-tree-b','far-warm-low','far-cool-tall','far-amber-loma']);
 function spriteBounds(bytes){
  const {width,height,bpp,pixels}=decodePng(bytes);
  if(bpp!==4)throw Error('Canopy artwork must carry alpha');

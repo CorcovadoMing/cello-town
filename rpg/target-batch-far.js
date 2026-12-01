@@ -339,7 +339,7 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  const atlases=trees.map((tree,shape)=>makePoseAtlas(tree,shape,buffer));
  const low=understory.map((img,i)=>{
   if(!img)return null;
-  const shape=i===0?4:2,art=cropTree(img,buffer,shape,false);
+  const shape=i===0?4:2,art=cropTree(img.image??img,buffer,shape,false,img.bounds);
   return {art,atlas:makePoseAtlas(art,shape,buffer),box:fenceUnderstoryBoxes[i],alpha:i===2?.87:.94};
  });
  const lower=low.some(Boolean)?buffer(475,231):null,c=lower?.getContext('2d');
