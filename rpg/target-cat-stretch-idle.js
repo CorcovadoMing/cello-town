@@ -23,3 +23,31 @@ export function createCatStretchIdle(wait=1350,cooldown=24000){
   },
  };
 }
+
+// Alternate which authored gesture leads at the next stop. After a
+// naturally completed first action, the other can follow a calm gap even
+// without another tap; never chain the same gesture within one stop.
+export function createCatStandChoice(gap=650){
+ let choice=null,started=false,turn=0,secondAt=Infinity;
+ const seen=new Set();
+ const leave=()=>{choice=null;started=false;secondAt=Infinity;seen.clear();};
+ return {
+  reset(){leave();turn=0;},
+  sample(eligible,canStretch,canAlert,now=0){
+   if(!eligible){leave();return null;}
+   if(choice===null&&(seen.size===0||seen.size===1&&now>=secondAt)){
+    if(turn%2&&canAlert&&!seen.has('alert'))choice='alert';
+    else if(canStretch&&!seen.has('stretch'))choice='stretch';
+    else if(canAlert&&!seen.has('alert'))choice='alert';
+   }
+   return choice;
+  },
+  begin(){
+   if(!started&&choice){turn=choice==='alert'?0:1;started=true;}
+  },
+  finish(now){
+   if(!started||!choice)return;
+   seen.add(choice);choice=null;started=false;secondAt=now+gap;
+  }
+ };
+}

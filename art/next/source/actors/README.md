@@ -34,3 +34,5 @@
 重建：`python3 art/next/draw-cat-groom.py`，保留的坐下與起身姿勢稿存於 `cat-seated-acting-guide.png`。檢查 PNG、接地錨點和內嵌模組是否可重建：`python3 art/next/draw-cat-groom.py --check`，可加 `--contact /tmp/cat-groom-frames.png` 輸出編號接觸表。
 
 `cat-standing-stretch-authored.png` 的東南向伸腰是另一個 13 格的站立待機動作。從該方向的現行站姿原稿開始及結束；先把重量移向後腳，前爪前伸，胸肩隨頭降低，短暫停留後再站回來。貓的地面錨點不動。開發參考為現有小鎮四格伸腰稿及 [Iluvkitties 的實拍伸腰照片](https://commons.wikimedia.org/wiki/File:Observe,_The_Cat%27s_Stretch.jpg)，未使用照片的任何像素。重建：`python3 art/next/draw-cat-stretch.py`。
+
+`cat-alert-authored.png` 使用同一東南向原稿做 13 格聽聲動作。先轉耳，再以頭頸小幅轉向兩側，肩膀稍後才跟上；腳底與普通站姿相同。首尾直接用原稿，伸腰、洗臉與移動仍由各自的動作負責。重建：`python3 art/next/draw-cat-alert.py`。

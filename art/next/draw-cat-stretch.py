@@ -47,6 +47,9 @@ def paint(base,key):
   ty+=(sin(pitch)*u+(cos(pitch)-1)*v)*hardhead
   tailTop=(1-smooth(8,22,sx))*(1-smooth(18,34,sy))
   return sx+LEFT+tx+tail*tailTop,sy+ty+tail*.3*tailTop
+ return raster_mesh(base,out,joint)
+
+def raster_mesh(base,out,joint):
  # Warp a continuous authored mesh, not iterative inverse guesses across an
  # ear edge. Barycentric coordinates preserve individual pigment/pixel scale.
  from math import floor,ceil
@@ -56,15 +59,15 @@ def paint(base,key):
   (vx,vy),(k,l)=c
   det=(v-l)*(x-k)+(k-u)*(y-l)
   if det<=.02:return
-  for i in range(max(0,floor(min(x,u,k))),min(W,ceil(max(x,u,k))+1)):
-   for j in range(max(0,floor(min(y,v,l))),min(H,ceil(max(y,v,l))+1)):
+  for i in range(max(0,floor(min(x,u,k))),min(out.w,ceil(max(x,u,k))+1)):
+   for j in range(max(0,floor(min(y,v,l))),min(out.h,ceil(max(y,v,l))+1)):
     q=((v-l)*(i-k)+(k-u)*(j-l))/det
     r=((l-y)*(i-k)+(x-k)*(j-l))/det
     t=1-q-r
     if min(q,r,t)<-1e-6:continue
     rgb,alpha=premul(base,sx*q+ux*r+vx*t,sy*q+uy*r+vy*t)
     if alpha<4:continue
-    z=(j*W+i)*4;out.buf[z:z+4]=bytes([round(pixel/alpha) for pixel in rgb]+[round(alpha)])
+    z=(j*out.w+i)*4;out.buf[z:z+4]=bytes([round(pixel/alpha) for pixel in rgb]+[round(alpha)])
  xs=range(-3,51,3);ys=range(-3,55,3)
  for sy in list(ys)[:-1]:
   for sx in list(xs)[:-1]:

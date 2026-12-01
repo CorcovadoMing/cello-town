@@ -1,0 +1,145 @@
+[
+  {
+    "rect": [
+      0,
+      0,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 105,
+    "phase": "ordinary-stand"
+  },
+  {
+    "rect": [
+      59,
+      0,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 110,
+    "phase": "ear-hears"
+  },
+  {
+    "rect": [
+      118,
+      0,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 110,
+    "phase": "ears-orient"
+  },
+  {
+    "rect": [
+      177,
+      0,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 125,
+    "phase": "turn-to-listen"
+  },
+  {
+    "rect": [
+      236,
+      0,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 235,
+    "phase": "looking-near"
+  },
+  {
+    "rect": [
+      0,
+      55,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 330,
+    "phase": "near-hold"
+  },
+  {
+    "rect": [
+      59,
+      55,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 115,
+    "phase": "second-sound"
+  },
+  {
+    "rect": [
+      118,
+      55,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 145,
+    "phase": "look-across"
+  },
+  {
+    "rect": [
+      177,
+      55,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 240,
+    "phase": "looking-across"
+  },
+  {
+    "rect": [
+      236,
+      55,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 335,
+    "phase": "across-hold"
+  },
+  {
+    "rect": [
+      0,
+      110,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 145,
+    "phase": "recenter"
+  },
+  {
+    "rect": [
+      59,
+      110,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 175,
+    "phase": "settle-breath"
+  },
+  {
+    "rect": [
+      118,
+      110,
+      59,
+      55
+    ],
+    "foot": 28,
+    "holdMs": 160,
+    "phase": "ordinary-return"
+  }
+]
