@@ -796,6 +796,9 @@ function loop(t){
 function routeOutdoor(e,touch,queuedMode=null){
  if(room.active()||!ready)return;
  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
+ // The pond is not a destination. Disarm tap pairing without cancelling
+ // a character action that was already accepted on land.
+ if(inPond(p.x,p.y)){touchRoute.interrupt();e.preventDefault();return;}
  const cat=lastCat,onCat=Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48;
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
@@ -803,7 +806,6 @@ function routeOutdoor(e,touch,queuedMode=null){
  const doorHit=cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
  if(heroPet.active()){
-  if(inPond(p.x,p.y)){touchRoute.interrupt();return;}
   if(onCat&&!goal){touchRoute.interrupt();heroPet.queue(performance.now(),null);return;}
   const approach=furnitureHit?.approach??(benchHit?benchApproach:doorHit?cottageStep:p);
   if(!nav.findPath(player,approach)){touchRoute.interrupt();return;}
@@ -816,7 +818,6 @@ function routeOutdoor(e,touch,queuedMode=null){
   const requested=queuedMode??(touch?touchRoute.destination(e,target):'walk');
   return canRun&&requested==='run'?'run':'walk';
  };
- if(inPond(p.x,p.y)){interrupt();e.preventDefault();return;}
  canvas.focus({preventScroll:true});
  if(furnitureHit?.action==='patio-sit'){
   let routed=false;
