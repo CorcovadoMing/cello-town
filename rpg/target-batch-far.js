@@ -322,6 +322,9 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
  // while the separate coral cluster stays in front of both at their overlap.
  const lowBackToFront=[1,2,0].filter(i=>low[i]);
  const warming=[...atlases,...low.filter(Boolean).map(k=>k.atlas)];
+ // Atlas warmup can replace a requested pose with a nearby one. Compare
+ // the selected canvas, not the requested pose, after the usual warmup.
+ const lowerImages=lowBackToFront.map(()=>null);
  let stamp=-1,warmRound=0;
  function update(ms){
   const next=ms?Math.floor(ms/58):0;if(next===stamp)return;
@@ -342,15 +345,22 @@ export function makeFarRaster({stencil,treeAtlases,understory=[],buffer}){
   }
   f.globalAlpha=1;f.globalCompositeOperation='destination-in';f.drawImage(stencil,0,0);f.restore();
   if(c){
-   c.clearRect(0,0,lower.width,lower.height);c.imageSmoothingQuality='high';
-   for(const i of lowBackToFront){
-    const {art,atlas,box,alpha}=low[i];
-    const {source,margin}=art,img=atlas.get(next?farPoseFrame(next*58,39+i):-1);
-    c.globalAlpha=alpha;c.drawImage(img,margin,margin,source.width-margin*2,source.height-margin*2,...box);
+   let changed=false;
+   for(let k=0;k<lowBackToFront.length;k++){
+    const i=lowBackToFront[k],{atlas}=low[i];
+    const img=atlas.get(next?farPoseFrame(next*58,39+i):-1);
+    if(lowerImages[k]!==img){lowerImages[k]=img;changed=true;}
    }
-   c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fenceMask;c.fillRect(0,0,lower.width,lower.height);
-   // The flowering bough belongs behind the cottage, never on its eave.
-   c.fillStyle=eaveMask;c.fillRect(0,0,lower.width,lower.height);c.globalCompositeOperation='source-over';
+   if(changed){
+    c.clearRect(0,0,lower.width,lower.height);c.imageSmoothingQuality='high';
+    for(let k=0;k<lowBackToFront.length;k++){
+     const {art:{source,margin},box,alpha}=low[lowBackToFront[k]];
+     c.globalAlpha=alpha;c.drawImage(lowerImages[k],margin,margin,source.width-margin*2,source.height-margin*2,...box);
+    }
+    c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fenceMask;c.fillRect(0,0,lower.width,lower.height);
+    // The flowering bough belongs behind the cottage, never on its eave.
+    c.fillStyle=eaveMask;c.fillRect(0,0,lower.width,lower.height);c.globalCompositeOperation='source-over';
+   }
    f.drawImage(lower,604,0);
   }
  }
