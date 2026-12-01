@@ -72,6 +72,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
  const farUpperJob=decode(import('./target-batch-01-far-fence-upper-leaf-native.js'));
  const whiteRearStemJob=decode(import('./target-batch-01-cottage-white-rear-stem-native.js'));
  const pathShadeSeamJob=decode(import('./target-batch-01-oak-path-shade-seam-native.js'));
+ const lupinGapShadeJob=decode(import('./target-batch-01-cottage-lupin-gap-shadow-native.js'));
  const farUnderleafJob=decode(import('./target-batch-01-far-fence-cool-underleaf-native.js'));
  const farTealJob=decode(import('./target-batch-01-far-fence-teal-shrub-native.js'));
  const farCoralJob=decode(import('./target-batch-01-far-fence-coral-shrub-native.js'));
@@ -81,7 +82,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   decode(import('./target-batch-01-patio-table-rustic.js')),
   decode(import('./target-batch-01-patio-seat-rustic.js'))
  ]).then(([table,seat])=>[table,seat,seat]).catch(e=>{console.warn('New patio unavailable',e);return null;});
- const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines,sunnyPath,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,farGap,gardenOuterGrass,farCoral,oakWestLip,exactReflection,cottageStone,rearOakShrub,rearOakRail,exactReflectionShadow,exactReflectionSky,cottageRearOlive,rootTeal,farTeal,hydrangeaStone,gardenHeartLow,farUnderleaf,blueHydrangeaGap,goldGrass,rightRootLeaf,farUpper,whiteRearStem,pathShadeSeam]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob,sunnyPathJob,nativeWestCrownJob,nativeEastCrownJob,nativeUpperBoughsJob,forkShadeJob,oakTipsJob,farGapJob,gardenOuterGrassJob,farCoralJob,oakWestLipJob,exactReflectionJob,cottageStoneJob,rearOakShrubJob,rearOakRailJob,exactReflectionShadowJob,exactReflectionSkyJob,cottageRearOliveJob,rootTealJob,farTealJob,hydrangeaStoneJob,gardenHeartLowJob,farUnderleafJob,blueHydrangeaGapJob,goldGrassJob,rightRootLeafJob,farUpperJob,whiteRearStemJob,pathShadeSeamJob]);
+ const [sceneImages,forestImages,oak,shoreImages,plants,furniture,exactGround,hosta,exactFence,nativeFork,fenceVines,sunnyPath,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,farGap,gardenOuterGrass,farCoral,oakWestLip,exactReflection,cottageStone,rearOakShrub,rearOakRail,exactReflectionShadow,exactReflectionSky,cottageRearOlive,rootTeal,farTeal,hydrangeaStone,gardenHeartLow,farUnderleaf,blueHydrangeaGap,goldGrass,rightRootLeaf,farUpper,whiteRearStem,pathShadeSeam,lupinGapShade]=await Promise.all([base,woods,oakJob,pond,outdoors,furnitureJob,exactGroundJob,nativeHosta,fenceJob,nativeForkJob,fenceVinesJob,sunnyPathJob,nativeWestCrownJob,nativeEastCrownJob,nativeUpperBoughsJob,forkShadeJob,oakTipsJob,farGapJob,gardenOuterGrassJob,farCoralJob,oakWestLipJob,exactReflectionJob,cottageStoneJob,rearOakShrubJob,rearOakRailJob,exactReflectionShadowJob,exactReflectionSkyJob,cottageRearOliveJob,rootTealJob,farTealJob,hydrangeaStoneJob,gardenHeartLowJob,farUnderleafJob,blueHydrangeaGapJob,goldGrassJob,rightRootLeafJob,farUpperJob,whiteRearStemJob,pathShadeSeamJob,lupinGapShadeJob]);
  const [plateImage,plantImage]=sceneImages,[clean,...treeAtlases]=forestImages;
  const [middleRock,bendStone,nativeLilies,reed,flowers,registered]=shoreImages;
  const [gardenPink,gardenGold,gardenDaisy,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedSoilExact,bedStonesExact,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,cottageWhite,rightTrunk,rightCanopy,oakUnderstory,cornerGroundcover,gardenGoldWest,gardenGoldRim,gardenPinkTail,gardenDaisyFront,gardenDaisyMiddle,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,newLeftThicket,newRightThicket,nativeVergePink]=plants;
@@ -105,6 +106,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true){
   paintCottageRearLeaves(ctx,ms){
    ctx.drawImage(blueHydrangeaGap,1064,341);
    ctx.drawImage(whiteRearStem,919,329);
+   ctx.drawImage(lupinGapShade,825,310);
    ctx.save();ctx.translate(910,372);ctx.transform(1,0,.005*Math.sin(ms/1260),1,0,0);
    ctx.drawImage(cottageRearOlive,0,-84);ctx.restore();
   },

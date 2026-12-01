@@ -3213,6 +3213,36 @@
       }
     },
     {
+      "id": "cottage-lupin-gap-shadow-native",
+      "group": "vegetation",
+      "title": "屋旁兩支紫花穗之間的暗綠底",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-lupin-gap-shadow-native.png",
+      "qa": "限於花穗間可見後層、避開紫白花瓣及暖色花梗，獨立固定於原位置。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 112,
+          "height": 94
+        },
+        "pivotInBoxPx": {
+          "x": 46,
+          "y": 71
+        },
+        "topLeftInScenePx": {
+          "x": 825,
+          "y": 310
+        }
+      },
+      "targetPng": {
+        "width": 112,
+        "height": 94,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-lupin-rear-olive-native",
       "group": "outdoors",
       "title": "屋旁紫花穗後方橄欖綠灌木",
