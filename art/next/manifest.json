@@ -3489,6 +3489,36 @@
       }
     },
     {
+      "id": "cottage-window-lintel-native",
+      "group": "outdoors",
+      "title": "石屋右窗上緣的石造過梁",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-lintel-native.png",
+      "qa": "對齊上窗石塊灰縫及風化，不改窗框、木樑、屋瓦或植栽。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 215,
+          "height": 85
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1335,
+          "y": 168
+        }
+      },
+      "targetPng": {
+        "width": 215,
+        "height": 85,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-mortar-native",
       "group": "outdoors",
       "title": "石屋右窗下方的石磚和灰縫",
