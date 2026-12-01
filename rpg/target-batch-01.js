@@ -4,7 +4,7 @@ import {makeBatchGarden} from './target-batch-garden.js?v=232-rooted-breeze';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=207-barrel';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=232-leaf-support';
 import {makeBatchSun} from './target-batch-sun.js?v=246-lazy-dust';
-import {makeFarBackground} from './target-batch-far.js?v=248-fence-opening';
+import {makeFarBackground} from './target-batch-far.js?v=249-woodland-layer';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore} from './target-batch-shore.js?v=205-upper-wedge';
 import {makeBatchOak} from './target-batch-oak.js?v=232-leaf-support';
@@ -37,7 +37,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const oakTipsJob=decode(import('./target-batch-01-oak-pendant-tips-native.js'));
  const oakJob=Promise.all([
   import('./target-batch-01-oak-trunk-native-visible.js'),import('./target-batch-01-oak-spray-left.js'),
-  import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js?v=248-leaves-png'),import('./target-batch-01-oak-fork-west-large.js')
+  import('./target-batch-01-oak-spray-right.js'),import('./target-batch-01-oak-leaf-registered.js?v=249-unused-margin'),import('./target-batch-01-oak-fork-west-large.js?v=249-unused-margin')
  ]).then(all=>Promise.all(all.map(value=>image(value.source))));
  const pond=Promise.all([
   decode(import('./target-batch-01-shore-middle-rock-native.js')),
