@@ -13,7 +13,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=216-cat-temper';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=087';
 import {createTargetRoom} from './target-room.js?v=226-carry-eight';
-import {createPondFish} from './target-pond-fish.js?v=116a';
+import {createPondFish} from './target-pond-fish.js?v=210-refraction';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
