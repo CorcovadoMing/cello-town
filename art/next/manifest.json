@@ -3033,6 +3033,36 @@
       }
     },
     {
+      "id": "cottage-window-mortar-native",
+      "group": "outdoors",
+      "title": "石屋右窗下方的石磚和灰縫",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-mortar-native.png",
+      "qa": "只取花盆與前景葉後的牆面灰縫；不把盆花、葉或長凳繪入牆面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 96,
+          "height": 53
+        },
+        "pivotInBoxPx": {
+          "x": 45,
+          "y": 32
+        },
+        "topLeftInScenePx": {
+          "x": 1426,
+          "y": 337
+        }
+      },
+      "targetPng": {
+        "width": 96,
+        "height": 53,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-bench-wood-native",
       "group": "furniture",
       "title": "石屋長凳的坐板與木腳",
