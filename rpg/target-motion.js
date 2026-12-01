@@ -642,13 +642,16 @@ function loop(t){
  const idleEligible=bench?.state!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
- const nearbyCat=heroNoticeTarget(figure,c);
+ // Looking for a sightline has no consumer while an actor is moving,
+ // seated, or using the alternate detached-case preview.
+ const noticeAvailable=idleEligible&&batch&&carryMode==='attached';
+ const nearbyCat=noticeAvailable?heroNoticeTarget(figure,c):null;
  const target=nearbyCat&&nav.lineClear(figure,c)?nearbyCat:null;
- if(idleEligible&&batch&&carryMode==='attached'){
+ if(noticeAvailable){
   if(target?.heading===1&&!heroNoticeJob)warmHeroNotice();
   if(target?.heading===5&&!heroNoticeNWJob)warmHeroNoticeNW();
  }
- const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:idleEligible&&batch&&carryMode==='attached'&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas,hasNWDip:!!heroNoticeNWAtlas});
+ const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:noticeAvailable&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas,hasNWDip:!!heroNoticeNWAtlas});
  const strapBody=strapRelease??heroStrapIdle.sample(t,{eligible:!noticeBody&&idleEligible&&!!heroStrapAtlases[figure.heading]&&document.visibilityState!=='hidden',heading:figure.heading});
  const breath=heroIdleMotion.sample(t,idleEligible&&!strapBody&&!noticeBody);
  const idleWeight=heroStrapAtlases[figure.heading]?heroStrapIdle.proceduralWeight(t):1;
