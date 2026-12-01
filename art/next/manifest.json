@@ -3689,6 +3689,36 @@
       }
     },
     {
+      "id": "shore-daisy-shoulder-stone-native",
+      "group": "outdoors",
+      "title": "池岸白花卵石左側的小肩石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-daisy-shoulder-stone-native.png",
+      "qa": "僅保留參考小肩石的亮稜、暗面與附石苔痕，不抄水面與相鄰大石。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 29,
+          "height": 20
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 16
+        },
+        "topLeftInScenePx": {
+          "x": 314,
+          "y": 668
+        }
+      },
+      "targetPng": {
+        "width": 29,
+        "height": 20,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-upper-stone-face-native",
       "group": "outdoors",
       "title": "池岸白花左下的上段卵石面",

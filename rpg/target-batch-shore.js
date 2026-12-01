@@ -116,7 +116,7 @@ function prepRegistered(a,i,buffer) {
  if(a.image.naturalWidth!==a.w||a.image.naturalHeight!==a.h) throw Error('Registered shore dimensions disagree');
  return prep(p,a.image,[0,0,a.w,a.h],buffer);
 }
-export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
+export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,daisyShoulderStone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
  const patches=legacyShorePatches(registered,includeLegacy),sprites={reed,flowers},sources={};
  for(const {kind} of patches)sources[kind]??=crop(sprites[kind],buffer);
  const layers=patches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
@@ -136,6 +136,7 @@ export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,b
   ctx.save();ctx.imageSmoothingEnabled=true;
   if(bendStone)ctx.drawImage(bendStone,371,725);
   if(fanFootRock)ctx.drawImage(fanFootRock,257,595);
+  if(daisyShoulderStone)ctx.drawImage(daisyShoulderStone,314,668);
   if(daisyUpperStone)ctx.drawImage(daisyUpperStone,322,657);
   if(daisyLowerStone)ctx.drawImage(daisyLowerStone,365,697);
   if(foregroundMainBoulder)ctx.drawImage(foregroundMainBoulder,270,818);
