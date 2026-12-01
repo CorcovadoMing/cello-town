@@ -3033,6 +3033,36 @@
       }
     },
     {
+      "id": "right-oak-root-lawn-fringe-native",
+      "group": "vegetation",
+      "title": "右樹腳前景灌木後的短草過渡",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-root-lawn-fringe-native.png",
+      "qa": "只採用參考圖可見的短草；不含灌木、花、樹根或花床，仍由獨立前景遮擋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 78,
+          "height": 64
+        },
+        "pivotInBoxPx": {
+          "x": 39,
+          "y": 32
+        },
+        "topLeftInScenePx": {
+          "x": 1526,
+          "y": 747
+        }
+      },
+      "targetPng": {
+        "width": 78,
+        "height": 64,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "pond-upper-rock-ripples-native",
       "group": "vegetation",
       "title": "池岸上游接水的冷色碎波",
