@@ -9,7 +9,11 @@ function strength(t,i,speed,tail=false){
  const near=.5+.5*Math.sin(t*.0013+i*1.5),lift=fishSurfaceLift(t,i);
  return smooth(.3,8.5,speed)*Math.max(smooth(tail?.42:.56,.96,near)*(tail?.94:.77),lift);
 }
-export function surfaceWakeBands(ms,contains=safe){
+function tailSample(birth,i){
+ const q=fishPose(birth,i),v=fishForward(birth,i);
+ return {q,v,amp:strength(birth,i,v.speed,true)};
+}
+export function surfaceWakeBands(ms,contains=safe,tailAt=tailSample){
  if(!Number.isFinite(ms)||ms<=0)return [];
  const t=ms+clockOffset,entrance=smooth(0,670,ms),bands=[];
  for(let i=0;i<2;i++){
@@ -30,8 +34,8 @@ export function surfaceWakeBands(ms,contains=safe){
   for(let n=newest;n>=Math.max(0,newest-3);n--){
    const birth=offset+n*period,age=t-birth;
    if(age<=0||age>=linger)continue;
-   const q=fishPose(birth,i),v=fishForward(birth,i),u=age/linger;
-   const amp=strength(birth,i,v.speed,true)*entrance*smooth(0,.15,u)*(1-smooth(.43,1,u));
+   const {q,v,amp:formed}=tailAt(birth,i,n),u=age/linger;
+   const amp=formed*entrance*smooth(0,.15,u)*(1-smooth(.43,1,u));
    const tail=v.width*.47;
    const side=n%2?1:-1,outer=side*(3+21*u);
    // Leave each packet at the position the tail swept. Its wavefront
@@ -56,9 +60,19 @@ function ribbon(ctx,b,shift,width){
 }
 export function makeFishSurfaceWake(buffer,pondClip){
  const {x,y,w,h}=surfaceWakeTile,tile=buffer(w,h),g=tile.getContext('2d',{alpha:false});
+ // Only births are cached. Every frame still recomputes spreading,
+ // displacement and fade against the freshly drawn water.
+ const tailSlots=[[],[]];
+ function tailAt(birth,i,n){
+  const slot=n%4,prev=tailSlots[i][slot];
+  if(prev?.birth===birth)return prev.sample;
+  const sample=tailSample(birth,i);
+  tailSlots[i][slot]={birth,sample};
+  return sample;
+ }
  let frames=0,count=0,sum=0,peak=0;
  return {paint(ctx,ms){
-  const bands=surfaceWakeBands(ms);count=bands.length;
+  const bands=surfaceWakeBands(ms,safe,tailAt);count=bands.length;
   if(!count)return false;
   const start=performance.now();g.drawImage(ctx.canvas,x,y,w,h,0,0,w,h);
   ctx.save();ctx.clip(pondClip);ctx.imageSmoothingEnabled=true;
