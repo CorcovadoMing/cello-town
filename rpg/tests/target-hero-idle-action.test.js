@@ -129,3 +129,25 @@ test('admitted directional artwork shares action timing without turn-in-place or
   const recovery=c.recover(660,{requested:true});assert.equal(recovery.heading,h);
  }
 });
+
+test('SE reach does not dip backwards, and release advances through a mid-height wrist',async()=>{
+ const {heroStrapAuthored}=await import('../target-authored-hero-strap.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const a=decodePng(Buffer.from(heroStrapAuthored.source.split(',')[1],'base64'));
+ // Near-side hand only: chest rectangular support excludes the other hand
+ // and face; the warm threshold ignores the sleeve and strap darks.
+ const skinCenterY=heroStrapAuthored.frames.map(({rect:[sx,sy]})=>{
+  let sum=0,count=0;
+  for(let y=89;y<=118;y++)for(let x=65;x<97;x++){
+   const at=((sy+y)*a.width+sx+x)*4,[r,g,b,alpha]=a.pixels.subarray(at,at+4);
+   if(alpha<240||r<162||g<86||b<52||r-g<40||r-b<70||g-b<15)continue;
+   count++;sum+=y;
+  }
+  assert.ok(count>130&&count<200);
+  return sum/count;
+ });
+ const [rest,reach,lift,grip,release,settle]=skinCenterY;
+ assert.ok(rest>reach&&reach>lift&&lift>grip,JSON.stringify(skinCenterY));
+ assert.ok(grip<release&&release<settle,JSON.stringify(skinCenterY));
+ assert.ok(Math.max(...skinCenterY.slice(1).map((y,i)=>Math.abs(y-skinCenterY[i])))<6.5,JSON.stringify(skinCenterY));
+});
