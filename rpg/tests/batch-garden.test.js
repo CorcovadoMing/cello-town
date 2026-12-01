@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gardenPatches,peripheralFlowerPatches,gardenBend,gardenPoseIndex} from '../target-batch-garden.js';
+import {gardenPatches,peripheralFlowerPatches,gardenBend,gardenPoseIndex,gardenWindEntry} from '../target-batch-garden.js';
 
 test('the flowerbed stages all four original plant families without scaled duplicates',()=>{
  const byId=Object.fromEntries(gardenPatches.map(p=>[p.id,p]));
@@ -78,4 +78,15 @@ test('the native right verge is an upright rooted plant, not a flattened flower 
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[87,110,6]);
  assert.deepEqual(gardenBend(p.kind,gardenPoseIndex(875,p),.41,.0),[0,0]);
  assert.ok(Math.abs(gardenBend(p.kind,gardenPoseIndex(875,p),.41,1)[0])>0.1);
+});
+
+test('garden motion blends from the planted still pose and keeps authored steady strength',()=>{
+ assert.equal(gardenWindEntry(0),0);
+ assert.equal(gardenWindEntry(Infinity),0);
+ assert.ok(gardenWindEntry(1000/60)<.002);
+ assert.equal(gardenWindEntry(390),.5);
+ assert.equal(gardenWindEntry(780),1);
+ assert.equal(gardenWindEntry(16000),1);
+ const values=Array.from({length:80},(_,i)=>gardenWindEntry(i*10));
+ assert.ok(values.every((v,i)=>i===0||v>=values[i-1]));
 });

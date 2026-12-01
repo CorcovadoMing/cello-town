@@ -78,6 +78,8 @@ function alphaBounds(img,buffer){
 // we never blend two opaque pose silhouettes: alpha and shadow see the
 // same continuous transform even between former 14-pose boundaries.
 const smooth=(v)=>{const t=clamp(v,0,1);return t*t*(3-2*t);};
+// Enter from the planted still pose without teleporting to the authored phase.
+export function gardenWindEntry(ms){return Number.isFinite(ms)?smooth(ms/780):0;}
 function projection({p,source,buffer}){
  const [sw,sh]=profiles[p.kind],sx=p.w/sw,sy=p.h/sh;
  const inset=pad+Math.abs(p.lean),x=Math.round(p.x-p.w/2)-inset,y=p.y-p.h-pad,w=p.w+2*inset,h=p.h+2*pad;
@@ -124,7 +126,7 @@ function projection({p,source,buffer}){
   if(last===time)return art;
   last=time;revision++;
   if(!moving){art=base;return art;}
-  const t=gardenPoseIndex(ms,p)/N*TAU,s1=Math.sin(t),c1=Math.cos(t),s2=Math.sin(2*t),c2=Math.cos(2*t);
+  const t=gardenPoseIndex(ms,p)/N*TAU,entry=gardenWindEntry(ms),s1=entry*Math.sin(t),c1=entry*Math.cos(t),s2=entry*Math.sin(2*t),c2=entry*Math.cos(2*t);
   for(let q=0,k=0;q<field.length;q+=8,k+=2){
    const i=where[k],packed=where[k+1],x=packed>>>16,y=packed&65535;
    const dx=s1*field[q]+c1*field[q+1]+s2*field[q+2]+c2*field[q+3];
