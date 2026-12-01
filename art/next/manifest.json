@@ -7,6 +7,40 @@
   },
   "assets": [
     {
+      "id": "cottage-lantern-native",
+      "group": "prop",
+      "title": "木屋外燈｜燈罩、支架與玻璃",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-lantern-native.png",
+      "qa": "僅燈具及本身的玻璃暖光，排除牆上光暈、植物與本體外的背景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 70,
+          "height": 88
+        },
+        "pivotInBoxPx": {
+          "x": 37,
+          "y": 14
+        },
+        "topLeftInScenePx": {
+          "x": 1095,
+          "y": 203
+        }
+      },
+      "targetPng": {
+        "width": 70,
+        "height": 88,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 70,
+        "height": 88
+      }
+    },
+    {
       "id": "cottage-door-ajar-native",
       "group": "prop",
       "title": "石屋半開門扇｜獨立活動鉸鏈",
