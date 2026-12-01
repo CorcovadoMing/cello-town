@@ -2,9 +2,10 @@
 // already packages JS modules for every branch, and the baseline never imports them.
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {cropPng,decodePng} from './scene-png.mjs';
+import {cropPng,decodePng,encodePng} from './scene-png.mjs';
 // At runtime the far-tree atlas already crops on this alpha threshold.
 // Retain four source pixels beyond it for resampling; never lower resolution.
+const losslessRefilter=new Set(['plate','oak-leaf-registered','outdoor-no-far-trees']);
 const compactFar=new Set(['far-cool-tall','far-amber-loma','far-tree-a']);
 function compactFarTree(bytes){
  const {width,height,bpp,pixels}=decodePng(bytes);
@@ -22,7 +23,9 @@ for (const [dir,asset,module,tier="source"] of [...['garden-pink-front-aligned',
  const output=new URL('../../rpg/target-batch-01-'+module+'.js',import.meta.url);
  // Only the upper backing and far-right cutout reach the runtime composite.
  const bytes=fs.readFileSync(input);
- const used=module==='outdoor-no-far-trees'?cropPng(bytes,{sx:0,sy:0,w:1672,h:396}):compactFar.has(module)?compactFarTree(bytes):bytes;
+ const original=module==='outdoor-no-far-trees'?cropPng(bytes,{sx:0,sy:0,w:1672,h:396}):compactFar.has(module)?compactFarTree(bytes):bytes;
+ // Change only PNG scanline filtering and DEFLATE, never art or color profiles.
+ const used=losslessRefilter.has(module)?encodePng(decodePng(original),original,{adaptive:true}):original;
  const line="export const source = 'data:image/png;base64,"+used.toString('base64')+"';\n";
  if(process.argv.includes('--check')){
   if(fs.readFileSync(output,'utf8')!==line)throw Error('Stale source module: '+fileURLToPath(output));
