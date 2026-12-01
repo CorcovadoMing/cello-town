@@ -4567,6 +4567,36 @@
       }
     },
     {
+      "id": "cottage-barrel-rear-climbing-leaves-native",
+      "group": "outdoors",
+      "title": "花桶右後方靠牆的攀葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-barrel-rear-climbing-leaves-native.png",
+      "qa": "擷取原圖攀葉明暗與折面，不取牆材、桶、長椅；固定下方根部，向光葉片微動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 36,
+          "height": 57
+        },
+        "pivotInBoxPx": {
+          "x": 16,
+          "y": 55
+        },
+        "topLeftInScenePx": {
+          "x": 1401,
+          "y": 355
+        }
+      },
+      "targetPng": {
+        "width": 36,
+        "height": 57,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-white-basal-overleaf-native",
       "group": "outdoors",
       "title": "左門柱旁白花下方的寬葉",
