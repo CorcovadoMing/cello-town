@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弓弦小鎮｜Next</title>
-<link rel="modulepreload" href="./target-motion.js?v=239-tail-spread">
+<link rel="modulepreload" href="./target-motion.js?v=240-measured-load">
 <style>
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
@@ -15,9 +15,11 @@ canvas:focus-visible{outline:1px solid #f2cf8b;outline-offset:-1px}
 canvas[inert]{visibility:hidden}
 #town-startup{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
 #town-startup[hidden],#town-startup [hidden]{display:none}
-.town-startup-card{width:min(100%,264px);padding:18px;color:#f4eedf}
-.town-startup-card strong{display:block;font-size:clamp(1.03rem,4vw,1.4rem);font-weight:600;letter-spacing:.04em}
-#town-startup-message{margin:12px 0 10px;font-size:.86rem;color:#e4ddca}
+.town-startup-card{width:min(100%,330px);padding:4px 10px;color:#f4eedf}
+#town-startup-message{margin:0 0 9px;font-size:.94rem;font-weight:600;color:#f4eedf}
+.town-startup-details{display:grid;gap:2px;margin:8px 0;font-size:.73rem;color:#ddd8c8;font-variant-numeric:tabular-nums}
+.town-startup-details p{margin:0}
+#town-startup-note{margin:4px 0;font-size:.74rem;color:#f2d69d}
 #town-startup-progress{width:100%;height:6px;display:block;accent-color:#d3c482}
 #town-startup-retry{background:#393f32;border:1px solid #9c9d82;border-radius:8px;color:#f4eedf;padding:0 12px;min-height:44px;font:inherit}
 #town-startup-retry:focus-visible{outline:2px solid #f2cf8b;outline-offset:3px}
@@ -34,9 +36,15 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <body data-town-art="batch-01"><main>
 <div id="town-startup" data-stage="connection">
  <div class="town-startup-card">
-  <strong>弓弦小鎮</strong>
-  <p id="town-startup-message" role="status" aria-live="polite" aria-atomic="true">正在連線至小鎮…</p>
+  <p id="town-startup-message" role="status" aria-live="polite" aria-atomic="true">正在讀取遊戲程式…</p>
   <progress id="town-startup-progress" max="4" value="0" aria-label="小鎮載入階段" aria-valuetext="尚未完成任何階段，共 4 個階段"></progress>
+  <div class="town-startup-details">
+   <p id="town-startup-count">階段 0 / 4 · 可遊玩的戶外場景 0 / 1</p>
+   <p id="town-startup-images">尚未開始解碼圖片</p>
+   <p id="town-startup-transfer">正在等待網路資源完成</p>
+   <p id="town-startup-elapsed">已等候 0 秒</p>
+  </div>
+  <p id="town-startup-note" role="status" hidden></p>
   <button id="town-startup-retry" type="button" hidden>重新載入</button>
   <noscript><p>請啟用 JavaScript 才能進入小鎮。</p></noscript>
  </div>
@@ -45,19 +53,38 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div class="town-hud">
 <button id="town-cat-call" type="button" disabled>呼喚貓咪</button>
 <div><small id="town-fps" title="FPS 是遊戲迴圈頻率；畫布是實際重繪；步伐是走動時主角每秒換格；慢幀為第 95 百分位">FPS 量測中…</small>
-<small id="version" aria-label="Next 版號 213">Next 213</small></div></div>
+<small id="version" aria-label="Next 版號 214">Next 214</small></div></div>
 <p id="status" class="sr-only" role="status"></p>
 </main>
 <script>
- // Keep an error path even if the small startup module itself cannot load.
- document.addEventListener('error', event => {
-   if(event.target.id !== 'town-startup-module')return;
-   document.querySelector('#town-startup').dataset.stage='error';
-   document.querySelector('#town-startup-message').textContent='這次沒能載入小鎮。你可以重新整理再試一次。';
+ // Bootstrap fallback: the loader must be useful even if its own module
+ // errors or is the connection that has stalled. Hand off once it starts.
+ {
+  const panel=document.querySelector('#town-startup'),retry=document.querySelector('#town-startup-retry'),
+    note=document.querySelector('#town-startup-note'),elapsed=document.querySelector('#town-startup-elapsed');
+  const bootstrapReload=()=>{if(!panel.dataset.managed)location.reload();};
+  retry.addEventListener('click',bootstrapReload);
+  const timer=setInterval(()=>{
+   if(panel.dataset.managed||panel.dataset.stage==='error'){
+    clearInterval(timer);
+    if(panel.dataset.managed)retry.removeEventListener('click',bootstrapReload);
+    return;
+   }
+   const seconds=Math.floor(performance.now()/1000);
+   elapsed.textContent='已等候 '+seconds+' 秒';
+   if(seconds>=8){
+    note.textContent='載入程式尚未回報，仍在等待；可重新載入。';
+    note.hidden=false;retry.hidden=false;
+   }
+  },1000);
+  document.addEventListener('error',event=>{
+   if(event.target.id!=='town-startup-module'||panel.dataset.managed)return;
+   panel.dataset.stage='error';
+   document.querySelector('#town-startup-message').textContent='遊戲程式未能載入。請點「重新載入」再試一次。';
    document.querySelector('#town-startup-progress').hidden=true;
-   const retry=document.querySelector('#town-startup-retry');
-   retry.hidden=false;retry.addEventListener('click',()=>location.reload(),{once:true});
- },true);
+   note.hidden=true;retry.hidden=false;
+  },true);
+ }
 </script>
-<script id="town-startup-module" type="module" src="target-startup.js?v=239-tail-spread"></script></body>
+<script id="town-startup-module" type="module" src="target-startup.js?v=240-measured-load"></script></body>
 </html>

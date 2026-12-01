@@ -12,7 +12,9 @@ const server=createServer(async(req,res)=>{
  try{
   const file=new URL(req.url,'http://127.0.0.1').pathname.slice(1)||'visual-walk.html';
   if(!/^[a-z0-9-]+\.(?:html|js|png|webp|css)$/i.test(file))throw Error('unexpected test path');
-  res.setHeader('Content-Type',mime[file.split('.').at(-1)]);res.end(await readFile(join(root,file)));
+  res.setHeader('Content-Type',mime[file.split('.').at(-1)]);
+  if(file.startsWith('target-'))res.setHeader('Cache-Control','public, max-age=86400, immutable');
+  res.end(await readFile(join(root,file)));
  }catch{res.statusCode=404;res.end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -43,11 +45,21 @@ try{
  await page.route(/visual-target\.html\?/,async route=>{referenceRequests++;await route.abort();});
  await page.route(/target-batch-01\.js\?/,async route=>{batchStarted.open();await batch.wait;await route.continue();});
  await page.goto(url,{waitUntil:'commit'});await loading('connection',0);
+ assert.equal(await loader.getByText('弓弦小鎮',{exact:true}).count(),0);
+ assert.match(await loader.locator('#town-startup-count').innerText(),/0 \/ 4.+0 \/ 1/);
  a.open();await loading('engine',1);
  await Promise.race([batchStarted.wait,new Promise((_,fail)=>setTimeout(()=>fail(Error('the native batch should start independently')),7000))]);
- await loading('engine',1);batch.open();await ready();
+ await loading('engine',1);
+ await page.waitForFunction(()=>document.querySelector('#town-startup-transfer').textContent.includes('MB'));
+ assert.match(await loader.locator('#town-startup-transfer').innerText(),/總量未知/);
+ await page.getByRole('button',{name:'重新載入'}).waitFor({timeout:14000});
+ assert.match(await loader.locator('#town-startup-note').innerText(),/仍在等待/);
+ batch.open();await ready();
  assert.equal(referenceRequests,0,'the native game must not load the old full reference');
  assert.equal(await loader.evaluate(e=>e.hidden),true);
+ assert.match(await loader.locator('#town-startup-count').textContent(),/4 \/ 4.+1 \/ 1/);
+ const decoded=(await loader.locator('#town-startup-images').textContent()).match(/(\d+) \/ (\d+)/);
+ assert.ok(decoded&&decoded[1]===decoded[2]&&Number(decoded[1])>100);
  await canvas.focus();
  const x=await page.evaluate(()=>window.__townMotion().player.x);
  await page.keyboard.down('ArrowRight');
@@ -80,4 +92,45 @@ try{
  assert.ok(legacyReferences>=1,'legacy preview still needs the full reference');
  console.log('legacy preview still renders with its original artwork');
  await legacy.close();
+
+ for(const width of [390,1180]){
+  const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+  const measured=await context.newPage(),cdp=await context.newCDPSession(measured);
+  const setup=(cache)=>cdp.send('Network.emulateNetworkConditions',{
+   offline:false,latency:cache?0:90,downloadThroughput:cache?-1:8_000_000,uploadThroughput:-1,
+  });
+  await cdp.send('Network.enable');
+  await measured.addInitScript(()=>{
+   const decode=HTMLImageElement.prototype.decode;let invoked=0;
+   let release;const paused=new Promise(r=>{release=r;});window.releaseStartupImages=release;
+   HTMLImageElement.prototype.decode=function(){
+    const promise=decode.call(this);
+    if(++invoked===43){window.startupImageGateReached=true;return promise.then(()=>paused);}
+    return promise;
+   };
+  });
+  const play=async(kind)=>{
+   await setup(kind==='warm');
+   await measured.goto(url,{waitUntil:'commit'});
+   await measured.waitForFunction(()=>window.startupImageGateReached&&/處理中 [1-9]/.test(document.querySelector('#town-startup-images')?.textContent)&&
+      /已解碼 [1-9]/.test(document.querySelector('#town-startup-images').textContent),null,{timeout:60000});
+   await measured.waitForFunction(()=>document.querySelector('#town-startup-transfer')?.textContent.includes('MB')||
+      document.querySelector('#town-startup-transfer')?.textContent.includes('快取'));
+   const progress=await measured.evaluate(()=>Object.fromEntries(['count','images','transfer','elapsed'].map(id=>[id,document.querySelector('#town-startup-'+id).textContent])));
+   if(process.env.TOWN_STARTUP_PROOF)
+    await measured.locator('#town-startup').screenshot({path:join(process.env.TOWN_STARTUP_PROOF,kind+'-'+width+'.png')});
+   assert.match(progress.count,/0 \/ 1/);
+   assert.match(progress.images,/處理中 [1-9]/);
+   if(kind==='cold')assert.match(progress.transfer,/已傳輸 [0-9.]+ MB.+總量未知/);
+   if(kind==='warm')assert.match(progress.transfer,/快取/);
+   await measured.evaluate(()=>window.releaseStartupImages());
+   await measured.locator('#town-startup').waitFor({state:'hidden',timeout:60000});
+   assert.match(await measured.title(),/弓弦小鎮/);
+   console.log('progress',width,kind,JSON.stringify(progress));
+  };
+  await play('cold');
+  await measured.goto('about:blank');
+  await play('warm');
+  await context.close();
+ }
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
