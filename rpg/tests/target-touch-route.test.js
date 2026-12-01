@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createTouchRoute,touchLocomotionSpeed} from '../target-touch-route.js';
+const p=(t,x=30,y=30,id=1,primary=true)=>({clientX:x,clientY:y,timeStamp:t,pointerId:id,isPrimary:primary,pointerType:'touch'});
+test('first touch immediately walks; a same-cluster second accelerates only that trip',()=>{
+ const r=createTouchRoute();
+ assert.equal(r.destination(p(50)),'walk');
+ assert.equal(r.destination(p(120,42,45)),'run');
+ assert.equal(r.destination(p(170)),'walk');
+ assert.equal(r.destination(p(190)),'walk');
+ assert.equal(r.destination(p(491)),'walk');
+ assert.equal(r.destination(p(560)),'run');
+ assert.deepEqual(['walk','run',null].map(touchLocomotionSpeed),[185,240,185]);
+});
+test('a different spot walks and immediately starts its own double-tap cluster',()=>{
+ const r=createTouchRoute();
+ assert.equal(r.destination(p(100)),'walk');
+ assert.equal(r.destination(p(200,55,30)),'walk');
+ assert.equal(r.destination(p(250,59,30)),'run');
+ assert.equal(r.destination(p(290)),'walk');
+ r.interrupt();
+ assert.equal(r.destination(p(310)),'walk');
+});
+test('drag, hold, cancellation, outside release, and multi-touch never become walks or arm a double',()=>{
+ const r=createTouchRoute();
+ const begin=(...a)=>r.begin(p(...a),true),end=(...a)=>r.end(p(...a),true);
+ begin(0);assert.equal(end(31),true);r.destination(p(31));
+ begin(90);r.move(p(110,45));assert.equal(end(150),false);
+ begin(169);assert.equal(end(186),true);assert.equal(r.destination(p(186)),'walk');
+ begin(202);assert.equal(end(543),false);
+ begin(600);r.cancel(p(625));assert.equal(end(626),false);
+ begin(650);assert.equal(r.end(p(680),false),false);
+ begin(690);begin(700,34,30,2,false);assert.equal(end(721),false);assert.equal(end(722,34,30,2,false),false);
+ begin(736);assert.equal(end(759),true);assert.equal(r.destination(p(759)),'walk');
+});

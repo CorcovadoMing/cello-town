@@ -1,3 +1,4 @@
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=207';
 import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceBalancedHeroStride,balancedHeroSupport} from './target-authored-walk.js?v=206-hero-eight-way';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
@@ -127,6 +128,7 @@ const [heroPoses,petPoses,heroMotion,petMotion,petStretch,seatFrames,[heroAuthor
 const paintHumanStride=makeHumanWalkPainter(buffer);
 const hero={idle:heroPoses,steps:heroMotion,stride:23,authored:heroAuthored};
 const pet={idle:petPoses,steps:petMotion,stride:15,authored:catAuthored};
+const touchRoute=createTouchRoute();
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628);
@@ -135,7 +137,7 @@ const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null;
 function cancelRoom(){roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
 const room=createTargetRoom({canvas,status,hero,pet,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
- last=undefined;lastDraw='';path=[];keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
+ last=undefined;lastDraw='';path=[];touchRoute.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
 }});
@@ -220,10 +222,11 @@ function paintRunningBatchGround(at,doorFrame,dt){
 
 let batchLast=-Infinity,batchMotionOrigin=null;
 function reset(){
+ touchRoute.reset();
  if(room.active())room.exit();
  roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();catIdleMotion.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
- player={...initial,walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
+ player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315});path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
  if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}
  status.textContent='草地和小徑都可以走。點地面或按方向鍵，橘白貓會跟上。';
@@ -295,7 +298,7 @@ function usePatio(object,now){
  if(patioSeat.phase()==='seated'){leavePatio(now);return true;}
  const route=patioSeat.go(object,player,nav);
  if(!route)return false;
- cancelRoom();stopBench(now);keys.clear();path=route;wake=true;
+ cancelRoom();stopBench(now);keys.clear();path=route;player.locomotionMode='walk';wake=true;
  if(!path.length&&patioSeat.arrive(now,player))status.textContent='你在庭院木椅上坐了一會。';
  else status.textContent='你走向庭院木椅。';
  return true;
@@ -307,7 +310,7 @@ function useBench(now){
  }
  if(bench?.state==='standing')return true;
  const way=nav.findPath(player,benchApproach);if(!way)return false;
- path=way;bench={state:'approach'};status.textContent='走到長椅坐一會。';return true;
+ path=way;player.locomotionMode='walk';bench={state:'approach'};status.textContent='走到長椅坐一會。';return true;
 }
 function stopBench(now){
  if(bench?.state==='seated'){
@@ -342,7 +345,7 @@ function arriveCottage(now){
 function useCottage(now){
  const next=nav.findPath(player,cottageStep);
  if(!next)return false;
- leavePatio(now);stopBench(now);keys.clear();path=next;door.approach();
+ leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode='walk';door.approach();
  if(!path.length)arriveCottage(now);
  else status.textContent='走到石屋門前。';
  return true;
@@ -364,7 +367,7 @@ function loop(t){
    const x=player.x,y=player.y;move({x:x+dx*22/l,y:y+dy*22/l},185*dt);
    if(dx&&dy&&player.x===x&&player.y===y){move({x:x+dx*22/l,y},185*dt);if(player.x===x)move({x,y:y+dy*22/l},185*dt);}
   }
- }else if(path.length&&consumeWalkRoute(path,185*dt,(q,budget)=>{
+ }else if(path.length&&consumeWalkRoute(path,touchLocomotionSpeed(player.locomotionMode)*dt,(q,budget)=>{
   const before=player.travel,arrived=move(q,budget);
   return {arrived,spent:player.travel-before};
  })){
@@ -375,6 +378,7 @@ function loop(t){
    status.textContent='坐一下，橘白貓在旁邊陪你。';
   }
  }
+ if(!player.walking&&!path.length)player.locomotionMode='walk';
  if(player.walking&&hero.authored){
   const dx=player.x-prevPlayer.x,dy=player.y-prevPlayer.y;
   if(Math.hypot(dx,dy)>1e-5){
@@ -513,31 +517,49 @@ function loop(t){
  sampleFps(t,painted,fpsPose,"outdoor");
  requestAnimationFrame(loop);
 }
-canvas.addEventListener('pointerdown',e=>{
- if((e.button??0)!==0||e.isPrimary===false)return;
+function routeOutdoor(e,touch){
+ if(room.active()||!ready)return;
+ const interrupt=()=>touchRoute.interrupt();
  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height};
- if(inPond(p.x,p.y)){e.preventDefault();return;}
+ if(inPond(p.x,p.y)){interrupt();e.preventDefault();return;}
  canvas.focus({preventScroll:true});
  const cat=lastCat;
- if(Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48&&tryStretch(performance.now()))return;
+ if(Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48&&tryStretch(performance.now())){interrupt();return;}
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
- if(furnitureHit?.action==='patio-sit'&&usePatio(furnitureHit,performance.now()))return;
- if(furnitureHit?.kind==='patio-table'){status.textContent='木桌下的草，有一點午後陽光。';return;}
+ if(furnitureHit?.action==='patio-sit'&&usePatio(furnitureHit,performance.now())){interrupt();return;}
+ if(furnitureHit?.kind==='patio-table'){interrupt();status.textContent='木桌下的草，有一點午後陽光。';return;}
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
- if(object?.id===townBench.id&&useBench(performance.now())){cancelRoom();return;}
- if((cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y))&&useCottage(performance.now()))return;
+ if(object?.id===townBench.id&&useBench(performance.now())){interrupt();cancelRoom();return;}
+ if((cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y))&&useCottage(performance.now())){interrupt();return;}
  const next=nav.findPath(player,p);
- if(!next){status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
- cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=next;status.textContent='橘白貓會跟著你，也會繞過場景物件。';
+ if(!next){interrupt();status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
+ cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();path=next;
+ player.locomotionMode=touch?touchRoute.destination(e):'walk';
+ status.textContent='橘白貓會跟著你，也會繞過場景物件。';
+}
+window.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch')touchRoute.begin(e,e.target===canvas&&!room.active()&&ready&&(e.button??0)===0);
+},true);
+window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);},true);
+window.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);},true);
+window.addEventListener('pointerup',e=>{
+ if(e.pointerType!=='touch')return;
+ const r=canvas.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
+ if(touchRoute.end(e,inside&&!room.active()&&e.isPrimary!==false))routeOutdoor(e,true);
+},true);
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
+ touchRoute.interrupt();routeOutdoor(e,false);
 });
-canvas.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();reset();return;}if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(!batch||batchFurniture)&&bench?.state!=='seated'&&(patioSeat.phase()==='seated'||nearestPatioSeat(player,76,activePatio))&&usePatio(nearestPatioSeat(player,76,activePatio),performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=[];keys.add(e.key);});
+canvas.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();reset();return;}if(e.key.toLowerCase()==='c'&&tryStretch(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&cottageNear(player)&&useCottage(performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(!batch||batchFurniture)&&bench?.state!=='seated'&&(patioSeat.phase()==='seated'||nearestPatioSeat(player,76,activePatio))&&usePatio(nearestPatioSeat(player,76,activePatio),performance.now())){e.preventDefault();return;}if(e.key.toLowerCase()==='e'&&(bench?.state==='seated'||Math.hypot(player.x-benchApproach.x,player.y-benchApproach.y)<130)&&useBench(performance.now())){cancelRoom();e.preventDefault();return;}if(!arrows[e.key])return;e.preventDefault();cancelRoom();leavePatio(performance.now());stopBench(performance.now());path=[];touchRoute.interrupt();player.locomotionMode='walk';keys.add(e.key);});
 window.addEventListener('keyup',e=>keys.delete(e.key));
 // A tab switch can keep canvas focus while dropping the matching keyup.
 const releaseMoveKeys=()=>keys.clear();
+window.addEventListener('blur',()=>touchRoute.reset());
 canvas.addEventListener('blur',releaseMoveKeys);
 window.addEventListener('blur',releaseMoveKeys);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
-window.__townMotion=()=>({ready,wake,fps:fps.view(),artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,lighting:batchSun?{...batchSun.stats(),position:batchSun.source.position}:null,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible,...batchPlate.stats()}:null,outdoorPlants:batch?{garden:batchOutdoors.garden.stats(),cottage:batchOutdoors.cottage.stats(),edge:batchOutdoors.edge.stats()}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta?.count??0,reflection:pondPixels?.stats().reflection??{frames:0},waves:pondWaves?.stats()??{frames:0,cost:0,maxCost:0},flow:pondPixels?.stats().flow??{frames:0},pondWorker:pondPixels?.stats().worker??false,fish:fish.stats(),lilies:lilies?.pads??[],plants:plantWind?.stats()??{paints:0,cost:0,stems:0,depthPatches:0,worker:false},door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait,heroAuthored:authoredHeroStride,catAuthored:authoredCatStride,heroOffset:heroDrawSupport?.offset??0,catOffset:catDrawSupport?.offset??0},petFrames:catAuthored?32:petMotion.length,heroFrames:heroAuthored?heroAuthored.length-8:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseMoveKeys();touchRoute.reset();}});
+window.__townMotion=()=>({ready,wake,locomotionMode:player?.locomotionMode,fps:fps.view(),artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,lighting:batchSun?{...batchSun.stats(),position:batchSun.source.position}:null,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible,...batchPlate.stats()}:null,outdoorPlants:batch?{garden:batchOutdoors.garden.stats(),cottage:batchOutdoors.cottage.stats(),edge:batchOutdoors.edge.stats()}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},room:room.view(),idle:{hero:!player.walking&&lastDraw.includes('|h'),cat:lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta?.count??0,reflection:pondPixels?.stats().reflection??{frames:0},waves:pondWaves?.stats()??{frames:0,cost:0,maxCost:0},flow:pondPixels?.stats().flow??{frames:0},pondWorker:pondPixels?.stats().worker??false,fish:fish.stats(),lilies:lilies?.pads??[],plants:plantWind?.stats()??{paints:0,cost:0,stems:0,depthPatches:0,worker:false},door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait,heroAuthored:authoredHeroStride,catAuthored:authoredCatStride,heroOffset:heroDrawSupport?.offset??0,catOffset:catDrawSupport?.offset??0},petFrames:catAuthored?32:petMotion.length,heroFrames:heroAuthored?heroAuthored.length-8:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 requestAnimationFrame(loop);
 
 startupStage('scene');
