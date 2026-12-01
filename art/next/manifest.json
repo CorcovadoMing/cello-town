@@ -779,7 +779,7 @@
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/garden-daisy-aligned.png",
-      "qa": "逐朵圈出白花瓣、金黃花蕊及莖葉，保留固定視角原像素；不把整片泥土或小徑當植栽。",
+      "qa": "逐朵圈出白花瓣、金黃花蕊及莖葉，保留固定視角原像素；補回葉底的連續深色交疊和透明葉緣，不把泥土或小徑當植栽。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
