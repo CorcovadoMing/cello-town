@@ -5,7 +5,27 @@ import {fileURLToPath} from 'node:url';
 import {cropPng,decodePng,encodePng} from './scene-png.mjs';
 // At runtime the far-tree atlas already crops on this alpha threshold.
 // Retain four source pixels beyond it for resampling; never lower resolution.
-const losslessRefilter=new Set(['plate','oak-leaf-registered','outdoor-no-far-trees']);
+const losslessRefilter=new Set(['plate','outdoor-no-far-trees']);
+const maskOakMargins=new Set(['oak-leaf-registered','oak-fork-west-large']);
+function maskUntappedOakMargin(bytes){
+ const spec=decodePng(bytes),{width,height,bpp,pixels}=spec;
+ if(bpp!==4)throw Error('Oak sprite must carry alpha');
+ let l=width,t=height,r=-1,b=-1;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]>=104){
+  l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+ }
+ if(r<l)throw Error('Oak sprite has no visible silhouette');
+ // The runtime samples the alpha-104 bounds plus three pixels. Keep an
+ // eight-pixel margin for filtering, and retain the original texture size
+ // and coordinates: physically cropping it changes GPU sampling precision.
+ l=Math.max(0,l-8);t=Math.max(0,t-8);r=Math.min(width,r+9);b=Math.min(height,b+9);
+ for(let y=0;y<height;y++){
+  const offset=y*width*4,end=offset+width*4;
+  if(y<t||y>=b)pixels.fill(0,offset,end);
+  else{pixels.fill(0,offset,offset+l*4);pixels.fill(0,offset+r*4,end);}
+ }
+ return encodePng(spec,bytes,{adaptive:true});
+}
 const compactFar=new Set(['far-cool-tall','far-amber-loma','far-tree-a']);
 function compactFarTree(bytes){
  const {width,height,bpp,pixels}=decodePng(bytes);
@@ -25,7 +45,8 @@ for (const [dir,asset,module,tier="source"] of [...['garden-pink-front-aligned',
  const bytes=fs.readFileSync(input);
  const original=module==='outdoor-no-far-trees'?cropPng(bytes,{sx:0,sy:0,w:1672,h:396}):compactFar.has(module)?compactFarTree(bytes):bytes;
  // Change only PNG scanline filtering and DEFLATE, never art or color profiles.
- const used=losslessRefilter.has(module)?encodePng(decodePng(original),original,{adaptive:true}):original;
+ const used=maskOakMargins.has(module)?maskUntappedOakMargin(original):
+  losslessRefilter.has(module)?encodePng(decodePng(original),original,{adaptive:true}):original;
  const line="export const source = 'data:image/png;base64,"+used.toString('base64')+"';\n";
  if(process.argv.includes('--check')){
   if(fs.readFileSync(output,'utf8')!==line)throw Error('Stale source module: '+fileURLToPath(output));
