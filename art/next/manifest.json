@@ -3369,6 +3369,36 @@
       }
     },
     {
+      "id": "foreground-path-earth-native",
+      "group": "outdoors",
+      "title": "前景小徑的土面與嵌石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/foreground-path-earth-native.png",
+      "qa": "原生座標對照前景路中央的土面與嵌石；保留路緣植栽、岸邊與路線輪廓。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 252,
+          "height": 245
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 465,
+          "y": 685
+        }
+      },
+      "targetPng": {
+        "width": 252,
+        "height": 245,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-porch-stone-native",
       "group": "outdoors",
       "title": "石屋門前階梯的石面與灰縫",
