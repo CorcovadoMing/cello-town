@@ -20,8 +20,8 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=304-two-lap-rests';
-import {createTargetRoom} from "./target-room.js?v=305-door-and-cello-hand";
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=293-bench-dismount';
+import {createTargetRoom} from "./target-room.js?v=304-restore-planter";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -41,7 +41,7 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=305-closed-states';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=237-native-door';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.querySelector('#town-cat-call');
@@ -81,7 +81,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=305-fence-wall').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=303-step-soil').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -246,12 +246,7 @@ function warmWestCatGreet(){
 if(batch)import('./target-cat-east-chest-lick-art.js?v=301-chest-contact').then(async ({catEastLick})=>{
  eastCatLickPoses=await prepareAtlas(catEastLick);
 }).catch(()=>{});
-let standingStretch=null,standingAlert=null,loafArt=null,lapPawArt=null,lapPawJob=null;
-function warmLapPaws(){
- if(!lapPawJob)lapPawJob=import('./target-cat-lap-paws-art.js?v=304-two-lap-rests').then(async ({catLapPaws})=>{
-  lapPawArt=await prepareAtlas(catLapPaws);
- }).catch(()=>{});
-}
+let standingStretch=null,standingAlert=null,loafArt=null;
 let catGroomAssets=null;
 const primeGroom=()=>import('./target-authored-cat-groom.js?v=209-fur-join')
  .then(async m=>{catGroomAssets={poses:await prepareAtlas(m.catFaceGroom),frame:m.catFaceGroomFrame};})
@@ -266,7 +261,7 @@ if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  import('./target-authored-cat-alert.js').then(async ({catAlert})=>{
   standingAlert={poses:await prepareAtlas(catAlert),timing:catStretchTiming(catAlert.frames)};
  }).catch(()=>{/* Existing standing actions remain available. */});
- import('./target-authored-cat-loaf.js?v=304-rounded-forepaws').then(async ({catLoafAsset})=>{
+ import('./target-authored-cat-loaf.js?v=299-head-doze').then(async ({catLoafAsset})=>{
   loafArt=await prepareAtlas(catLoafAsset);
  }).catch(()=>{/* The scene can still play every other idle without it. */});
 },450));
@@ -399,7 +394,6 @@ function paint(layer,actor,now,g=cx){
   isPet&&actor.loafCel>=0?loafArt?.[actor.loafCel]:null;
  const step=isPet&&!nativeStretch&&stretch&&!stretch.native?stretchFrame(Math.max(0,now-stretch.at),petStretch.length):-1;
  const seat=actor.seat,chairAnticipation=eastChairCels?.[actor.chairAnticipation];
- const lapPaws=isPet&&actor.restPaws?lapPawArt?.[actor.restPaws.cel]:null;
  const groom=isPet&&actor.groomCel>=0?catGroomAssets?.poses[actor.groomCel]:null;
  const zoom=outdoorActorScale(actor.groundY??actor.y);
  const landing=!isPet&&seat==null?actor.landing:null;
@@ -434,7 +428,7 @@ function paint(layer,actor,now,g=cx){
  const greeted=isPet&&!gait&&!actor.walking&&!still.matches&&actor.body?.action==='look-up'?westCatGreetPoses?.[actor.body.cel]:null;
  const licked=isPet&&!gait&&!actor.walking&&!still.matches&&!groom&&!nativeStretch&&step<0?
   eastCatLickPoses?.[catEastLickCel(actor.body,span)]:null;
- const pose=dismountArt||launchArt||groundedCatArt||lapPaws||braking||licked||greeted||chairAnticipation||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
+ const pose=dismountArt||launchArt||groundedCatArt||braking||licked||greeted||chairAnticipation||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
  if(!pose)return;
@@ -458,7 +452,7 @@ function paint(layer,actor,now,g=cx){
  }
  else if(gait&&direct)g.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
  else if(gait){if(isPet)paintStride(g,pose,gait,true,span);else paintHumanStride(g,pose,gait,span,blend,hero.steps);}
- else if(!dismountArt&&!launchArt&&!groundedCatArt&&!lapPaws&&!braking&&!licked&&!greeted&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
+ else if(!dismountArt&&!launchArt&&!groundedCatArt&&!braking&&!licked&&!greeted&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
   paintIdle(g,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
  }else g.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h+(pose.yRise??0),w,h);
  g.restore();
@@ -701,10 +695,9 @@ function loop(t){
   const contact=heroRunLanding(authoredHeroStride);
   if(contact)heroLanding={...contact,at:t};
  }
- if(batch&&bench?.state==='seated'&&!still.matches)warmLapPaws();
  const seatReady=bench?.state==='seated'&&t-bench.at>=benchSitDuration;
  const lap=catLap.sample(t,{cat:lastCat,benchSeated:seatReady&&!catGroomIdle.active()&&!catLoafIdle.active(),exitRequested:bench?.exit,
-  reduced:still.matches,launch:lapLaunch,nativeEastLaunch:!!benchCoilEast,nativeWestDismount:!!benchDismountWest,nativeLapPaws:!!lapPawArt,lap:{x:player.x+3,y:benchFeet.y-33}});
+  reduced:still.matches,launch:lapLaunch,nativeEastLaunch:!!benchCoilEast,nativeWestDismount:!!benchDismountWest,lap:{x:player.x+3,y:benchFeet.y-33}});
  let c;
  const seatedView=!path.length&&!keys.size&&!player.walking&&!roomIntent&&patioSeat.settledView(t);
  // The actual chair art is drawn at this seated root, not at the wider
@@ -882,7 +875,7 @@ function loop(t){
  const heroDraw={...figure,heading:heroBody?.action==='notice'?heroBody.heading:figure.heading,body:heroBody,landing:heroLanding};
  const heroPoseKey=hero.authored?frameFromStride(player.heading,authoredHeroStride,player.walking):walkingFrame(player.travel,hero.stride,2);
  const fpsPose=player.walking&&!still.matches?player.locomotionMode+':'+player.heading+':'+heroPoseKey:null;
- const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,figure.chairAnticipation,player.heading,player.walking,player.locomotionMode,heroPoseKey,heroLanding?.frame,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.brake?.frame,c.landingStride?.frame,c.takeoff?.cel,c.dismount?.cel,c.groomCel,c.standingStretchCel,c.alertCel,c.loafCel,c.restPaws?.cel,still.matches,c.placeAboveBench,c.body?.key??'0',!!carryPreview.body[figure.heading],!!carryPreview.parked,heroBody?.key??'0'].join('|');
+ const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,figure.chairAnticipation,player.heading,player.walking,player.locomotionMode,heroPoseKey,heroLanding?.frame,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.brake?.frame,c.landingStride?.frame,c.takeoff?.cel,c.dismount?.cel,c.groomCel,c.standingStretchCel,c.alertCel,c.loafCel,still.matches,c.placeAboveBench,c.body?.key??'0',!!carryPreview.body[figure.heading],!!carryPreview.parked,heroBody?.key??'0'].join('|');
  if(batch){
   // The browser timestamp also includes loading time. Start wind from
   // the parked pose instead of jumping to a late gust on the first frame.
@@ -1038,7 +1031,7 @@ function seatedPatioHidesCat(seat,cat){
 }
 function hitsRestingLapCat(point){
  if(bench?.state!=='seated'||catLap.view()?.phase!=='lap')return false;
- const root=lastCat,pose=lapPawArt?.[root.restPaws?.cel]??loafArt?.[root.loafCel];
+ const root=lastCat,pose=loafArt?.[root.loafCel];
  return visibleCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
 }
 function hitsGroundCat(point){

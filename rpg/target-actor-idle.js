@@ -1,4 +1,3 @@
-import {lapPawStyle,lapPawPose} from './target-cat-lap-paws.js?v=304-two-lap-rests';
 import {benchTurnHeadings} from './target-bench.js';
 // Original eight-heading atlas, rendered in place. Both rigs have fixed
 // ground contacts; idle affects drawn pixels, not position or navigation.
@@ -293,15 +292,15 @@ export function catLapGroundContact(phase,elapsed){
 }
 export function createCatLap({navigation,seed=0x6b312d,pace=112}){
  const random=rng(seed);
- let state=null,readyAt=null,attempted=false,prev=null,lapVisits=0;
+ let state=null,readyAt=null,attempted=false,prev=null;
  const view=()=>state?{...state.draw,phase:state.name,groundY:state.name==='approach'?state.draw.y:state.launch.y,
   airborne:['hop-up','hop-down'].includes(state.name),airborneGroundY:state.groundY,
   placeAboveBench:['hop-up','settle','lap','prep-down','hop-down'].includes(state.name),
   canStand:false,travel:state.travel,walking:state.name==='approach',
   body:state.body??neutralIdle,landingStride:catLapGroundContact(state.name,Math.max(0,prev-state.at)),takeoff:catLapTakeoff(state.name,Math.max(0,prev-state.at),state.turn),
-  dismount:state.hasDismount?catLapDismount(state.name,Math.max(0,prev-state.at)):null,restPaws:lapPawPose(state.paws,state.name,Math.max(0,prev-state.at)),loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
+  dismount:state.hasDismount?catLapDismount(state.name,Math.max(0,prev-state.at)):null,loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
  function startPhase(name,now){state.name=name;state.at=now;}
- function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap,nativeEastLaunch=false,nativeWestDismount=false,nativeLapPaws=false}){
+ function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap,nativeEastLaunch=false,nativeWestDismount=false}){
   const dt=prev===null?0:clamp((now-prev)*.001,0,.08);prev=now;
   const cancel=exitRequested||!benchSeated||reduced;
   if(!benchSeated&&!state){readyAt=null;attempted=false;}
@@ -349,17 +348,11 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
    const q=clamp((now-s.at)/450,0,1);
    s.draw=blend(s.launch,s.lap,q);s.draw.y-=25*sin(pi*q);
    s.body=catLoaf(.8*(1-smooth(0,.30,q))+.7*smooth(.72,1,q));
-   if(q>=1){
-    if(!s.exit&&nativeLapPaws)s.paws=lapPawStyle(lapVisits);
-    startPhase('settle',now);
-   }
+   if(q>=1)startPhase('settle',now);
   }else if(s.name==='settle'){
    const q=clamp((now-s.at)/780,0,1);
    s.body=catLoaf(.7+.3*smooth(0,1,q));
-   if(q>=1){
-    if(!s.exit&&s.paws)lapVisits++;
-    startPhase(s.exit?'prep-down':'lap',now);
-   }
+   if(q>=1)startPhase(s.exit?'prep-down':'lap',now);
   }else if(s.name==='lap'){
    if(s.exit)startPhase('prep-down',now);
   }else if(s.name==='prep-down'){

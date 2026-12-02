@@ -129,7 +129,7 @@ test('the foreground forepaw passes an exact native midpoint before planting, wi
   const [sx,sy]=catLoafAsset.frames[i].rect;return atlas.pixels[((sy+y)*atlas.width+sx+x)*4+3]>150;
  };
  const diff=(a,b)=>Array.from({length:51},(_,y)=>Array.from({length:53},(_,x)=>Number(mask(a,x,y)!==mask(b,x,y))).reduce((m,n)=>m+n,0)).reduce((m,n)=>m+n,0);
- assert.ok(diff(11,12)<=299,"redrawn contacts must not enlarge the former 299-pixel leap");
+ assert.equal(diff(11,12),299);
  assert.ok(Math.max(diff(11,3),diff(3,12))<=220);
 });
 
@@ -160,16 +160,5 @@ test('resting-head keys change the neck and muzzle while leaving the lower paw c
   for(let y=47;y<51;y++)assert.ok(area(n,y,0,53).equals(area(5,y,0,53)));
   for(let y=0;y<51;y++)assert.ok(area(n,y,0,17).equals(area(5,y,0,17)));
   assert.ok(!area(n,34,25,51).equals(area(5,34,25,51)));
- }
-});
-
-test('rounded tucked front paws have individual light and contact, with the original foot-relative anchor',()=>{
- const sheet=decodePng(Buffer.from(catLoafAsset.source.split(',')[1],'base64'));
- const read=(i,x,y)=>{const [a,b]=catLoafAsset.frames[i].rect;return sheet.pixels.subarray(((b+y)*sheet.width+a+x)*4,((b+y)*sheet.width+a+x)*4+4);};
- for(const i of [3,4,5,6,7,8,9,10,11,12,21,22,23]){
-  assert.equal(catLoafAsset.frames[i].foot,26);
-  const near=read(i,31,45),ridge=read(i,34,46),far=read(i,39,45);
-  assert.ok(near[3]>190&&ridge[3]>190&&far[3]>190);
-  assert.ok(Math.max(near[0],far[0])>ridge[0]+8);
  }
 });

@@ -23,11 +23,10 @@ function inBox(x,y,x0,y0,x1,y1){
  if(x<x0||y<y0||x>x1||y>y1)return 0;
  return sat(Math.min(x-x0,x1-x,y-y0,y1-y)*.34);
 }
-export function recoverCottageLeaf(original,buffer,approvedClosedTexture=null,nativeAjar=false){
+export function recoverCottageLeaf(original,buffer,approvedClosedTexture=null){
  if(approvedClosedTexture)return approvedClosedTexture;
  const source=buffer(W,H),sourceContext=source.getContext('2d',{willReadFrequently:true});
- if(nativeAjar)sourceContext.drawImage(original,1196-left,217-top);
- else sourceContext.drawImage(original,left,top,W,H,0,0,W,H);
+ sourceContext.drawImage(original,left,top,W,H,0,0,W,H);
  const src=sourceContext.getImageData(0,0,W,H).data;
  const width=256,height=352,leaf=buffer(width,height),g=leaf.getContext('2d');
  const bitmap=g.createImageData(width,height),dst=bitmap.data;

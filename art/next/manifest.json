@@ -4319,66 +4319,6 @@
       }
     },
     {
-      "id": "cottage-fence-terminal-end-recess-native",
-      "group": "architecture",
-      "title": "柵欄東端兩道橫桿的窄接縫",
-      "pngMode": "alpha",
-      "status": "ready",
-      "path": "art/next/source/reference-match-01/cottage-fence-terminal-end-recess-native.png",
-      "qa": "保留原木紋與藤蔓，恢復木端入暗處的正確交界。",
-      "sceneId": "outdoor-play",
-      "placement": {
-        "status": "fixed",
-        "boxPx": {
-          "width": 25,
-          "height": 60
-        },
-        "pivotInBoxPx": {
-          "x": 8,
-          "y": 48
-        },
-        "topLeftInScenePx": {
-          "x": 1065,
-          "y": 196
-        }
-      },
-      "targetPng": {
-        "width": 25,
-        "height": 60,
-        "basis": "per-image"
-      }
-    },
-    {
-      "id": "cottage-wall-over-fence-terminal-native",
-      "group": "architecture",
-      "title": "壓住柵欄末端的石屋西牆轉角",
-      "pngMode": "alpha",
-      "status": "ready",
-      "path": "art/next/source/reference-match-01/cottage-wall-over-fence-terminal-native.png",
-      "qa": "牆角以原圖外緣和露出的石灰縫遮住木端，不改門窗及燈。",
-      "sceneId": "outdoor-play",
-      "placement": {
-        "status": "fixed",
-        "boxPx": {
-          "width": 25,
-          "height": 60
-        },
-        "pivotInBoxPx": {
-          "x": 8,
-          "y": 48
-        },
-        "topLeftInScenePx": {
-          "x": 1065,
-          "y": 196
-        }
-      },
-      "targetPng": {
-        "width": 25,
-        "height": 60,
-        "basis": "per-image"
-      }
-    },
-    {
       "id": "cottage-left-masonry-courses-native",
       "group": "outdoors",
       "title": "石屋左側燈下的外露砌石組",

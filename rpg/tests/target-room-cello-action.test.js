@@ -29,19 +29,3 @@ test('cello reach neutral is canonical while the full lower body and planted boo
   for(let k=1;k<5;k++)assert.ok(atlas.pixels.subarray(a,a+width*4).equals(atlas.pixels.subarray(a+k*152*4,a+(k*152+width)*4)));
  }
 });
-
-test('all four reach cels have real hand color at their keyed tips and retain rim contact',()=>{
- const atlas=decodePng(fs.readFileSync(new URL('../../art/next/source/actors/hero-room-cello-reach.png',import.meta.url)));
- const tracked=decodePng(Buffer.from(heroRoomCelloReach.source.split(',')[1],'base64'));
- assert.ok(atlas.pixels.equals(tracked.pixels));
- const isSkin=([r,g,b,a])=>a>170&&r-g>=36&&g-b>=26;
- const at=(k,x,y)=>atlas.pixels.subarray((y*atlas.width+k*152+x)*4,(y*atlas.width+k*152+x)*4+4);
- for(const [k,x,y] of [[1,120,96],[2,123,85],[3,123,76],[4,122,72]]){
-  assert.ok(isSkin(at(k,x,y)),'an actual rounded knuckle pad for cel '+k);
-  let count=0;
-  for(let dx=-5;dx<=5;dx++)for(let dy=-1;dy<10;dy++)if(isSkin(at(k,x+dx,y+dy)))count++;
-  assert.ok(count>=19,'rounded palm and thumb in cel '+k);
- }
- assert.ok(at(4,122,71)[3]>170,'the rounded pad reaches the original rim contact');
- for(let y=69;y<76;y++)for(let x=126;x<131;x++)assert.equal(at(4,x,y)[3],0,'no fingertip spur extends into the visible cello');
-});
