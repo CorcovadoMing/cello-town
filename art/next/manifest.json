@@ -4833,6 +4833,36 @@
       }
     },
     {
+      "id": "cottage-chimney-rounded-cap-native",
+      "group": "architecture",
+      "title": "煙囪冠石的圓弧上緣",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-chimney-rounded-cap-native.png",
+      "qa": "恢復煙囪冠石原有圓弧及細部，保持低處砌石、煙管、背景樹葉及各片瓦。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 80,
+          "height": 22
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 18
+        },
+        "topLeftInScenePx": {
+          "x": 1442,
+          "y": 8
+        }
+      },
+      "targetPng": {
+        "width": 80,
+        "height": 22,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
