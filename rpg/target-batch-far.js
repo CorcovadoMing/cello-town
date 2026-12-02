@@ -192,12 +192,13 @@ function restoreGroundTexture(ctx){
  const L=i=>.2126*src[i]+.7152*src[i+1]+.0722*src[i+2];
  const kind=i=>src[i+1]>=src[i]*.89&&src[i+1]>src[i+2]*1.13?1:
   src[i]>src[i+1]*1.045&&src[i+1]>src[i+2]*1.10?2:0;
+ const kinds=new Uint8Array(w*h);
+ for(let pixel=0;pixel<kinds.length;pixel++)kinds[pixel]=kind(pixel*4);
  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
-  const i=(y*w+x)*4,k=kind(i);
+  const pixel=y*w+x,i=pixel*4,k=kinds[pixel];
   if(!k||(k===2&&y+y0<493)||(k===1&&y+y0>523))continue;
-  const neighbors=[i-8,i+8,i-w*8,i+w*8];
-  if(neighbors.some(j=>kind(j)!==k))continue;
-  const v=L(i), difference=v-neighbors.reduce((a,j)=>a+L(j),0)/4;
+  if(kinds[pixel-2]!==k||kinds[pixel+2]!==k||kinds[pixel-w*2]!==k||kinds[pixel+w*2]!==k)continue;
+  const v=L(i), difference=v-(L(i-8)+L(i+8)+L(i-w*8)+L(i+w*8))/4;
   const edge=smooth(2,31,Math.min(x,y,w-x,h-y));
   const delta=Math.max(-8,Math.min(8,difference*(k===1?.32:.41)))*edge;
   for(let c=0;c<3;c++)d[i+c]=src[i+c]+delta;
