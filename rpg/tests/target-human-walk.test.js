@@ -72,3 +72,20 @@ test('route spends spare movement at waypoints, never through a blocked segment'
  assert.equal(consumeWalkRoute(queue,10,()=>({arrived:false,spent:0})),false);assert.equal(x,8);
  assert.equal(consumeWalkRoute(queue,5,tryMove),true);assert.equal(x,13);
 });
+
+test('the optional walking blend allocates its scratch canvas only on a usable blend and reuses it',async()=>{
+ const {makeHumanWalkPainter}=await import('../target-human-walk.js');
+ const allocations=[],draws=[];
+ const ctx={drawImage(...args){draws.push(args);},getImageData(_x,_y,w,h){return {data:new Uint8ClampedArray(w*h*4)};},createImageData(w,h){return this.getImageData(0,0,w,h);},
+  clearRect(){},save(){},restore(){},translate(){},putImageData(){}};
+ const paint=makeHumanWalkPainter((w,h)=>{const c={width:w,height:h,getContext:()=>ctx};allocations.push(c);return c;});
+ const gait={pose:0,supportX:0,supportY:0,swingX:0,swingY:0},pose={rect:[0,0,16,32],sheet:{},foot:8};
+ const blend={from:gait,to:gait,mix:.5};
+ assert.equal(allocations.length,0);
+ paint(ctx,pose,gait,0,blend,null);
+ assert.equal(allocations.filter(c=>c.width===244&&c.height===275).length,0);
+ paint(ctx,pose,gait,0,blend,[pose]);
+ paint(ctx,pose,gait,0,blend,[pose]);
+ assert.equal(allocations.filter(c=>c.width===244&&c.height===275).length,1);
+ assert.ok(draws.length>0);
+});

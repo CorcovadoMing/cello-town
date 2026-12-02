@@ -76,7 +76,7 @@ export function humanLegOffset(localX,localY,rig,cycle){
 }
 export function makeHumanWalkPainter(buffer){
  const cache=new WeakMap();
- const transitionBuffer=buffer(244,275),tc=transitionBuffer.getContext('2d');
+ let transitionBuffer,tc;
  function bind(pose){
   let c=cache.get(pose);if(c)return c;
   const [sx,sy,w,h]=pose.rect,W=w+PAD*2,H=lowerRows+PAD*2;
@@ -138,6 +138,7 @@ export function makeHumanWalkPainter(buffer){
   if(!blend||!poses)return paintHuman(ctx,pose,cycle,heading);
   const prev=poses[heading*2+blend.from.pose],next=poses[heading*2+blend.to.pose];
   if(!prev||!next)return paintHuman(ctx,pose,cycle,heading);
+  if(!transitionBuffer){transitionBuffer=buffer(244,275);tc=transitionBuffer.getContext('2d');}
   tc.clearRect(0,0,244,275);tc.save();tc.translate(122,220);
   tc.imageSmoothingEnabled=false;tc.globalAlpha=1-blend.mix;paintHuman(tc,prev,blend.from,heading);
   tc.globalCompositeOperation='lighter';tc.globalAlpha=blend.mix;paintHuman(tc,next,blend.to,heading);
