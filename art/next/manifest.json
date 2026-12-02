@@ -4983,6 +4983,36 @@
       }
     },
     {
+      "id": "cottage-central-barrel-weathering-native",
+      "group": "architecture",
+      "title": "屋脊下中央筒瓦的陶面窯斑",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-central-barrel-weathering-native.png",
+      "qa": "只修正屋脊下方單片筒瓦的細部陶色和窯斑；不改外緣、相鄰瓦片或背景。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 34,
+          "height": 27
+        },
+        "pivotInBoxPx": {
+          "x": 18,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 1392,
+          "y": 64
+        }
+      },
+      "targetPng": {
+        "width": 34,
+        "height": 27,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
