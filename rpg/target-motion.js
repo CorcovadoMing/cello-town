@@ -615,8 +615,9 @@ function loop(t){
  });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
  const patioPhase=patioSeat.phase();
- const catMayYield=!bench&&!stretch&&!roomIntent&&(!patioPhase||patioPhase==='approach');
- const catWalkingFree=catMayYield&&!patioPhase;
+ const benchPhase=bench?.state;
+ const catMayYield=!stretch&&!roomIntent&&(!benchPhase||benchPhase==='approach')&&(!patioPhase||patioPhase==='approach');
+ const catWalkingFree=catMayYield&&!benchPhase&&!patioPhase;
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||manual||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
