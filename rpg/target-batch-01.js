@@ -4,7 +4,7 @@ import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=2
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=266-rear-fork';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
 import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
-import {makeFarBackground} from './target-batch-far.js?v=265-exact-pigment';
+import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=276-broad-lily';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=267-reed-arch';
 import {makeBatchOak} from './target-batch-oak.js?v=270-wind-frame';
@@ -54,7 +54,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   decode(import('./target-batch-01-shore-bend-main-stone-native.js')),
   decode(import('./target-batch-01-shore-foreground-companion-stone-native.js')),
   decode(import('./target-batch-01-shore-foreground-main-boulder-native.js')),
-  import('./target-batch-01-pond-lilies-native.js').then(async({source,parts})=>({image:await image(source),parts})),
+  import('./target-batch-01-pond-lilies-native.js?v=277-petal-matte').then(async({source,parts})=>({image:await image(source),parts})),
   import('./target-batch-01-shore-registered.js?v=202-sedge').then(async({artwork,placements,bankRock,bankRockSource})=>{
    const legacy=new Set(legacyShorePatches(placements).map(p=>p.kind));
    const [plants,bankImage,reed,flowers]=await Promise.all([
