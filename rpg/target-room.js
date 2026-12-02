@@ -14,7 +14,7 @@ import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLea
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
-import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorParts} from './target-room-mirror-model.js?v=284-mirror-members';
+import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorFootprint,roomMirrorParts} from './target-room-mirror-model.js?v=368-mirror-true-skids';
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
 import {makeRoomCello,roomCelloAt,roomCelloParts,physicalCelloFoot} from './target-room-cello.js?v=302-physical-cradle';
 import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=283-contact-silhouette';
@@ -50,11 +50,11 @@ const shape=(points)=>world(points);
 const floor=shape([[31,460],[95,414],[268,381],[338,349],[433,329],[565,339],[716,339],
  [793,355],[919,367],[1032,422],[1080,458],[1080,608],[27,608],[31,538]]);
 const prop=(id,label,approach,hit,foot,depth,dialog)=>({id,label,approach:pt(approach),hit:shape(hit),
- foot:id==='stand'?physicalMusicStandFoot(shape(foot)):id==='wardrobe'?physicalWardrobeFoot(shape(foot)):id==='cello'?physicalCelloFoot(shape(foot)):shape(foot??[]),depth:depth*S,dialog});
+ foot:id==='stand'?physicalMusicStandFoot(shape(foot)):id==='wardrobe'?physicalWardrobeFoot(shape(foot)):id==='cello'?physicalCelloFoot(shape(foot)):id==='mirror'?roomMirrorFootprint:shape(foot??[]),depth:depth*S,dialog});
 export const roomObjects=[
  prop('exit','回到小鎮',[67,564],[[24,219],[79,166],[141,217],[143,512],[98,573],[35,565]],[],562),
  prop('wardrobe','衣櫃',[327,408],[[179,114],[319,93],[331,392],[268,443],[204,448],[194,388]],[[188,383],[302,359],[326,394],[270,448],[202,461],[188,424]],445,['衣櫃','柚木把手摸起來微微發亮。旁邊的全身鏡，還留著午後的光。']),
- prop('mirror','全身鏡',[390,388],[[325,188],[368,153],[408,359],[347,373],[329,334]],[[326,329],[395,319],[412,357],[365,376],[329,361]],368,['全身鏡','鏡面映著窗格和一角地毯。木框上有幾道手工雕出的花紋。']),
+ prop('mirror','全身鏡',[390,388],[[325,188],[368,153],[408,359],[347,373],[329,334]],null,368,['全身鏡','鏡面映著窗格和一角地毯。木框上有幾道手工雕出的花紋。']),
  prop('shelf','書架',[451,360],[[376,103],[561,108],[564,329],[444,349],[403,336]],[[408,313],[550,316],[541,340],[406,345]],345,['書架','書脊上有些字都磨掉了。最常抽出的那幾本，比旁邊薄了一圈。']),
  prop('manuscript','書桌上的舊譜',[657,386],[[483,218],[777,218],[780,334],[645,345],[539,342],[479,330]],[[488,317],[545,319],[552,347],[492,353],[480,340],[483,328]],346,['When the Question Fades','她把那一頁攤開。小節被反覆劃掉，有人把最後兩個音改了好幾次。','「他是在改曲子，還是在試著留住誰？」']),
  prop('desk-chair','書桌椅',[525,378],[[558,256],[593,247],[629,278],[633,352],[560,370],[556,336]],[[561,332],[629,330],[635,363],[559,374]],370,['書桌椅','椅面上有一道被坐久了的凹痕。窗光照過來時，在這裡寫字剛剛好。']),

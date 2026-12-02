@@ -1,8 +1,8 @@
 import {makeProjectedRoomParts} from './target-room-chair.js?v=282-projected-members';
 import {mirrorGlass} from './target-room-optics.js?v=221-strap-anchor';
 
-// Travel remains governed by the original footprint. These are the
-// independent solids of the tilting dressing mirror in the native view.
+// Independently projected members of the tilting dressing mirror. The
+// planted skids and lower rail also locate its physical floor footprint.
 const specs=[
  ['rear-post-and-pivot',557,[[515,385],[520,380],[527,381],[533,389],[535,401],[533,414],[529,419],[529,436],[528,463],[528,488],[530,516],[528,535],[525,547],[520,549],[517,545],[520,525],[519,491],[520,460],[520,435],[521,418],[515,412],[511,404],[511,396]]],
  ['left-planted-skid',574,[[519,534],[526,538],[531,542],[541,545],[550,550],[556,557],[560,568],[558,573],[551,574],[547,571],[544,563],[536,558],[527,554],[521,550],[516,548],[514,543]]],
@@ -15,6 +15,14 @@ const specs=[
  ['lower-sill',573,[[546,521],[552,524],[568,522],[586,519],[604,515],[615,510],[621,510],[624,516],[623,524],[613,529],[598,532],[583,534],[566,538],[552,540],[547,535]]],
  ['front-foot-rail',570,[[532,535],[542,532],[552,534],[565,534],[580,529],[594,527],[610,523],[621,520],[625,523],[627,530],[622,535],[608,537],[593,540],[580,544],[564,548],[550,550],[541,548],[535,545]]],
 ];
+// Native contact contour: the lower rail ties both ends into one solid
+// standing volume. Trace the actual ends of the skids instead of extending
+// a convex polygon across the bare floor in front of the diagonal rail.
+export const roomMirrorFootprint=Object.freeze(
+ [[514,526],[610,512],[622,521],[627,529],[631,545],[630,554],[621,554],
+  [617,540],[568,551],[558,554],[559,566],[555,573],[550,574],[546,571],
+  [542,562],[528,555],[517,550],[514,542]]
+ .map(([x,y])=>Object.freeze({x,y})));
 export const roomMirrorParts=Object.freeze(specs.map(([id,depth,outline])=>Object.freeze({
  id,depth,outline:Object.freeze(outline.map(([x,y])=>Object.freeze({x,y}))),
 })));
