@@ -4739,6 +4739,36 @@
       }
     },
     {
+      "id": "cottage-bench-east-rear-contact-native",
+      "group": "architecture",
+      "title": "木凳右腳後的牆基石與接地深度",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-bench-east-rear-contact-native.png",
+      "qa": "獨立重建牆基兩塊與草間單顆陰石；保持長凳及近景草束遮擋。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 50,
+          "height": 37
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 31
+        },
+        "topLeftInScenePx": {
+          "x": 1542,
+          "y": 431
+        }
+      },
+      "targetPng": {
+        "width": 50,
+        "height": 37,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-bench-embedded-stone-native",
       "group": "architecture",
       "title": "窗下長椅旁的單顆原位碎石",
