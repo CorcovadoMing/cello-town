@@ -5133,6 +5133,36 @@
       }
     },
     {
+      "id": "cottage-ivory-shrub-basal-olive-fan-native",
+      "group": "vegetation",
+      "title": "白花灌木底層張開的三片橄欖葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-ivory-shrub-basal-olive-fan-native.png",
+      "qa": "恢復白花灌木最下方的三片寬葉、葉尖及分隔，從現有枝節固定，保留橫木、白花以及遠樹幹。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 71,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 46,
+          "y": 32
+        },
+        "topLeftInScenePx": {
+          "x": 892,
+          "y": 163
+        }
+      },
+      "targetPng": {
+        "width": 71,
+        "height": 35,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
