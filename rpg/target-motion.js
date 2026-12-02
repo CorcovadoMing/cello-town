@@ -13,7 +13,7 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=244-native-bench-loaf';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=259-no-legacy-paw-wash';
 import {createTargetRoom} from './target-room.js?v=258-manuscript-facing';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -237,7 +237,7 @@ let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,b
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null;
 const heroNotice=createHeroNotice();
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
-const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored)});
+const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
 const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffer);
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null;

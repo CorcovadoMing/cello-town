@@ -9,7 +9,7 @@ function rng(seed){
  let n=seed>>>0;
  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
 }
-export function createActorIdle(kind,seed,{ambientLoaf=true}={}){
+export function createActorIdle(kind,seed,{ambientLoaf=true,ambientWash=true}={}){
  if(kind!=='hero'&&kind!=='cat')throw RangeError('Need a hero or cat articulated idle rig');
  const random=rng(seed),period=3300+random()*670,phase=random()*pi*2;
  const actions=['wash','lick','rest','ear','tail'];
@@ -28,7 +28,13 @@ export function createActorIdle(kind,seed,{ambientLoaf=true}={}){
    if(now>=next&&!action){
     start=now; variant=random()<.5?-1:1;
     action=kind==='hero'?'settle':actions[(pick+Math.floor(random()*2))%actions.length];
-    if(kind==='cat')pick=(actions.indexOf(action)+1)%actions.length;
+    if(kind==='cat'){
+     pick=(actions.indexOf(action)+1)%actions.length;
+     // Native grooming requires the separately authored seated cels.
+     // In other headings a gentle ear response is valid; a standing
+     // pseudo-wash uses legacy paw sockets which distort the native legs.
+     if(action==='wash'&&!ambientWash)action='ear';
+    }
    }
    const duration={ear:625,tail:1160,wash:2350,lick:2600,rest:7000,settle:1680}[action]??0;
    const life=(now-start)/duration;

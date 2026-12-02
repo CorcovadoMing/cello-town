@@ -105,3 +105,17 @@ test('bench contact uses native curled poses only after landing, with breathing 
  assert.deepEqual([0,60,130,200].map(t=>catLapLoafCel('prep-down',t)),[5,11,3,12]);
  for(const phase of ['approach','anticipate','hop-up','hop-down','land','release'])assert.equal(catLapLoafCel(phase,100),-1);
 });
+
+test('native cat schedules ear responses instead of the legacy standing face wash',async()=>{
+ const {createActorIdle}=await import('../target-actor-idle.js');
+ const legacy=createActorIdle('cat',0xc4a628),native=createActorIdle('cat',0xc4a628,{ambientWash:false});
+ const actions=[new Set(),new Set()];
+ for(let t=0;t<140000;t+=16){
+  actions[0].add(legacy.sample(t,true).action);
+  const q=native.sample(t,true);actions[1].add(q.action);
+  if(q.action==='ear')assert.equal(q.groom,0);
+ }
+ assert.ok(actions[0].has('wash'));
+ assert.ok(actions[1].has('ear'));
+ assert.equal(actions[1].has('wash'),false);
+});
