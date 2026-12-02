@@ -169,6 +169,36 @@
       }
     },
     {
+      "id": "west-understory-woody-fork-backing-native",
+      "group": "outdoors",
+      "title": "西前景灌木葉底的木質分枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/west-understory-woody-fork-backing-native.png",
+      "qa": "只補原位木質分枝的透空缺口；灌木、蘆葉和原生陰影均仍獨立。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 27,
+          "height": 54
+        },
+        "pivotInBoxPx": {
+          "x": 8,
+          "y": 52
+        },
+        "topLeftInScenePx": {
+          "x": 13,
+          "y": 421
+        }
+      },
+      "targetPng": {
+        "width": 27,
+        "height": 54,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "left-oak-root-contact-native",
       "group": "outdoors",
       "title": "左橡樹根部｜接地暗面與地表紋理",
