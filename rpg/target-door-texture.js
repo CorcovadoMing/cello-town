@@ -1,3 +1,4 @@
+import {doorOakMaterial} from './target-door-oak-material.js?v=redraw-01';
 // Recover the approved concept painter's actual oak leaf, hardware, UV grain
 // and texture from the visible open pose. These are coordinates in the pinned
 // 1672x941 generated plate; never redraw the stone, ivy, or surroundings.
@@ -68,4 +69,57 @@ export function recoverCottageLeaf(original,buffer,approvedClosedTexture=null,na
  brass(9,54,15,12,0,91,36,20,25);
  brass(9,150,10,19,0,290,29,29,25);
  return leaf;
+}
+
+// A new opaque oak plate in local door coordinates; no sampled room/cavity
+// pixels, original backdrop, furnishings, or old open pose are used here.
+const ironTone=['#1e1917','#635344','#302923','#1a1918'];
+const oakSample=atob(doorOakMaterial),oakWidth=128,oakHeight=384;
+export function paintNewOakDoor(ctx,w,h,{interior=false}={}){
+ const image=ctx.createImageData(w,h),data=image.data,paletteBytes=768;
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ const shade=(u,v)=>interior?.73+.15*(1-u)*(1-v)+.06*Math.sin(Math.PI*v):.83+.08*Math.sin(Math.PI*v);
+ for(let y=0;y<h;y++){
+  const v=y/(h-1),sy=v*(oakHeight-1),iy=sy|0,fy=sy-iy,y2=Math.min(iy+1,oakHeight-1);
+  for(let x=0;x<w;x++){
+   const u=x/(w-1),sx=(interior?1-u:u)*(oakWidth-1),ix=sx|0,fx=sx-ix,x2=Math.min(ix+1,oakWidth-1);
+   const a=oakSample.charCodeAt(paletteBytes+iy*oakWidth+ix)*3,b=oakSample.charCodeAt(paletteBytes+iy*oakWidth+x2)*3;
+   const c=oakSample.charCodeAt(paletteBytes+y2*oakWidth+ix)*3,d=oakSample.charCodeAt(paletteBytes+y2*oakWidth+x2)*3;
+   const gain=shade(u,v),i=(y*w+x)*4;
+   for(let q=0;q<3;q++)data[i+q]=lerp(lerp(oakSample.charCodeAt(a+q),oakSample.charCodeAt(b+q),fx),
+    lerp(oakSample.charCodeAt(c+q),oakSample.charCodeAt(d+q),fx),fy)*gain;
+   data[i+3]=255;
+  }
+ }
+ ctx.putImageData(image,0,0);
+}
+export function paintDoorIron(ctx,{x,y,scale=1,hingeX,hinges=[]}){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const glint=ctx.createLinearGradient(-8,-10,9,11);
+ ironTone.forEach((c,i)=>glint.addColorStop(i/3,c));
+ ctx.fillStyle=glint;ctx.strokeStyle='#211914';ctx.lineWidth=1.15;
+ ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-13,5,-9);ctx.lineTo(6,8);ctx.quadraticCurveTo(0,13,-5,9);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#8a6b50';ctx.beginPath();ctx.arc(0,-7,.9,0,6.283);ctx.fill();
+ ctx.beginPath();ctx.arc(0,8,.85,0,6.283);ctx.fill();
+ ctx.fillStyle='#302822';ctx.beginPath();ctx.ellipse(.5,-1,4,3.4,0,0,6.283);ctx.fill();
+ ctx.beginPath();ctx.ellipse(1.1,6.2,5.4,6.6,-.12,0,6.283);
+ ctx.strokeStyle='#1c1918';ctx.lineWidth=2.5;ctx.stroke();
+ ctx.beginPath();ctx.ellipse(.5,5.7,5,6.1,-.15,3.05,5.7);
+ ctx.strokeStyle='#827060';ctx.lineWidth=.85;ctx.stroke();
+ ctx.restore();
+ for(const y of hinges){
+  const hinge=ctx.createLinearGradient(0,y-2,0,y+3.3);hinge.addColorStop(0,'#8a6e54');hinge.addColorStop(.36,'#45362e');hinge.addColorStop(1,'#211c19');
+  ctx.fillStyle=hinge;ctx.beginPath();ctx.moveTo(hingeX,y-2.5);ctx.lineTo(hingeX+11*scale,y-1.6);ctx.lineTo(hingeX+17*scale,y+.6);ctx.lineTo(hingeX+10*scale,y+3.2);ctx.lineTo(hingeX,y+2.9);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#9a7b63';ctx.fillRect(hingeX+4*scale,y,.85*scale,1*scale);
+ }
+}
+export function drawExteriorClosedOak(buffer){
+ const panel=buffer(128,178),ctx=panel.getContext('2d');
+ paintNewOakDoor(ctx,128,178);
+ const jamb=ctx.createLinearGradient(0,0,14,0);jamb.addColorStop(0,'rgba(36,22,14,.65)');jamb.addColorStop(1,'rgba(36,22,14,0)');
+ ctx.fillStyle=jamb;ctx.fillRect(0,0,14,panel.height);
+ const upper=ctx.createLinearGradient(0,12,0,75);upper.addColorStop(0,'rgba(40,22,14,.49)');upper.addColorStop(1,'rgba(40,22,14,0)');ctx.fillStyle=upper;ctx.fillRect(0,0,128,75);
+ const sill=ctx.createLinearGradient(0,168,0,178);sill.addColorStop(0,'rgba(30,18,10,0)');sill.addColorStop(1,'rgba(29,15,9,.64)');ctx.fillStyle=sill;ctx.fillRect(0,168,128,10);
+ paintDoorIron(ctx,{x:102,y:104,scale:.77,hingeX:2,hinges:[57,146]});
+ return panel;
 }

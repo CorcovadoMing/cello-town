@@ -1,6 +1,6 @@
 import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
 import {doorSection,projectDoorEdge,doorLeafOpacity} from './target-door-projection.js?v=089';
-import {recoverCottageLeaf} from './target-door-texture.js?v=305-native-closed';
+import {recoverCottageLeaf,drawExteriorClosedOak} from './target-door-texture.js?v=306-redrawn-oak';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
 // opening and walkable doorstep are separate: never route into the collider.
 export const cottageStep=Object.freeze({x:1262,y:438});
@@ -30,7 +30,7 @@ export function ajarDoorPose(progress){
 }
 export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,retouch=null,approvedAjar=null){
  const leaf=original||approvedClosedTexture?recoverCottageLeaf(original,buffer,approvedClosedTexture):null;
- const nativeClosed=approvedAjar?recoverCottageLeaf(approvedAjar,buffer,null,true):null;
+ const nativeClosed=approvedAjar?drawExteriorClosedOak(buffer):null;
  const aperture=new Path2D();
  aperture.moveTo(1198.5,394);aperture.lineTo(1198.5,276);
  aperture.bezierCurveTo(1198.5,243,1225,219,1256,219);

@@ -1,3 +1,4 @@
+import {paintNewOakDoor,paintDoorIron} from './target-door-texture.js?v=306-redrawn-oak';
 // Open oak leaf, independently projected from the fixed room plate.
 // The walk collider is not its screen silhouette. Each vertical strip has
 // the depth of its lower contact, from the near toe to its recessed hinge.
@@ -41,15 +42,9 @@ export function makeRoomDoorLeaf(plate,buffer){
 export function makeRoomClosedDoor(plate,buffer){
  const left=49,top=248,right=215,bottom=899,w=right-left,h=bottom-top;
  const canvas=buffer(w,h), g=canvas.getContext('2d');
- const slat=buffer(95,510),s=slat.getContext('2d');
- // Unproject the real door's face from the open photo. Countryside
- // green/sunlit rim are excluded; reuse vertical oak grain.
- for(let i=0;i<95;i++){
-  const u=i/94,x=128+u*73;
-  const upper=x<164?378-(x-128)*1.39:328+(x-164)*.47;
-  const lower=850-(x-128)*1.13;
-  s.drawImage(plate,x,upper,1.35,lower-upper,i,0,1.02,510);
- }
+ const oak=buffer(w,h),wood=oak.getContext('2d');
+ paintNewOakDoor(wood,w,h,{interior:true});
+ paintDoorIron(wood,{x:88-left,y:605-top,scale:1.63,hingeX:178-left,hinges:[384-top,713-top]});
  // Recover only the exposed footprint of the old open toe. The donor
  // is the immediately adjoining untouched stone threshold below it.
  g.save();g.beginPath();
@@ -65,13 +60,18 @@ export function makeRoomClosedDoor(plate,buffer){
  seam.closePath();
  g.save();g.clip(seam);
  g.fillStyle='#392314';g.fillRect(0,0,w,h);
- g.drawImage(slat,7,0,w-7,h);
- const ambient=g.createLinearGradient(0,0,w,h*.31);
- ambient.addColorStop(0,'rgba(55,34,27,.58)');ambient.addColorStop(.58,'rgba(61,34,22,.30)');ambient.addColorStop(1,'rgba(24,14,9,.50)');
+ // Set the door face visibly behind the wall lip. Its construction is
+ // distinct from the outer arched doorway and the original pivoted leaf.
+ g.save();g.translate(3,4);g.scale(.974,.988);g.clip(seam);
+ g.drawImage(oak,0,0);g.restore();
+ // The warm lantern strikes the left side; the deeper stone reveals a
+ // narrow dark stop on the hinge side and along the threshold.
+ const ambient=g.createLinearGradient(15,15,w-3,h*.42);
+ ambient.addColorStop(0,'rgba(248,174,96,.18)');ambient.addColorStop(.5,'rgba(84,45,26,.04)');ambient.addColorStop(1,'rgba(21,15,13,.38)');
  g.fillStyle=ambient;g.fillRect(0,0,w,h);
- // Preserve iron mounting and a visible narrow weather seal.
- g.strokeStyle='rgba(29,16,11,.82)';g.lineWidth=4;g.stroke(seam);
- g.beginPath();g.moveTo(62-left,886-top);g.lineTo(211-left,775-top);g.lineWidth=1.4;g.strokeStyle='rgba(186,132,77,.35)';g.stroke();
+ g.strokeStyle='#33231a';g.lineWidth=6.4;g.stroke(seam);
+ g.strokeStyle='rgba(190,127,73,.52)';g.lineWidth=1.15;g.stroke(seam);
+ g.beginPath();g.moveTo(61-left,884-top);g.lineTo(211-left,772-top);g.lineWidth=1.4;g.strokeStyle='rgba(203,148,94,.43)';g.stroke();
  g.restore();
  // The existing hanging lantern is in front of the aperture, never part
  // of its leaf. Preserve its silhouette and the warm iron/glass light.
