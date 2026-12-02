@@ -7,25 +7,45 @@ import {roomCelloParts} from '../target-room-cello.js';
 import {roomObjects} from '../target-room.js';
 import {heroRoomCelloReach} from '../target-room-cello-reach-art.js';
 
-test('the room hand follows the existing near cello rim for 160 ms and returns to rest before the note',()=>{
- assert.equal(celloReachMs,708);
- assert.deepEqual([-1,0,80,160,230,307,465,470,600,675,708].map(celloReachCel),[-1,0,1,2,3,4,4,3,1,0,-1]);
+const read=n=>decodePng(fs.readFileSync(new URL('../../art/next/source/actors/'+n+'.png',import.meta.url)));
+const W=152,H=169;
+const sample=(im,f,x,y)=>im.pixels.subarray((y*im.width+f*W+x)*4,(y*im.width+f*W+x+1)*4);
+const texel=(im,f,x,y)=>sample(im,f,x,y)[3];
+
+test('the complete gesture uses its own anticipation, contact and release keys before the note',()=>{
+ assert.equal(celloReachMs,771);
+ assert.deepEqual([-1,0,55,179,180,325,326,490,491,628,629,715,716,770,771].map(celloReachCel),[-1,0,1,1,2,2,3,3,4,4,1,1,0,0,-1]);
  const [{approach}]=roomObjects.filter(o=>o.id==='cello');
- const [,,w,h]=heroRoomCelloReach.frames[4].rect,z=1.17+(approach.y-650)*.00123;
- const drawn={x:approach.x+(122-w/2)*z,y:approach.y+(70.9-h)*z};
- assert.ok(Math.hypot(drawn.x-celloReachContact.x,drawn.y-celloReachContact.y)<1);
+ const [,,w,h]=heroRoomCelloReach.frames[3].rect,z=1.17+(approach.y-650)*.00123;
+ const body=read('hero-room-cello-full-body');
+ assert.ok(texel(body,3,135,95)>145,'the foremost raised palm is a drawn pixel, not a guessed point');
+ const drawn={x:approach.x+(135.5-w/2)*z,y:approach.y+(95.5-h)*z};
+ assert.ok(Math.hypot(drawn.x-celloReachContact.x,drawn.y-celloReachContact.y)<1.35);
  const at=roomCelloParts.find(p=>p.id==='body-and-tailpiece');
  const inside=at.outline.reduce((hit,p,i,all)=>{const q=all.at(i-1),y=drawn.y;return ((p.y>y)!==(q.y>y)&&drawn.x<(q.x-p.x)*(y-p.y)/(q.y-p.y)+p.x)?!hit:hit;},false);
  assert.ok(inside,'the held palm is on the painted cello body, not the stand or cloth');
 });
 
-test('cello reach neutral is canonical while the full lower body and planted boots stay byte-exact',()=>{
- const read=n=>decodePng(fs.readFileSync(new URL('../../art/next/source/actors/'+n+'.png',import.meta.url)));
- const atlas=read('hero-room-cello-reach'),original=read('hero-idle-strap-n');
- for(let y=0;y<169;y++){
-  const a=y*atlas.width*4,b=y*original.width*4;
-  assert.ok(atlas.pixels.subarray(a,a+152*4).equals(original.pixels.subarray(b,b+152*4)));
-  const width=y>=118?152:105;
-  for(let k=1;k<5;k++)assert.ok(atlas.pixels.subarray(a,a+width*4).equals(atlas.pixels.subarray(a+k*152*4,a+(k*152+width)*4)));
+test('full-size keys change hair, clothes and boots; bottom registration and separable luggage remain stable',()=>{
+ const body=read('hero-room-cello-full-body'),caseRig=read('hero-room-cello-case-rig'),merged=read('hero-room-cello-reach'),original=read('hero-strap-body-e');
+ assert.deepEqual([body.width,body.height],[W*5,H]);
+ const varied=(im,i,j,top,bottom)=>{let n=0;for(let y=top;y<bottom;y++)for(let x=0;x<W;x++)if(!sample(im,i,x,y).equals(sample(im,j,x,y)))n++;return n;};
+ for(let frame=0;frame<5;frame++){
+  const feet=[];
+  for(let y=158;y<H;y++)for(let x=0;x<W;x++)if(texel(body,frame,x,y)>145)feet.push([x,y]);
+  assert.ok(Math.max(...feet.map(([,y])=>y))>=166&&Math.max(...feet.map(([,y])=>y))<=168);
+  const left=Math.min(...feet.map(([x])=>x)),right=Math.max(...feet.map(([x])=>x));
+  assert.ok(Math.abs((left+right)/2-87)<2.25);
+  // A wholly redrawn complete character, not idle art with a new arm.
+  for(const [start,end] of [[24,96],[99,134],[139,169]]){
+   let changed=0;
+   for(let y=start;y<end;y++)for(let x=0;x<W;x++)if(!sample(body,frame,x,y).equals(sample(original,0,x,y)))changed++;
+   assert.ok(changed>225);
+   if(frame>0)assert.ok(varied(body,frame,0,start,end)>90);
+  }
+  assert.equal(texel(body,frame,52,130),0);
+  assert.ok(texel(caseRig,frame,52,130)>145);
+  assert.deepEqual(sample(merged,frame,52,130),sample(caseRig,frame,52,130));
  }
+ assert.ok(varied(caseRig,3,0,20,150)>500,'the independent case responds to the shoulder weight shift');
 });

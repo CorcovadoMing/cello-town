@@ -35,7 +35,7 @@ import {headingFor,walkingFrame} from './target-directions.js?v=086';
 export const roomSize={width:1672,height:941};
 const S=roomSize.width/1080;
 const pt=([x,y])=>({x:x*S,y:y*S}),world=a=>a.map(pt);
-const inspectionFocus=Object.freeze({mirror:{x:568,y:490},manuscript:{x:975,y:384},stand:{x:1287,y:488},cello:{x:1410,y:690}});
+const inspectionFocus=Object.freeze({mirror:{x:568,y:490},manuscript:{x:975,y:384},stand:{x:1287,y:488},cello:{x:1440,y:750}});
 export function roomInspectionHeading(id,actor){
  const focus=inspectionFocus[id];
  return focus?headingFor(focus.x-actor.x,focus.y-actor.y,actor.heading):null;
@@ -54,7 +54,7 @@ export const roomObjects=[
  prop('desk-chair','書桌椅',[525,378],[[558,256],[593,247],[629,278],[633,352],[560,370],[556,336]],[[561,332],[629,330],[635,363],[559,374]],370,['書桌椅','椅面上有一道被坐久了的凹痕。窗光照過來時，在這裡寫字剛剛好。']),
  prop('music-chair','琴椅',[688,464],[[704,296],[734,290],[766,321],[819,371],[820,458],[737,469],[704,438]],[[706,412],[763,405],[817,431],[824,461],[721,478],[705,449]],470,['琴椅','椅墊上還有淡淡的松香味。她拉開一點距離，給右手留出運弓的位置。']),
  prop('stand','譜架',[853,458],[[807,281],[875,286],[884,327],[867,425],[837,444],[802,431]],[[815,406],[864,405],[877,425],[842,446],[807,431]],440,['譜架','攤開的是一頁練習曲，其中兩小節用鉛筆圈了起來。和書桌上的舊譜不是同一首。']),
- prop('cello','大提琴',[898,500],[[978,232],[1009,239],[1004,330],[1017,388],[977,449],[878,470],[882,374],[924,292]],[[887,416],[960,408],[990,442],[975,472],[904,484],[880,453]],468,['大提琴','她伸手輕碰琴緣，沒有拿起琴弓。尾針下的小墊子還留在地板上。']),
+ prop('cello','大提琴',[879.75,484.5],[[978,232],[1009,239],[1004,330],[1017,388],[977,449],[878,470],[882,374],[924,292]],[[887,416],[960,408],[990,442],[975,472],[904,484],[880,453]],468,['大提琴','她伸手輕碰琴緣，沒有拿起琴弓。尾針下的小墊子還留在地板上。']),
  prop('chest','窗邊木箱',[899,532],[[919,493],[1003,477],[1079,465],[1080,608],[917,608]],[[919,501],[1003,479],[1079,468],[1080,608],[917,608]],608,['窗邊木箱','一疊書壓著花布，抽屜裡傳來乾木和紙張的氣味。']),
  prop('door-flowers','門邊花盆',[282,466],[[171,344],[230,341],[258,384],[249,448],[195,463],[178,427]],[[182,420],[224,410],[254,432],[246,452],[206,466],[181,447]],462,['門邊花盆','午後的光落在繡球上，背光的花瓣看起來有點紫。']),
 ];
@@ -331,7 +331,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
-  if(authoredHero)import('./target-room-cello-reach-art.js?v=300-near-rim').then(async ({heroRoomCelloReach})=>{
+  if(authoredHero)import('./target-room-cello-reach-art.js?v=306-full-body').then(async ({heroRoomCelloReach})=>{
    const sheet=await image(heroRoomCelloReach.source);celloFrames=heroRoomCelloReach.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{});
   const clean=cleanCat(original);
@@ -420,7 +420,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const stroke=petStrokeFrames()?.[petPose.stroke?.frame];
    return stroke?{pose:stroke,registered:{x:0,y:stroke.yRise,lower:0},gait:null}:{pose:petAtlas[petPose.frame],registered:null,gait:null};
   }
-  if(!moving&&layer===hero&&heading===4&&celloFrames?.[celloCel])
+  if(!moving&&layer===hero&&heading===2&&celloFrames?.[celloCel])
    return {pose:celloFrames[celloCel],registered:null,gait:null,standingBasis:hero.authored[heading]};
   if(!moving&&layer===hero&&heading===4&&scoreLeanFrames?.[scoreCel])
    return {pose:scoreLeanFrames[scoreCel],registered:null,gait:null,standingBasis:hero.authored[heading]};
@@ -536,7 +536,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
       const elapsed=t-inspectionTurn.readAt;
       if(elapsed<scoreInspectionMs)scoreCel=scoreInspectionCel(elapsed);
       else{scoreCel=3;pending=inspectionTurn=null;interact(o);}
-     }else if(o.id==='cello'&&heading===4&&celloFrames&&!carryPreview.body[4]){
+     }else if(o.id==='cello'&&heading===2&&celloFrames&&!carryPreview.body[2]){
       actor.heading=heading;inspectionTurn.reachAt??=t;
       const elapsed=t-inspectionTurn.reachAt;
       if(elapsed<celloReachMs)celloCel=celloReachCel(elapsed);
