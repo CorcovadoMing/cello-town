@@ -5013,6 +5013,36 @@
       }
     },
     {
+      "id": "cottage-west-grove-diagonal-canopy-spray-native",
+      "group": "vegetation",
+      "title": "屋背西側樹冠的斜垂葉枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-grove-diagonal-canopy-spray-native.png",
+      "qa": "按原圖重建一整支斜向葉簇與陰面，保持下方藍綠遠林和近景白花分層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 55,
+          "height": 41
+        },
+        "pivotInBoxPx": {
+          "x": 49,
+          "y": 4
+        },
+        "topLeftInScenePx": {
+          "x": 883,
+          "y": 20
+        }
+      },
+      "targetPng": {
+        "width": 55,
+        "height": 41,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-fork-ochre-leaf-spray-native",
       "group": "vegetation",
       "title": "屋背西側林隙的褐橄欖斜枝",
