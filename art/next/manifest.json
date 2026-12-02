@@ -4229,6 +4229,36 @@
       }
     },
     {
+      "id": "cottage-window-left-shutter-weathering-native",
+      "group": "architecture",
+      "title": "左窗板的斜撐舊木紋",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-left-shutter-weathering-native.png",
+      "qa": "只復原窗板內側木紋與斜撐，不取上下五金、窗框、牆或葉。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 41,
+          "height": 65
+        },
+        "pivotInBoxPx": {
+          "x": 19,
+          "y": 57
+        },
+        "topLeftInScenePx": {
+          "x": 1403,
+          "y": 241
+        }
+      },
+      "targetPng": {
+        "width": 41,
+        "height": 65,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-sill-left-block-face-native",
       "group": "architecture",
       "title": "窗台左端石塊的缺角與礦斑",
