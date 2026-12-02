@@ -1,3 +1,4 @@
+import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb} from './target-room-inner-jamb.js?v=289-stone-jamb';
 import {makeRoomDoorLeaf} from './target-room-door-leaf.js?v=288-angled-oak-door';
 import {makeWardrobe,wardrobeAt,wardrobeParts} from './target-room-wardrobe-model.js?v=287-wardrobe-bays';
@@ -75,7 +76,7 @@ const standDepth=[
  [[109,232],[118,231],[126,237],[133,247],[143,248],[149,254],[146,261],[136,261],[124,254],[119,245],[112,243]],
  [[111,236],[117,234],[120,241],[121,251],[127,264],[131,269],[126,273],[123,270],[118,267],[115,256],[111,248]],
 ].map(poly=>poly.map(([x,y])=>({x:1195+x,y:392+y})));
-export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):o.id==='desk-chair'?deskChairParts.map(p=>p.outline):o.id==='mirror'?roomMirrorParts.map(p=>p.outline):o.id==='door-flowers'?roomDoorPlanterParts.map(p=>p.outline):o.id==='chest'?windowChestParts.map(p=>p.outline):o.id==='wardrobe'?wardrobeParts.map(p=>p.outline):[o.hit];
+export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):o.id==='desk-chair'?deskChairParts.map(p=>p.outline):o.id==='mirror'?roomMirrorParts.map(p=>p.outline):o.id==='door-flowers'?roomDoorPlanterParts.map(p=>p.outline):o.id==='chest'?windowChestParts.map(p=>p.outline):o.id==='wardrobe'?wardrobeParts.map(p=>p.outline):o.id==='manuscript'?manuscriptDeskParts.map(p=>p.outline):[o.hit];
 
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
@@ -92,8 +93,7 @@ function contains(list,x,y){
  }
  return hit;
 }
-// The writing chair sits in front of the desk. The desk silhouette is
-// intentionally broad for actor occlusion, but cannot own visible chair hits.
+// The writing chair is a separate object in front of the desk.
 const chairInFront=roomObjects.find(o=>o.id==='desk-chair');
 const roomExit=roomObjects.find(o=>o.id==='exit');
 // Only the exposed garden-side continuation of the paving. The broader
@@ -107,7 +107,7 @@ export function roomAt(x,y){
  if(roomDoorPlanterAt(x,y))return roomObjects.find(o=>o.id==='door-flowers');
  if(deskChairAt(x,y))return chairInFront;
  if(musicChairAt(x,y))return roomObjects.find(o=>o.id==='music-chair');
- return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id==='wardrobe'?wardrobeAt(x,y):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
+ return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id==='wardrobe'?wardrobeAt(x,y):o.id==='manuscript'?manuscriptDeskAt(x,y):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
 }
 // Once an object's foreground is split into real depth pieces, its broad
 // inspection hull cannot obscure a visible hand in the air beside a leg.
@@ -317,7 +317,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
   const clean=cleanCat(original);
-  scene={original,innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  scene={original,manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -455,6 +455,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(!caseDrawn&&a.y>=parked.y){paintParkedCase(ctx,casePose,parked);caseDrawn=true;}
    painter(l,a,now);
    for(const o of roomOccluders){
+    if(o.id==='manuscript'){scene.manuscriptDesk.paintOver(ctx,a);continue;}
     if(o.id==='desk-chair'){scene.deskChair.paintOver(ctx,a);continue;}
     if(o.id==='inner-jamb'){scene.innerJamb.paintOver(ctx,a);continue;}
     if(o.id==='door-leaf'){scene.doorLeaf.paintOver(ctx,a);continue;}
