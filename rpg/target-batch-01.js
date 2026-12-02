@@ -33,7 +33,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  ]:[])]);
 
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
- const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js?v=2'));
+ const nativeWestCrownJob=decode(import('./target-batch-01-oak-west-crown-native.js?v=289-opaque-leaf-blades'));
  const nativeEastCrownJob=decode(import('./target-batch-01-oak-east-crown-native.js?v=2'));
  const nativeUpperBoughsJob=decode(import('./target-batch-01-oak-upper-boughs-native.js'));
  const forkShadeJob=decode(import('./target-batch-01-oak-fork-shadow-leaves-native.js'));
