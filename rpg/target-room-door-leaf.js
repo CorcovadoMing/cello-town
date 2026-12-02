@@ -33,3 +33,54 @@ export function makeRoomDoorLeaf(plate,buffer){
   }
  }};
 }
+
+
+// Registered interior aperture. The stone arch, lantern, threshold and
+// surrounding floor remain from the original plate; only the interior
+// opening and its own physical leaf are replaced while shut.
+export function makeRoomClosedDoor(plate,buffer){
+ const left=49,top=248,right=215,bottom=899,w=right-left,h=bottom-top;
+ const canvas=buffer(w,h), g=canvas.getContext('2d');
+ const slat=buffer(95,510),s=slat.getContext('2d');
+ // Unproject the real door's face from the open photo. Countryside
+ // green/sunlit rim are excluded; reuse vertical oak grain.
+ for(let i=0;i<95;i++){
+  const u=i/94,x=128+u*73;
+  const upper=x<164?378-(x-128)*1.39:328+(x-164)*.47;
+  const lower=850-(x-128)*1.13;
+  s.drawImage(plate,x,upper,1.35,lower-upper,i,0,1.02,510);
+ }
+ // Recover only the exposed footprint of the old open toe. The donor
+ // is the immediately adjoining untouched stone threshold below it.
+ g.save();g.beginPath();
+ roomDoorLeafParts[0].outline.forEach(({x,y},i)=>i?g.lineTo(x-left,y-top):g.moveTo(x-left,y-top));
+ g.closePath();g.clip();g.beginPath();g.rect(100-left,809-top,115,92);g.clip();
+ g.drawImage(plate,100,871,115,65,100-left,808-top,115,91);g.restore();
+ const seam=new Path2D();
+ seam.moveTo(60-left,892-top);seam.bezierCurveTo(63-left,759-top,60-left,536-top,62-left,369-top);
+ seam.bezierCurveTo(61-left,313-top,80-left,265-top,109-left,251-top);
+ seam.bezierCurveTo(137-left,241-top,176-left,271-top,192-left,311-top);
+ seam.bezierCurveTo(208-left,347-top,208-left,515-top,211-left,677-top);
+ seam.lineTo(212-left,780-top);seam.lineTo(60-left,892-top);
+ seam.closePath();
+ g.save();g.clip(seam);
+ g.fillStyle='#392314';g.fillRect(0,0,w,h);
+ g.drawImage(slat,7,0,w-7,h);
+ const ambient=g.createLinearGradient(0,0,w,h*.31);
+ ambient.addColorStop(0,'rgba(55,34,27,.58)');ambient.addColorStop(.58,'rgba(61,34,22,.30)');ambient.addColorStop(1,'rgba(24,14,9,.50)');
+ g.fillStyle=ambient;g.fillRect(0,0,w,h);
+ // Preserve iron mounting and a visible narrow weather seal.
+ g.strokeStyle='rgba(29,16,11,.82)';g.lineWidth=4;g.stroke(seam);
+ g.beginPath();g.moveTo(62-left,886-top);g.lineTo(211-left,775-top);g.lineWidth=1.4;g.strokeStyle='rgba(186,132,77,.35)';g.stroke();
+ g.restore();
+ // The existing hanging lantern is in front of the aperture, never part
+ // of its leaf. Preserve its silhouette and the warm iron/glass light.
+ const lamp=[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334],[19,257]];
+ g.save();g.beginPath();lamp.forEach(([x,y],i)=>i?g.lineTo(x-left,y-top):g.moveTo(x-left,y-top));g.closePath();g.clip();g.drawImage(plate,-left,-top);g.restore();
+ return ctx=>ctx.drawImage(canvas,left,top);
+}
+
+// This visual timer never changes navigation or interaction targets.
+export function roomDoorInUse(now,enteredAt,distance=Infinity,reduced=false){
+ return now-enteredAt<(reduced?120:390)||distance<76;
+}
