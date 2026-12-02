@@ -9,12 +9,12 @@ import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
-import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=133';
+import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=259-no-legacy-paw-wash';
-import {createTargetRoom} from './target-room.js?v=258-manuscript-facing';
+import {createTargetRoom} from './target-room.js?v=259-lazy-walk';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=250-geometry-cache';
@@ -73,7 +73,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=288-sedge-manuscript-dust').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=289-planter-seated-wash').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;

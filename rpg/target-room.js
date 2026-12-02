@@ -4,7 +4,7 @@ import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=251-indoors-cat-clearance';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
-import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
+import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
