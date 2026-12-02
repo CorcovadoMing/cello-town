@@ -42,9 +42,9 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=352-solid-oak-end';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=353-canonical-press-plane';
 import {exteriorEntryCel} from './target-exterior-entry-reach.js?v=352-northwest-south-west';
-import {cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=352-northwest-south-west';
+import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=352-northwest-south-west';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.querySelector('#town-cat-call');
@@ -687,7 +687,7 @@ function arriveCottage(now){
 function useCottage(now,mode=()=> 'walk'){
  if(entryAction){mode();return true;}
  warmCottageEntry();
- const next=nav.findPath(player,cottageStep);
+ const next=nav.findPath(player,usePresentedCottageEntry?cottageEntryStance:cottageStep);
  if(!next)return false;
  leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode=mode();door.approach();room.warmArrivalClose();
  holdStrapArrival();
@@ -1187,7 +1187,7 @@ function routeOutdoor(e,touch,queuedMode=null){
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
  if(heroPet.active()){
   if(onCat&&!goal){touchRoute.interrupt();heroPet.queue(performance.now(),null);return;}
-  const approach=furnitureHit?.approach??(benchHit?benchApproach:doorHit?cottageStep:p);
+  const approach=furnitureHit?.approach??(benchHit?benchApproach:doorHit?(usePresentedCottageEntry?cottageEntryStance:cottageStep):p);
   if(!nav.findPath(player,approach)){touchRoute.interrupt();return;}
   const mode=touch?touchRoute.destination(e,goal):'walk';
   heroPet.queue(performance.now(),()=>routeOutdoor(e,touch,mode));return;

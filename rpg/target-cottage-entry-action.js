@@ -1,8 +1,8 @@
-import {doorSection,projectDoorEdge,projectExteriorLeafEnd} from './target-door-projection.js?v=352-solid-oak-end';
-import {cottageStep} from './target-cottage-door.js?v=306-redrawn-oak';
+import {projectExteriorLeafEnd} from './target-door-projection.js?v=352-solid-oak-end';
+import {exteriorEntryRoot,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=353-canonical-press-plane';
 import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stride';
 
-export const cottageEntryStance=cottageStep;
+export const cottageEntryStance=exteriorEntryRoot;
 export const cottageEntryPushPoint=Object.freeze({x:1300,y:356});
 export const cottageEntryHeading=3;
 // She looks back toward the oak, independent of her northward travel.
@@ -20,12 +20,7 @@ const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const prepare=760,contact=145,push=790,align=340,turn=315,cross=820;
 export const cottageEntryDuration=prepare+contact+push+align+turn+cross;
 
-export function projectCottagePushPoint(opening){
- const u=(cottageEntryPushPoint.x-doorSection.left)/(doorSection.right-doorSection.left);
- const v=(cottageEntryPushPoint.y-doorSection.top)/(doorSection.bottom-doorSection.top);
- const p=projectDoorEdge(u,opening);
- return {x:p.x,y:mix(p.top,p.bottom,v)};
-}
+export const projectCottagePushPoint=exteriorEntryGrip;
 export function cottageEntryGap(opening){
  // Reserve 7 px for the thick wood edge and 2.5 px at the actual stone.
  return {left:projectExteriorLeafEnd(opening).back.x,right:1323};
@@ -38,9 +33,9 @@ export function cottageEntryCamera(fraction,reduced=false){
  const progress=reduced?0:ease(fraction),zoom=1+.28*progress;
  // The optical push never lifts a planted boot. Horizontal bias is
  // clamped to the native scene, and rooms retain their existing camera.
- const tx=Math.max(1672*(1-zoom),(1-zoom)*cottageStep.x-93*progress);
- const ty=(1-zoom)*cottageStep.y;
- const start=outdoorActorScale(cottageStep.y),room=1.334;
+ const tx=Math.max(1672*(1-zoom),(1-zoom)*cottageEntryStance.x-93*progress);
+ const ty=(1-zoom)*cottageEntryStance.y;
+ const start=outdoorActorScale(cottageEntryStance.y),room=1.334;
  return {zoom,tx,ty,heroScale:mix(start,room,progress)/zoom,progress};
 }
 export function unprojectCottageEntry(point,camera){
@@ -50,7 +45,7 @@ export function sampleCottageEntry(elapsed,reduced=false,wide=false){
  const skip=reduced?prepare+contact:0;
  const t=Math.max(0,elapsed)+skip;
  const camera=cottageEntryCamera(t/prepare,reduced);
- const planted={x:cottageStep.x,y:cottageStep.y};
+ const planted={x:cottageEntryStance.x,y:cottageEntryStance.y};
  if(t<prepare)return {phase:'prepare',fraction:clamp(t/prepare),door:0,...planted,camera};
  if(t<prepare+contact)return {phase:'contact',fraction:clamp((t-prepare)/contact),door:0,...planted,camera};
  if(t<prepare+contact+push){

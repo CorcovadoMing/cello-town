@@ -1,10 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
+import {projectDoorEdge} from '../target-door-projection.js';
 import {exteriorEntryGrip,exteriorEntryGripWorld,exteriorEntryRoot,exteriorEntryPreparedScale,exteriorEntryTarget,exteriorEntryPushKeys,exteriorEntryCel} from '../target-exterior-entry-reach.js';
 test('the right palm follows a physical point on the oak, with no camera dependence',()=>{
  assert.deepEqual(exteriorEntryGrip(0),exteriorEntryGripWorld);
  const points=exteriorEntryPushKeys.map(exteriorEntryGrip);
  assert.ok(points.every((p,i)=>!i||(p.x<points[i-1].x&&p.y<points[i-1].y)));
- const a=points.at(-1);assert.ok(Math.abs(a.x-1268.8043)<.001&&Math.abs(a.y-348.8657)<.001);
+ const a=points.at(-1);assert.ok(Math.abs(a.x-1276.094)<.001&&Math.abs(a.y-348.0937)<.001);
  const t=exteriorEntryTarget(.36);
  assert.ok(Math.abs(t.x*exteriorEntryPreparedScale+exteriorEntryRoot.x-a.x)<1e-8);
 });
@@ -23,10 +24,21 @@ test('real pressure keys paint skin on each calibrated plank point without movin
  exteriorEntryPushKeys.forEach((p,i)=>{
   const f=heroExteriorEntry.frames[3+i],[sx,sy,,h]=f.rect,w=exteriorEntryTarget(p);
   assert.ok(Math.hypot(w.x-f.palm[0],w.y-f.palm[1])<.001);
-  const x=sx+f.foot+Math.round(w.x),y=sy+h+Math.round(w.y),off=(sheet.width*y+x)*4,[r,g,b,a]=sheet.pixels.subarray(off,off+4);
-  assert.ok(a>230&&r>205&&r>g+30&&g>b+12,JSON.stringify({p,r,g,b,a}));
-  const sole=(sheet.width*(sy+h-3)+sx+f.foot-2)*4;
-  assert.ok(sheet.pixels[sole+3]>210);
+  const x=sx+f.foot+Math.round(w.x),y=sy+h+Math.round(w.y);
+  let skin=0,verticalRows=0;
+  for(let j=-4;j<=4;j++){
+   let row=0;
+   for(let i=-2;i<=2;i++){
+    const off=(sheet.width*(y+j)+x+i)*4,[r,g,b,a]=sheet.pixels.subarray(off,off+4);
+    if(a>228&&r>175&&r>g+25&&g>b+12)row++;
+   }
+   skin+=row;if(row>=2)verticalRows++;
+  }
+  assert.ok(skin>=25&&verticalRows===9,JSON.stringify({p,skin,verticalRows}));
+  const hit=exteriorEntryGrip(p),edge=projectDoorEdge(1,p);
+  assert.ok(hit.x+4<edge.x&&hit.y>edge.top+10&&hit.y<edge.bottom-4);
+  const sole=(sheet.width*(sy+h-3)+sx+f.foot)*4;
+  assert.ok(sheet.pixels[sole+3]>244);
  });
  const standing=JSON.parse(fs.readFileSync(new URL('../../art/next/source/actors/hero-walk-remade.json',import.meta.url)))[3],original=decodePng(read('hero-walk-remade'));
  const [ox,oy,w,h]=standing.rect,[sx,sy,,sh]=heroExteriorEntry.frames[0].rect,dx=heroExteriorEntry.frames[0].foot-standing.foot;
