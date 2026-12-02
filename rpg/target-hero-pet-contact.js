@@ -7,6 +7,7 @@ export const heroPetPalm=Object.freeze([null,null,Object.freeze({x:60,y:-12}),Ob
 export const catPetForehead=Object.freeze({x:6,y:-42});
 export const contactHold=Object.freeze([105,185,440,540,225,155]);
 export const petStrokeMs=10400;
+export const petWalkStandHold=42;
 const intro=contactHold[0]+contactHold[1],maxError=3;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const valid=actor=>actor&&Number.isFinite(actor.x)&&Number.isFinite(actor.y);
@@ -72,7 +73,10 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     if(time-action.withdrawAt<contactHold[4])frame=4;
     else{
      action.standAt??=time;
-     if(time-action.standAt>=contactHold[5]){
+     // Once she is physically upright, do not hold a real floor touch
+     // for the leisurely end of the idle gesture. Still present the
+     // planted standing cel before starting the latest requested route.
+     if(time-action.standAt>=(queued?petWalkStandHold:contactHold[5])){
       return finish();
      }
      frame=5;

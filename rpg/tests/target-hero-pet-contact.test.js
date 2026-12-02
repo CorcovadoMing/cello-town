@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHeroPetContact,heroPetApproach,petContacts,contactHold,petStrokeMs} from '../target-hero-pet-contact.js';
+import {createHeroPetContact,heroPetApproach,petContacts,contactHold,petStrokeMs,petWalkStandHold} from '../target-hero-pet-contact.js';
 const cat={x:737,y:555,heading:1,walking:false};
 const nav={isWalkable:()=>true,lineClear:()=>true};
 test('perspective-aware adjacent roots put both drawn palm cels on the same cat forehead',()=>{
@@ -71,7 +71,8 @@ test('the latest interruption takes effect only after withdraw and standing fram
  action.queue(420,()=>ran.push('latest'));
  assert.equal(action.sample(389+contactHold[4],hero,cat,clear).frame,5);
  assert.equal(action.takeReady(),null);
- action.sample(389+contactHold[4]+contactHold[5],hero,cat,clear);
+ assert.equal(action.sample(389+contactHold[4]+petWalkStandHold-1,hero,cat,clear).frame,5);
+ assert.equal(action.sample(389+contactHold[4]+petWalkStandHold,hero,cat,clear),null);
  action.takeReady()?.();action.takeReady()?.();
  assert.deepEqual(ran,['latest']);
 });
