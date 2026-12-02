@@ -4653,6 +4653,36 @@
       }
     },
     {
+      "id": "right-oak-sedge-foot-contact-native",
+      "group": "vegetation",
+      "title": "右樹下莎草根部的斑駁落地陰影",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-sedge-foot-contact-native.png",
+      "qa": "只恢復右樹下活草根周的暗土與小石接觸面；不繪入草葉、樹幹或鄰近玉簪。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 47,
+          "height": 45
+        },
+        "pivotInBoxPx": {
+          "x": 30,
+          "y": 27
+        },
+        "topLeftInScenePx": {
+          "x": 1584,
+          "y": 588
+        }
+      },
+      "targetPng": {
+        "width": 47,
+        "height": 45,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
