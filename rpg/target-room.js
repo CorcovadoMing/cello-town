@@ -1,4 +1,4 @@
-import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js';
+import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
 import {makeRoomMusicStand,roomMusicStandParts} from './target-room-music-stand.js?v=292-stand-members';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
@@ -312,7 +312,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
   const clean=cleanCat(original);
-  if(authoredHero)import('./target-room-score-lean-art.js').then(async ({heroScoreLean})=>{
+  if(authoredHero)import('./target-room-score-lean-art.js?v=294-native-north').then(async ({heroScoreLean})=>{
    const sheet=await image(heroScoreLean.source);scoreLeanFrames=heroScoreLean.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{});
   scene={original,scoreBlank:makeScoreBlank(original,buffer),musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};

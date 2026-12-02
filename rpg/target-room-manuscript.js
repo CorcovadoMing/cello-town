@@ -1,4 +1,4 @@
-import {manuscriptSvg,manuscriptCss} from './target-room-manuscript-art.js';
+import {manuscriptSvg,manuscriptCss} from './target-room-manuscript-art.js?v=294-original-score';
 
 // Registered against the sheet on the approved piano-room tabletop.
 export const roomScoreCenter=Object.freeze({x:971,y:386});
