@@ -90,6 +90,7 @@ test('only the left forearm, hand and strap silhouette changes; 0/5 exactly matc
  const frame=heroAuthored.frames[1], [sx,sy,w,h]=frame.rect;
  const mask=[[61,95],[65,92],[72,91],[74,88],[80,88],[85,90],[91,96],[94,102],[92,110],[91,116],[87,123],[83,127],[78,131],[72,131],[67,127],[65,123],[59,118],[58,112],[58,104]];
  const residue=[[74,95],[84,95],[88,97],[91,102],[93,109],[93,116],[91,122],[88,128],[85,131],[81,132],[75,132],[67,130],[64,126],[62,123],[66,119],[72,120],[78,119],[83,116],[85,109],[82,105],[78,106],[75,104]];
+ const elbowArc=[[51,102],[57,93],[80,93],[93,98],[93,124],[80,130],[60,130],[51,123]];
  const admitted=(mask,x,y)=>{let hit=false;for(let i=0,j=mask.length-1;i<mask.length;j=i++){const [a,b]=mask[j],[c,d]=mask[i];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;};
  for(const [i,{rect:[ax,ay,aw,ah],foot}] of heroStrapAuthored.frames.entries()){
   let moves=0;
@@ -98,7 +99,7 @@ test('only the left forearm, hand and strap silhouette changes; 0/5 exactly matc
    const a=(actual.width*(ay+y)+ax+x)*4;
    const v=bx>=0&&bx<w&&by>=0&&by<h?base.pixels.subarray(b,b+4):Buffer.alloc(4);
    if(actual.pixels.subarray(a,a+4).equals(v))continue;
-   assert.ok(i!==0&&i!==5&&(admitted(mask,x+.5,y+.5)||admitted(residue,x+.5,y+.5)),`protected pixel changed at ${i}:${x},${y}`);
+   assert.ok(i!==0&&i!==5&&(admitted(mask,x+.5,y+.5)||admitted(residue,x+.5,y+.5)||admitted(elbowArc,x+.5,y+.5)),`protected pixel changed at ${i}:${x},${y}`);
    moves++;
   }
   assert.ok(i===0||i===5?moves===0:moves>500,`cel ${i} must show the actual gesture`);
@@ -218,4 +219,22 @@ test('touch takes over at the byte-exact neutral endpoints without an extra fram
   assert.equal(idle.active(),false);
   assert.equal(idle.sample(time+16,opts),null);
  }
+});
+
+test('SE cuff swings out through reach and grip, then stays connected as it releases',async()=>{
+ const {heroStrapAuthored:asset}=await import('../target-authored-hero-strap.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const a=decodePng(Buffer.from(asset.source.split(',')[1],'base64'));
+ const cuff=asset.frames.map(({rect:[sx,sy]})=>{
+  let mass=0,sum=0;
+  for(let y=95;y<124;y++)for(let x=53;x<78;x++){
+   const p=((sy+y)*a.width+sx+x)*4,[r,g,b,alpha]=a.pixels.subarray(p,p+4);
+   if(alpha>=240&&r>=172&&g>=155&&b>=124&&r-g<=45){mass++;sum+=x;}
+  }
+  assert.ok(mass>120,'the cream sleeve does not disappear between motions');
+  return sum/mass;
+ });
+ const [rest,reach,lift,grip,release,end]=cuff;
+ assert.ok(reach<rest-5&&lift<=reach&&grip<rest-7&&release>grip+3&&release<rest);
+ assert.equal(end,rest);
 });

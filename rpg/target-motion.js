@@ -103,7 +103,7 @@ const outdoorCaseAnchor={x:670,y:596,scale:1};
 let strapJob=null;
 function warmHeroStrap(){
  if(!strapJob){
-  strapJob=import('./target-authored-hero-strap.js?v=235-ne-bodice')
+  strapJob=import('./target-authored-hero-strap.js?v=273-se-strap-pull')
    .then(async m=>{
     await Promise.all(Object.entries(m.heroStrapByFacing).map(async ([heading,asset])=>{
      const frames=await prepareAtlas(asset);if(frames.length===seCarry.frameCount)heroStrapAtlases[heading]=frames;
