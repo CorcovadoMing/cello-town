@@ -257,7 +257,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const forked=!nativeTrunk&&redrawnTrunk==='forked';
  const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
@@ -310,7 +310,14 @@ export function makeEdgeGrove({rightTrunk,rightLeaves,broaderEdge,nativeCanopy,o
  ];
  return {
   paintTrunk(ctx){draw(ctx,trunk,0,0);},
-  paintCanopy(ctx,ms=0,bough=0){use(ms,bough);draw(ctx,canopy,ms,bough);},
+  paintCanopy(ctx,ms=0,bough=0){
+   use(ms,bough);
+   if(benchSidePendant){
+    ctx.save();ctx.translate(1550,367);ctx.transform(1,0,.015*Math.sin(ms/1090),1,0,0);
+    ctx.drawImage(benchSidePendant,-41,-19);ctx.restore();
+   }
+   draw(ctx,canopy,ms,bough);
+  },
   paintPlants(ctx,ms=0,bough=0,slot='both'){
    use(ms,bough);
    if(slot!=='right')draw(ctx,left,ms,bough);

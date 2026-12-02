@@ -5013,6 +5013,36 @@
       }
     },
     {
+      "id": "right-oak-bench-side-pendant-leaf-native",
+      "group": "vegetation",
+      "title": "長凳上方右樹缺落的雙葉尖",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-bench-side-pendant-leaf-native.png",
+      "qa": "恢復右樹冠靠長凳方向的兩片細尖葉，從葉柄錨定並在現有冠層後微動；剔除背景石牆。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 47,
+          "height": 40
+        },
+        "pivotInBoxPx": {
+          "x": 41,
+          "y": 19
+        },
+        "topLeftInScenePx": {
+          "x": 1509,
+          "y": 348
+        }
+      },
+      "targetPng": {
+        "width": 47,
+        "height": 40,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
