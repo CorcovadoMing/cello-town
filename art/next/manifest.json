@@ -139,6 +139,36 @@
       }
     },
     {
+      "id": "left-oak-root-cleft-backing-native",
+      "group": "outdoors",
+      "title": "左樹根交疊處的深色襯底",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-root-cleft-backing-native.png",
+      "qa": "只替換裸根夾縫裡露出的亮綠鋸齒背景；樹皮與前景葉層不動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 29,
+          "height": 27
+        },
+        "pivotInBoxPx": {
+          "x": 18,
+          "y": 22
+        },
+        "topLeftInScenePx": {
+          "x": 297,
+          "y": 375
+        }
+      },
+      "targetPng": {
+        "width": 29,
+        "height": 27,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "left-oak-root-contact-native",
       "group": "outdoors",
       "title": "左橡樹根部｜接地暗面與地表紋理",
