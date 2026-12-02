@@ -143,7 +143,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {createCanopyGust} from './target-canopy-gust.js?v=232-leaf-support';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
-import {canopyArtwork} from './target-canopy-palette.js?v=123';
+import {canopyArtwork} from './target-canopy-palette.js?v=265-exact-pigment';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,sprayLeftAnchor,sprayRightAnchor,bounds}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
  if(forkShade&&(forkShade.naturalWidth!==168||forkShade.naturalHeight!==163))throw Error('Invalid native fork shade registration');

@@ -108,7 +108,7 @@ function createEdgePrefetch(){
  };
 }
 
-import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
+import {gradeCanopyInk} from './target-canopy-palette.js?v=265-exact-pigment';
 // Stagger separate existing foliage art behind the prominent front
 // branch. All three use the same bounded joint field, not a whole-tree slide.
 const originalCrownHeight=289;

@@ -74,7 +74,7 @@ export function farCanopyWeights(shape,u,v){
  }
  return blend.sort((a,b)=>b[1]-a[1]).slice(0,2);
 }
-import {gradeCanopyInk} from './target-canopy-palette.js?v=123';
+import {gradeCanopyInk} from './target-canopy-palette.js?v=265-exact-pigment';
 // Slim gaps behind the split rails are shaded foliage, not a bright
 // green-gray band. Keep this separate from timber grading and the sky
 // matte: only light, cool ground between the slats gets a contact tone.

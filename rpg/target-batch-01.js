@@ -2,12 +2,12 @@ import {benchWood,benchWoodForeground} from './target-bench.js?v=245-local-depth
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=266-registered-garden-crop';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=277-shared-flower-gust';
-import {makeEdgeGrove} from './target-batch-edge-grove.js?v=269-edge-allocation';
+import {makeEdgeGrove} from './target-batch-edge-grove.js?v=265-exact-pigment';
 import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
-import {makeFarBackground} from './target-batch-far.js?v=250-west-roof-flakes';
+import {makeFarBackground} from './target-batch-far.js?v=265-exact-pigment';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=261-shoulder-stone';
-import {makeBatchOak} from './target-batch-oak.js?v=262-lazy-oak';
+import {makeBatchOak} from './target-batch-oak.js?v=265-exact-pigment';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
