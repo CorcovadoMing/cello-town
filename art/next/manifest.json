@@ -5133,6 +5133,66 @@
       }
     },
     {
+      "id": "cottage-wall-ivory-shrub-backing-native",
+      "group": "vegetation",
+      "title": "繡球後方白花灌木的深葉層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-wall-ivory-shrub-backing-native.png",
+      "qa": "只替換石壁前錯誤的紫藍枝斑，陰部灌木不繪入牆或活繡球。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 83,
+          "height": 80
+        },
+        "pivotInBoxPx": {
+          "x": 52,
+          "y": 73
+        },
+        "topLeftInScenePx": {
+          "x": 990,
+          "y": 235
+        }
+      },
+      "targetPng": {
+        "width": 83,
+        "height": 80,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-wall-ivory-shrub-shoots-native",
+      "group": "vegetation",
+      "title": "繡球後方白花灌木的亮枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-wall-ivory-shrub-shoots-native.png",
+      "qa": "獨立象牙白花、枝葉按原位置根部錨定，日照花瓣和葉縫保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 83,
+          "height": 80
+        },
+        "pivotInBoxPx": {
+          "x": 52,
+          "y": 73
+        },
+        "topLeftInScenePx": {
+          "x": 990,
+          "y": 235
+        }
+      },
+      "targetPng": {
+        "width": 83,
+        "height": 80,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-ivory-shrub-basal-olive-fan-native",
       "group": "vegetation",
       "title": "白花灌木底層張開的三片橄欖葉",
