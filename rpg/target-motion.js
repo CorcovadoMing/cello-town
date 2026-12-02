@@ -42,9 +42,9 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=318-entry-private';
-import {exteriorEntryCel} from './target-exterior-entry-reach.js?v=318-entry';
-import {cottageEntryHeading,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=318-private';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=349-heavy-door-entry';
+import {exteriorEntryCel} from './target-exterior-entry-reach.js?v=349-heavy-door-entry';
+import {cottageEntryHeading,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=349-heavy-door-entry';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.querySelector('#town-cat-call');
@@ -84,7 +84,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=309-empty-recess').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=349-fine-bench-turf').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -292,7 +292,7 @@ const usePresentedCottageEntry=!!batch;
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
  if(!usePresentedCottageEntry||!heroAuthored||still.matches||entryArt||entryArtJob)return;
- entryArtJob=import('./target-exterior-entry-art.js?v=318-entry').then(async ({heroExteriorEntry})=>{
+ entryArtJob=import('./target-exterior-entry-art.js?v=349-heavy-door-entry').then(async ({heroExteriorEntry})=>{
   entryArt=await prepareAtlas(heroExteriorEntry);
  }).catch(()=>{}).finally(()=>{entryArtJob=null;});
 }
