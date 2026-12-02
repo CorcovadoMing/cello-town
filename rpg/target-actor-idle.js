@@ -270,6 +270,18 @@ export function catLapTakeoff(phase,elapsed,turn){
  const load=Math.max(0,Math.min(.999,(elapsed-pivot)/Math.max(1,410-pivot)));
  return {heading:2,cel:Math.min(3,Math.floor(4*load))};
 }
+export function catLapDismount(phase,elapsed){
+ if(!Number.isFinite(elapsed)||elapsed<0)return null;
+ if(phase==='prep-down'){
+  if(elapsed<48)return null;
+  if(elapsed<107)return {heading:0,cel:0};
+  if(elapsed<167)return {heading:7,cel:1};
+  return {heading:6,cel:2};
+ }
+ if(phase==='hop-down')return {heading:6,cel:elapsed<228?3:4};
+ if(phase==='land')return {heading:6,cel:-1};
+ return null;
+}
 // Resolve the landing with native paw-contact/load key drawings, not a
 // raster squeeze. The ground root is unchanged for the entire old hold.
 export function catLapGroundContact(phase,elapsed){
@@ -285,9 +297,10 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
   airborne:['hop-up','hop-down'].includes(state.name),airborneGroundY:state.groundY,
   placeAboveBench:['hop-up','settle','lap','prep-down','hop-down'].includes(state.name),
   canStand:false,travel:state.travel,walking:state.name==='approach',
-  body:state.body??neutralIdle,landingStride:catLapGroundContact(state.name,Math.max(0,prev-state.at)),takeoff:catLapTakeoff(state.name,Math.max(0,prev-state.at),state.turn),loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
+  body:state.body??neutralIdle,landingStride:catLapGroundContact(state.name,Math.max(0,prev-state.at)),takeoff:catLapTakeoff(state.name,Math.max(0,prev-state.at),state.turn),
+  dismount:state.hasDismount?catLapDismount(state.name,Math.max(0,prev-state.at)):null,loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
  function startPhase(name,now){state.name=name;state.at=now;}
- function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap,nativeEastLaunch=false}){
+ function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap,nativeEastLaunch=false,nativeWestDismount=false}){
   const dt=prev===null?0:clamp((now-prev)*.001,0,.08);prev=now;
   const cancel=exitRequested||!benchSeated||reduced;
   if(!benchSeated&&!state){readyAt=null;attempted=false;}
@@ -299,7 +312,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
    const route=navigation.findPath(cat,launch);
    if(!route||!navigation.isWalkable(launch.x,launch.y))return null;
    state={name:'approach',at:now,draw:point(cat),launch:point(launch),lap:point(lap),
-    groundY:cat.y,route:route.map(point),travel:cat.travel??0,exit:false};
+    groundY:cat.y,route:route.map(point),travel:cat.travel??0,exit:false,hasDismount:nativeWestDismount};
    if(!state.route.length&&dist(cat,launch)>.01){state=null;return null;}
   }
   const s=state;
@@ -307,6 +320,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
   const release=()=>{
    const out={phase:'release',canStand:true,release:point(s.draw),travel:s.travel};
    if(s.name==='anticipate'&&s.turn&&Number.isInteger(cat?.heading))out.cancelHeading=cat.heading;
+   else if(s.name==='land'&&s.hasDismount)out.cancelHeading=6;
    state=null;return out;
   };
   if(s.name==='approach'){

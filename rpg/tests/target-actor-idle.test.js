@@ -165,3 +165,16 @@ test('bench launch plants, turns inward, and loads the original paw-root before 
   assert.deepEqual(p.pixels.subarray(frame,frame+74*4),p.pixels.subarray(start,start+74*4));
  }
 });
+
+test('lap dismount turns left on the lap, descends aligned, and preserves the existing landing root',async()=>{
+ const {catLapDismount}=await import('../target-actor-idle.js');
+ assert.equal(catLapDismount('lap',500),null);
+ assert.equal(catLapDismount('prep-down',30),null);
+ for(const [t,heading,cel] of [[60,0,0],[115,7,1],[180,6,2]]){
+  assert.deepEqual(catLapDismount('prep-down',t),{heading,cel});
+ }
+ assert.deepEqual(catLapDismount('hop-down',50),{heading:6,cel:3});
+ assert.deepEqual(catLapDismount('hop-down',280),{heading:6,cel:4});
+ assert.deepEqual(catLapDismount('land',150),{heading:6,cel:-1});
+ assert.equal(catLapDismount('hop-up',100),null);
+});
