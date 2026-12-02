@@ -13,7 +13,12 @@ test('a real oak contact precedes panel motion and foot crosses only the partial
   assert.equal(q.x,cottagePass.x);
  }
  assert.ok(trace.at(-1).y<cottagePass.sillY);
- assert.ok(cottageEntryGap(cottagePassOpen).right-cottageEntryGap(cottagePassOpen).left>76);
+ const aperture=cottageEntryGap(cottagePassOpen);
+ assert.ok(aperture.right-aperture.left>62&&aperture.right-aperture.left<63);
+ const twist=trace.filter(q=>q.phase==='twist'),first=trace.find(q=>q.phase==='cross');
+ assert.ok(twist.length>=300&&twist.every(q=>q.x===cottagePass.x&&q.y===cottagePass.stepY));
+ assert.equal(first.door,.60);
+ assert.equal(sampleCottageEntry(2600,false,true).door,.72);
 });
 
 test('camera push is foot-anchored, matches indoor projected scale, and reverses coordinates',()=>{

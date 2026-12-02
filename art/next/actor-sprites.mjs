@@ -138,7 +138,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const catBenchDismount=fromPng('catBenchDismountWest','cat-bench-dismount-west',5);
  const catWholeLap=fromPng('catWholeLap','cat-lap-whole',17);
  const lapAffection=fromPng('lapAffectionAsset','lap-affection-complete',16);
- const exteriorEntry=fromPng('heroExteriorEntry','hero-exterior-entry',18);
+ const exteriorEntry=fromPng('heroExteriorEntry','hero-exterior-entry',26);
  const roomExitReach=fromPng('heroRoomExitReach','hero-room-exit-reach',19);
  const catBenchCoil=fromPng('catBenchCoilEast','cat-bench-coil-east',5);
  const eastChair=fromPng('heroPatioEastTurn','hero-patio-east-turn',7);

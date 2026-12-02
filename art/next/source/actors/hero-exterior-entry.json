@@ -226,5 +226,125 @@
     "foot": 100,
     "phase": "step-through",
     "palm": null
+  },
+  {
+    "rect": [
+      546,
+      546,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "rotate",
+    "palm": null,
+    "span": [
+      -41,
+      34
+    ]
+  },
+  {
+    "rect": [
+      728,
+      546,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "rotate",
+    "palm": null,
+    "span": [
+      -51,
+      44
+    ]
+  },
+  {
+    "rect": [
+      0,
+      728,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "rotate",
+    "palm": null,
+    "span": [
+      -28,
+      28
+    ]
+  },
+  {
+    "rect": [
+      182,
+      728,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "rotate",
+    "palm": null,
+    "span": [
+      -28,
+      28
+    ]
+  },
+  {
+    "rect": [
+      364,
+      728,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "sidestep",
+    "palm": null,
+    "span": [
+      -27,
+      28
+    ]
+  },
+  {
+    "rect": [
+      546,
+      728,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "sidestep",
+    "palm": null,
+    "span": [
+      -27,
+      27
+    ]
+  },
+  {
+    "rect": [
+      728,
+      728,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "sidestep",
+    "palm": null,
+    "span": [
+      -28,
+      28
+    ]
+  },
+  {
+    "rect": [
+      0,
+      910,
+      182,
+      182
+    ],
+    "foot": 100,
+    "phase": "recover",
+    "palm": null,
+    "span": [
+      -40,
+      34
+    ]
   }
 ]

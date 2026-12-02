@@ -23,6 +23,8 @@ export const exteriorEntryCel=(kind,fraction,opening)=>{
  if(kind==='prep'||kind==='prepare'||kind==='reach')return Math.min(3,Math.floor(4*f));
  if(kind==='push')return 3+exteriorEntryPushKeys.reduce((best,q,i)=>Math.abs(q-clamp(opening,0,exteriorEntryHoldThrough))<Math.abs(exteriorEntryPushKeys[best]-clamp(opening,0,exteriorEntryHoldThrough))?i:best,0);
  if(kind==='release'||kind==='align')return 12+Math.min(2,Math.floor(3*f));
+ if(kind==='twist')return f<.23?19:f<.48?18:f<.73?20:21;
+ if(kind==='sidestep')return [21,22,23,24,22,23,24,24][Math.min(7,Math.floor(8*f))];
  if(kind==='squeeze'||kind==='slip'||kind==='cross')return 15+Math.min(2,Math.floor(3*f));
  return -1;
 };

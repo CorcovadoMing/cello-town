@@ -19,7 +19,7 @@ import {decodePng} from '../../art/next/scene-png.mjs';
 import {heroExteriorEntry} from '../target-exterior-entry-art.js';
 test('real pressure keys paint skin on each calibrated plank point without moving the rooted near boot',()=>{
  const read=n=>fs.readFileSync(new URL('../../art/next/source/actors/'+n+'.png',import.meta.url)),sheet=decodePng(read('hero-exterior-entry'));
- assert.equal(heroExteriorEntry.frames.length,18);
+ assert.equal(heroExteriorEntry.frames.length,26);
  exteriorEntryPushKeys.forEach((p,i)=>{
   const f=heroExteriorEntry.frames[3+i],[sx,sy,,h]=f.rect,w=exteriorEntryTarget(p);
   assert.ok(Math.hypot(w.x-f.palm[0],w.y-f.palm[1])<.001);
@@ -34,4 +34,19 @@ test('real pressure keys paint skin on each calibrated plank point without movin
   const a=(original.width*(oy+row)+ox)*4,b=(sheet.width*(sy+sh-h+row)+sx+dx)*4;
   assert.equal(original.pixels.subarray(a,a+w*4).compare(sheet.pixels.subarray(b,b+w*4)),0);
  }
+});
+
+import {cottageEntryCrossClear,cottagePass,cottagePassOpen,cottageEntryGap} from '../target-cottage-entry-action.js';
+test('each whole painted sideways pose fits; the forward body and case do not',()=>{
+ const sheet=decodePng(fs.readFileSync(new URL('../../art/next/source/actors/hero-exterior-entry.png',import.meta.url)));
+ for(const f of heroExteriorEntry.frames.slice(21,25)){
+  const [x,y,w,h]=f.rect;let lo=Infinity,hi=-Infinity;
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(sheet.pixels[(j*sheet.width+i)*4+3]>45){lo=Math.min(lo,i-x-f.foot);hi=Math.max(hi,i-x-f.foot+1);}
+  assert.deepEqual([lo,hi],f.span);
+  const z=exteriorEntryPreparedScale;
+  assert.ok(cottageEntryCrossClear(cottagePass,cottagePassOpen,{left:lo*z,right:hi*z}));
+  assert.ok((hi-lo)*z>54&&(hi-lo)*z<59);
+ }
+ const {left,right}=cottageEntryGap(cottagePassOpen);
+ assert.ok(heroExteriorEntry.frames[25].span[1]-heroExteriorEntry.frames[25].span[0]>right-left);
 });
