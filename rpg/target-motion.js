@@ -20,7 +20,7 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=293-bench-dismount';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
 import {createTargetRoom} from "./target-room.js?v=308-one-ring";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
@@ -34,7 +34,7 @@ import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=294-table-members';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=263-nav-solid-cache';
-import {townBench,benchApproach,benchFeet,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=266-partial-sit';
+import {townBench,benchApproach,benchFeet,benchLapSupport,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=309-thigh-contact';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
 import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=100';
 import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
@@ -701,8 +701,9 @@ function loop(t){
   if(contact)heroLanding={...contact,at:t};
  }
  const seatReady=bench?.state==='seated'&&t-bench.at>=benchSitDuration;
+ const fullLapReady=!!wholeLapArt&&!still.matches;
  const lap=catLap.sample(t,{cat:lastCat,benchSeated:seatReady&&!catGroomIdle.active()&&!catLoafIdle.active(),exitRequested:bench?.exit,
-  reduced:still.matches,launch:lapLaunch,nativeEastLaunch:!!benchCoilEast,nativeWestDismount:!!benchDismountWest,fullArt:!!wholeLapArt&&!still.matches,lap:{x:player.x+3,y:benchFeet.y-33}});
+  reduced:still.matches,launch:lapLaunch,nativeEastLaunch:!!benchCoilEast,nativeWestDismount:!!benchDismountWest,fullArt:fullLapReady,lap:benchLapSupport(player.x,fullLapReady)});
  let c;
  const seatedView=!path.length&&!keys.size&&!player.walking&&!roomIntent&&patioSeat.settledView(t);
  // The actual chair art is drawn at this seated root, not at the wider

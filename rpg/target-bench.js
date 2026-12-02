@@ -26,6 +26,11 @@ export const benchApproach={
 };
 // The artwork projects the seat slightly behind the physical stand-up point.
 export const benchFeet = {...benchApproach,y:townBench.depth+8};
+// A whole-body native cat's 53–74px frames draw to y=0 at the two
+// painted thighs. Keep the fallback stock pose on its inherited support.
+export function benchLapSupport(rootX,wholeArt=false){
+ return {x:rootX+3,y:benchFeet.y-(wholeArt?24:33)};
+}
 export const benchSitDuration=390;
 export function benchSitProgressMs(elapsed,reducedMotion=false){
  return reducedMotion?benchSitDuration:Math.max(0,Math.min(benchSitDuration,elapsed));

@@ -315,7 +315,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
    const route=navigation.findPath(cat,launch);
    if(!route||!navigation.isWalkable(launch.x,launch.y))return null;
    state={name:'approach',at:now,draw:point(cat),launch:point(launch),lap:point(lap),
-    groundY:cat.y,route:route.map(point),travel:cat.travel??0,exit:false,hasDismount:nativeWestDismount};
+    groundY:cat.y,route:route.map(point),travel:cat.travel??0,exit:false,hasDismount:nativeWestDismount,hasWholeArt:fullArt};
    if(!state.route.length&&dist(cat,launch)>.01){state=null;return null;}
   }
   const s=state;
@@ -340,7 +340,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
    }
    if(!s.route.length){
     if(dist(s.draw,s.launch)>.25)return release();
-    if(fullArt)s.wholeStyle=visit%2===0?'palms':'folded';
+    if(s.hasWholeArt)s.wholeStyle=visit%2===0?'palms':'folded';
     if(nativeEastLaunch)s.turn=benchTurnHeadings(cat?.heading??2,s.wholeStyle?1:2);
     startPhase('anticipate',now);
    }
