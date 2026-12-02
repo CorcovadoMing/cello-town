@@ -5253,6 +5253,66 @@
       }
     },
     {
+      "id": "garden-gold-mound-root-shade-native",
+      "group": "vegetation",
+      "title": "Ground shade at the base of the golden flowers",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-gold-mound-root-shade-native.png",
+      "qa": "Reconnect the existing flower patch to original ground, with surrounding paths, stones and other garden species unchanged.",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 124,
+          "height": 52
+        },
+        "pivotInBoxPx": {
+          "x": 70,
+          "y": 43
+        },
+        "topLeftInScenePx": {
+          "x": 922,
+          "y": 790
+        }
+      },
+      "targetPng": {
+        "width": 124,
+        "height": 52,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "garden-gold-mound-basal-leaf-apron-native",
+      "group": "vegetation",
+      "title": "Rooted paired leaves beneath the golden flowers",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-gold-mound-basal-leaf-apron-native.png",
+      "qa": "Original differentiated pairs and stems on their own sway layer. Keep established flowers, soil edge and adjacent plants.",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 124,
+          "height": 52
+        },
+        "pivotInBoxPx": {
+          "x": 70,
+          "y": 43
+        },
+        "topLeftInScenePx": {
+          "x": 922,
+          "y": 790
+        }
+      },
+      "targetPng": {
+        "width": 124,
+        "height": 52,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-ivory-shrub-basal-olive-fan-native",
       "group": "vegetation",
       "title": "白花灌木底層張開的三片橄欖葉",
