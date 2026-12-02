@@ -8,6 +8,7 @@ export const catPetForehead=Object.freeze({x:6,y:-42});
 export const contactHold=Object.freeze([105,185,440,540,225,155]);
 export const petStrokeMs=10400;
 export const petWalkStandHold=42;
+export const petPrepareHold=78;
 const intro=contactHold[0]+contactHold[1],maxError=3;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const valid=actor=>actor&&Number.isFinite(actor.x)&&Number.isFinite(actor.y);
@@ -51,7 +52,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(action||!Number.isFinite(now)||!clear||reduced)return false;
    const marks=petContacts(hero,cat,scaleAt);
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
-   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null};
+   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,preparing:false};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){
@@ -59,7 +60,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    const time=Math.max(0,now-action.started);
    if(!clear||reduced||!Number.isFinite(time)||!eligible(hero)||!eligible(cat)||
       gap(hero,action.hero)>.001||gap(cat,action.cat)>.001){cancel();return null;}
-   let frame;
+   let frame,preparing=false;
    if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
    const exitAt=action.exitAt??((action.strokeAt??Infinity)+petStrokeMs);
    if(time>=exitAt){
@@ -69,7 +70,9 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     if(action.exitAt!==null&&action.lastFrame===0)return finish();
     // Count holds from when the renderer first sees each cel, not from the
     // event timestamp. A late frame cannot skip withdrawing or standing.
-    action.withdrawAt??=time;
+    // This exact half-bent cel is also the reverse of the last reach.
+    // If it was the only pose shown, the hand is already free: stand now.
+    action.withdrawAt??=action.preparing?time-contactHold[4]:time;
     if(time-action.withdrawAt<contactHold[4])frame=4;
     else{
      action.standAt??=time;
@@ -82,12 +85,14 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
      frame=5;
     }
    }else if(time<contactHold[0])frame=0;
-   else if(time<intro)frame=1;
+   else if(time<contactHold[0]+petPrepareHold){
+    frame=4;preparing=true;
+   }else if(time<intro)frame=1;
    else{
     const stroke=(time-(action.strokeAt??intro))%(contactHold[2]+contactHold[3]);
     frame=stroke<contactHold[2]?2:3;
    }
-   action.lastFrame=frame;
+   action.lastFrame=frame;action.preparing=preparing;
    return {frame,key:'pet:'+frame,contact:action.marks[frame]};
   }
  };

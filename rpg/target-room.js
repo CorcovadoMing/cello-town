@@ -3,7 +3,7 @@ import {makeActorIdlePainter} from './target-actor-idle.js?v=272-emphatic-room-c
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=249-stretch-release';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
-import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=260-stand-to-walk';
+import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=275-pre-reach';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';

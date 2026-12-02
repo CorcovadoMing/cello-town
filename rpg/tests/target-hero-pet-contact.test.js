@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHeroPetContact,heroPetApproach,petContacts,contactHold,petStrokeMs,petWalkStandHold} from '../target-hero-pet-contact.js';
+import {createHeroPetContact,heroPetApproach,petContacts,contactHold,petStrokeMs,petWalkStandHold,petPrepareHold} from '../target-hero-pet-contact.js';
 const cat={x:737,y:555,heading:1,walking:false};
 const nav={isWalkable:()=>true,lineClear:()=>true};
 test('perspective-aware adjacent roots put both drawn palm cels on the same cat forehead',()=>{
@@ -19,7 +19,8 @@ test('petting starts only after both live endpoints settle and contact actually 
  assert.equal(action.begin(0,hero,cat,clear),true);
  const intro=contactHold[0]+contactHold[1],finish=intro+petStrokeMs;
  assert.equal(action.sample(0,hero,cat,clear).frame,0);
- assert.equal(action.sample(contactHold[0],hero,cat,clear).frame,1);
+ assert.equal(action.sample(contactHold[0],hero,cat,clear).frame,4);
+ assert.equal(action.sample(contactHold[0]+petPrepareHold,hero,cat,clear).frame,1);
  assert.equal(action.sample(intro,hero,cat,clear).frame,2);
  assert.equal(action.sample(intro+contactHold[2],hero,cat,clear).frame,3);
  for(let t=intro;t<finish;t+=11)assert.ok([2,3].includes(action.sample(t,hero,cat,clear).frame));
@@ -103,9 +104,9 @@ test('a tap while still standing never creates a withdrawal that was not needed'
 test('cancelling after the hand has started reaching still draws withdrawal',()=>{
  const hero=heroPetApproach(cat,nav),action=createHeroPetContact(),clear={clear:true};
  action.begin(0,hero,cat,clear);
- assert.equal(action.sample(110,hero,cat,clear).frame,1);
- action.queue(119,()=>{});
- assert.equal(action.sample(130,hero,cat,clear).frame,4);
+ assert.equal(action.sample(210,hero,cat,clear).frame,1);
+ action.queue(219,()=>{});
+ assert.equal(action.sample(230,hero,cat,clear).frame,4);
  assert.equal(action.takeReady(),null);
 });
 
@@ -151,4 +152,19 @@ test('garden petting takes the visible rear arc while keeping the planted target
  const northWall={isWalkable:(_x,y)=>y>=-2,lineClear:(p,q)=>p.y>=-2&&q.y>=-2};
  const front=aroundCompanionLeader(northWall,{x:-45,y:10},{x:45,y:10},{x:0,y:0},23,{preferBehind:true});
  assert.ok(front&&front.every(q=>q.y>=-2));
+});
+
+test('interrupting the half-bent anticipation returns to planted standing directly',()=>{
+ const hero=heroPetApproach(cat,nav),action=createHeroPetContact(),clear={clear:true},seen=[];
+ assert.equal(action.begin(0,hero,cat,clear),true);
+ assert.equal(action.sample(4,hero,cat,clear).frame,0);
+ assert.equal(action.sample(122,hero,cat,clear).frame,4);
+ action.queue(128,()=>seen.push('old'));
+ const stand=action.sample(131,hero,cat,clear);
+ assert.deepEqual([stand.frame,stand.contact],[5,null]);
+ action.queue(143,()=>seen.push('latest'));
+ assert.equal(action.sample(131+petWalkStandHold-1,hero,cat,clear).frame,5);
+ assert.equal(action.sample(131+petWalkStandHold,hero,cat,clear),null);
+ action.takeReady()?.();
+ assert.deepEqual(seen,['latest']);
 });
