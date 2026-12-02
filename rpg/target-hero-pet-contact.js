@@ -1,6 +1,7 @@
 // South-east first-contact lane. Coordinates are measured on the registered
 // canvas sprites (not on the larger generation strip). Do not borrow these
 // sockets for other headings or for cels with a different head silhouette.
+import {heroPetStrokeAt,heroPetStrokePlan,heroPetStrokeWithdrawal} from './target-hero-pet-stroke.js?v=280';
 import {outdoorActorScale} from './target-authored-walk.js';
 import {aroundCompanionLeader,companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 export const heroPetPalm=Object.freeze([null,null,Object.freeze({x:60,y:-12}),Object.freeze({x:63,y:-12}),null,null]);
@@ -48,11 +49,13 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
   takeReady(){
    const task=ready;ready=null;return task;
   },
-  begin(now,hero,cat,{clear=false,reduced=false}={}){
+  begin(now,hero,cat,{clear=false,reduced=false,wholeStroke=false,strokeVisible=null}={}){
    if(action||!Number.isFinite(now)||!clear||reduced)return false;
    const marks=petContacts(hero,cat,scaleAt);
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
-   action={started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,preparing:false};
+   const plan=wholeStroke?heroPetStrokePlan(hero,cat,scaleAt):null;
+   const useStroke=plan&&(!strokeVisible||strokeVisible(plan));
+   action={plan:useStroke?plan:null,started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStrokeFrame:null,preparing:false};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){
@@ -62,6 +65,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
       gap(hero,action.hero)>.001||gap(cat,action.cat)>.001){cancel();return null;}
    let frame,preparing=false;
    if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
+   let stroke=null;
    const exitAt=action.exitAt??((action.strokeAt??Infinity)+petStrokeMs);
    if(time>=exitAt){
     // Cel zero is the exact neutral standing pose. If no reaching cel
@@ -92,7 +96,14 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     const stroke=(time-(action.strokeAt??intro))%(contactHold[2]+contactHold[3]);
     frame=stroke<contactHold[2]?2:3;
    }
+   if(action.plan&&(frame===2||frame===3)){
+    stroke=heroPetStrokeAt(time-action.strokeAt,action.plan);
+    action.lastStrokeFrame=stroke?.frame??null;
+   }else if(frame===4&&action.withdrawAt!==null){
+    stroke=heroPetStrokeWithdrawal(action.plan,action.lastStrokeFrame,time-action.withdrawAt);
+   }
    action.lastFrame=frame;action.preparing=preparing;
+   if(stroke)return {frame,key:'pet:stroke:'+stroke.frame+':'+Math.round(stroke.track.weight*16),contact:stroke.mark.contact?stroke.mark:null,stroke};
    return {frame,key:'pet:'+frame,contact:action.marks[frame]};
   }
  };

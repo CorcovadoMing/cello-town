@@ -7,7 +7,8 @@ import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStre
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
-import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=275-pre-reach';
+import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=280';
+import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=280-native-back-stroke';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=270-land-run';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';
@@ -16,8 +17,8 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=274-roam-turn';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=278-contact-lean';
-import {createTargetRoom} from './target-room.js?v=279-stand-silhouette';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=280-back-stroke';
+import {createTargetRoom} from './target-room.js?v=280-back-stroke';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=250-geometry-cache';
@@ -119,7 +120,7 @@ function warmHeroStrap(){
    .catch(()=>{});
  }
 }
-let heroPetAtlas=null,heroPetJob=null,heroNoticeAtlas=null,heroNoticeJob=null;
+let heroPetAtlas=null,heroPetJob=null,heroPetStrokeAtlas=null,heroPetStrokeJob=null,heroNoticeAtlas=null,heroNoticeJob=null;
 let heroNoticeNWAtlas=null,heroNoticeNWJob=null;
 function warmHeroNoticeNW(){
  if(!heroNoticeNWJob)heroNoticeNWJob=import('./target-authored-hero-notice-nw.js?v=271-expressive-bow')
@@ -130,6 +131,8 @@ function warmHeroNotice(){
   .then(m=>prepareAtlas(m.heroNoticeAsset)).then(frames=>{if(frames.length===22)heroNoticeAtlas=frames;}).catch(()=>{});
 }
 function warmHeroPet(){
+ if(!heroPetStrokeJob)heroPetStrokeJob=import('./target-authored-hero-pet-stroke.js?v=280')
+  .then(m=>prepareAtlas(m.heroPetStroke)).then(frames=>{if(frames.length===10)heroPetStrokeAtlas=frames;}).catch(()=>{});
  if(!heroPetJob)heroPetJob=import('./target-authored-hero-pet.js?v=217')
   .then(m=>prepareAtlas(m.heroPetAuthored)).then(frames=>{if(frames.length===6)heroPetAtlas=frames;}).catch(()=>{});
 }
@@ -246,7 +249,7 @@ const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffe
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null,doorFacing=null;
 function cancelRoom(){doorFacing=null;roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
-const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},catRestFrames:()=>({loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
+const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
  last=undefined;lastDraw='';path=[];touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
@@ -389,7 +392,7 @@ function paint(layer,actor,now){
   frame!=null?heroStrapAtlases[actor.body.heading]?.[frame]:null);
  const noticing=!isPet&&!gait&&seat==null&&actor.body?.action==='notice'&&
   ((span===5?heroNoticeNWAtlas:span===1?heroNoticeAtlas:null)?.[actor.body.frame]??heroStrapAtlases[span]?.[0]??direct);
- const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&heroPetAtlas?.[actor.body.frame];
+ const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&(heroPetStrokeAtlas?.[actor.body.stroke?.frame]??heroPetAtlas?.[actor.body.frame]);
  const pose=groundedCatArt||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
@@ -410,7 +413,7 @@ function paint(layer,actor,now){
  else if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span,blend,hero.steps);}
  else if(!groundedCatArt&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
   paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
- }else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h,w,h);
+ }else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h+(pose.yRise??0),w,h);
  cx.restore();
 }
 function paintStride(g,pose,cycle,isPet,heading){
@@ -447,8 +450,8 @@ function tryHeroPet(now){
  // can use the neutral forehead socket, even if we're already in reach.
  const alertNeedsReturn=lastCat.alertCel>=7&&lastCat.alertCel<=11;
  if(!plan.route.length&&!catGroomIdle.active()&&!catLoafIdle.active()&&!alertNeedsReturn){
-  if(!heroPet.begin(now,player,lastCat,{clear:nav.lineClear(player,lastCat)}))return false;
-  status.textContent='你輕輕摸了摸橘白貓的額頭。';
+  if(!heroPet.begin(now,player,lastCat,{clear:nav.lineClear(player,lastCat),wholeStroke:!!heroPetStrokeAtlas,strokeVisible:points=>points.every(p=>!objectAt(p.hand.x,p.hand.y,excludedBatchFootprints,activePatio)&&!objectAt(p.head.x,p.head.y,excludedBatchFootprints,activePatio))}))return false;
+  status.textContent='你輕輕摸了摸橘白貓。';
  }else{
   path=plan.route;heroPetRouteActive=true;player.locomotionMode='walk';wake=true;
   status.textContent=path.length?'你走到橘白貓旁邊。':'你等橘白貓站穩。';
@@ -727,14 +730,15 @@ function loop(t){
  const petClear=(heroPetRouteActive||heroPet.active())&&!player.walking&&!path.length&&!keys.size&&!lap&&!stretch&&!bench&&!patioSeat.phase()&&nav.lineClear(figure,c);
  if(heroPetRouteActive&&!path.length&&!player.walking&&!catGroomIdle.active()&&!catLoafIdle.active()&&alertRecovery<0){
   heroPetRouteActive=false;
-  if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches}))status.textContent='你輕輕摸了摸橘白貓的額頭。';
+  if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches,wholeStroke:!!heroPetStrokeAtlas,strokeVisible:points=>points.every(p=>!objectAt(p.hand.x,p.hand.y,excludedBatchFootprints,activePatio)&&!objectAt(p.head.x,p.head.y,excludedBatchFootprints,activePatio))}))status.textContent='你輕輕摸了摸橘白貓。';
  }
  heroPetPose=heroPet.sample(t,figure,c,{clear:petClear,reduced:still.matches||document.hidden});
  const petLean=catPetResponse.sample(t,{
   enabled:!!catAuthored&&c.heading===1&&!c.walking&&!still.matches&&!document.hidden,
-  touching:!!heroPetPose?.contact,withdrawing:heroPetPose?.frame===4,
+  touching:!!heroPetPose?.contact&&!heroPetPose.stroke,withdrawing:heroPetPose?.frame===4,
  });
  if(petLean)c.body=petLean;
+ const backStroke=catBackPetPose(heroPetPose?.stroke);if(backStroke)c.body=backStroke;
  const idleEligible=!heroLanding&&roomIntent===null&&bench?.state!=='turning'&&patioSeat.phase()!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
@@ -799,6 +803,9 @@ function loop(t){
     batch.occludeCottageBench(cx,actor);
    }
    if(!caseDrawn)paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);
+   if(heroPetPose?.stroke){const cel=heroPetPose.stroke.frame;
+    paintStrokeHand(cx,heroPetStrokeAtlas[cel],heroDraw,outdoorActorScale(heroDraw.y),cel);
+   }
    // Leaves above the path are one foreground pass; never let a depth
    // correction for the bare trunk obscure a leaf again.
    batchOak.paintCanopy(cx,at);batchOutdoors.edge.paintCanopy(cx,at);
@@ -1013,7 +1020,7 @@ still.addEventListener?.('change',()=>{if(still.matches)cancelHeroPet();});
 canvas.addEventListener('blur',releaseMoveKeys);
 window.addEventListener('blur',releaseMoveKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseMoveKeys();touchRoute.reset();cancelHeroPet();}});
-window.__townMotion=()=>({ready,wake,locomotionMode:player?.locomotionMode,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRunAuthored.length-8:0,fps:fps.view(),artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,lighting:batchSun?{...batchSun.stats(),position:batchSun.source.position}:null,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible,...batchPlate.stats()}:null,outdoorPlants:batch?{garden:batchOutdoors.garden.stats(),cottage:batchOutdoors.cottage.stats(),edge:batchOutdoors.edge.stats()}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},catBehavior:companion.behavior(),petContact:{ready:!!heroPetAtlas,approaching:heroPetRouteActive,phase:heroPetPose?.frame??null,error:heroPetPose?.contact?.error??null},room:room.view(),idle:{notice:heroNotice.active(),noticeCel:lastDraw.includes('|notice:')?lastDraw.split('|notice:').at(-1):null,strapRecovery:heroStrapReleasing,strapNeutral:heroStrapNeutral,hero:!player.walking&&lastDraw.includes('|h'),strap:!player.walking&&lastDraw.includes('|strap:')?+lastDraw.split('|strap:').at(-1):null,cat:lastCat.groomCel>=0?'wash-authored':lastCat.standingStretchCel>=0?'stretch-authored':lastCat.alertCel>=0?'alert-authored':lastCat.loafCel>=0?'loaf-authored':lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta?.count??0,reflection:pondPixels?.stats().reflection??{frames:0},waves:pondWaves?.stats()??{frames:0,cost:0,maxCost:0},flow:pondPixels?.stats().flow??{frames:0},pondWorker:pondPixels?.stats().worker??false,fish:fish.stats(),fishDisplacement:(fishSurfaceWake??fishDisplacement)?.stats()??null,lilies:lilies?.pads??[],plants:plantWind?.stats()??{paints:0,cost:0,stems:0,depthPatches:0,worker:false},door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait,heroAuthored:authoredHeroStride,catAuthored:authoredCatStride,heroOffset:heroDrawSupport?.offset??0,catOffset:catDrawSupport?.offset??0},petFrames:catAuthored?32:petMotion.length,heroFrames:heroAuthored?heroAuthored.length-8:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
+window.__townMotion=()=>({ready,wake,locomotionMode:player?.locomotionMode,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRunAuthored.length-8:0,fps:fps.view(),artBatch:batch?'01':null,artVariant:batch?.plantVariant??null,generatedFurniture:!!batchFurniture,lighting:batchSun?{...batchSun.stats(),position:batchSun.source.position}:null,farArt:batch?{count:batchPlate.count,visible:batchPlate.visible,...batchPlate.stats()}:null,outdoorPlants:batch?{garden:batchOutdoors.garden.stats(),cottage:batchOutdoors.cottage.stats(),edge:batchOutdoors.edge.stats()}:null,pondPlants:batch?{...batchPondPlants.lilies.stats(),shore:batchPondPlants.shore.count}:null,windRig:batch?{oakSprays:batchOak.sprayCount,oakLeaves:batchOak.leafCount,hostaLeaves:batchPlant.count??null}:null,ripples:0,player:{...player},cat:{...lastCat},catBehavior:companion.behavior(),petContact:{ready:!!heroPetAtlas,strokeReady:!!heroPetStrokeAtlas,stroke:heroPetPose?.stroke??null,approaching:heroPetRouteActive,phase:heroPetPose?.frame??null,error:heroPetPose?.contact?.error??null},room:room.view(),idle:{notice:heroNotice.active(),noticeCel:lastDraw.includes('|notice:')?lastDraw.split('|notice:').at(-1):null,strapRecovery:heroStrapReleasing,strapNeutral:heroStrapNeutral,hero:!player.walking&&lastDraw.includes('|h'),strap:!player.walking&&lastDraw.includes('|strap:')?+lastDraw.split('|strap:').at(-1):null,cat:lastCat.groomCel>=0?'wash-authored':lastCat.standingStretchCel>=0?'stretch-authored':lastCat.alertCel>=0?'alert-authored':lastCat.loafCel>=0?'loaf-authored':lastCat.body?.action??null},lap:catLap.view()?.phase??null,path:path.length,catHeading,stretch:!!stretch,bench:bench?.state??null,patio:patioSeat.phase(),treeVisible,treePaints,treeCost,rightTreeFrames,authoredHosta:hosta?.count??0,reflection:pondPixels?.stats().reflection??{frames:0},waves:pondWaves?.stats()??{frames:0,cost:0,maxCost:0},flow:pondPixels?.stats().flow??{frames:0},pondWorker:pondPixels?.stats().worker??false,fish:fish.stats(),fishDisplacement:(fishSurfaceWake??fishDisplacement)?.stats()??null,lilies:lilies?.pads??[],plants:plantWind?.stats()??{paints:0,cost:0,stems:0,depthPatches:0,worker:false},door:door.state(),doorFrame:lastDoor,gait:{hero:heroGait,pet:petGait,heroAuthored:authoredHeroStride,catAuthored:authoredCatStride,heroOffset:heroDrawSupport?.offset??0,catOffset:catDrawSupport?.offset??0},petFrames:catAuthored?32:petMotion.length,heroFrames:heroAuthored?heroAuthored.length-8:heroMotion.length,petPoses:petPoses.length,heroPoses:heroPoses.length});
 // Startup is ready after the complete actor and foreground frame.
 if(canonicalStartup&&batch)loop(performance.now());else requestAnimationFrame(loop);
 

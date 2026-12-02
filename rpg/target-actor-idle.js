@@ -119,6 +119,17 @@ export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
  }
  if(authoredCat&&!idle.loaf&&!idle.groom){
   const mapped=authoredCatAppendages[heading]??authoredCatAppendages[1];
+  if(idle.petTrack&&heading===1&&w===45&&h===51){
+   const p=idle.petTrack,ox=22+p.x,oy=51+p.y;
+   if(y>=39)return [0,0];
+   const u=x-ox,v=y-oy,angle=-.18*p.weight*(1-smooth(.14,.65,p.progress));
+   const s=Math.sin(angle),c=Math.cos(angle);
+   const head=(1-smooth(23,39,y))*(1-smooth(12,20,Math.abs(x-28)));
+   const arch=smooth(2,9,x)*(1-smooth(19,26,x))*smooth(14,25,y)*(1-smooth(28,39,y));
+   const [tx,ty]=attachedTip(mapped.tail,x,y,idle.tail??0,false);
+   const point=smooth(0,6,Math.hypot(u,v));
+   return [((c-1)*u-s*v)*head+tx*point,s*u*head+(c-1)*v*head+(-5*p.progress*p.weight*arch+ty)*point];
+  }
   if(idle.petTilt!==undefined&&heading===1&&w===45&&h===51){
    // Same 45x51 registered SE idle the forehead socket was measured on.
    // Rotate about the held forehead (22+6, 51-42), never around center.
@@ -195,7 +206,7 @@ export function makeActorIdlePainter(buffer){
    ctx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
    return;
   }
-  const listening=kind==='cat'&&authoredCat&&(idle.look!==undefined||idle.petTilt!==undefined);
+  const listening=kind==='cat'&&authoredCat&&(idle.look!==undefined||idle.petTilt!==undefined||idle.petTrack);
   const PAD=listening?8:4,cache=listening?listenCache:normalCache;
   const e=get(pose,cache,PAD),{c,g,base,out,W,H}=e;
   const key=`${heading}:${authoredCat}:${idle.key}`;

@@ -16,6 +16,7 @@ const runTarget=new URL('../../rpg/target-authored-hero-run.js',import.meta.url)
 const strapTarget=new URL('../../rpg/target-authored-hero-strap.js',import.meta.url);
 const carryTarget=new URL('../../rpg/target-hero-carry-preview-art.js',import.meta.url);
 const petTarget=new URL('../../rpg/target-authored-hero-pet.js',import.meta.url);
+const strokeTarget=new URL('../../rpg/target-authored-hero-pet-stroke.js',import.meta.url);
 const read=p=>fs.readFileSync(p);
 const saved=(key,ext)=>new URL(key+'.'+ext,root);
 const dataUrl=(mime,data)=>'data:'+mime+';base64,'+data.toString('base64');
@@ -94,12 +95,14 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const strap=compiled.join('')+'export const heroStrapByFacing={'+compiledMap.join(',')+'};\n';
  const carry=previews.join('')+'export const heroCleanBodyByFacing={'+previewMap.join(',')+'};\n'+fromPng('heroCaseDetachedSE','hero-cello-case-detached-se',1);
  const pet=fromPng('heroPetAuthored','hero-pet-contact',6);
+ const stroke=fromPng('heroPetStroke','hero-pet-stroke',10);
  if(check){
   if(read(authoredTarget).toString()!==fresh)throw Error('Authored actor bundle differs from its tracked source sheets');
   if(read(runTarget).toString()!==run)throw Error('Hero run bundle differs from its tracked source sheet');
   if(read(strapTarget).toString()!==strap)throw Error('Hero strap bundle differs from its tracked source sheet');
   if(read(carryTarget).toString()!==carry)throw Error('Independent carry preview bundle differs from its tracked sources');
+  if(read(strokeTarget).toString()!==stroke)throw Error('Hero stroke bundle differs from its tracked source sheet');
   if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);}
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);}
  console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+3)+' actor source atlases and their frame bounds.');
 }
