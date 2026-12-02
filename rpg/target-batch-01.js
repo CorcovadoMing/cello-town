@@ -108,7 +108,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const centralBarrelWearJob=decode(import('./target-batch-01-cottage-central-barrel-weathering-native.js'));
  const benchSidePendantJob=decode(import('./target-batch-01-right-oak-bench-side-pendant-leaf-native.js'));
  const upperTrunkLeafSpraysJob=decode(import('./target-batch-01-cottage-far-trunk-upper-leaf-sprays-native.js'));
- const ivoryWallBackingJob=decode(import('./target-batch-01-cottage-wall-ivory-shrub-backing-native.js'));
+ const ivoryWallBackingJob=decode(import('./target-batch-01-cottage-wall-ivory-shrub-backing-native.js?v=376-olive-cat'));
  const ivoryWallShootsJob=decode(import('./target-batch-01-cottage-wall-ivory-shrub-shoots-native.js'));
  const westRootToesJob=decode(import('./target-batch-01-oak-west-root-rounded-toes-native.js'));
  const westRootContactLobesJob=decode(import('./target-batch-01-oak-west-root-contact-broadleaf-native.js'));
