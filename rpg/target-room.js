@@ -2,8 +2,8 @@ import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} fr
 import {makeRoomMusicStand,roomMusicStandParts} from './target-room-music-stand.js?v=292-stand-members';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
-import {makeInnerJamb} from './target-room-inner-jamb.js?v=289-stone-jamb';
-import {makeRoomDoorLeaf} from './target-room-door-leaf.js?v=288-angled-oak-door';
+import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
+import {makeRoomDoorLeaf,roomDoorLeafParts} from './target-room-door-leaf.js?v=288-angled-oak-door';
 import {makeWardrobe,wardrobeAt,wardrobeParts} from './target-room-wardrobe-model.js?v=287-wardrobe-bays';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
@@ -88,18 +88,28 @@ function contains(list,x,y){
 // The writing chair is a separate object in front of the desk.
 const chairInFront=roomObjects.find(o=>o.id==='desk-chair');
 const roomExit=roomObjects.find(o=>o.id==='exit');
+const outerMasonry=doorwaySolids[0].hit;
 // Only the exposed garden-side continuation of the paving. The broader
 // inside landing beside the rug remains a normal floor destination. No
 // collider or draw-order mask uses this extra touch-only strip.
 const exteriorSill=[[64,879],[95,876],[113,868],[145,875],[164,889],[147,916],[135,941],[51,941],[59,916]]
  .map(([x,y])=>({x,y}));
+export function roomExitAt(x,y){
+ if(contains(outerMasonry,x,y))return false;
+ if(contains(exteriorSill,x,y))return true;
+ if(!contains(roomExit.hit,x,y))return false;
+ // The curved opening and the open leaf remain generous exit targets.
+ // The adjacent stone volumes are not actions, including under the arch.
+ if(roomDoorLeafParts.some(p=>contains(p.outline,x,y)))return true;
+ return !innerJambParts.some(p=>contains(p.outline,x,y));
+}
 export function roomAt(x,y){
- if(contains(exteriorSill,x,y))return roomExit;
+ if(roomExitAt(x,y))return roomExit;
  if(windowChestAt(x,y))return roomObjects.find(o=>o.id==='chest');
  if(roomDoorPlanterAt(x,y))return roomObjects.find(o=>o.id==='door-flowers');
  if(deskChairAt(x,y))return chairInFront;
  if(musicChairAt(x,y))return roomObjects.find(o=>o.id==='music-chair');
- return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id==='wardrobe'?wardrobeAt(x,y):o.id==='manuscript'?manuscriptDeskAt(x,y):o.id==='stand'?roomMusicStandParts.some(p=>contains(p.outline,x,y)):o.id==='shelf'?roomBookshelfParts.some(p=>contains(p.outline,x,y)):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
+ return roomObjects.find(o=>o.id==='exit'?false:o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id==='wardrobe'?wardrobeAt(x,y):o.id==='manuscript'?manuscriptDeskAt(x,y):o.id==='stand'?roomMusicStandParts.some(p=>contains(p.outline,x,y)):o.id==='shelf'?roomBookshelfParts.some(p=>contains(p.outline,x,y)):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
 }
 // Once an object's foreground is split into real depth pieces, its broad
 // inspection hull cannot obscure a visible hand in the air beside a leg.
