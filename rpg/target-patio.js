@@ -150,10 +150,10 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>x*x*(3-2*x);
-const SIT=390;
+const SIT=390,EAST_PLANTED=.42;
 // Physical navigation remains at the outside of the solid footprints. Only
 // the visual figure passes over the oak seat during its sit/stand animation.
-export function createPatioSeat(){
+export function createPatioSeat({eastAnticipation=()=>false}={}){
  let mode=null;
  function go(o,actor,navigation,now=0){
   if(o?.action!=='patio-sit'||(mode?.phase==='seated'&&mode.o.id===o.id))return null;
@@ -168,6 +168,7 @@ export function createPatioSeat(){
  }
  function arrive(now,actor,reduced=false){
   if(mode?.phase!=='approach'||Math.hypot(actor.x-mode.o.approach.x,actor.y-mode.o.approach.y)>2)return false;
+  mode.eastArt=!reduced&&mode.o.id==='patio-chair-east'&&eastAnticipation();
   const headings=reduced?[]:benchTurnHeadings(actor.heading,mode.o.seat.heading);
   if(headings.length){mode.phase='turning';mode.at=now;mode.headings=headings;}
   else{mode.phase='seated';mode.at=now;if(Number.isInteger(actor.heading))actor.heading=mode.o.seat.heading;}
@@ -178,6 +179,9 @@ export function createPatioSeat(){
   if(mode.phase==='approach'||mode.phase==='turning'){mode=null;return false;}
   if(mode.phase==='seated'){
    const u=clamp((now-mode.at)/SIT,0,1);
+   // Before the east-chair weight transfer there is nothing to reverse:
+   // both projected feet are still at the approach, so the new tap wins.
+   if(mode.eastArt&&u<=EAST_PLANTED){mode=null;return false;}
    mode.phase='standing';mode.at=now;mode.start=u;
   }else if(mode.phase==='standing')mode.next=null;
   return true;
@@ -192,9 +196,13 @@ export function createPatioSeat(){
   const {phase,o,at,start}=mode,t=clamp((now-at)/SIT,0,1);
   const u=phase==='seated'?(reduced?1:t):(reduced?0:start-t);
   if(phase==='standing'&&u<=0){mode=mode.next?{phase:'approach',o:mode.next}:null;return actor;}
-  const f=ease(u),seat=u>.65?2:u>.27?1:0;
+  const east=!reduced&&mode.eastArt;
+  const q=east?clamp((u-EAST_PLANTED)/(1-EAST_PLANTED),0,1):u;
+  const f=ease(q),seat=q>.65?2:q>.27?1:0;
+  const chairAnticipation=east&&u<=EAST_PLANTED?
+    u<.05?0:u<.135?1:u<.30?2:u<.39?4:6:null;
   return {...actor,x:actor.x+(o.seat.x-actor.x)*f,y:actor.y+(o.seat.y-actor.y)*f,
-   groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,seatId:o.id,walking:false};
+   groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,chairAnticipation,seatId:o.id,walking:false};
  }
  const settledView=now=>mode?.phase==='seated'&&now-mode.at>=SIT?{...mode.o.seat,id:mode.o.id}:null;
  return {go,arrive,leave,figure,settledView,seatedOn:id=>mode?.phase==='seated'&&mode.o.id===id,phase:()=>mode?.phase??null,reset(){mode=null;}};

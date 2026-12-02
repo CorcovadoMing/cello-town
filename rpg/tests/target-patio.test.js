@@ -104,3 +104,23 @@ test('one different chair intent waits for standing, but the latest floor input 
  assert.equal(seq.figure(1810,second),second);
  assert.equal(seq.phase(),null);
 });
+
+test('east chair’s authored turn is planted and early next input does not wait for a rise',()=>{
+ const o=patioSeats[1],actor={...o.approach,heading:6},seq=createPatioSeat({eastAnticipation:()=>true});
+ seq.go(o,actor,nav);seq.arrive(100,actor);
+ for(const [now,cel] of [[100,0],[138,1],[190,2],[230,4],[259,6]]){
+  const f=seq.figure(now,actor);
+  assert.deepEqual([f.x,f.y,f.heading],[actor.x,actor.y,6]);
+  assert.equal(f.chairAnticipation,cel);
+ }
+ const transfer=seq.figure(341,actor);
+ assert.equal(transfer.chairAnticipation,null);
+ assert.ok(transfer.x<actor.x&&transfer.x>o.seat.x);
+ assert.equal(seq.figure(490,actor).x,o.seat.x);
+ seq.reset();seq.go(o,actor,nav);seq.arrive(600,actor);
+ assert.equal(seq.figure(690,actor).chairAnticipation,2);
+ assert.equal(seq.leave(691),false);assert.equal(seq.phase(),null);
+ seq.go(o,actor,nav);seq.arrive(800,actor,true);
+ assert.equal(seq.figure(800,actor,true).chairAnticipation,null);
+ assert.equal(seq.figure(800,actor,true).x,o.seat.x);
+});
