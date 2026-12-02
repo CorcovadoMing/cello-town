@@ -192,7 +192,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const northBrokenTurfJob=decode(import('./target-batch-01-oak-north-path-broken-turf-edge-native.js'));
  const meadowFringeJob=decode(import('./target-batch-01-south-central-path-meadow-fringe-native.js'));
  const benchLandingTurfJob=decode(import('./target-batch-01-east-bench-walkway-fine-turf-native.js?v=349-fine-bench-turf'));
- const westMeadowContactJob=decode(import('./target-batch-01-garden-west-arc-meadow-contact-native.js'));
+ const westMeadowContactJob=decode(import('./target-batch-01-garden-west-arc-meadow-contact-native.js?v=352-west-fine-turf'));
  const sunnyPathJob=decode(import('./target-batch-01-sunny-path-fringe-native.js'));
  const fenceVinesJob=import('./target-batch-01-fence-registered.js?v=271-distal-white-botany').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
  const clearingFarStructureJob=decode(import('./target-batch-01-clearing-far-crossing-woodland-native.js'));
