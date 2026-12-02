@@ -4443,6 +4443,36 @@
       }
     },
     {
+      "id": "right-oak-rear-shadowed-stone-native",
+      "group": "outdoors",
+      "title": "右前景樹根後方的陰石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-rear-shadowed-stone-native.png",
+      "qa": "單獨還原樹根後方的藍灰色陰石曲面，保留樹幹、前景葉及光影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 39,
+          "height": 33
+        },
+        "pivotInBoxPx": {
+          "x": 19,
+          "y": 26
+        },
+        "topLeftInScenePx": {
+          "x": 1595,
+          "y": 623
+        }
+      },
+      "targetPng": {
+        "width": 39,
+        "height": 33,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
