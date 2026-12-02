@@ -141,6 +141,31 @@ def register_rise(seat,brace,t):
    out.buf[q:q+4]=bytes([round(c/shade) for c in rgb]+[round(alpha)])
  return out
 
+def doze(tucked,amount):
+ # Resting skull nods around the attached lower cheek. Chest, tail,
+ # belly and both folded paws retain their already grounded pixels.
+ def sample(x,y):
+  ix,iy=int(x//1),int(y//1);fx,fy=x-ix,y-iy
+  v=[0,0,0];a=0
+  for i,j,w in ((ix,iy,(1-fx)*(1-fy)),(ix+1,iy,fx*(1-fy)),(ix,iy+1,(1-fx)*fy),(ix+1,iy+1,fx*fy)):
+   if 0<=i<W and 0<=j<H:
+    k=(j*W+i)*4;weight=w*tucked.buf[k+3];a+=weight
+    for ch in range(3):v[ch]+=weight*tucked.buf[k+ch]
+  return bytes([round(c/a) for c in v]+[round(a)]) if a>=1 else bytes(4)
+ result=Cel(W,H);result.buf[:]=tucked.buf
+ angle=.28*amount;c,s=cos(angle),sin(angle)
+ for y in range(8,47):
+  for x in range(17,52):
+   sx,sy=x,y
+   for step in range(7):
+    head=smooth(17,26,sx)*(1-smooth(39,46,sy))
+    u,v=sx-29,sy-34
+    dx=(.5*amount+(c-1)*u-s*v)*head
+    dy=(2.8*amount+s*u+(c-1)*v)*head
+    sx,sy=x-dx,y-dy
+   i=(y*W+x)*4;result.buf[i:i+4]=sample(sx,sy)
+ return result
+
 def main():
  atlas=Cel(W*6,H*4); base=groom_cel(14);rise=groom_cel(19);standing=source_cel();frames=[]
  # Both original endpoints stay unchanged; only the formerly abrupt
@@ -149,6 +174,11 @@ def main():
  for i,key in enumerate(POSES):
   cel=paint(base,key,rise,standing,extra);x=i%6*W;y=i//6*H;atlas.paste(cel,x,y)
   frames.append(dict(rect=[x,y,W,H],foot=FOOT,phase=key[0]))
+ tucked=paint(base,POSES[5],rise,standing,extra)
+ for i,(label,weight) in enumerate((('doze-shallow',.32),('doze-lower',.66),('doze-nose-settled',1)),21):
+  x=i%6*W;y=i//6*H
+  atlas.paste(doze(tucked,weight),x,y)
+  frames.append(dict(rect=[x,y,W,H],foot=FOOT,phase=label))
  d=HERE/'source/actors';png=d/'cat-loaf-authored.png';atlas.png(png)
  (d/'cat-loaf-authored.json').write_text(json.dumps(frames,indent=2)+'\n')
  src='data:image/png;base64,'+base64.b64encode(png.read_bytes()).decode()

@@ -15,7 +15,7 @@ import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
-import {createRoomCatRest} from './target-room-cat-rest.js?v=298-first-look-return';
+import {createRoomCatRest} from './target-room-cat-rest.js?v=299-head-doze';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=280';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=280-native-back-stroke';
@@ -585,7 +585,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     roomLoafVisible(cat,cameraScale(cat.y))?roomOpeningCatRise(t-catWakeAt):null;
    if(!waking)catWakeAt=null;
    catRest=waking??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
-    departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
+    departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden){
     const sidestep=companion.yieldTo(actor,dt);

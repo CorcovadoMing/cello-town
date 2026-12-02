@@ -1,7 +1,7 @@
 import {createCatStretchIdle,createCatStretchReturn} from './target-cat-stretch-idle.js';
 
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
-import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=233-loaf-forepaw';
+import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=299-head-doze';
 
 // Room idle choice uses the exact outdoor wash and resting assets. All
 // navigation/foreground/mirror eligibility stays with the room renderer.
@@ -16,20 +16,20 @@ export function createRoomCatRest({cooldown=71000}={}){
  const wrap=(cel,mode)=>({atlas:'seated',cel,phase:mode,key:'wash:'+mode+':'+cel});
  return {
   reset(){clear();next=0;stopStanding();standingDone=false;},
-  sample(now,{eligible=false,departing=false,hardReset=false,groomFrame,alertTiming,stretchTiming,stretchClear=()=>true}={}){
+  sample(now,{eligible=false,departing=false,hardReset=false,groomFrame,alertTiming,stretchTiming,stretchClear=()=>true,hasDoze=false}={}){
    if(hardReset||!Number.isFinite(now)){clear();stopStanding();return null;}
    if(phase==='wash'){
     leaving||=departing;
     if(!leaving&&wash.seated()){
      wash.handOffSeated(now);
      loaf.fromSeated(now);phase='loaf';
-     return loaf.sample(now,{eligible:true});
+     return loaf.sample(now,{eligible:true,hasDoze});
     }
     const i=wash.sample(now,{heading:1,departure:leaving},groomFrame);
     return i<0?finish(now):wrap(i,leaving?'release':'action');
    }
    if(phase==='loaf'){
-    const current=loaf.sample(now,{eligible,departing});
+    const current=loaf.sample(now,{eligible,departing,hasDoze});
     return current??finish(now);
    }
    if(!alertRelease&&departing&&standingActive==='alert'){

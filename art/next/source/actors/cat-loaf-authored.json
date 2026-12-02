@@ -208,5 +208,35 @@
     ],
     "foot": 26,
     "phase": "shift-load-to-all-paws"
+  },
+  {
+    "rect": [
+      159,
+      153,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "doze-shallow"
+  },
+  {
+    "rect": [
+      212,
+      153,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "doze-lower"
+  },
+  {
+    "rect": [
+      265,
+      153,
+      53,
+      51
+    ],
+    "foot": 26,
+    "phase": "doze-nose-settled"
   }
 ]

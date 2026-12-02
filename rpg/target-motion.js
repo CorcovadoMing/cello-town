@@ -18,7 +18,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=293-bench-dismount';
-import {createTargetRoom} from './target-room.js?v=299-opening-ear-priority';
+import {createTargetRoom} from "./target-room.js?v=299-ear-cat-doze";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -249,7 +249,7 @@ if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  import('./target-authored-cat-alert.js').then(async ({catAlert})=>{
   standingAlert={poses:await prepareAtlas(catAlert),timing:catStretchTiming(catAlert.frames)};
  }).catch(()=>{/* Existing standing actions remain available. */});
- import('./target-authored-cat-loaf.js?v=220-load-soles').then(async ({catLoafAsset})=>{
+ import('./target-authored-cat-loaf.js?v=299-head-doze').then(async ({catLoafAsset})=>{
   loafArt=await prepareAtlas(catLoafAsset);
  }).catch(()=>{/* The scene can still play every other idle without it. */});
 },450));

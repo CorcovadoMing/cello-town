@@ -1,4 +1,4 @@
-import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
+import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
 import {mirrorProjection} from './target-room-optics.js?v=221-strap-anchor';
 
 const seat=[[0,100],[1,105],[2,115],[3,210]];
@@ -31,7 +31,7 @@ export function createRoomCatLoaf({quiet=2450,cooldown=71000}={}){
    if(phase!=='idle')return false;
    phase='loaf';at=now;return true;
   },
-  sample(now,{eligible=false,departing=false,hardReset=false}={}){
+  sample(now,{eligible=false,departing=false,hardReset=false,hasDoze=false}={}){
    if(hardReset||!Number.isFinite(now)){clear();return null;}
    if(phase==='idle'){
     if(!eligible||departing){since=null;return null;}
@@ -52,7 +52,7 @@ export function createRoomCatLoaf({quiet=2450,cooldown=71000}={}){
     if(current!==null)return pose('seated',current);
     phase='loaf';
    }
-   const i=loaf.sample(now,{seated:true,departing});
+   const i=loaf.sample(now,{seated:true,departing,hasDoze});
    if(i<0)return finish(now);
    return {atlas:'loaf',cel:i,phase:loaf.phase(),key:'loaf:'+loaf.phase()+':'+i};
   },

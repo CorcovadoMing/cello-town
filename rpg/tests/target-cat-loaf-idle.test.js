@@ -42,13 +42,13 @@ test('handoff has no authority to terminate an active groom',()=>{
  assert.equal(g.active(),false);
  assert.equal(g.sample(6000,eligible,started),-1);
 });
-test('21 native cels retain byte-exact approved seated/standing endpoints and a continuous planted resting outline',()=>{
+test('24 native cels retain byte-exact approved seated/standing endpoints and a continuous planted resting outline',()=>{
  const root=new URL('../../art/next/source/actors/',import.meta.url);
  const source=Buffer.from(catLoafAsset.source.split(',')[1],'base64');
  assert.ok(source.equals(readFileSync(new URL('cat-loaf-authored.png',root))));
  const rest=decodePng(source), seat=decodePng(readFileSync(new URL('cat-face-groom-authored.png',root)));
  const stand=decodePng(readFileSync(new URL('cat-walk-authored.png',root)));
- assert.equal(catLoafAsset.frames.length,21);
+ assert.equal(catLoafAsset.frames.length,24);
  const pixel=(im,x,y)=>im.pixels.subarray((y*im.width+x)*4,(y*im.width+x+1)*4);
  for(const [i,original,ox,oy] of [[0,seat,90,102],[14,seat,90,102],[16,stand,93,15]]){
   const [x,y]=catLoafAsset.frames[i].rect;
@@ -131,4 +131,34 @@ test('the foreground forepaw passes an exact native midpoint before planting, wi
  const diff=(a,b)=>Array.from({length:51},(_,y)=>Array.from({length:53},(_,x)=>Number(mask(a,x,y)!==mask(b,x,y))).reduce((m,n)=>m+n,0)).reduce((m,n)=>m+n,0);
  assert.equal(diff(11,12),299);
  assert.ok(Math.max(diff(11,3),diff(3,12))<=220);
+});
+
+test('optional tucked head-rest plays just once; wake retraces only the drawn head cels before lifting legs',()=>{
+ const start=()=>{const m=createCatLoafIdle({wait:0});m.sample(0,{seated:true});return m;};
+ const m=start(),found=[];
+ for(let t=25;t<=6800;t+=25){const i=m.sample(t,{hasDoze:true});assert.ok(i<21);}
+ for(let t=6825;t<=7750;t+=25){const i=m.sample(t,{hasDoze:true});if(i>=21&&i!==found.at(-1))found.push(i);}
+ assert.deepEqual(found,[21,22,23]);assert.equal(m.phase(),'doze');
+ const wake=[];
+ for(let t=7775;t<8050;t+=10){const i=m.sample(t,{hasDoze:true,departing:true});if(i!==wake.at(-1))wake.push(i);}
+ assert.deepEqual(wake.slice(0,5),[23,22,21,5,10]);
+ assert.equal(m.sample(8060,{hasDoze:true,hardReset:true}),-1);
+ const fallback=start();for(let t=30;t<=10400;t+=30)assert.ok(fallback.sample(t)<21);
+ const natural=start(),dozeStarts=[];
+ for(let t=30;t<=14300;t+=30){
+  const prior=natural.phase();natural.sample(t,{hasDoze:true});
+  if(prior!=='doze'&&natural.phase()==='doze')dozeStarts.push(t);
+ }
+ assert.equal(dozeStarts.length,1);assert.equal(natural.active(),false);
+});
+
+test('resting-head keys change the neck and muzzle while leaving the lower paw contact exactly intact',()=>{
+ const atlas=decodePng(Buffer.from(catLoafAsset.source.split(',')[1],'base64'));
+ const area=(cel,row,start,end)=>{const [x,y]=catLoafAsset.frames[cel].rect;
+  const a=((y+row)*atlas.width+x+start)*4;return atlas.pixels.subarray(a,a+(end-start)*4);};
+ for(const n of [21,22,23]){
+  for(let y=47;y<51;y++)assert.ok(area(n,y,0,53).equals(area(5,y,0,53)));
+  for(let y=0;y<51;y++)assert.ok(area(n,y,0,17).equals(area(5,y,0,17)));
+  assert.ok(!area(n,34,25,51).equals(area(5,34,25,51)));
+ }
 });
