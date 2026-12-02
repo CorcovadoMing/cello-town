@@ -135,6 +135,15 @@ function makeDoorStoneJoin(buffer,plate){
  g.putImageData(px,0,0);
  return ctx=>ctx.drawImage(stone,x0,y0);
 }
+export const projectRoomOakPoint=(sourceX,sourceY,opening,z=0)=>projectOak((sourceX-60)/146,sourceY,opening,z);
+function projectOak(u,sourceY,opening,z=0){
+ const y=242,hingeX=206,hingeY=755,closedRun=146,closedDrop=96,d=1-u;
+ const angle=opening*Math.PI*.57,cos=Math.cos(angle),sin=Math.sin(angle);
+ const depth=d*sin+z/closedRun*cos,p=1/(1-.11*depth);
+ const foot=hingeY+(d*(closedDrop*cos+66*sin)+z*(-.48*sin+.39*cos))*p;
+ const base=y-hingeY-d*closedDrop;
+ return {x:hingeX-(closedRun*d*cos+z*sin)*p,foot,scale:p,base,y:foot+((sourceY??y)-hingeY-d*closedDrop)*p};
+}
 export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const open={x:99,y:314,w:120,h:568};
  const clean=buffer(open.w,open.h),c=clean.getContext('2d');
@@ -190,13 +199,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
   edgePixels.data[i]=121+n;edgePixels.data[i+1]=71+n*.67;edgePixels.data[i+2]=33+n*.39;edgePixels.data[i+3]=255;
  }
  e.putImageData(edgePixels,0,0);
- const project=(u,opening,z=0,sourceY=null)=>{
-  const d=1-u,angle=opening*Math.PI*.57,cos=Math.cos(angle),sin=Math.sin(angle);
-  const depth=d*sin+z/closedRun*cos,p=1/(1-.11*depth);
-  const foot=hingeY+(d*(closedDrop*cos+66*sin)+z*(-.48*sin+.39*cos))*p;
-  const base=y-hingeY-d*closedDrop;
-  return {x:hingeX-(closedRun*d*cos+z*sin)*p,foot,scale:p,base,y:foot+(sourceY==null?base:sourceY-hingeY-d*closedDrop)*p};
- };
+ const project=(u,opening,z=0,sourceY=null)=>projectOak(u,sourceY,opening,z);
  const polygon=(ctx,points,paint)=>{
   ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=paint;ctx.fill();
  };

@@ -1,3 +1,4 @@
+import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitDoorClearance} from './target-room-exit-action.js?v=314-private-exit';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
@@ -7,7 +8,7 @@ import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './t
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
-import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts} from './target-room-door-leaf.js?v=314-articulated-exit-test';
+import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts,projectRoomOakPoint} from './target-room-door-leaf.js?v=322-arrival-close';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
@@ -216,7 +217,7 @@ function overlay(canvas,setScoreRaised){
 }
 // Keep the original room walking pace and use the outdoors walk/run ratio.
 export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocomotionSpeed('walk');
-export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
+export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},onExit=()=>{},onFrame=()=>{},transitionLocked=()=>false,art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
@@ -227,7 +228,15 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,imageJob,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
- const doorSwing=createRoomDoorSwing();let doorProgress=0,exitQueued=false,doorReadyAt=null;
+ const doorSwing=createRoomDoorSwing();let doorProgress=0,exitQueued=false,doorReadyAt=null,arrivalClose=null;
+ const arrivalPreview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('arrival-close')==='preview';
+ function inputLocked(){return arrivalPreview&&(!!arrivalClose||!!exitDoorAction&&exitDoorAction.phase!=='approach'||transitionLocked());}
+ function arrivalView(){
+  if(!arrivalClose)return null;
+  const {phase,fraction}=arrivalClose.sample;
+  const palm=projectRoomOakPoint(arrivalWoodPoint.x,arrivalWoodPoint.y,doorProgress);
+  return {phase,fraction,root:{...arrivalRoomStance},palm:{x:palm.x,y:palm.y},opening:arrivalClose.opening};
+ }
  let exitNavigation=null,exitDoorAction=null,exitSafetyOpening=null,exitReachFrames=null,exitReachJob=null;
  const exitCel=()=>exitReachFrames&&exitDoorAction&&!media.matches&&!document.hidden?
   roomExitReachCel(exitDoorAction.phase,exitDoorAction.fraction,doorProgress):-1;
@@ -371,31 +380,38 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,doorProgress,exitDoorCel:exitCel(),exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
- function init(arrivalHeading){
-  actor={...roomSpawn,heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
+ function view(){return {active:inside,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function init(arrivalHeading,exteriorOpening){
+  const staged=arrivalPreview&&Number.isFinite(exteriorOpening)&&exteriorOpening>0;
+  actor={...(staged?arrivalRoomStance:roomSpawn),heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
-  touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
+  if(arrivalPreview)touchRoute.reset();else touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  doorSwing.enter(performance.now(),media.matches);doorProgress=media.matches?0:1;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=null;
+  const now=performance.now();
+  if(staged){
+   const opening=arrivalOpeningFor(exteriorOpening);
+   arrivalClose={opening,elapsed:0,from:actor.heading,sample:sampleRoomArrivalClose(0,opening,media.matches)};
+   doorProgress=opening;doorSwing.closeFrom(0,now);
+  }else{arrivalClose=null;doorSwing.enter(now,media.matches);doorProgress=media.matches?0:1;}
+  exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=null;
   roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
- async function enter({valid=()=>true,arrivalHeading=1}={}){
+ async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null}={}){
   if(inside)return;
   await preload();if(inside||!valid())return;
   if(!root)root=overlay(canvas,v=>{scoreRaised=v;});
-  init(arrivalHeading);inside=true;warmExitReach();
+  init(arrivalHeading,exteriorOpening);inside=true;warmExitReach();
   setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
   canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(loop);
  }
  function exit(){
   if(!inside)return false;
-  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
+  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=arrivalClose=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
- function canCallCat(){return inside&&!root?.d.open&&!!companion;}
+ function canCallCat(){return inside&&!inputLocked()&&!root?.d.open&&!!companion;}
  function callCat(){
   if(!canCallCat())return false;
   touchRoute.interrupt();
@@ -414,7 +430,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return true;
  }
  function goToObject(id,chooseMode=()=>{touchRoute.interrupt();return 'walk';}){
-  if(!inside||root?.d.open)return false;
+  if(!inside||root?.d.open||inputLocked())return false;
   cancelPet();
   const item=roomObjects.find(o=>o.id===id);
   if(!item)return false;
@@ -453,7 +469,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const next=(phase,path=[])=>{a.phase=phase;a.fraction=0;a.at=t;a.path=path;};
   const walk=(opening,check=true,mode='walk')=>consumeWalkRoute(a.path,roomLocomotionSpeed(mode)*dt,(pt,budget)=>motion(pt,budget,exitNavigation,check?opening:null));
   if(a.phase==='approach'){
-   if(walk(0,false,actor.locomotionMode)&&doorProgress<=.001){actor.heading=exitReachHeading;actor.walking=false;next('reach');}
+   if(walk(0,false,actor.locomotionMode)&&doorProgress<=.001){actor.heading=exitReachHeading;actor.walking=false;if(arrivalPreview)touchRoute.reset();next('reach');}
    return true;
   }
   const step=roomExitDoorClock(a.phase,t-a.at,media.matches);
@@ -626,6 +642,23 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    paintStrokeHand(ctx,petStrokeFrames()?.[cel],actor,cameraScale(actor.y),cel);
   }
  }
+ function advanceArrival(t,dt){
+  if(!arrivalClose)return false;
+  const a=arrivalClose,q=sampleRoomArrivalClose(a.elapsed+=dt*1000,a.opening,media.matches);
+  a.sample=q;doorProgress=q.progress;
+  if(q.phase==='done'){
+   actor.heading=arrivalRoomHeading;arrivalClose=null;
+   doorSwing.closeFrom(0,t);touchRoute.reset();
+   setStatus('門關好了。');return true;
+  }
+  if(!media.matches){
+   if(q.phase==='turn'||q.phase==='faceRoom'){
+    const headings=q.phase==='turn'?benchTurnHeadings(a.from,arrivalDoorHeading):benchTurnHeadings(arrivalDoorHeading,arrivalRoomHeading);
+    if(headings.length)actor.heading=headings[Math.min(headings.length-1,Math.floor(q.fraction*headings.length))];
+   }else if(q.phase!=='arrive')actor.heading=arrivalDoorHeading;
+  }
+  return true;
+ }
  function loop(t){
   if(!inside)return;
   const dt=last?Math.min(.04,(t-last)*.001):0;last=t;
@@ -642,8 +675,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   const strapRelease=strapIdle.recover(t,{requested:!!(route.length||keys.size||pending),
    snap:media.matches||document.hidden||!!root?.d.open||touchPet.active()});
-  const exitingAct=!root?.d.open&&dt>0&&advanceExitAction(t,dt);
-  if(!exitingAct&&!strapRelease&&!root?.d.open&&dt>0){
+  const arrivalAct=advanceArrival(t,dt);
+  const exitingAct=!arrivalAct&&!root?.d.open&&dt>0&&advanceExitAction(t,dt);
+  if(!arrivalAct&&!exitingAct&&!strapRelease&&!root?.d.open&&dt>0){
    if(keys.size){
     let x=0,y=0;for(const k of keys){x+=controls[k][0];y+=controls[k][1];}
     const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
@@ -764,7 +798,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(exitSafetyOpening!==null&&(actor.x>=222||actor.y>=870)){
    doorSwing.closeFrom(exitSafetyOpening,t);exitSafetyOpening=null;
   }
-  if(!exitDoorAction||exitDoorAction.phase==='approach'){
+  if(!arrivalClose&&(!exitDoorAction||exitDoorAction.phase==='approach')){
    if(exitSafetyOpening!==null)doorProgress=exitSafetyOpening;
    else doorProgress=doorSwing.advance(t,wantsExitDoor(),media.matches);
   }
@@ -772,7 +806,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(doorReadyAt!==null&&t>doorReadyAt){exit();return;}
    doorReadyAt=t;
   }else doorReadyAt=null;
-  const key=[doorProgress,exitCel(),scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[doorProgress,arrivalClose?.sample.phase,arrivalClose?.sample.fraction,exitCel(),scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
   const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;
@@ -781,7 +815,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(inside)raf=requestAnimationFrame(loop);
  }
  function destination(e,touch,queuedMode=null){
-  if(!inside||root?.d.open)return;
+  if(!inside||root?.d.open||inputLocked())return;
   const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
   const hit=roomAt(p.x,p.y),z=cameraScale(cat.y);
   // The original opening plate has a visibly seated cat before the
@@ -817,14 +851,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }else{touchRoute.interrupt();setStatus('這裡走不到。試試點空地板。');}
  }
  function click(e){
-  if(!inside||root?.d.open)return;
+  if(!inside||root?.d.open||inputLocked())return;
   e.stopImmediatePropagation();
   if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
   touchRoute.interrupt();destination(e,false);
  }
  const held=new Set();
  function keydown(e,afterPet=false){
-  if(!inside||root?.d.open||e.target!==canvas)return;
+  if(!inside||root?.d.open||inputLocked()||e.target!==canvas)return;
   const k=e.key;
   if(k in controls&&!afterPet)held.add(k);
   if(!afterPet&&touchPet.active()&&(k in controls||k==='Escape'||k.toLowerCase()==='e')){
@@ -847,14 +881,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);held.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
  bind(window,'pointerdown',e=>{
-  if(e.pointerType==='touch')touchRoute.begin(e,(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0);
+  if(e.pointerType==='touch')touchRoute.begin(e,!inputLocked()&&(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0);
  });
  bind(window,'pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);});
  bind(window,'pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);});
  bind(window,'pointerup',e=>{
   if(e.pointerType!=='touch')return;
   const r=canvas.getBoundingClientRect(),within=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
-  if(touchRoute.end(e,inside&&within&&!root?.d.open&&e.isPrimary!==false))destination(e,true);
+  if(touchRoute.end(e,inside&&within&&!root?.d.open&&!inputLocked()&&e.isPrimary!==false))destination(e,true);
  });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
  // Like the outdoor route, browser focus loss may skip the matching keyup.
@@ -864,5 +898,5 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
  bind(media,'change',()=>{if(media.matches)cancelPet();});
  function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();}
- return {enter,exit,active:()=>inside,view,destroy,warmImage,preload,goToObject,canCallCat,callCat};
+ return {enter,exit,inputLocked,active:()=>inside,view,destroy,warmImage,preload,goToObject,canCallCat,callCat};
 }

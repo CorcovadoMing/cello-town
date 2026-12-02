@@ -22,7 +22,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
-import {createTargetRoom} from "./target-room.js?v=352-northwest-south-west";
+import {createTargetRoom} from "./target-room.js?v=322-arrival-close";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -289,6 +289,8 @@ const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffe
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null,doorFacing=null;
 const usePresentedCottageEntry=!!batch;
+const arrivalClosePreview=new URLSearchParams(location.search).get('arrival-close')==='preview';
+let exitSettledUntil=0,exitSettlementDrawn=true;
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
  if(!usePresentedCottageEntry||!heroAuthored||entryArt||entryArtJob)return;
@@ -323,8 +325,8 @@ function cutCottageAperture(ctx,opening){
  holes.quadraticCurveTo(1278,219,right,271);
  holes.lineTo(right,394);holes.closePath();ctx.clip(holes,'evenodd');
 }
-const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
- last=undefined;lastDraw='';path=[];touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
+const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
+ last=undefined;lastDraw='';path=[];if(arrivalClosePreview){exitSettledUntil=performance.now()+140;exitSettlementDrawn=false;touchRoute.reset();}else touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
 }});
@@ -668,7 +670,7 @@ function move(q,budget){
 function arriveCottage(now){
  if(usePresentedCottageEntry&&door.state()==='approach'){
   warmCottageEntry();
-  door.leave(now,true);player.walking=false;player.heading=cottageEntryHeading;
+  door.leave(now,true);if(arrivalClosePreview)touchRoute.reset();player.walking=false;player.heading=cottageEntryHeading;
   entryAction={elapsed:0,ticket:++roomEpoch};entryView=sampleCottageEntry(0,still.matches);
   entryRewind=entryReturn=null;entryCamera=entryView.camera;
   status.textContent='你在石屋門前伸手。';return;
@@ -747,7 +749,7 @@ function loop(t){
    entryView=point;entryCamera=point.camera;
    if(point.phase==='arrived'&&!entryAction.entering){
     const ticket=entryAction.ticket;entryAction.entering=true;
-    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:entryAction.wide?1:cottageDoorWatchHeading}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
+    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:arrivalClosePreview?cottageDoorWatchHeading:entryAction.wide?1:cottageDoorWatchHeading,exteriorOpening:point.door}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
    }
   }
  }else if(!strapRelease&&!noticeRelease&&keys.size){
@@ -1040,6 +1042,7 @@ function loop(t){
    batchSun?.paintDust(cx,at);
    composeEntryCamera(entryCamera);
   }
+  if(frame)exitSettlementDrawn=true;
   sampleFps(t,frame,fpsPose,"outdoor");
   heroPet.takeReady()?.();
   requestAnimationFrame(loop);return;
@@ -1112,6 +1115,7 @@ function loop(t){
   if(!caseDrawn)paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);
   }
  }
+ if(painted)exitSettlementDrawn=true;
  sampleFps(t,painted,fpsPose,"outdoor");
  heroPet.takeReady()?.();
  requestAnimationFrame(loop);
@@ -1165,7 +1169,7 @@ function hitsGroundCat(point){
  return [[0,0],[-3,0],[3,0],[0,-3],[0,3]].some(([dx,dy])=>visibleCatPixel({x:point.x+dx,y:point.y+dy},root,pose,zoom));
 }
 function routeOutdoor(e,touch,queuedMode=null){
- if(room.active()||!ready)return;
+ if(room.active()||!ready||room.inputLocked())return;
  const r=canvas.getBoundingClientRect(),p=unprojectCottageEntry({x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height},entryCamera);
  // The pond is not a destination. Disarm tap pairing without cancelling
  // a character action that was already accepted on land.
@@ -1222,7 +1226,7 @@ function routeOutdoor(e,touch,queuedMode=null){
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';
 }
 function callTownCat(){
- if(!ready)return;
+ if(!ready||room.inputLocked())return;
  if(room.active()){room.callCat();return;}
  touchRoute.interrupt();
  if(heroPet.queue(performance.now(),callTownCat))return;
@@ -1235,21 +1239,21 @@ catCallButton?.addEventListener('click',callTownCat);
 // Both renderers observe an in-flight canvas touch; only the scene at
 // release can route it. A door transition does not invalidate that contact.
 window.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch')touchRoute.begin(e,e.target===canvas&&ready&&(e.button??0)===0);
+ if(e.pointerType==='touch')touchRoute.begin(e,!room.inputLocked()&&e.target===canvas&&ready&&(e.button??0)===0);
 },true);
 window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);},true);
 window.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);},true);
 window.addEventListener('pointerup',e=>{
  if(e.pointerType!=='touch')return;
  const r=canvas.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
- if(touchRoute.end(e,inside&&!room.active()&&e.isPrimary!==false))routeOutdoor(e,true);
+ if(touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))routeOutdoor(e,true);
 },true);
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
  touchRoute.interrupt();routeOutdoor(e,false);
 });
 const outdoorHeld=new Set();
-function outdoorKey(e,afterPet=false){if(e.key==='Home'){e.preventDefault();if(!afterPet&&heroPet.queue(performance.now(),()=>outdoorKey(e,true))){touchRoute.interrupt();return;}reset();return;}if(arrows[e.key]||['c','e'].includes(e.key.toLowerCase())){
+function outdoorKey(e,afterPet=false){if(room.inputLocked())return;if(e.key==='Home'){e.preventDefault();if(!afterPet&&heroPet.queue(performance.now(),()=>outdoorKey(e,true))){touchRoute.interrupt();return;}reset();return;}if(arrows[e.key]||['c','e'].includes(e.key.toLowerCase())){
  if(arrows[e.key]&&!afterPet)outdoorHeld.add(e.key);
  if(!afterPet&&heroPet.active()){
   e.preventDefault();touchRoute.interrupt();
