@@ -128,3 +128,16 @@ test('the reading stance looks at the stand, not the neighboring cello or arriva
  assert.equal(roomInspectionHeading('stand',{...stand.approach,heading:5}),4);
  assert.equal(roomInspectionHeading('music-chair',stand.approach),null);
 });
+
+test('stand tap box is not painted as a wall below the real visible page',async()=>{
+ const {roomDepthShapes}=await import('../target-room.js');
+ const stand=roomObjects.find(o=>o.id==='stand'),ch=roomObjects.find(o=>o.id==='music-chair');
+ assert.equal(roomAt(1339,553)?.id,'stand');
+ const inside=(poly,x,y)=>poly.reduce((hit,b,i)=>{const a=poly[(i+poly.length-1)%poly.length];return (a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x?!hit:hit;},false);
+ const occludes=(x,y)=>roomDepthShapes(stand).some(p=>inside(p,x,y));
+ assert.equal(occludes(1339,553),false); // empty space, right of the turned post
+ assert.equal(occludes(1301,553),true);  // real wooden post
+ assert.equal(occludes(1307,487),true);  // solid paper/backing
+ assert.equal(occludes(1318,650),true);  // front leg
+ assert.equal(roomDepthShapes(ch)[0],ch.hit);
+});

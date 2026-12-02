@@ -53,6 +53,19 @@ const doorwaySolids=[
   [[74,443],[130,427],[134,470],[127,506],[111,539],[98,558],[78,561],[75,525]],560),
 ];
 const roomOccluders=[...doorwaySolids,...roomObjects.filter(o=>o.id!=='exit')];
+// Depth silhouettes follow the original PNG pixels, not the generous
+// tap rectangle. Trace in this small native crop (1195,392); the page
+// backing, turned upright and each of the three feet are separate.
+const standDepth=[
+ [[26,107],[32,103],[61,47],[65,43],[103,45],[106,43],[119,46],[125,50],[143,51],[167,53],[170,59],[147,108],[137,132],[132,133],[89,124],[30,116]],
+ [[100,127],[116,128],[116,133],[111,135],[114,140],[111,145],[114,151],[111,160],[110,191],[116,194],[117,201],[115,207],[112,211],[113,218],[117,225],[117,232],[98,233],[99,224],[98,218],[100,211],[98,204],[98,194],[101,188],[101,163],[99,159],[101,151],[99,145],[101,137]],
+ [[98,228],[116,228],[118,238],[113,245],[99,251],[86,251],[85,244],[90,235]],
+ [[96,232],[102,235],[100,243],[92,248],[87,251],[80,259],[70,263],[67,260],[70,253],[78,248],[84,240],[89,234]],
+ [[109,232],[118,231],[126,237],[133,247],[143,248],[149,254],[146,261],[136,261],[124,254],[119,245],[112,243]],
+ [[111,236],[117,234],[120,241],[121,251],[127,264],[131,269],[126,273],[123,270],[118,267],[115,256],[111,248]],
+].map(poly=>poly.map(([x,y])=>({x:1195+x,y:392+y})));
+export const roomDepthShapes=o=>o.id==='stand'?standDepth:[o.hit];
+
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
 const rightDesk=shape([[663,319],[758,318],[767,333],[757,353],[669,351]]);
@@ -92,7 +105,8 @@ export function createRoomNavigation(radius=10){
  }
  return createNavigation({width,height,tileSize:30,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
-const trace=(g,list)=>{g.beginPath();list.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();};
+const traceSubpath=(g,list)=>{list.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();};
+const trace=(g,list)=>{g.beginPath();traceSubpath(g,list);};
 const image=(src)=>{const i=new Image();i.src=src;return i.decode().then(()=>i);};
 const buffer=(width,height)=>Object.assign(document.createElement('canvas'),{width,height});
 
@@ -389,9 +403,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    painter(l,a,now);
    for(const o of roomOccluders){
     if(a.y>=o.depth)continue;
-    let minX=Infinity,maxX=-Infinity;for(const q of o.hit){minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);}
+    const polygons=roomDepthShapes(o);
+    let minX=Infinity,maxX=-Infinity;for(const polygon of polygons)for(const q of polygon){minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);}
     if(a.x+85<minX||a.x-85>maxX)continue;
-    ctx.save();trace(ctx,o.hit);ctx.clip();ctx.drawImage(bg,0,0);
+    ctx.save();ctx.beginPath();for(const poly of polygons)traceSubpath(ctx,poly);ctx.clip();ctx.drawImage(bg,0,0);
     if(o.id==='mirror'&&reflectionVisible)scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
     ctx.restore();
    }
