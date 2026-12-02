@@ -3359,6 +3359,36 @@
       }
     },
     {
+      "id": "garden-west-arc-meadow-contact-native",
+      "group": "terrain",
+      "title": "西花圃外緣與小徑間的細草",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-west-arc-meadow-contact-native.png",
+      "qa": "原圖重建花圃西側草地由厚到薄的接地，保持花圃、石頭和路面分離。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 135,
+          "height": 131
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 625,
+          "y": 618
+        }
+      },
+      "targetPng": {
+        "width": 135,
+        "height": 131,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "sunny-path-fringe-native",
       "group": "terrain",
       "title": "小徑向陽碎草邊與泥土交界",
