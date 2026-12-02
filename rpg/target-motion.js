@@ -288,10 +288,10 @@ const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorI
 const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffer);
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null,doorFacing=null;
-const entryPreview=!!batch&&new URLSearchParams(location.search).get('cottage-entry')==='preview';
+const usePresentedCottageEntry=!!batch;
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
- if(!entryPreview||!heroAuthored||still.matches||entryArt||entryArtJob)return;
+ if(!usePresentedCottageEntry||!heroAuthored||still.matches||entryArt||entryArtJob)return;
  entryArtJob=import('./target-exterior-entry-art.js?v=318-entry').then(async ({heroExteriorEntry})=>{
   entryArt=await prepareAtlas(heroExteriorEntry);
  }).catch(()=>{}).finally(()=>{entryArtJob=null;});
@@ -666,7 +666,7 @@ function move(q,budget){
  return move>=dn-1e-5;
 }
 function arriveCottage(now){
- if(entryPreview&&door.state()==='approach'){
+ if(usePresentedCottageEntry&&door.state()==='approach'){
   warmCottageEntry();
   door.leave(now,true);player.walking=false;player.heading=cottageEntryHeading;
   entryAction={elapsed:0,ticket:++roomEpoch};entryView=sampleCottageEntry(0,still.matches);
