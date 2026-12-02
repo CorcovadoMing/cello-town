@@ -42,8 +42,8 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=353-canonical-press-plane';
-import {exteriorEntryCel} from './target-exterior-entry-reach.js?v=352-northwest-south-west';
+import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=353-physical-palm-shadow';
+import {exteriorEntryCel,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=352-northwest-south-west';
 import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=352-northwest-south-west';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
@@ -1008,6 +1008,10 @@ function loop(t){
   if(frame){
    batchLast=at;lastDraw=key;
    paintRunningBatchGround(at,doorFrame,dt);
+   if(entryArtPose?.palm&&(entryView?.phase==='contact'||entryView?.phase==='push')){
+    const pressure=entryView.phase==='contact'?Math.min(1,entryView.fraction*5):1;
+    doorArt.paintPalmContact(cx,doorFrame,entryArtPose,exteriorEntryGrip(doorFrame),entryCamera.heroScale,pressure);
+   }
    // Keep the same 980 ms fish pose for fresh and toggled reduced motion.
    fish.advance(at);
    fish.paint(cx);

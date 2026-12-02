@@ -38,7 +38,31 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
  aperture.bezierCurveTo(1290,219,1318,243,1324.5,271);aperture.lineTo(1325.5,394);
  aperture.closePath();
  const pieces=44;
- return {paint(cx,progress,surround=true){
+ let palmShadow=null,palmShadowKey=null;
+ function paintPalmContact(cx,opening,pose,point,scale,opacity){
+  if(!nativeClosed||!pose?.palm||!point||opacity<=0)return false;
+  const [sx,sy,,sh]=pose.rect,[px,py]=pose.palm,[rx,ry]=[Math.round(sx+pose.foot+px)-6,Math.round(sy+sh+py)-12];
+  if(!palmShadow)palmShadow=buffer(16,28);
+  if(palmShadowKey!==pose){
+   const mark=palmShadow.getContext('2d');mark.clearRect(0,0,16,28);
+   mark.drawImage(pose.sheet,rx,ry,12,24,2,2,12,24);
+   mark.globalCompositeOperation='source-in';mark.fillStyle='#352213';mark.fillRect(0,0,16,28);
+   mark.globalCompositeOperation='source-over';palmShadowKey=pose;
+  }
+  const hinge=projectDoorEdge(0,opening),latch=projectDoorEdge(1,opening);
+  cx.save();cx.clip(aperture);
+  // Limit hand-shaped contact darkening to the same rotating front
+  // face. It accompanies the palm across real wood grain and never
+  // darkens the revealed room or the character.
+  cx.beginPath();cx.moveTo(hinge.x,hinge.top);cx.lineTo(latch.x,latch.top);
+  cx.lineTo(latch.x,latch.bottom);cx.lineTo(hinge.x,hinge.bottom);cx.closePath();cx.clip();
+  cx.globalAlpha=.29*opacity;
+  cx.imageSmoothingEnabled=true;
+  cx.filter='blur(0.65px)';
+  cx.drawImage(palmShadow,point.x-8*scale+1.5,point.y-14*scale+1.1,16*scale,28*scale);
+  cx.restore();return true;
+ }
+ return {paintPalmContact,paint(cx,progress,surround=true){
   if(approvedAjar&&!surround){
    if(progress>=1)return;
    // The recess and frame are structural plates. The upright wood face
