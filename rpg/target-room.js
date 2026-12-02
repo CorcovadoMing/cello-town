@@ -174,7 +174,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null;
- const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null,catWakeAt=null;
+ const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0;
  function catRestSafe(root){
   if(!root||!roomLoafVisible(root,cameraScale(root.y)))return false;
   const scale=cameraScale(root.y),clear=14*scale;
@@ -260,7 +260,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  catAwake=false;catWakeAt=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  catAwake=false;catWakeAt=null;catYieldUntil=0;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -283,7 +283,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(touchPet.queue(performance.now(),callCat))return true;
   cancelPet();
   if(!companion.call())return false;
-  catAwake=true;touchRoute.interrupt();
+  catYieldUntil=0;catAwake=true;touchRoute.interrupt();
   setStatus('你輕聲呼喚，橘白貓朝你走來。');
   return true;
  }
@@ -441,8 +441,15 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    catRest=waking??catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||petApproach||touchPet.active())cat=companion.view();
-   else if(!root?.d.open&&!document.hidden)
-    cat=companion.yieldTo(actor,dt)??companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size});
+   else if(!root?.d.open&&!document.hidden){
+    const sidestep=companion.yieldTo(actor,dt);
+    if(sidestep?.walking)catYieldUntil=t+165;
+    // A sidestep has cleared the moving heroine. Let its paws settle for
+    // a moment before trailing that same path; otherwise follow and yield
+    // can undo one another every frame at the exclusion boundary.
+    cat=sidestep??(t<catYieldUntil&&!media.matches?{...companion.view(),walking:false}:
+      companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size}));
+   }
    else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
    cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):oldCat.heading;
