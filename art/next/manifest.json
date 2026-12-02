@@ -4563,6 +4563,66 @@
       }
     },
     {
+      "id": "cottage-west-roof-gap-deep-woodland-native",
+      "group": "vegetation",
+      "title": "西側屋瓦之外的深林空隙",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-roof-gap-deep-woodland-native.png",
+      "qa": "只重建原圖的暗林深度，不把瓦片或中層動態葉繪入。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 50,
+          "height": 88
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 86
+        },
+        "topLeftInScenePx": {
+          "x": 1012,
+          "y": 96
+        }
+      },
+      "targetPng": {
+        "width": 50,
+        "height": 88,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-west-roof-gap-mid-olive-native",
+      "group": "vegetation",
+      "title": "西瓦深林前的中層橄欖葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-roof-gap-mid-olive-native.png",
+      "qa": "枝葉邊界獨立、微動，保留暗空隙和原屋瓦。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 50,
+          "height": 88
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 86
+        },
+        "topLeftInScenePx": {
+          "x": 1012,
+          "y": 96
+        }
+      },
+      "targetPng": {
+        "width": 50,
+        "height": 88,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-high-olive-branch-native",
       "group": "vegetation",
       "title": "屋頂西側遠灌木的高橄欖枝",
