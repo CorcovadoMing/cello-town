@@ -5583,6 +5583,36 @@
       }
     },
     {
+      "id": "fence-central-foot-lobed-fern-native",
+      "group": "vegetation",
+      "title": "中段木籬下的裂葉蕨與深葉底",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-central-foot-lobed-fern-native.png",
+      "qa": "恢復中段木籬下完整且不重複的裂葉蕨及緊鄰暗葉層，避開木籬和前面的白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 66,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 30,
+          "y": 28
+        },
+        "topLeftInScenePx": {
+          "x": 722,
+          "y": 245
+        }
+      },
+      "targetPng": {
+        "width": 66,
+        "height": 32,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
