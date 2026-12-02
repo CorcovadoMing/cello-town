@@ -87,7 +87,9 @@ export function traceSunBox(origin,direction,box,maxDistance=Infinity){
  return far>close&&near<maxDistance?{near,far}:null;
 }
 export function sunVisibility(origin,blockers=[],sun=BATCH_SUN){
- const ray=rayToSun(origin,sun);
+ return sunRayVisible(origin,blockers,rayToSun(origin,sun));
+}
+export function sunRayVisible(origin,blockers,ray){
  if(!ray||ray.direction.z<=close)return false;
  const eye=advance(origin,ray.direction,.05);
  return !blockers.some(box=>traceSunBox(eye,ray.direction,box,ray.distance-.05));

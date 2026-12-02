@@ -1,4 +1,4 @@
-import {BATCH_SUN,groundShadowTransform,sunVisibility,rayToSun,projectBatchWorld,BATCH_CAMERA_RAY,traceSunBox} from './target-batch-sun-rays.js?v=110';
+import {BATCH_SUN,groundShadowTransform,sunRayVisible,rayToSun,projectBatchWorld,BATCH_CAMERA_RAY,traceSunBox} from './target-batch-sun-rays.js?v=278-reuse-sun-ray';
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
@@ -184,8 +184,9 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
     // upper bound is already invisible, no mask can make it visible.
     if(onlyAttenuates&&alphaBase<.035)continue;
     const point={x,y,z};
-    if(!sunVisibility(point,roofVolumes)||traceSunBox(point,BATCH_CAMERA_RAY,roof))continue;
-    const {direction}=rayToSun(point);
+    const ray=rayToSun(point);
+    if(!sunRayVisible(point,roofVolumes,ray)||traceSunBox(point,BATCH_CAMERA_RAY,roof))continue;
+    const {direction}=ray;
     emit.push([p,x,y,z,alphaBase,opticalSamples(point,direction,dirty),opticalSamples(point,BATCH_CAMERA_RAY,dirty)]);
    }
    for(const [c] of dirty)if(c.authoredGround&&!c.raster)paintCaster(c,last);
