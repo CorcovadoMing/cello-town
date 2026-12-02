@@ -1,4 +1,4 @@
-import {celloReachCel,celloReachMs} from './target-room-cello-action.js?v=300-near-rim';
+import {celloReachCel,celloReachMs} from './target-room-cello-action.js?v=307-full-body';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
