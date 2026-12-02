@@ -3209,6 +3209,36 @@
       }
     },
     {
+      "id": "oak-north-path-broken-turf-edge-native",
+      "group": "outdoors",
+      "title": "樹蔭下小徑北緣的短草",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-north-path-broken-turf-edge-native.png",
+      "qa": "只將一路緣的長彎雜草修回原圖的短草邊，保留原土、角色和風吹斑影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 46,
+          "height": 30
+        },
+        "pivotInBoxPx": {
+          "x": 22,
+          "y": 22
+        },
+        "topLeftInScenePx": {
+          "x": 541,
+          "y": 508
+        }
+      },
+      "targetPng": {
+        "width": 46,
+        "height": 30,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "sunny-path-fringe-native",
       "group": "terrain",
       "title": "小徑向陽碎草邊與泥土交界",
