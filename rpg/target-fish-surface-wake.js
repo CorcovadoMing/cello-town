@@ -20,7 +20,13 @@ export function surfaceWakeBands(ms,contains=safe,tailAt=tailSample){
   const p=fishPose(t,i),d=fishForward(t,i);
   const add=(x,y,ux,uy,span,curve,amp,type,birth)=>{
    const nx=-uy,ny=ux;
-   if(amp<.025||![-1,0,1].every(f=>(type==='bow'?[-10,10]:[-12,12]).every(m=>contains(x+f*span*ux+(curve*f*f+m)*nx,y+f*span*uy+(curve*f*f+m)*ny))))return;
+   if(amp<.025)return;
+   const edge=type==='bow'?10:12;
+   for(let f=-1;f<=1;f++){
+    const cx=x+f*span*ux,cy=y+f*span*uy,bend=curve*f*f;
+    if(!contains(cx+(bend-edge)*nx,cy+(bend-edge)*ny)||
+       !contains(cx+(bend+edge)*nx,cy+(bend+edge)*ny))return;
+   }
    bands.push({i,x,y,ux,uy,span,curve,amp,type,birth});
   };
   const bow=strength(t,i,d.speed)*entrance;
