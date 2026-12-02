@@ -5103,6 +5103,36 @@
       }
     },
     {
+      "id": "cottage-far-trunk-upper-leaf-sprays-native",
+      "group": "vegetation",
+      "title": "遠景主幹上方分層亮葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-far-trunk-upper-leaf-sprays-native.png",
+      "qa": "按實際輪廓還原四小組不同的掛葉，葉尖透明、明暗分隔及枝節錨定，沒有重複葉組或重塗下方白花跟林間開口。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 147,
+          "height": 43
+        },
+        "pivotInBoxPx": {
+          "x": 51,
+          "y": 4
+        },
+        "topLeftInScenePx": {
+          "x": 893,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 147,
+        "height": 43,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
