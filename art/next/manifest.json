@@ -5343,6 +5343,36 @@
       }
     },
     {
+      "id": "cottage-ridge-west-chimney-olive-cluster-native",
+      "group": "vegetation",
+      "title": "煙囪左側屋脊後的橄欖色葉叢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-ridge-west-chimney-olive-cluster-native.png",
+      "qa": "只還原煙囪左側參考圖的完整低葉叢、透光葉縫和上下層陰影，不覆蓋屋脊瓦片和舊葉枝。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 73,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 40,
+          "y": 32
+        },
+        "topLeftInScenePx": {
+          "x": 1369,
+          "y": 18
+        }
+      },
+      "targetPng": {
+        "width": 73,
+        "height": 35,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
