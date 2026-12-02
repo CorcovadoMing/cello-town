@@ -99,7 +99,7 @@ export function roomDoorInUse(now,enteredAt,distance=Infinity,reduced=false){
 
 // Replace only the old leaf's original pixels with the newly revealed
 // garden and threshold. No old leaf is ever redrawn over this base.
-export function makeRoomDoorMotionArt(buffer,paintClosed){
+export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const open={x:99,y:314,w:120,h:568};
  const clean=buffer(open.w,open.h),c=clean.getContext('2d');
  const cleanArt=drawIndexedDoorArt(roomDoorOpenArt,buffer,108,468);
@@ -140,30 +140,94 @@ export function makeRoomDoorMotionArt(buffer,paintClosed){
  l.globalCompositeOperation='destination-over';
  l.drawImage(grain,0,116,w,86,x,y,w,168);
  l.globalCompositeOperation='source-over';l.restore();
- const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,pieces=48;
- const project=(u,opening)=>{
-  const d=1-u,angle=opening*Math.PI*.50,cos=Math.cos(angle),sin=Math.sin(angle),p=1/(1-.11*d*sin);
-  const foot=hingeY+d*(closedDrop*cos+66*sin)*p;
-  return {x:hingeX-closedRun*d*cos*p,foot,scale:p,base:y-hingeY-d*closedDrop};
+ // Coordinates describe one rigid arched oak slab rotating about its
+ // right jamb. Width and depth use the same perspective, not an alpha fade.
+ const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,pieces=48,thickness=15;
+ const profile=[368,305,276,258,249,248,253,262,276,294,313];
+ const topAt=u=>{const f=u*(profile.length-1),i=Math.min(profile.length-2,Math.floor(f));return profile[i]+(profile[i+1]-profile[i])*(f-i);};
+ const edgeWood=buffer(24,512),e=edgeWood.getContext('2d'),edgePixels=e.createImageData(24,512);
+ for(let j=0;j<512;j++)for(let k=0;k<24;k++){
+  const wave=Math.sin(k*2.06+Math.sin(j*.048)*.44+Math.sin(j*.013+k*.21)*.59);
+  const pores=(Math.sin(j*.71+k*8.9)>.94?-13:0);
+  const n=wave*6+pores+j*.013;
+  const i=(j*24+k)*4;
+  edgePixels.data[i]=121+n;edgePixels.data[i+1]=71+n*.67;edgePixels.data[i+2]=33+n*.39;edgePixels.data[i+3]=255;
+ }
+ e.putImageData(edgePixels,0,0);
+ const project=(u,opening,z=0,sourceY=null)=>{
+  const d=1-u,angle=opening*Math.PI*.57,cos=Math.cos(angle),sin=Math.sin(angle);
+  const depth=d*sin+z/closedRun*cos,p=1/(1-.11*depth);
+  const foot=hingeY+(d*(closedDrop*cos+66*sin)+z*(-.48*sin+.39*cos))*p;
+  const base=y-hingeY-d*closedDrop;
+  return {x:hingeX-(closedRun*d*cos+z*sin)*p,foot,scale:p,base,y:foot+(sourceY==null?base:sourceY-hingeY-d*closedDrop)*p};
  };
+ const polygon=(ctx,points,paint)=>{
+  ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=paint;ctx.fill();
+ };
+ const nearFixture=new Path2D();
+ addPolygon(nearFixture,[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334]]);
+ const endU=3/closedRun;
  return {
   paintOpen(ctx){ctx.drawImage(clean,open.x,open.y);},
   paintLeaf(ctx,opening){
    if(opening<=0||opening>=1)return;
-   const opacity=1-Math.max(0,(opening-.955)/.045),slices=w/pieces;
-   ctx.save();ctx.globalAlpha=opacity;
+   const slices=w/pieces;
+   // The stationary jamb hides the portion crossing the hinge instead
+   // of making the slab translucent. The fully-open endpoint is clear.
+   ctx.save();ctx.beginPath();ctx.rect(0,0,hingeX+1,950);ctx.clip();
    for(let i=0;i<pieces;i++){
     const a=project(i/pieces,opening),b=project((i+1)/pieces,opening);
-    ctx.drawImage(leaf,i*slices,0,slices,h,a.x,a.foot+a.base*a.scale,Math.max(.06,b.x-a.x)+.19,h*a.scale);
+    if(b.x>a.x)ctx.drawImage(leaf,i*slices,0,slices,h,a.x,a.y,Math.max(.06,b.x-a.x)+.19,h*a.scale);
+   }
+   // Solid end grain across the curved upper profile. Only upper
+   // facing segments receive the warm room light; those underneath
+   // the arch are occluded by the original jamb during room paint.
+   const turn=opening*Math.PI*.57;
+   for(let i=0;i<18;i++){
+    const u=endU+(1-endU)*i/18,v=endU+(1-endU)*(i+1)/18;
+    const a=project(u,opening,0,topAt(u)),b=project(v,opening,0,topAt(v));
+    const d=project(u,opening,thickness,topAt(u)),q=project(v,opening,thickness,topAt(v));
+    const facing=(b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x);
+    if(facing>=0)continue;
+    const n=Math.round(10*Math.sin(i*1.7)+Math.cos(turn)*13);
+    polygon(ctx,[a,b,q,d],'rgb('+(109+n)+','+(64+Math.round(n*.59))+','+(31+Math.round(n*.32))+')');
+   }
+   const top=topAt(endU),bottom=850;
+   const a=project(endU,opening,0,top),b=project(endU,opening,0,bottom);
+   const d=project(endU,opening,thickness,top),q=project(endU,opening,thickness,bottom);
+   // This side is a separate solid section with its own longitudinal
+   // wood pores. Each strip joins corresponding positions on both faces.
+   // Opaque construction behind the grain strips; antialiasing cannot
+   // expose hairline views of the garden through adjacent texture tiles.
+   polygon(ctx,[a,d,q,b],'#79461f');
+   const light=ctx.createLinearGradient(d.x,d.y,d.x,d.y+18);
+   light.addColorStop(0,'#bf8d56');light.addColorStop(1,'#8b542a');
+   for(let i=0;i<8;i++){
+    const f=project(endU,opening,thickness*i/8,top),g=project(endU,opening,thickness*(i+1)/8,top);
+    const bf=project(endU,opening,thickness*i/8,bottom),bg=project(endU,opening,thickness*(i+1)/8,bottom);
+    if(f.x-g.x<.045)continue;
+    ctx.save();ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(g.x,g.y);ctx.lineTo(bg.x,bg.y);ctx.lineTo(bf.x,bf.y);ctx.closePath();ctx.clip();
+    ctx.transform((f.x-g.x)/3,(f.y-g.y)/3,0,(bg.y-g.y)/512,g.x,g.y);
+    ctx.drawImage(edgeWood,(7-i)*3,0,3,512,0,0,3,512);ctx.restore();
+   }
+   if(a.x-d.x>.4){
+    ctx.lineWidth=.72;ctx.strokeStyle=light;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    // Far lower edge also meets the thickness, rather than ending on
+    // a single image pixel when viewed at a near edge-on angle.
+    if(q.y>b.y)polygon(ctx,[b,q,project(1,opening,thickness,755),project(1,opening,0,755)],'#633819');
    }
    ctx.restore();
+   // The source lantern remains in front of the door in every phase.
+   if(roomPlate){
+    ctx.save();ctx.clip(nearFixture);ctx.drawImage(roomPlate,0,0);ctx.restore();
+   }
   },
   blocks(actor,opening){
    if(opening<=0||opening>=1)return false;
-   const foot=project(0,opening);
+   const foot=project(0,opening,thickness);
    const x=Math.min(hingeX,Math.max(foot.x,actor.x));
    const depth=hingeY+(hingeX-x)/(Math.max(1,hingeX-foot.x))*(foot.foot-hingeY);
-   return actor.x+54>=foot.x&&actor.x-54<hingeX+4&&actor.y<depth;
+   return foot.x<hingeX&&actor.x+54>=foot.x&&actor.x-54<hingeX+4&&actor.y<depth;
   },
  };
 }
