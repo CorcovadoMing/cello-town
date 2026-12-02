@@ -223,18 +223,53 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  blit(trunkCtx,shapedWood,woodX,woodY,trunkWidth,trunkHeight);
  // Prefilter artwork at its actual world size once. Only orientation and
  // the tiny live leaf flex are sampled each frame, not the original atlas.
+ const readbackJobs=[];
  function prefilter(sprite,w,h,lightAt){
   const raster=buffer(Math.ceil(w),Math.ceil(h)),g=raster.getContext('2d');
   g.imageSmoothingQuality='high';blit(g,sprite,0,0,w,h);
-  if(lightAt){
-   const frame=g.getImageData(0,0,raster.width,raster.height),d=frame.data;
-   for(let y=0;y<raster.height;y++)for(let x=0;x<raster.width;x++){
-    const k=(y*raster.width+x)*4;if(!d[k+3])continue;
-    gradeOakDirectionalPixel(d,k,lightAt(x,y));
-   }
-   g.putImageData(frame,0,0);
-  }
+  if(lightAt)readbackJobs.push({lightAt,raster,g});
   return raster;
+ }
+ function finishPrefilters(){
+  if(!readbackJobs.length)return;
+  // An atlas may pack originals, never resample them: putting the scaled
+  // draw at a different device origin/backing can change fractional alpha.
+  const width=1024,pad=4,maxHeight=1536;
+  let x=pad,y=pad,rowH=0,fit=true;
+  for(const j of readbackJobs){
+   const {width:w,height:h}=j.raster;
+   if(w+2*pad>width){fit=false;break;}
+   if(x+w+pad>width){x=pad;y+=rowH+2*pad;rowH=0;}
+   j.x=x;j.y=y;rowH=Math.max(rowH,h);x+=w+2*pad;
+  }
+  const height=y+rowH+pad;
+  let raw=null,atlas=null;
+  if(fit&&height<=maxHeight){
+   try{
+    atlas=buffer(width,height);
+    const g=atlas.getContext('2d');
+    if(g){
+     g.imageSmoothingQuality='high';
+     for(const j of readbackJobs)g.drawImage(j.raster,j.x,j.y);
+     raw=g.getImageData(0,0,width,height).data;
+    }
+   }catch{
+    // Dimensions/backing can fail on a constrained browser. Each unchanged
+    // input still exists, so fall back to the original individual reads.
+   }finally{if(atlas)atlas.width=atlas.height=1;}
+  }
+  for(const j of readbackJobs){
+   const {width:w,height:h}=j.raster,frame=raw?j.g.createImageData(w,h):j.g.getImageData(0,0,w,h),d=frame.data;
+   if(raw)for(let y=0;y<h;y++){
+    const start=((j.y+y)*width+j.x)*4;
+    d.set(raw.subarray(start,start+w*4),y*w*4);
+   }
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const k=(y*w+x)*4;if(!d[k+3])continue;
+    gradeOakDirectionalPixel(d,k,j.lightAt(x,y));
+   }
+   j.g.putImageData(frame,0,0);
+  }
  }
  for(const b of paintList){
   const cosine=Math.cos(b.angle),sine=Math.sin(b.angle);
@@ -247,6 +282,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
    p.ready=prefilter(tip,p.w,p.h,faithful?()=>local:null);
   }
  }
+ finishPrefilters();
  for(const b of frontList)for(const p of b.points)p.ready=prefilter(leafTones[p.shade],p.w,p.h);
  for(const group of [...paintList,...frontList])for(const [j,point] of group.points.entries()){
   [point.phase,point.rate]=leafCoefficients(group.i,j);

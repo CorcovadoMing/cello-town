@@ -5,7 +5,7 @@ import {makeBatchOak,oakLeafPose,oakRoot,oakSprayPose,oakWoodWidthAt,oakDirectio
 const recorder=id=>{
  const log=[];
  const gradient={addColorStop(){}};
- const methods={getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4).fill(255)}},createRadialGradient(){return gradient}};
+ const methods={getImageData(x,y,w,h){log.push(['read',w,h]);return {data:new Uint8ClampedArray(w*h*4).fill(255)}},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},createRadialGradient(){return gradient}};
  const context=new Proxy(methods,{get:(target,k)=>target[k]??((...args)=>log.push([k,...args])),set:(target,k,v)=>{log.push([k,v]);return true}});
  return {id,log,context};
 };
@@ -178,4 +178,25 @@ test('sunlit blade bases keep more pigment than naturally brighter tips',()=>{
  gradeOakDirectionalPixel(base,0,.93);gradeOakDirectionalPixel(tip,0,.93);
  assert.ok(tip[1]-164>=base[1]-110+10);
  assert.equal(base[3],tip[3]);
+});
+
+test('oak preparation packs completed local sprites into one bounded atlas and can read locally after a failure',()=>{
+ const build=(fail)=>{
+  let atlasReads=0;const local=[];
+  const buffer=(width,height)=>{
+   const {id,log,context}=recorder(local.length),canvas={id,width,height,getContext:()=>context};
+   if(width===1024)canvas.getContext=()=>new Proxy(context,{get(target,key){
+    if(key==='getImageData')return (...args)=>{atlasReads++;if(fail)throw Error('atlas unavailable');return target.getImageData(...args);};
+    return target[key];
+   }});
+   local.push(log);return canvas;
+  };
+  const art=id=>({id,width:32,height:28});
+  const oak=makeBatchOak({trunk:art('trunk'),spray:art('left'),sprayRight:art('right'),leaf:art('tip'),buffer});
+  return {atlasReads,localReads:local.flat().filter(row=>row[0]==='read'&&row[1]!==1024).length,groups:oak.sprayCount+oak.leafCount};
+ };
+ const packed=build(false),fallback=build(true);
+ assert.equal(packed.atlasReads,1);assert.equal(fallback.atlasReads,1);
+ assert.equal(packed.groups,fallback.groups);
+ assert.equal(fallback.localReads-packed.localReads,packed.groups);
 });
