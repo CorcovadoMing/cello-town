@@ -1,14 +1,14 @@
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=266-registered-garden-crop';
-import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=282-actor-depth';
+import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=284-ivory-shrub';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
 import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
 import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=267-reed-arch';
 import {makeBatchOak} from './target-batch-oak.js?v=270-wind-frame';
-import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
+import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=284-visible-seat-side';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
 export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady,{sun=true}={}){
