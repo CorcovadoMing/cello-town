@@ -14,10 +14,10 @@ test('a real oak contact precedes panel motion and foot crosses only the partial
  }
  assert.ok(trace.at(-1).y<cottagePass.sillY);
  const aperture=cottageEntryGap(cottagePassOpen);
- assert.ok(aperture.right-aperture.left>62&&aperture.right-aperture.left<63);
+ assert.ok(aperture.right-aperture.left>58.98&&aperture.right-aperture.left<59.02);
  const twist=trace.filter(q=>q.phase==='twist'),first=trace.find(q=>q.phase==='cross');
  assert.ok(twist.length>=300&&twist.every(q=>q.x===cottagePass.x&&q.y===cottagePass.stepY));
- assert.equal(first.door,.60);
+ assert.equal(first.door,.568);
  assert.equal(sampleCottageEntry(2600,false,true).door,.72);
 });
 
@@ -40,4 +40,15 @@ test('watches the oak northwest rather than following northward travel from both
  for(const phase of ['twist','cross','arrived'])assert.equal(cottageEntryHeadingFor(phase),cottageDoorWatchHeading);
  assert.equal(cottageDoorWatchHeading,5);
  assert.equal(cottageEntryHeadingFor('cross',true),4);
+});
+
+import {projectDoorEdge,projectExteriorLeafEnd} from '../target-door-projection.js';
+test('the moved wooden leaf exposes its actual thickness and is invisible as an added side while closed',()=>{
+ const shut=projectExteriorLeafEnd(0);assert.deepEqual(shut.front,shut.back);
+ const moving=projectExteriorLeafEnd(cottagePassOpen);
+ assert.equal(moving.front.x,projectDoorEdge(1,cottagePassOpen).x);
+ assert.ok(Math.abs(moving.back.x-moving.front.x-7)<1e-6);
+ assert.equal(moving.back.x,cottageEntryGap(cottagePassOpen).left);
+ assert.ok(moving.back.top>moving.front.top&&moving.back.bottom>moving.front.bottom);
+ assert.ok(moving.front.bottom>374&&moving.back.bottom<377);
 });

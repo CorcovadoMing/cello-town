@@ -1,5 +1,5 @@
 import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
-import {doorSection,projectDoorEdge,doorLeafOpacity} from './target-door-projection.js?v=089';
+import {doorSection,projectDoorEdge,projectExteriorLeafEnd,doorLeafOpacity} from './target-door-projection.js?v=352-solid-oak-end';
 import {recoverCottageLeaf,drawExteriorClosedOak} from './target-door-texture.js?v=306-redrawn-oak';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
 // opening and walkable doorstep are separate: never route into the collider.
@@ -50,6 +50,20 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
     const here=projectDoorEdge(i/pieces,progress),there=projectDoorEdge((i+1)/pieces,progress);
     const w=nativeClosed.width/pieces;
     cx.drawImage(nativeClosed,w*i,0,w,nativeClosed.height,here.x,here.top,Math.max(.05,there.x-here.x)+.26,here.bottom-here.top);
+   }
+   if(progress>0){
+    const {front,back}=projectExteriorLeafEnd(progress),width=back.x-front.x;
+    if(width>.1){
+     // Textured depth follows the same hinge as the face. This is a bevel
+     // of the same moving oak leaf, not a stationary fill over the recess.
+     cx.save();cx.beginPath();cx.moveTo(front.x,front.top);cx.lineTo(back.x,back.top);
+     cx.lineTo(back.x,back.bottom);cx.lineTo(front.x,front.bottom);cx.closePath();cx.clip();
+     const iw=Math.max(4,Math.round(nativeClosed.width*.055));
+     cx.drawImage(nativeClosed,nativeClosed.width-iw,0,iw,nativeClosed.height,front.x,front.top,width,back.bottom-front.top);
+     cx.fillStyle='rgba(56,32,18,.28)';cx.fillRect(front.x,front.top,width,back.bottom-front.top);
+     cx.fillStyle='rgba(233,163,95,.24)';cx.fillRect(front.x,front.top,Math.min(1,width),back.bottom-front.top);
+     cx.restore();
+    }
    }
    cx.restore();return;
   }

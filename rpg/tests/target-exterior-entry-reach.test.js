@@ -4,7 +4,7 @@ test('the right palm follows a physical point on the oak, with no camera depende
  assert.deepEqual(exteriorEntryGrip(0),exteriorEntryGripWorld);
  const points=exteriorEntryPushKeys.map(exteriorEntryGrip);
  assert.ok(points.every((p,i)=>!i||(p.x<points[i-1].x&&p.y<points[i-1].y)));
- const a=points.at(-1);assert.ok(Math.abs(a.x-1268.8043)<.001&&Math.abs(a.y-340.3199)<.001);
+ const a=points.at(-1);assert.ok(Math.abs(a.x-1268.8043)<.001&&Math.abs(a.y-348.8657)<.001);
  const t=exteriorEntryTarget(.36);
  assert.ok(Math.abs(t.x*exteriorEntryPreparedScale+exteriorEntryRoot.x-a.x)<1e-8);
 });
@@ -45,7 +45,7 @@ test('each whole painted sideways pose fits; the forward body and case do not',(
   assert.deepEqual([lo,hi],f.span);
   const z=exteriorEntryPreparedScale;
   assert.ok(cottageEntryCrossClear(cottagePass,cottagePassOpen,{left:lo*z,right:hi*z}));
-  assert.ok((hi-lo)*z>54&&(hi-lo)*z<63);
+  assert.ok((hi-lo)*z>54&&(hi-lo)*z<58.5);
   assert.equal(f.heading,5);
  }
  const {left,right}=cottageEntryGap(cottagePassOpen);
