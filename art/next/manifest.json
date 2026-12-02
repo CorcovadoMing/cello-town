@@ -4955,30 +4955,60 @@
     {
       "id": "cottage-far-woodland-trunk-fork-native",
       "group": "vegetation",
-      "title": "石屋西側白花後方的遠景樹幹",
+      "title": "石屋西側遠景完整樹幹、主幹分叉及高處枝條",
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/cottage-far-woodland-trunk-fork-native.png",
-      "qa": "保留白花叢前景，僅恢復其後缺失的暗色遠樹幹及上方分叉；遮罩排除葉片和花頭。",
+      "qa": "按原圖輪廓重建整段連續主幹及三條上枝，白花頭與前景亮葉不畫入。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
         "boxPx": {
-          "width": 92,
-          "height": 108
+          "width": 146,
+          "height": 117
         },
         "pivotInBoxPx": {
-          "x": 44,
-          "y": 100
+          "x": 76,
+          "y": 108
         },
         "topLeftInScenePx": {
-          "x": 927,
-          "y": 13
+          "x": 892,
+          "y": 0
         }
       },
       "targetPng": {
-        "width": 92,
-        "height": 108,
+        "width": 146,
+        "height": 117,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-far-woodland-cool-openings-native",
+      "group": "vegetation",
+      "title": "遠景樹幹兩側的冷色林間開口",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-far-woodland-cool-openings-native.png",
+      "qa": "獨立重建三處遠景藍綠負空間及微小遠葉，前方白花、木籬與活葉不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 146,
+          "height": 117
+        },
+        "pivotInBoxPx": {
+          "x": 76,
+          "y": 108
+        },
+        "topLeftInScenePx": {
+          "x": 892,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 146,
+        "height": 117,
         "basis": "per-image"
       }
     },
