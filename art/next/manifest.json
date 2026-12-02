@@ -3329,6 +3329,36 @@
       }
     },
     {
+      "id": "east-bench-walkway-fine-turf-native",
+      "group": "terrain",
+      "title": "石屋東側踏石外緣的細草",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/east-bench-walkway-fine-turf-native.png",
+      "qa": "重建木凳前踏石之間真實的細草與接地層；不改踏石、椅腳、盆器和草花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 241,
+          "height": 80
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1311,
+          "y": 445
+        }
+      },
+      "targetPng": {
+        "width": 241,
+        "height": 80,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "sunny-path-fringe-native",
       "group": "terrain",
       "title": "小徑向陽碎草邊與泥土交界",
