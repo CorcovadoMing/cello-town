@@ -3419,6 +3419,36 @@
       }
     },
     {
+      "id": "cottage-east-eave-fascia-return-native",
+      "group": "architecture",
+      "title": "石屋東側瓦下橫木的接榫與暗角",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-eave-fascia-return-native.png",
+      "qa": "只重建瓦下橫梁的下肩與木榫，保持上方瓦口、石牆和橡樹。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 128,
+          "height": 21
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1493,
+          "y": 184
+        }
+      },
+      "targetPng": {
+        "width": 128,
+        "height": 21,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "sunny-path-fringe-native",
       "group": "terrain",
       "title": "小徑向陽碎草邊與泥土交界",
