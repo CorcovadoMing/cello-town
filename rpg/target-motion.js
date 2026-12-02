@@ -78,7 +78,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=324-daisies-table-score').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=295-shore-fan-depth').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -438,12 +438,14 @@ function paint(layer,actor,now,g=cx){
  g.restore();
 }
 let cottageActorStamp=null;
-function paintCottageDepthActor(layer,actor,now,windTime){
- // Outside the cottage's western plant pocket, use the unmodified direct
- // actor path. The bounded alpha stamp is made only on actual overlap.
+function paintLocalDepthActor(layer,actor,now,windTime){
+ // Use an alpha stamp only where a registered foliage member can touch the actor.
  const x=Math.floor(actor.x)-116,y=Math.floor(actor.y)-206,w=232,h=224;
- const occluders=batchOutdoors.cottage.actorOccluders(actor.y,{x,y,w,h});
- if(!occluders.length){paint(layer,actor,now);return;}
+ const bounds={x,y,w,h},depth=actor.drawDepth??actor.groundY??actor.y;
+ const occluders=batchOutdoors.cottage.actorOccluders(actor.y,bounds);
+ const fanRadius=layer===pet?46:74;
+ const fan=batchPondPlants.shore.actorOccluder(depth,{x:actor.x-fanRadius,y,w:2*fanRadius,h});
+ if(!occluders.length&&!fan){paint(layer,actor,now);return;}
  if(!cottageActorStamp){
   const sprite=buffer(w,h),plants=buffer(w,h);
   cottageActorStamp={sprite,plants,sg:sprite.getContext('2d'),pg:plants.getContext('2d')};
@@ -453,6 +455,7 @@ function paintCottageDepthActor(layer,actor,now,windTime){
  sg.save();sg.translate(-x,-y);paint(layer,actor,now,sg);sg.restore();
  pg.save();pg.translate(-x,-y);pg.imageSmoothingEnabled=true;
  for(const patch of occluders)patch.paint(pg,windTime);
+ fan?.paint(pg,windTime);
  pg.restore();pg.globalCompositeOperation='destination-in';pg.drawImage(sprite,0,0);pg.globalCompositeOperation='source-over';
  cx.drawImage(sprite,x,y);cx.drawImage(plants,x,y);
 }
@@ -849,7 +852,7 @@ function loop(t){
     if(!caseDrawn&&(actor.drawDepth??actor.groundY??actor.y)>=outdoorCaseAnchor.y){
      paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;
     }
-    paintCottageDepthActor(layer,actor,t,at);batchFurniture?.occlude(cx,actor);
+    paintLocalDepthActor(layer,actor,t,at);batchFurniture?.occlude(cx,actor);
     if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(actor.x>1550&&actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     for(const o of batchActorSilhouettes)if(actor.y<o.depth&&actor.x+65>=o.minX&&actor.x-65<=o.maxX){

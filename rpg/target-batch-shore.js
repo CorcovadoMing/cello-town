@@ -116,6 +116,10 @@ function prepRegistered(a,i,buffer) {
  if(a.image.naturalWidth!==a.w||a.image.naturalHeight!==a.h) throw Error('Registered shore dimensions disagree');
  return prep(p,a.image,[0,0,a.w,a.h],buffer);
 }
+export function rootedShoreFanInFront(actorY,box,fan){
+ return Number.isFinite(actorY)&&actorY<fan.depth&&box.x<fan.x+fan.w&&box.x+box.w>fan.x&&
+  box.y<fan.y+fan.h&&box.y+box.h>fan.y;
+}
 export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
  const patches=legacyShorePatches(registered,includeLegacy),sprites={reed,flowers},sources={};
  for(const {kind} of patches)sources[kind]??=crop(sprites[kind],buffer);
@@ -132,7 +136,19 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
   }
   return {x,y,w:layer.base.width,h:layer.base.height,id:p.id,depth:p.y,raster,paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
  });
- return {count:layers.length,registered:registered.length,casters,paint(ctx,ms){
+ const lowerFan=casters.find(c=>c.id==='shore-fan-lower');
+ const paintFrontFanBlade=(ctx,ms)=>{
+  if(!frontFanBroadBlade)return;
+  ctx.save();ctx.translate(419,914);ctx.transform(1,0,.009*Math.sin(ms/1280),1,0,0);
+  ctx.drawImage(frontFanBroadBlade,-7,-68);ctx.restore();
+ };
+ // Reuse the same wind raster. The caller clips it to real actor pixels.
+ const foregroundFan=lowerFan?{...lowerFan,paint(ctx,ms){
+  lowerFan.paint(ctx,ms);paintFrontFanBlade(ctx,ms);
+ }}:null;
+ return {count:layers.length,registered:registered.length,casters,
+  actorOccluder(actorY,box){return foregroundFan&&rootedShoreFanInFront(actorY,box,foregroundFan)?foregroundFan:null;},
+  paint(ctx,ms){
   ctx.save();ctx.imageSmoothingEnabled=true;
   if(bendStone)ctx.drawImage(bendStone,371,725);
   if(fanFootRock)ctx.drawImage(fanFootRock,257,595);
@@ -148,10 +164,7 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
   }
   for(const c of casters)c.paint(ctx,ms);
   // The new visible lamina shares the rooted bank pose without adding a second shadow.
-  if(frontFanBroadBlade){
-   ctx.save();ctx.translate(419,914);ctx.transform(1,0,.009*Math.sin(ms/1280),1,0,0);
-   ctx.drawImage(frontFanBroadBlade,-7,-68);ctx.restore();
-  }
+  paintFrontFanBlade(ctx,ms);
   if(foregroundCompanionStone)ctx.drawImage(foregroundCompanionStone,367,899);
   if(bankRock)ctx.drawImage(bankRock.image,bankRock.x,bankRock.y);
   if(middleRock)ctx.drawImage(middleRock,192,572);

@@ -6,7 +6,7 @@ import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
 import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
 import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
-import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=267-reed-arch';
+import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=295-shore-fan-depth';
 import {makeBatchOak} from './target-batch-oak.js?v=290-prepared-reads';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=294-table-members';
 // This experiment uses two independent source images. It never snips the
