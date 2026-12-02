@@ -52,7 +52,7 @@ function crop(img,buffer){
  a=Math.max(0,a-3);b=Math.max(0,b-3);
  return [a,b,Math.min(w,d+4)-a,Math.min(h,e+4)-b];
 }
-function makeNativeLilies({image,parts},eastLilyStem){
+function makeNativeLilies({image,parts},eastLilyStem,lowerEastWaterContact,bronzePadLip){
  const padIndex=parts.findIndex(p=>p.id===flowerId),f=parts.find(p=>p.id==='bloom');
  if(padIndex<0||!f||parts.length!==16)throw Error('Native lily atlas needs the pads and paired blossom');
  const pads=parts.filter(p=>p!==f),poses=pads.map(()=>batchLilyPose(0));let stamp=null;
@@ -64,6 +64,12 @@ function makeNativeLilies({image,parts},eastLilyStem){
    const p=pads[i],m=poses[i],cx=p.x+p.w/2,cy=p.y+p.h/2;
    ctx.save();ctx.translate(cx+m.x,cy+m.y);ctx.rotate(m.angle);ctx.scale(1,m.scaleY);
    if(p.id==="small-east"&&eastLilyStem)ctx.drawImage(eastLilyStem,109-cx,780-cy);
+   if(p.id==='lower-east'&&lowerEastWaterContact){
+    // A transparent pad-contact layer, not a copy of the pond surface.
+    ctx.save();ctx.globalAlpha*=ms>0?.89+.11*Math.cos(ms/1700):1;
+    ctx.drawImage(lowerEastWaterContact,92-cx,826-cy);ctx.restore();
+   }
+   if(p.id==='bronze-right'&&bronzePadLip)ctx.drawImage(bronzePadLip,130-cx,793-cy);
    sprite(ctx,p,-p.w/2,-p.h/2);
    // Keep the bloom on the very same pad pivot, including during roll.
    if(p.id===flowerId)sprite(ctx,f,f.x-cx,f.y-cy);
@@ -72,8 +78,8 @@ function makeNativeLilies({image,parts},eastLilyStem){
   ctx.restore();
  }};
 }
-export function makeBatchLilies({bloom,pad,buffer,native,eastLilyStem}){
- if(native)return makeNativeLilies(native,eastLilyStem);
+export function makeBatchLilies({bloom,pad,buffer,native,eastLilyStem,lowerEastWaterContact,bronzePadLip}){
+ if(native)return makeNativeLilies(native,eastLilyStem,lowerEastWaterContact,bronzePadLip);
  const pr=crop(pad,buffer),br=crop(bloom,buffer);
  // Cache the calibrated colors and display scale before animation.
  const filters=['brightness(.80) saturate(.90)','brightness(.99) saturate(.86)',

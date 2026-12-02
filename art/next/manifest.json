@@ -5193,6 +5193,96 @@
       }
     },
     {
+      "id": "pond-lower-east-pad-water-contact-native",
+      "group": "outdoors",
+      "title": "東南睡蓮葉下的暗弧與兩段水紋",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-lower-east-pad-water-contact-native.png",
+      "qa": "依參考圖重建單片東南葉浮水的暗弧及斷續漣漪；透明通道只含接觸筆觸，不含原水面和魚。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 95,
+          "height": 45
+        },
+        "pivotInBoxPx": {
+          "x": 35,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 92,
+          "y": 826
+        }
+      },
+      "targetPng": {
+        "width": 95,
+        "height": 45,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "pond-lily-east-background-current-native",
+      "group": "outdoors",
+      "title": "睡蓮區後方綠藍暗流層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-lily-east-background-current-native.png",
+      "qa": "以三枚透明不規則暗流輪廓還原睡蓮背景水深，與活魚、葉及水波分層，沒有貼入來源的水面像素。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 61,
+          "height": 46
+        },
+        "pivotInBoxPx": {
+          "x": 32,
+          "y": 23
+        },
+        "topLeftInScenePx": {
+          "x": 136,
+          "y": 774
+        }
+      },
+      "targetPng": {
+        "width": 61,
+        "height": 46,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "pond-bronze-pad-underlip-contact-native",
+      "group": "outdoors",
+      "title": "銅色睡蓮葉底的藍色接水薄邊",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-bronze-pad-underlip-contact-native.png",
+      "qa": "只還原銅色睡蓮葉的暗薄下緣與右側短漣漪，跟隨獨立葉片原有姿勢，不畫入水面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 63,
+          "height": 31
+        },
+        "pivotInBoxPx": {
+          "x": 28,
+          "y": 8
+        },
+        "topLeftInScenePx": {
+          "x": 130,
+          "y": 793
+        }
+      },
+      "targetPng": {
+        "width": 63,
+        "height": 31,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",

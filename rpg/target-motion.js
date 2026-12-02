@@ -284,7 +284,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx){
  batch.paintRoofWestFoliage(ground,ms);
  batch.paintGroundFringe(ground);
  batch.paintFenceTimber(ground);
- if(batchSun){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);batchSun.paintWater(ground,ms);fishDisplacement?.paint(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
+ if(batchSun){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);batchSun.paintWater(ground,ms);batch.paintPadLocalWater(ground,ms,waterClip);fishDisplacement?.paint(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
  else batchOak.paintShadow(ground,ms);
  batch.paintOakRootContact(ground);
  batchOutdoors.garden.paintSoil(ground);
