@@ -16,6 +16,7 @@ export function createCottageDoor(){
  return {
   approach(){approaching=true;},
   arrive(now,reduced){if(!approaching)return false;approaching=false;set(1,now,reduced);due=now+hold;return true;},
+  closeFrom(opening,now){from=opening;goal=0;changed=now;approaching=false;due=Infinity;},
   leave(now,reduced){approaching=false;due=Infinity;set(0,now,reduced);},
   advance(now,reduced){if(now>=due)this.leave(due,reduced);return position(now,reduced);},
   state(){return approaching?'approach':goal?'open':'closed';},
