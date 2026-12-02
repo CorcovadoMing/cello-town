@@ -84,7 +84,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=352-west-fine-turf').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=353-upper-reed').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -289,7 +289,7 @@ const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffe
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
 let roomEpoch=0,roomIntent=null,doorFacing=null;
 const usePresentedCottageEntry=!!batch;
-const arrivalClosePreview=new URLSearchParams(location.search).get('arrival-close')==='preview';
+const arrivalClosePreview=true;
 let exitSettledUntil=0,exitSettlementDrawn=true;
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){

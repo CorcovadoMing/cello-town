@@ -230,7 +230,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  let scene,promise,imageJob,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  const doorSwing=createRoomDoorSwing();let doorProgress=0,exitQueued=false,doorReadyAt=null,arrivalClose=null;
- const arrivalPreview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('arrival-close')==='preview';
+ const arrivalPreview=true;
  function inputLocked(){return arrivalPreview&&(!!arrivalClose||!!exitDoorAction&&exitDoorAction.phase!=='approach'||transitionLocked());}
  let arrivalFrames=null,arrivalArtJob=null;
  const arrivalCel=()=>arrivalFrames&&arrivalClose?.renderArt&&!media.matches&&!document.hidden?
