@@ -4713,6 +4713,36 @@
       }
     },
     {
+      "id": "cottage-window-planter-dark-recess-native",
+      "group": "architecture",
+      "title": "窗臺花盆右後方的暗玻璃",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-planter-dark-recess-native.png",
+      "qa": "只還原花瓣與窗內布簾之間的狹窄暗部；不改窗框、盆器或動態植株。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 13,
+          "height": 14
+        },
+        "pivotInBoxPx": {
+          "x": 7,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 1518,
+          "y": 292
+        }
+      },
+      "targetPng": {
+        "width": 13,
+        "height": 14,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-window-pot-clay-face-native",
       "group": "architecture",
       "title": "窗台盆器的圓唇與斜面陶色",
