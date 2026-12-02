@@ -1,3 +1,4 @@
+import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
 import {catEastLickCel,createCatEastLickRelease} from './target-cat-east-lick.js?v=301-chest-contact';
 import {createCatPetResponse} from './target-cat-pet-response.js?v=278';
 import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
@@ -235,7 +236,12 @@ if(batch&&catAuthored)import('./target-cat-bench-dismount-art.js?v=293-native-we
 const catStandChoice=createCatStandChoice();
 const catPondWatch=createCatPondWatch();let catWatchingPond=null;
 const catLoafIdle=createCatLoafIdle(),eastLickRelease=createCatEastLickRelease();
-let eastCatLickPoses=null;
+let eastCatLickPoses=null,westCatGreetPoses=null,westCatGreetJob=null;
+function warmWestCatGreet(){
+ if(!westCatGreetJob)westCatGreetJob=import('./target-cat-west-greet-art.js?v=302-shared-glance').then(async ({catWestGreet})=>{
+  westCatGreetPoses=await prepareAtlas(catWestGreet);
+ }).catch(()=>{});
+}
 if(batch)import('./target-cat-east-chest-lick-art.js?v=301-chest-contact').then(async ({catEastLick})=>{
  eastCatLickPoses=await prepareAtlas(catEastLick);
 }).catch(()=>{});
@@ -417,9 +423,10 @@ function paint(layer,actor,now,g=cx){
  const noticing=!isPet&&!gait&&seat==null&&actor.body?.action==='notice'&&
   ((span===5?heroNoticeNWAtlas:span===1?heroNoticeAtlas:span===2?heroNoticeEAtlas:null)?.[actor.body.frame]??heroStrapAtlases[span]?.[0]??direct);
  const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&(heroPetStrokeAtlas?.[actor.body.stroke?.frame]??heroPetAtlas?.[actor.body.frame]);
+ const greeted=isPet&&!gait&&!actor.walking&&!still.matches&&actor.body?.action==='look-up'?westCatGreetPoses?.[actor.body.cel]:null;
  const licked=isPet&&!gait&&!actor.walking&&!still.matches&&!groom&&!nativeStretch&&step<0?
   eastCatLickPoses?.[catEastLickCel(actor.body,span)]:null;
- const pose=dismountArt||launchArt||groundedCatArt||licked||chairAnticipation||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
+ const pose=dismountArt||launchArt||groundedCatArt||licked||greeted||chairAnticipation||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
  if(!pose)return;
@@ -443,7 +450,7 @@ function paint(layer,actor,now,g=cx){
  }
  else if(gait&&direct)g.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
  else if(gait){if(isPet)paintStride(g,pose,gait,true,span);else paintHumanStride(g,pose,gait,span,blend,hero.steps);}
- else if(!dismountArt&&!launchArt&&!groundedCatArt&&!licked&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
+ else if(!dismountArt&&!launchArt&&!groundedCatArt&&!licked&&!greeted&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
   paintIdle(g,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
  }else g.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h+(pose.yRise??0),w,h);
  g.restore();
@@ -833,9 +840,16 @@ function loop(t){
  if(noticeAvailable){
   if(target?.heading===1&&!heroNoticeJob)warmHeroNotice();
   if(target?.heading===5&&!heroNoticeNWJob)warmHeroNoticeNW();
-  if(target?.heading===2&&!heroNoticeEJob)warmHeroNoticeE();
+  if(target?.heading===2){
+   if(!heroNoticeEJob)warmHeroNoticeE();
+   if(c.heading===6&&!westCatGreetJob)warmWestCatGreet();
+  }
  }
  const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:noticeAvailable&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas,hasNWDip:!!heroNoticeNWAtlas,hasEDip:!!heroNoticeEAtlas});
+ if(westCatGreetPoses&&!still.matches&&!document.hidden&&!pettingCat&&!lap&&!bench&&!roomIntent){
+  const greet=catWestGreetPose(noticeBody,figure,c,(a,b)=>nav.lineClear(a,b));
+  if(greet)c.body=greet;
+ }
  const strapBody=strapRelease??heroStrapIdle.sample(t,{eligible:!noticeBody&&idleEligible&&!!heroStrapAtlases[figure.heading]&&document.visibilityState!=='hidden',heading:figure.heading});
  const breath=heroIdleMotion.sample(t,idleEligible&&!strapBody&&!noticeBody);
  const idleWeight=heroStrapAtlases[figure.heading]?heroStrapIdle.proceduralWeight(t):1;
