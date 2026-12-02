@@ -5735,6 +5735,36 @@
       }
     },
     {
+      "id": "cottage-west-second-barrel-tile-face-native",
+      "group": "architecture",
+      "title": "西屋簷第二片筒瓦的舊陶面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-second-barrel-tile-face-native.png",
+      "qa": "只復原單片筒瓦的陶紋與下緣捲邊，保留鄰瓦及屋外遠林。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 32,
+          "height": 30
+        },
+        "pivotInBoxPx": {
+          "x": 13,
+          "y": 25
+        },
+        "topLeftInScenePx": {
+          "x": 1052,
+          "y": 91
+        }
+      },
+      "targetPng": {
+        "width": 32,
+        "height": 30,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-crest-second-rounded-tile-native",
       "group": "architecture",
       "title": "西屋脊下的圓弧舊陶瓦",
