@@ -393,6 +393,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx){
  batchOutdoors.edge.paintTrunk(ground);
  batch.paintRightRootLeaf(ground,ms);
  batchOutdoors.edge.paintPlants(ground,ms);
+ batchPondPlants.shore.paintUpperFanTip(ground,ms);
 }
 // The outdoor environment is already quantized to about 60 poses, while
 // player and companion positions can still change on a faster display.

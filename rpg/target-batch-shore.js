@@ -137,6 +137,7 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
   return {x,y,w:layer.base.width,h:layer.base.height,id:p.id,depth:p.y,raster,paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
  });
  const lowerFan=casters.find(c=>c.id==='shore-fan-lower');
+ const upperFan=casters.find(c=>c.id==='shore-fan-upper');
  const paintFrontFanBlade=(ctx,ms)=>{
   if(!frontFanBroadBlade)return;
   ctx.save();ctx.translate(419,914);ctx.transform(1,0,.009*Math.sin(ms/1280),1,0,0);
@@ -147,6 +148,13 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
   lowerFan.paint(ctx,ms);paintFrontFanBlade(ctx,ms);
  }}:null;
  return {count:layers.length,registered:registered.length,casters,
+  paintUpperFanTip(ctx,ms){
+   if(!upperFan)return;
+   // The pale blade tip passes in front of the distant west-bank shrub.
+   // Keep its base and every other blade on the existing shore paint pass.
+   const x=77,y=423,w=35,h=33;
+   ctx.drawImage(upperFan.raster(ms),x-upperFan.x,y-upperFan.y,w,h,x,y,w,h);
+  },
   actorOccluder(actorY,box){return foregroundFan&&rootedShoreFanInFront(actorY,box,foregroundFan)?foregroundFan:null;},
   paint(ctx,ms){
   ctx.save();ctx.imageSmoothingEnabled=true;
