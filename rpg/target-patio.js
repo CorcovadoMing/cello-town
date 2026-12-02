@@ -35,11 +35,25 @@ export function shiftPatioLayout(dx,dy){
  });
  return {dx,dy,objects,plate:shiftPoint(patioArtBox)};
 }
+// Registered to the independently generated preview table. Keep grass around
+// and beneath the four posts outside the hit mask, independent of navigation.
+const tableWood=[
+ ['top and fascia',407,[[117,99],[121,94],[145,71],[156,68],[305,85],[311,89],[308,100],[287,119],[275,125],[251,128],[122,110],[118,107]]],
+ ['left front post',411,[[134,107],[153,108],[151,125],[149,150],[149,164],[134,168],[131,163],[133,144]]],
+ ['left rear post',390,[[162,105],[185,109],[183,119],[182,141],[175,147],[165,144],[164,128]]],
+ ['middle brace',402,[[144,116],[162,113],[179,119],[205,122],[234,128],[257,128],[258,141],[250,143],[220,135],[186,135],[165,130],[147,138]]],
+ ['right rear post',402,[[274,117],[291,114],[296,120],[294,141],[293,155],[282,159],[276,151]]],
+ ['right front post',422,[[252,119],[277,117],[275,135],[270,149],[270,172],[258,177],[250,173],[251,153]]],
+];
+export const previewPatioTableWood=Object.freeze(tableWood.map(([id,depth,poly])=>Object.freeze({
+ id,depth,hit:Object.freeze(poly.map(([x,y])=>Object.freeze([x+455,y+245]))),
+})));
 const outdoorPlacement=shiftPatioLayout(-155,-100);
 export const previewPatioLayout={...outdoorPlacement,
  // Bench and table artwork share a setup, but the near table posts touch
  // at different projected heights. Keep these contacts preview-only.
  tableContacts:[[.163,-12],[.756,-1]],objects:outdoorPlacement.objects.map(prop=>{
+ if(prop.kind==='patio-table')return {...prop,wood:previewPatioTableWood};
  if(prop.kind!=='patio-chair')return prop;
  const left=prop.id.endsWith('west')?504:764;
  // The new seat is backless: don't trigger the old tall chair silhouette
@@ -55,7 +69,7 @@ function inside(list,x,y){
  }
  return t;
 }
-export const patioAt=(x,y,objects=patioObjects)=>objects.find(o=>inside(q(o),x,y));
+export const patioAt=(x,y,objects=patioObjects)=>objects.find(o=>o.wood?o.wood.some(p=>inside(p.hit,x,y)):inside(q(o),x,y));
 export const patioSeats=patioObjects.filter(o=>o.action==='patio-sit');
 export function patioFootAt(x,y,objects=patioObjects){return objects.find(o=>inside(o.solid,x,y));}
 export function nearestPatioSeat(actor,max=76,objects=patioObjects){
@@ -143,7 +157,16 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
    for(const p of pieces){
     const d=p.dest;
     if(actor.seatId===p.o.id||y>=p.o.depth||actor.x+84<d.x||actor.x-84>d.x+d.width||y<d.y)continue;
-    draw(ctx,p);
+    if(!p.o.wood){draw(ctx,p);continue;}
+    ctx.save();ctx.beginPath();
+    let visible=false;
+    for(const part of p.o.wood){
+     if(y>=part.depth)continue;
+     for(const [i,[x,py]] of part.hit.entries())i?ctx.lineTo(x,py):ctx.moveTo(x,py);
+     ctx.closePath();visible=true;
+    }
+    if(visible){ctx.clip();draw(ctx,p);}
+    ctx.restore();
    }
   },
  };
