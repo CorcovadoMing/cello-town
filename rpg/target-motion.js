@@ -248,7 +248,14 @@ const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,stra
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
 }});
-const primeRoom=()=>room.preload().catch(()=>{});
+const prepareRoomWhenStill=()=>{
+ // Decode early but avoid room construction while walking elsewhere.
+ if(roomIntent===null&&(player?.walking||path.length||keys.size)){
+  setTimeout(prepareRoomWhenStill,360);return;
+ }
+ room.preload().catch(()=>{});
+};
+const primeRoom=()=>room.warmImage().then(prepareRoomWhenStill).catch(()=>{});
 if('requestIdleCallback' in window)requestIdleCallback(primeRoom,{timeout:2300});else setTimeout(primeRoom,1700);
 let keys=new Set(),ready=true,lastDraw='',heroGait=null,petGait=null;
 const plantWind=wantsLegacy?createPlantLayer(original,buffer):null,air=wantsLegacy?makeAfternoonAir():null;

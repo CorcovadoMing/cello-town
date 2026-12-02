@@ -168,7 +168,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  let heroStride=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
  const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
- let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
+ let scene,promise,imageJob,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
@@ -240,14 +240,18 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return true;
  }
  const setStatus=t=>{if(status)status.textContent=t;};
+ const warmImage=()=>imageJob??=image(art).then(original=>{
+  if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
+  return original;
+ }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
-  const original=await image(art);if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
+  const original=await warmImage();
   scene={original,clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
   // the door for every later entry attempt in this page.
-  promise=null;throw error;
+  promise=null;imageJob=null;throw error;
  });
  function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,catRest:catRest?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
@@ -542,5 +546,5 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
  bind(media,'change',()=>{if(media.matches)cancelPet();});
  function destroy(){exit();for(const [a,e,f] of pointerEvents)a.removeEventListener(e,f,true);pointerEvents=[];root?.d.remove();}
- return {enter,exit,active:()=>inside,view,destroy,preload,goToObject,canCallCat,callCat};
+ return {enter,exit,active:()=>inside,view,destroy,warmImage,preload,goToObject,canCallCat,callCat};
 }
