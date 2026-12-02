@@ -35,7 +35,7 @@ test('bodily turn yields to the new route; only its one authored SE dip has a sh
  const target={heading:1,clockwise:true,side:1};
  assert.equal(m.sample(0,{enabled:true,target,origin:1,hasDip:true}).frame,0);
  assert.equal(m.sample(650,{enabled:true,target,origin:1,hasDip:true}).frame,6);
- assert.equal(m.recover(655,{requested:true}).frame,8);
+ assert.equal(m.recover(655,{requested:true}).frame,7);
  assert.equal(m.recover(690,{requested:true}).frame,8);
  assert.equal(m.recover(730,{requested:true}).frame,9);
  assert.equal(m.recover(762,{requested:true}).frame,10);
@@ -68,8 +68,8 @@ test('NW has its own look and release timeline, never referencing the southeast 
  }
  assert.deepEqual(seen.filter(q=>q.phase==='turn').map(q=>q.heading),[0,7,6,5]);
  assert.ok(seen.filter(q=>q.phase==='look').every(q=>q.heading===5&&q.frame<=10));
- assert.equal(n.recover(1052,{requested:true}).key,'notice:5:release:8');
- assert.equal(n.recover(1122,{requested:true}).key,'notice:5:release:9');
+ assert.equal(n.recover(1052,{requested:true}).key,'notice:5:release:7');
+ assert.equal(n.recover(1127,{requested:true}).key,'notice:5:release:9');
  assert.equal(n.recover(1180,{requested:true}),null);
 });
 test('NW head dip preserves exact canonical endpoints, boots, case rim and attached strap',async()=>{

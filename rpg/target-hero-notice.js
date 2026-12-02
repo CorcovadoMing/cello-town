@@ -86,7 +86,14 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
      sequence=[];
      for(let i=f%11-1;i>=1;i--)sequence.push([pose(heading,'release',first+i),21]);
     }else{
-     sequence=[[pose(heading,'release',first+8),60],[pose(heading,'release',first+9),42],[pose(heading,'release',first+10),22]];
+     const strong=f%11===6;
+     // The deeper authored bow needs its intermediate release pose. Fit
+     // it in the existing 124 ms max; a newer floor touch never waits longer.
+     sequence=[
+      ...(strong?[[pose(heading,'release',first+7),32]]:[]),
+      [pose(heading,'release',first+8),strong?40:60],[pose(heading,'release',first+9),strong?32:42],
+      [pose(heading,'release',first+10),strong?20:22],
+     ];
     }
     phase='release';at=now;
    }

@@ -9,9 +9,10 @@ Cel,read_png,bilinear,composite,write_compact,smooth=map(m.get,('Cel','read_png'
 W,H=152,169
 # Leftward neck reach, nod, pitch, shoulder. This is the NW head and bow,
 # not the front face reproduced in reverse. Complete endpoints are original.
-KEYS=[(0,0,0,0),(.16,.33,-.008,.03),(.28,.8,-.018,.08),(.55,1.62,-.038,.16),
- (.83,2.72,-.062,.28),(1.19,3.8,-.085,.43),(1.33,4.25,-.097,.5),
- (.89,3.02,-.067,.38),(.56,1.77,-.040,.23),(.22,.63,-.015,.07),(0,0,0,0)]
+KEYS=[(0,0,0,0),(-.20,-.60,.014,-.11),(.69,1.83,-.041,.25),
+ (1.43,4.50,-.081,.62),(2.70,7.60,-.126,1.05),(3.75,10.6,-.171,1.57),
+ (4.20,12.8,-.195,2.02),(2.97,9.20,-.144,1.54),(1.72,5.80,-.085,.90),
+ (.53,1.90,-.032,.29),(0,0,0,0)]
 def first(name):
  sw,sh,v=read_png(HERE/'source/actors'/('hero-strap-'+name+'-nw.png'));assert sw==W*6 and sh==H
  out=Cel(W,H)

@@ -1,5 +1,5 @@
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
-import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=254-touch-shallow-lift';
+import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=271-strong-bow';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
@@ -120,11 +120,11 @@ function warmHeroStrap(){
 let heroPetAtlas=null,heroPetJob=null,heroNoticeAtlas=null,heroNoticeJob=null;
 let heroNoticeNWAtlas=null,heroNoticeNWJob=null;
 function warmHeroNoticeNW(){
- if(!heroNoticeNWJob)heroNoticeNWJob=import('./target-authored-hero-notice-nw.js')
+ if(!heroNoticeNWJob)heroNoticeNWJob=import('./target-authored-hero-notice-nw.js?v=271-expressive-bow')
   .then(m=>prepareAtlas(m.heroNoticeNW)).then(frames=>{if(frames.length===11)heroNoticeNWAtlas=frames;}).catch(()=>{});
 }
 function warmHeroNotice(){
- if(!heroNoticeJob)heroNoticeJob=import('./target-authored-hero-notice.js?v=246-case-alpha')
+ if(!heroNoticeJob)heroNoticeJob=import('./target-authored-hero-notice.js?v=271-expressive-bow')
   .then(m=>prepareAtlas(m.heroNoticeAsset)).then(frames=>{if(frames.length===22)heroNoticeAtlas=frames;}).catch(()=>{});
 }
 function warmHeroPet(){
