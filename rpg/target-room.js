@@ -1,5 +1,5 @@
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
-import {makeRoomMusicStand,roomMusicStandParts} from './target-room-music-stand.js?v=292-stand-members';
+import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
@@ -42,7 +42,8 @@ export function roomInspectionHeading(id,actor){
 const shape=(points)=>world(points);
 const floor=shape([[31,460],[95,414],[268,381],[338,349],[433,329],[565,339],[716,339],
  [793,355],[919,367],[1032,422],[1080,458],[1080,608],[27,608],[31,538]]);
-const prop=(id,label,approach,hit,foot,depth,dialog)=>({id,label,approach:pt(approach),hit:shape(hit),foot:shape(foot??[]),depth:depth*S,dialog});
+const prop=(id,label,approach,hit,foot,depth,dialog)=>({id,label,approach:pt(approach),hit:shape(hit),
+ foot:id==='stand'?physicalMusicStandFoot(shape(foot)):shape(foot??[]),depth:depth*S,dialog});
 export const roomObjects=[
  prop('exit','回到小鎮',[67,564],[[24,219],[79,166],[141,217],[143,512],[98,573],[35,565]],[],562),
  prop('wardrobe','衣櫃',[327,408],[[179,114],[319,93],[331,392],[268,443],[204,448],[194,388]],[[188,383],[302,359],[326,394],[270,448],[202,461],[188,424]],445,['衣櫃','柚木把手摸起來微微發亮。旁邊的全身鏡，還留著午後的光。']),

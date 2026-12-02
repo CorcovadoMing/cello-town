@@ -14,3 +14,17 @@ export const roomMusicStandParts=Object.freeze(source.map(([id,depth,outline])=>
  id,depth,outline:Object.freeze(outline.map(([x,y])=>Object.freeze({x:x+1195,y:y+392}))),
 })));
 export const makeRoomMusicStand=(plate,buffer)=>makeProjectedRoomParts(roomMusicStandParts,plate,buffer);
+
+// Keep the existing solid support area. Its old projected triangle extended
+// well onto clear rug, past the real nearest wooden heel. The floor grid's
+// usual actor-radius expansion still protects the solid feet.
+export function physicalMusicStandFoot(points){
+ const front=roomMusicStandParts.find(p=>p.id==='forward foot').depth+3;
+ const trimmed=[];
+ for(let i=0,j=points.length-1;i<points.length;j=i++){
+  const a=points[j],b=points[i],was=a.y<=front,inside=b.y<=front;
+  if(was!==inside)trimmed.push({x:a.x+(b.x-a.x)*(front-a.y)/(b.y-a.y),y:front});
+  if(inside)trimmed.push(b);
+ }
+ return trimmed;
+}
