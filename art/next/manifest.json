@@ -4953,6 +4953,36 @@
       }
     },
     {
+      "id": "cottage-far-woodland-trunk-fork-native",
+      "group": "vegetation",
+      "title": "石屋西側白花後方的遠景樹幹",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-far-woodland-trunk-fork-native.png",
+      "qa": "保留白花叢前景，僅恢復其後缺失的暗色遠樹幹及上方分叉；遮罩排除葉片和花頭。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 92,
+          "height": 108
+        },
+        "pivotInBoxPx": {
+          "x": 44,
+          "y": 100
+        },
+        "topLeftInScenePx": {
+          "x": 927,
+          "y": 13
+        }
+      },
+      "targetPng": {
+        "width": 92,
+        "height": 108,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
