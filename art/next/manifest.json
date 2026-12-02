@@ -4803,6 +4803,36 @@
       }
     },
     {
+      "id": "fence-far-west-window-depth-native",
+      "group": "vegetation",
+      "title": "西側首段木籬開口後的深綠林層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-far-west-window-depth-native.png",
+      "qa": "只復原最西段橫木間兩個小開口的後層深綠植被，保留活藤、豎柱及橫木輪廓。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 72,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 36,
+          "y": 12
+        },
+        "topLeftInScenePx": {
+          "x": 58,
+          "y": 216
+        }
+      },
+      "targetPng": {
+        "width": 72,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
