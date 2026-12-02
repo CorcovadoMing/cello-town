@@ -24,10 +24,13 @@ export const cottageFlowerPins=Object.freeze([
 const clamp=(x,n=0,m=1)=>Math.min(m,Math.max(n,x));
 const smooth=v=>{const x=clamp(v);return x*x*(3-2*x);};
 export function cottageFlowerOffset(ms,pin,u,v){
+ return flowerOffset(ms,pin,u,v);
+}
+function flowerOffset(ms,pin,u,v,pressure){
  if(!Number.isFinite(ms)||ms<=0||v<=pin.lock)return {x:0,y:0};
  const reach=smooth((v-pin.lock)/(1-pin.lock));
  const phase=pin.phase, lag=phase*24;
- const gust=gardenPressure(ms-lag);
+ const gust=pressure??gardenPressure(ms-lag);
  const lane=clamp(u)*2,k=Math.min(1,lane|0),mix=smooth(lane-k);
  const tip=localFlutter(ms,phase*17+k,lag)*(1-mix)+localFlutter(ms,phase*17+k+1,lag+77)*mix;
  const gain=pin.stiffness*reach;
@@ -99,7 +102,9 @@ function prepare(image,source,pin,buffer){
    const tick=cottageRasterTime(ms,pin.phase);
    if(previous===tick)return layer;previous=tick;
    data.set(rgba);
-   const tips=[0,.5,1].map(u=>cottageFlowerOffset(tick,pin,u,1));
+   // All three tips share the same gust; only their local flutter differs.
+   const pressure=gardenPressure(tick-pin.phase*24);
+   const tips=[flowerOffset(tick,pin,0,1,pressure),flowerOffset(tick,pin,.5,1,pressure),flowerOffset(tick,pin,1,1,pressure)];
    // The three tips only mix horizontally. Retain the original blend
    // precision and multiply by each row's bend after that mix.
    for(let x=0;x<w;x++){
