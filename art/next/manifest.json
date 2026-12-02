@@ -4563,6 +4563,36 @@
       }
     },
     {
+      "id": "cottage-west-high-olive-branch-native",
+      "group": "vegetation",
+      "title": "屋頂西側遠灌木的高橄欖枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-high-olive-branch-native.png",
+      "qa": "高枝葉從淺色花灌木、木欄及深林分離；只重建原圖缺失剪影，不蓋屋瓦或前側白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 49,
+          "height": 103
+        },
+        "pivotInBoxPx": {
+          "x": 24,
+          "y": 98
+        },
+        "topLeftInScenePx": {
+          "x": 969,
+          "y": 72
+        }
+      },
+      "targetPng": {
+        "width": 49,
+        "height": 103,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottageside-far-gold-shoot-native",
       "group": "vegetation",
       "title": "石屋旁欄後的遠景黃綠新梢",
