@@ -408,6 +408,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     actor.heading=prev.walking&&!keys.size?stableWalkHeading(heading,dx,dy,prev.heading):heading;
     actor.walkDirection={x:dx/d,y:dy/d};
    }
+   // Leave at once, but give the room cat its planted seated rise before
+   // it follows. The already moving heroine never waits for this cat pose.
+   if(!catAwake&&!media.matches&&!document.hidden&&pet.authored)catWakeAt=t;
    catAwake=true;
   }
   if(authoredHero)heroStride=advanceHeroLocomotion(heroStride,actor.travel,actor.heading,cameraScale(actor.y),actor.locomotionMode);
