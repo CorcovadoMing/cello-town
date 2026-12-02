@@ -5,6 +5,7 @@ import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorParts} from '
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
 import {makeRoomCello,roomCelloAt,roomCelloParts} from './target-room-cello.js?v=282-cello-components';
 import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=283-contact-silhouette';
+import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=280-back-stroke';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
@@ -199,6 +200,7 @@ export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocom
 export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
+ let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
  let heroStride=null,heroLanding=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
  const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -319,14 +321,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,catRest:catRest?.key??null,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  roomRecallPivot.reset();catHeadingPivot=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -348,7 +350,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   touchRoute.interrupt();
   if(touchPet.queue(performance.now(),callCat))return true;
   cancelPet();
+  const alreadyCalling=companion.behavior().mode==='called';
   if(!companion.call())return false;
+  if(!alreadyCalling)roomRecallPivot.request(catAwake&&!catRest&&!catReaction&&!cat.walking&&!!pet.authored&&
+   !actor.walking&&!route.length&&!pending&&!media.matches&&!document.hidden);
   // The opening plate is a seated cat. Recall owns its route immediately,
   // but its paws stay at that root until the existing authored rise ends.
   // A repeated call cannot restart a rise that's already being played.
@@ -529,6 +534,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    catAwake=true;
    if(!actor.walking&&!route.length&&!pending&&pet.authored)catWakeAt=t;
   }
+  catHeadingPivot=null;
   if(catAwake){
    if((!catRestAtlas||!catRestAtlas.alert||!catRestAtlas.stretch)&&pet.authored){
     const loaded=catRestFrames();
@@ -548,16 +554,23 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden){
     const sidestep=companion.yieldTo(actor,dt);
+    const pivotClear=!actor.walking&&!route.length&&!pending&&!keys.size&&!media.matches&&
+     companion.behavior().mode==='called'&&!sidestep;
+    if(!pivotClear)roomRecallPivot.reset();
+    const beforeStep=pivotClear?(root,aim)=>{
+     catHeadingPivot=roomRecallPivot.sample(t,oldCat.heading,root,aim);
+     return catHeadingPivot===null;
+    }:undefined;
     if(sidestep?.walking)catYieldUntil=t+165;
     // A sidestep has cleared the moving heroine. Let its paws settle for
     // a moment before trailing that same path; otherwise follow and yield
     // can undo one another every frame at the exclusion boundary.
     cat=sidestep??(t<catYieldUntil&&!media.matches?{...companion.view(),walking:false}:
-      companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size}));
+      companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size,beforeStep}));
    }
    else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
-   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):oldCat.heading;
+   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):(catHeadingPivot??oldCat.heading);
    if(pet.authored)catStride=advanceAuthoredStride(catStride,cat.travel,cat.heading,'cat',cameraScale(cat.y));
    const moving=!!(pet.authored&&cat.walking&&!media.matches);
    catSupport=settleAuthoredSupport(catSupport,{now:t,desired:moving?catSupportOffset(catStride,cat.heading)*cameraScale(cat.y):0,moving,heading:cat.heading,snap:media.matches||!!catRest});

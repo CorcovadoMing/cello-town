@@ -28,3 +28,14 @@ test('a planted recall pauses the actual collision-checked step, then follows th
  assert.equal(pause.walking,false);assert.equal(pause.travel,0);
  assert.deepEqual(idle.follow(player,.02),control.follow(player,.02));
 });
+
+test('the piano room SE-to-NE recall turns through planted east, not an instant running NE sprite',()=>{
+ const pivot=createCatRecallPivot(),cat={x:465.663,y:865.354},firstStep={x:479.25,y:858.67};
+ pivot.request(true);
+ assert.equal(pivot.sample(1,1,cat,firstStep),1);
+ assert.equal(pivot.sample(45,1,cat,firstStep),2);
+ assert.equal(pivot.sample(89,2,cat,firstStep),3);
+ assert.equal(pivot.sample(133,3,cat,firstStep),null);
+ pivot.request(false);
+ assert.equal(pivot.sample(1,1,cat,firstStep),null,'without animation it moves directly');
+});
