@@ -301,6 +301,36 @@
       }
     },
     {
+      "id": "cottage-approach-embedded-stone-contact-native",
+      "group": "outdoors",
+      "title": "石屋小徑北緣的嵌草圓石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-approach-embedded-stone-contact-native.png",
+      "qa": "只復原一顆石的圓面和前方草接縫，保留整條小徑及鄰近植被。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 32,
+          "height": 16
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 12
+        },
+        "topLeftInScenePx": {
+          "x": 1045,
+          "y": 491
+        }
+      },
+      "targetPng": {
+        "width": 32,
+        "height": 16,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-approach-earth-native",
       "group": "outdoors",
       "title": "石屋入口小徑｜原圖可見的土面與碎石",
