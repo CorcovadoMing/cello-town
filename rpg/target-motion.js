@@ -84,7 +84,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=355-door-contact-woodland').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=356-east-case-woodland').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -100,11 +100,11 @@ async function prepareAtlas(asset){
 const chairTurnJob=wantsBatch?import('./target-authored-patio-east-turn.js?v=290-east-chair-art')
  .then(m=>prepareAtlas(m.heroPatioEastTurn)).catch(()=>null):Promise.resolve(null);
 let eastChairCels=null;chairTurnJob.then(cels=>{eastChairCels=cels;});
-const loadAuthored=()=>import('./target-authored-actor-assets.js?v=355-door-contact-woodland').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
+const loadAuthored=()=>import('./target-authored-actor-assets.js?v=356-east-case-woodland').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
  console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
 });
 const authoredJob=wantsBatch?actorStart.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
-const loadRun=()=>import('./target-authored-hero-run.js?v=355-door-contact-woodland').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
+const loadRun=()=>import('./target-authored-hero-run.js?v=356-east-case-woodland').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
  console.warn('Run sprites unavailable; walking remains available');
  return null;
 });
