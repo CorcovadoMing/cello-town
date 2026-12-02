@@ -32,7 +32,8 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
  };
  const separately=dirty=>{
   for(const [c,stamp] of dirty){
-   const a=c.alphaContext,{width:w,height:h}=c.alpha;
+   const {width:w,height:h}=c.alpha;
+   const a=c.alphaContext??=buffer(w,h).getContext('2d',{willReadFrequently:true});
    a.clearRect(0,0,w,h);a.drawImage(c.surface,0,0,w,h);
    copy(c,stamp,a.getImageData(0,0,w,h).data,w,0,0,w,h);
   }
@@ -67,8 +68,10 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
   const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
   const g=spec.raster?null:surface.getContext('2d');
   const cell=spec.w>900?6:4;
-  const alpha=buffer(Math.max(1,Math.ceil(spec.w/cell)),Math.max(1,Math.ceil(spec.h/cell)));
-  return {...spec,surface,g,alpha,cell,alphaContext:alpha.getContext('2d',{willReadFrequently:true}),
+  // Normal motes read from the shared atlas; individual canvases are
+  // only required if the atlas is unavailable or cannot fit a dirty mask.
+  const alpha={width:Math.max(1,Math.ceil(spec.w/cell)),height:Math.max(1,Math.ceil(spec.h/cell))};
+  return {...spec,surface,g,alpha,cell,
    shadow:groundShadowTransform(spec.depth)};
  });
  const onlyAttenuates=images.every(c=>c.shadowAlpha==null||(c.shadowAlpha>=0&&c.shadowAlpha<=1));

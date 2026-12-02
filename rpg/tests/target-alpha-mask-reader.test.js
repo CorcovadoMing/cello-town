@@ -45,3 +45,18 @@ test('size-limit and unavailable atlas both retain exact per-caster reads',()=>{
   assert.deepEqual([a.alphaStamp,b.alphaStamp],[4,2]);
  }
 });
+
+test('normal atlas reads never allocate lazy per-caster contexts; fallback allocates each once',()=>{
+ for(const failAtlas of [false,true]){
+  const log=[],allocations=[],base=fakeBuffer(log,{failAtlas});
+  const buffer=(w,h)=>{allocations.push([w,h]);return base(w,h);};
+  const read=makeAlphaMaskReader(buffer,{width:4,maxHeight:4});
+  const a={surface:{width:2,height:1,data:Uint8Array.of(11,255)},alpha:{width:2,height:1}};
+  read(new Map([[a,1]]));
+  read(new Map([[a,2]]));
+  assert.deepEqual([...a.alphaMask],[11,255]);
+  assert.equal(a.alphaStamp,2);
+  assert.equal(!!a.alphaContext,failAtlas);
+  assert.deepEqual(allocations,failAtlas?[[4,4],[2,1]]:[[4,4]]);
+ }
+});
