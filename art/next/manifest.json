@@ -4773,6 +4773,36 @@
       }
     },
     {
+      "id": "garden-lower-east-understory-shoot-native",
+      "group": "vegetation",
+      "title": "右下闊葉叢的深綠分叉嫩梢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-lower-east-understory-shoot-native.png",
+      "qa": "原圖分叉嫩梢位於既有闊葉叢的後方；剔除晴亮草地，從原葉柄錨定風動，前景大葉與投影維持。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 82,
+          "height": 51
+        },
+        "pivotInBoxPx": {
+          "x": 49,
+          "y": 45
+        },
+        "topLeftInScenePx": {
+          "x": 1588,
+          "y": 770
+        }
+      },
+      "targetPng": {
+        "width": 82,
+        "height": 51,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
