@@ -105,3 +105,13 @@ export function createCatAlertReturn(){
   return cel;
  }};
 }
+
+// Review visibility at the original deep stretch: forehead, muzzle and
+// planted front paw in root-local native pixels. Never move or reorder actors.
+export const stretchReadPoints=Object.freeze([[22,-24],[26,-16],[18,-4]].map(Object.freeze));
+export function readableStandingStretch(cat,scale,foremostOpaque){
+ let obscured=0;
+ for(const [dx,dy] of stretchReadPoints)
+  if(foremostOpaque({x:cat.x+dx*scale,y:cat.y+dy*scale})&&++obscured>=2)return false;
+ return true;
+}

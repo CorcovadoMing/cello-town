@@ -1,7 +1,7 @@
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=254-touch-shallow-lift';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
-import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose} from './target-cat-stretch-idle.js?v=255-shallow-cat-recovery';
+import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
@@ -237,6 +237,7 @@ let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null;
 const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot();
+let stretchReadKey='',stretchReadValue=true;
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
 const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffer);
@@ -443,6 +444,18 @@ function tryHeroPet(now){
   status.textContent=path.length?'你走到橘白貓旁邊。':'你等橘白貓站穩。';
  }
  return true;
+}
+function outdoorStretchReadable(cat){
+ if(player.y<=cat.y||player.y-cat.y>174||Math.abs(player.x-cat.x)>130)return true;
+ const pose=carryPreview.body[player.heading]?.[seCarry.standingFrame]??hero.authored?.[player.heading]??hero.idle[player.heading];
+ if(!pose)return true;
+ const key=[player.x,player.y,player.heading,cat.x,cat.y,!!carryPreview.body[player.heading]].join(':');
+ if(key!==stretchReadKey){
+  stretchReadKey=key;
+  stretchReadValue=readableStandingStretch(cat,outdoorActorScale(cat.y),
+   p=>visibleCatPixel(p,player,pose,outdoorActorScale(player.y)));
+ }
+ return stretchReadValue;
 }
 function tryStretch(now){
  const p=lastCat,left=catHeading>=5,direction=left?-1:1;
@@ -659,7 +672,8 @@ function loop(t){
  if(catAuthored)authoredCatStride=advanceAuthoredStride(authoredCatStride,c.travel,catHeading,'cat',outdoorActorScale(c.y));
  lastCat=c;c.heading=c.placeAboveBench?1:catHeading;
  const groomingAllowed=wake&&!c.walking&&!catDeparting&&!still.matches&&!document.hidden&&companion.behavior().mode==='follow';
- const frontRoom=!!standingStretch&&c.heading===1&&nav.lineClear(c,{x:c.x+25,y:c.y});
+ const frontRoom=!!standingStretch&&c.heading===1&&nav.lineClear(c,{x:c.x+25,y:c.y})&&
+  (c.walking||!groomingAllowed||outdoorStretchReadable(c));
  c.loafCel=lap?(lap.loafCel??-1):restCel;
  const standingAllowed=stretchRecovery<0&&alertRecovery<0&&restCel<0&&groomingAllowed&&!pauseForGroom&&c.heading===1;
  const standAction=catStandChoice.sample(standingAllowed,frontRoom,!!standingAlert,t);

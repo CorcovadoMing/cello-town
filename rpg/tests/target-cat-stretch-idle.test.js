@@ -70,3 +70,13 @@ test('shallow stretch visually unloads the traversed paw placements without reac
   assert.deepEqual(out,[...Array.from({length:from+1},(_,i)=>from-i),-1]);
  }
 });
+
+test('the registered stretch staging probes the real deep forehead, muzzle and front paw',async()=>{
+ const {readableStandingStretch,stretchReadPoints}=await import('../target-cat-stretch-idle.js');
+ const src=Buffer.from(catStandingStretch.source.split(',')[1],'base64'),image=decodePng(src);
+ const {rect:[l,t,,h],foot}=catStandingStretch.frames[6];
+ for(const [dx,dy] of stretchReadPoints)assert.ok(image.pixels[((t+h+dy)*image.width+l+foot+dx)*4+3]>=112);
+ assert.ok(readableStandingStretch({x:735,y:576},1,()=>false));
+ assert.ok(readableStandingStretch({x:735,y:576},1,p=>p.y>565));
+ assert.equal(readableStandingStretch({x:735,y:576},1,p=>p.x>754),false);
+});
