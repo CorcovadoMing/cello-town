@@ -4319,6 +4319,96 @@
       }
     },
     {
+      "id": "cottage-west-timber-assembly-native",
+      "group": "architecture",
+      "title": "石屋西檐斜梁、橫梁與木撐的連續木構",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-timber-assembly-native.png",
+      "qa": "依原圖的斜梁清晰轉折、木紋與直撐重建，保留屋瓦、燈和花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 222,
+          "height": 243
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1037,
+          "y": 16
+        }
+      },
+      "targetPng": {
+        "width": 222,
+        "height": 243,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "west-cottage-far-holes-depth-native",
+      "group": "vegetation",
+      "title": "石屋背後白花旁的暗葉深度",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/west-cottage-far-holes-depth-native.png",
+      "qa": "只覆蓋背景的破碎亮點，保留白花、柵欄和近景葉。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 78,
+          "height": 59
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 967,
+          "y": 141
+        }
+      },
+      "targetPng": {
+        "width": 78,
+        "height": 59,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "west-cottage-far-holes-canopy-native",
+      "group": "vegetation",
+      "title": "後欄右側的完整遠景葉片",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/west-cottage-far-holes-canopy-native.png",
+      "qa": "重建分層葉片輪廓並保留各處真空隙，原位微動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 78,
+          "height": 59
+        },
+        "pivotInBoxPx": {
+          "x": 44,
+          "y": 55
+        },
+        "topLeftInScenePx": {
+          "x": 967,
+          "y": 141
+        }
+      },
+      "targetPng": {
+        "width": 78,
+        "height": 59,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-left-masonry-courses-native",
       "group": "outdoors",
       "title": "石屋左側燈下的外露砌石組",
