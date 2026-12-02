@@ -27,7 +27,7 @@ test('the side approach provides registered anticipation, contact and separate r
  assert.ok(inside,'the held palm is on the painted cello body, not the stand or cloth');
 });
 
-test('full-size keys change hair, clothes and boots; bottom registration and separable luggage remain stable',()=>{
+test('full-size keys keep the same heroine identity and animate her clothes, boots, and independent case',()=>{
  const body=read('hero-room-cello-full-body'),caseRig=read('hero-room-cello-case-rig'),merged=read('hero-room-cello-reach'),original=read('hero-strap-body-e');
  assert.deepEqual([body.width,body.height],[W*5,H]);
  const varied=(im,i,j,top,bottom)=>{let n=0;for(let y=top;y<bottom;y++)for(let x=0;x<W;x++)if(!sample(im,i,x,y).equals(sample(im,j,x,y)))n++;return n;};
@@ -37,11 +37,15 @@ test('full-size keys change hair, clothes and boots; bottom registration and sep
   assert.ok(Math.max(...feet.map(([,y])=>y))>=166&&Math.max(...feet.map(([,y])=>y))<=168);
   const left=Math.min(...feet.map(([x])=>x)),right=Math.max(...feet.map(([x])=>x));
   assert.ok(Math.abs((left+right)/2-87)<2.25);
-  // A wholly redrawn complete character, not idle art with a new arm.
-  for(const [start,end] of [[24,96],[99,134],[139,169]]){
+  // The held head has the same eye, bow and bangs registered to her shoulder,
+  // while the complete torso and boots genuinely change during the motion.
+  const [dx,dy]=[[0,0],[0,0],[5,1],[5,1],[1,1]][frame];
+  for(let y=30;y<86;y++)for(let x=63;x<121;x++)
+   assert.deepEqual(sample(body,frame,x+dx,y+dy),sample(original,0,x,y));
+  for(const [start,end] of [[99,134],[139,169]]){
    let changed=0;
    for(let y=start;y<end;y++)for(let x=0;x<W;x++)if(!sample(body,frame,x,y).equals(sample(original,0,x,y)))changed++;
-   assert.ok(changed>225);
+   if(frame===0)assert.equal(changed,0);else assert.ok(changed>225);
    if(frame>0)assert.ok(varied(body,frame,0,start,end)>90);
   }
   assert.equal(texel(body,frame,52,130),0);

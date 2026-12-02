@@ -7,10 +7,12 @@ HERE=Path(__file__).resolve().parent
 source=HERE/'source/actors'
 h=runpy.run_path(str(HERE/'draw-hero-notice.py'))
 Cel,read_png,write_compact=(h[x] for x in ('Cel','read_png','write_compact'))
+identity=runpy.run_path(str(HERE/'hero-cello-identity.py'))
 W,H=152,169
 # Native registration from the complete sprites. Shares a planted boot
 # baseline; x is the midpoint of the boot pair rather than the advancing arm.
-# All authored head/body/clothes/boots are taken from the new image sheet.
+# The articulated pose supplies body, clothes, and boots. Identity materials
+# keep her own hair/face at the authored shoulder travel across those poses.
 keys=[(104,378,240.5,0,0,0.),(504,794,638.5,.45,.25,.012),
  (926,1261,1041,1.45,.8,.035),(1354,1678,1466.5,2.1,.9,.046),
  (1776,2063,1903.5,.75,.38,.018)]
@@ -55,9 +57,10 @@ def rig(cfg):
  return out
 body=Cel(W*len(keys),H);case=Cel(body.w,H);merged=Cel(body.w,H)
 for i,key in enumerate(keys):
- b=native(key);c=rig(key)
+ b=identity['draw']('e',native(key),i);c=rig(key)
  body.paste(b,i*W,0);case.paste(c,i*W,0)
  frame=h['composite'](b,c,Cel(W,H),True)
+ if not i:frame=identity['first']('hero-idle-strap-e')
  merged.paste(frame,i*W,0)
 write_compact(body,source/'hero-room-cello-full-body.png')
 write_compact(case,source/'hero-room-cello-case-rig.png')

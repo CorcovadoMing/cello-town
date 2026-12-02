@@ -336,7 +336,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(celloAtlases[kind])return celloAtlases[kind];
   const state=celloAtlases[kind]={frames:null,failed:false};
   (kind==='rear'?import('./target-room-cello-tiptoe-art.js?v=308-approach').then(m=>m.heroRoomCelloTiptoe):
-   import('./target-room-cello-reach-art.js?v=306-full-body').then(m=>m.heroRoomCelloReach))
+   import('./target-room-cello-reach-art.js?v=hero-cello-identity-1').then(m=>m.heroRoomCelloReach))
    .then(async atlas=>{
     const sheet=await image(atlas.source);state.frames=atlas.frames.map(frame=>({...frame,sheet}));
    }).catch(()=>{state.failed=true;});
