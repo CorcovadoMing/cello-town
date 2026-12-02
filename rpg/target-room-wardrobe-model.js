@@ -22,3 +22,10 @@ function contains(p,x,y){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++
  }return hit;}
 export const wardrobeAt=(x,y)=>wardrobeParts.some(p=>contains(p.outline,x,y));
 export const makeWardrobe=(plate,buffer)=>makeProjectedRoomParts(wardrobeParts,plate,buffer);
+
+// Native front boundary follows the measured plinth returns. Retain the old
+// solid at back and left, where it meets the wall and separate door planter.
+export function physicalWardrobeFoot(points){
+ const front=[[488,625],[455,650],[425,671],[404,684],[393,692],[369,695]];
+ return [...points.slice(0,3),...front.map(([x,y])=>({x,y})),...points.slice(4)];
+}
