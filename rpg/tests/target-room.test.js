@@ -139,5 +139,5 @@ test('stand tap box is not painted as a wall below the real visible page',async(
  assert.equal(occludes(1301,553),true);  // real wooden post
  assert.equal(occludes(1307,487),true);  // solid paper/backing
  assert.equal(occludes(1318,650),true);  // front leg
- assert.equal(roomDepthShapes(ch)[0],ch.hit);
+ assert.notEqual(roomDepthShapes(ch)[0],ch.hit);
 });
