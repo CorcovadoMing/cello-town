@@ -5013,6 +5013,36 @@
       }
     },
     {
+      "id": "cottage-west-fork-ochre-leaf-spray-native",
+      "group": "vegetation",
+      "title": "屋背西側林隙的褐橄欖斜枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-fork-ochre-leaf-spray-native.png",
+      "qa": "按原圖將分岔的葉冠剪影與遠林空隙分開，保留樹幹、屋瓦、前景白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 74,
+          "height": 54
+        },
+        "pivotInBoxPx": {
+          "x": 59,
+          "y": 47
+        },
+        "topLeftInScenePx": {
+          "x": 990,
+          "y": 47
+        }
+      },
+      "targetPng": {
+        "width": 74,
+        "height": 54,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-high-olive-branch-native",
       "group": "vegetation",
       "title": "屋頂西側遠灌木的高橄欖枝",
