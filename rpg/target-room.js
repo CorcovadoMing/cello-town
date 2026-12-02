@@ -228,15 +228,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  let scene,promise,imageJob,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  const doorSwing=createRoomDoorSwing();let doorProgress=0,exitQueued=false,doorReadyAt=null;
- const exitFlowPreview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('door-action')==='preview';
- let exitNavigation=null,exitDoorAction=null,exitSafetyOpening=null,exitReachFrames=null;
+ let exitNavigation=null,exitDoorAction=null,exitSafetyOpening=null,exitReachFrames=null,exitReachJob=null;
  const exitCel=()=>exitReachFrames&&exitDoorAction&&!media.matches&&!document.hidden?
   roomExitReachCel(exitDoorAction.phase,exitDoorAction.fraction,doorProgress):-1;
- if(exitFlowPreview&&authoredHero&&!media.matches)
-  import('./target-room-exit-reach-art.js?v=314-native-grip').then(async ({heroRoomExitReach})=>{
+ function warmExitReach(){
+  if(!authoredHero||media.matches||exitReachFrames||exitReachJob)return;
+  exitReachJob=import('./target-room-exit-reach-art.js?v=314-native-grip').then(async ({heroRoomExitReach})=>{
    const sheet=await image(heroRoomExitReach.source);
    exitReachFrames=heroRoomExitReach.frames.map(frame=>({...frame,sheet}));
-  }).catch(()=>{});
+  }).catch(()=>{}).finally(()=>{exitReachJob=null;});
+ }
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
@@ -384,7 +385,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(inside)return;
   await preload();if(inside||!valid())return;
   if(!root)root=overlay(canvas,v=>{scoreRaised=v;});
-  init();inside=true;
+  init();inside=true;warmExitReach();
   setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
   canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(loop);
  }
@@ -417,7 +418,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   cancelPet();
   const item=roomObjects.find(o=>o.id===id);
   if(!item)return false;
-  if(id==='exit'&&exitFlowPreview){
+  if(id==='exit'){
    if(exitDoorAction){const mode=chooseMode('exit');if(exitDoorAction.phase==='approach')actor.locomotionMode=mode;return true;}
    exitNavigation??=createRoomNavigation(10,{ignoreOldDoorLeaf:true});
    const path=exitNavigation.findPath(actor,exitReachRoot);
