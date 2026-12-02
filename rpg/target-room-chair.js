@@ -24,10 +24,12 @@ const contains=(p,x,y)=>{let inside=false;for(let i=0,j=p.length-1;i<p.length;j=
 export function musicChairAt(x,y){return musicChairParts.some(p=>contains(p.outline,x,y));}
 export function musicChairFrontAt(x,y,actorFootY){return musicChairParts.some(p=>actorFootY<p.depth&&contains(p.outline,x,y));}
 
-export function makeMusicChair(plate,buffer){
+export function makeMusicChair(plate,buffer){return makeProjectedRoomParts(musicChairParts,plate,buffer);}
+
+export function makeProjectedRoomParts(parts,plate,buffer){
  // Cache distinct transparent geometry layers once; only registered chair
  // wood/fabric pixels can be put over an actor. Rug/floor show through.
- const pieces=musicChairParts.map(({id,depth,outline})=>{
+ const pieces=parts.map(({id,depth,outline})=>{
   const x=Math.min(...outline.map(p=>p.x))-1,y=Math.min(...outline.map(p=>p.y))-1;
   const w=Math.max(...outline.map(p=>p.x))-x+2,h=Math.max(...outline.map(p=>p.y))-y+2;
   const a=buffer(w,h),g=a.getContext('2d');

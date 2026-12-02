@@ -123,7 +123,7 @@ test('the reading stance looks at the stand, not the neighboring cello or arriva
  const {roomInspectionHeading}=await import('../target-room.js');
  const stand=roomObjects.find(o=>o.id==='stand');
  assert.equal(roomAt(1287,488)?.id,'stand');
- assert.equal(roomAt(1478,676)?.id,'cello');
+ assert.equal(roomAt(1467,685)?.id,'cello');
  assert.equal(roomInspectionHeading('stand',{...stand.approach,heading:3}),4);
  assert.equal(roomInspectionHeading('stand',{...stand.approach,heading:5}),4);
  assert.equal(roomInspectionHeading('music-chair',stand.approach),null);

@@ -1,3 +1,4 @@
+import {makeRoomCello,roomCelloAt,roomCelloParts} from './target-room-cello.js?v=282-cello-components';
 import {makeMusicChair,musicChairAt,musicChairParts} from './target-room-chair.js?v=281-music-chair-model';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=280-back-stroke';
@@ -66,7 +67,7 @@ const standDepth=[
  [[109,232],[118,231],[126,237],[133,247],[143,248],[149,254],[146,261],[136,261],[124,254],[119,245],[112,243]],
  [[111,236],[117,234],[120,241],[121,251],[127,264],[131,269],[126,273],[123,270],[118,267],[115,256],[111,248]],
 ].map(poly=>poly.map(([x,y])=>({x:1195+x,y:392+y})));
-export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):[o.hit];
+export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):[o.hit];
 
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
@@ -96,7 +97,7 @@ export function roomAt(x,y){
  if(contains(exteriorSill,x,y))return roomExit;
  if(contains(chairInFront.hit,x,y))return chairInFront;
  if(musicChairAt(x,y))return roomObjects.find(o=>o.id==='music-chair');
- return roomObjects.find(o=>o.id!=='music-chair'&&contains(o.hit,x,y));
+ return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id!=='music-chair'&&contains(o.hit,x,y));
 }
 export function createRoomNavigation(radius=10){
  const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
@@ -283,7 +284,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
-  scene={original,musicChair:makeMusicChair(original,buffer),clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  scene={original,celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -410,6 +411,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(!caseDrawn&&a.y>=parked.y){paintParkedCase(ctx,casePose,parked);caseDrawn=true;}
    painter(l,a,now);
    for(const o of roomOccluders){
+    if(o.id==='cello'){scene.celloModel.paintOver(ctx,a);continue;}
     if(o.id==='music-chair'){scene.musicChair.paintOver(ctx,a);continue;}
     if(a.y>=o.depth)continue;
     const polygons=roomDepthShapes(o);
