@@ -7,7 +7,7 @@ import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
 import {makeFarBackground} from './target-batch-far.js?v=250-west-roof-flakes';
 import {makeBatchLilies} from './target-batch-lilies.js?v=123';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=261-shoulder-stone';
-import {makeBatchOak} from './target-batch-oak.js?v=254-oak-bounds';
+import {makeBatchOak} from './target-batch-oak.js?v=262-lazy-oak';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
