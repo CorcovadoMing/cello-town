@@ -228,6 +228,14 @@ export function catLapLoafCel(phase,elapsed){
  if(phase==='prep-down')return lapPrepare[Math.min(lapPrepare.length-1,Math.floor(elapsed/(235/lapPrepare.length)))];
  return -1;
 }
+// Resolve the landing with native paw-contact/load key drawings, not a
+// raster squeeze. The ground root is unchanged for the entire old hold.
+export function catLapGroundContact(phase,elapsed){
+ if(phase!=='land'||!Number.isFinite(elapsed)||elapsed<0)return null;
+ if(elapsed<105)return {frame:2};
+ if(elapsed<198)return {frame:1};
+ return null;
+}
 export function createCatLap({navigation,seed=0x6b312d,pace=112}){
  const random=rng(seed);
  let state=null,readyAt=null,attempted=false,prev=null;
@@ -235,7 +243,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
   airborne:['hop-up','hop-down'].includes(state.name),airborneGroundY:state.groundY,
   placeAboveBench:['hop-up','settle','lap','prep-down','hop-down'].includes(state.name),
   canStand:false,travel:state.travel,walking:state.name==='approach',
-  body:state.body??neutralIdle,loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
+  body:state.body??neutralIdle,landingStride:catLapGroundContact(state.name,Math.max(0,prev-state.at)),loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
  function startPhase(name,now){state.name=name;state.at=now;}
  function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap}){
   const dt=prev===null?0:clamp((now-prev)*.001,0,.08);prev=now;

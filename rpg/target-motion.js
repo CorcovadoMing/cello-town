@@ -15,7 +15,7 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=274-roam-turn';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=272-emphatic-room-cat';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=277-grounded-cat';
 import {createTargetRoom} from './target-room.js?v=276-read-stand';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -364,6 +364,8 @@ function paint(layer,actor,now){
  const groom=isPet&&actor.groomCel>=0?catGroomAssets?.poses[actor.groomCel]:null;
  const zoom=outdoorActorScale(actor.groundY??actor.y);
  const landing=!isPet&&seat==null?actor.landing:null;
+ const catContact=isPet&&actor.phase==='land'&&!!layer.authored&&!still.matches;
+ const groundedCatArt=catContact?layer.authored[frameFromStride(span,actor.landingStride,!!actor.landingStride)]:null;
  const gait=!landing&&seat==null&&step<0&&!nativeStretch&&actor.walking&&!still.matches?
   (isPet?walkingGait(actor.travel,stride,span,true):humanWalkSample(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection)):null;
  const blend=gait&&!isPet?humanPoseBlend(actor.travel,outdoorStepDistance,span,zoom,actor.walkDirection):null;
@@ -387,7 +389,7 @@ function paint(layer,actor,now){
  const noticing=!isPet&&!gait&&seat==null&&actor.body?.action==='notice'&&
   ((span===5?heroNoticeNWAtlas:span===1?heroNoticeAtlas:null)?.[actor.body.frame]??heroStrapAtlases[span]?.[0]??direct);
  const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&heroPetAtlas?.[actor.body.frame];
- const pose=petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
+ const pose=groundedCatArt||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
  if(!pose)return;
@@ -405,7 +407,7 @@ function paint(layer,actor,now){
  }
  else if(gait&&direct)cx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
  else if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span,blend,hero.steps);}
- else if(!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
+ else if(!groundedCatArt&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
   paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
  }else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h,w,h);
  cx.restore();
@@ -750,7 +752,7 @@ function loop(t){
  const heroDraw={...figure,heading:heroBody?.action==='notice'?heroBody.heading:figure.heading,body:heroBody,landing:heroLanding};
  const heroPoseKey=hero.authored?frameFromStride(player.heading,authoredHeroStride,player.walking):walkingFrame(player.travel,hero.stride,2);
  const fpsPose=player.walking&&!still.matches?player.locomotionMode+':'+player.heading+':'+heroPoseKey:null;
- const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,player.locomotionMode,heroPoseKey,heroLanding?.frame,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.groomCel,c.standingStretchCel,c.alertCel,c.loafCel,still.matches,c.placeAboveBench,c.body?.key??'0',!!carryPreview.body[figure.heading],!!carryPreview.parked,heroBody?.key??'0'].join('|');
+ const key=[player.x,figure.x,figure.y,figure.seat,figure.seatId,player.heading,player.walking,player.locomotionMode,heroPoseKey,heroLanding?.frame,c.x,c.y,c.heading,c.walking,(pet.authored?frameFromStride(c.heading,authoredCatStride,c.walking):walkingFrame(c.travel,pet.stride,2)),stretchPose,c.landingStride?.frame,c.groomCel,c.standingStretchCel,c.alertCel,c.loafCel,still.matches,c.placeAboveBench,c.body?.key??'0',!!carryPreview.body[figure.heading],!!carryPreview.parked,heroBody?.key??'0'].join('|');
  if(batch){
   // The browser timestamp also includes loading time. Start wind from
   // the parked pose instead of jumping to a late gust on the first frame.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createActorIdle,catLoaf,idleDisplacement,neutralIdle,createCatLap} from '../target-actor-idle.js';
+import {createActorIdle,catLoaf,idleDisplacement,neutralIdle,createCatLap,catLapGroundContact} from '../target-actor-idle.js';
 test('idle begins at rest; interruptions and reduced-motion eligibility release to exact original pixels',()=>{
  const h=createActorIdle('hero',45),c=createActorIdle('cat',74);
  assert.equal(h.sample(0,true),neutralIdle);
@@ -118,4 +118,20 @@ test('native cat schedules ear responses instead of the legacy standing face was
  assert.ok(actions[0].has('wash'));
  assert.ok(actions[1].has('ear'));
  assert.equal(actions[1].has('wash'),false);
+});
+
+test('natural landing displays real contact and weight transfer only on the existing ground hold',()=>{
+ const nav={findPath:()=>[launch],isWalkable:()=>true,lineClear:()=>true};
+ const r=createCatLap({navigation:nav});let land=null,shapes=[];
+ for(let t=0;t<=16000;t+=20){
+  const q=r.sample(t,{cat,benchSeated:true,exitRequested:t>=9000,launch,lap});
+  if(q?.release){assert.deepEqual(q.release,launch);assert.ok(land!==null);assert.ok(t-land>=480);break;}
+  if(q?.phase==='land'){
+   land??=t;
+   assert.deepEqual({x:q.x,y:q.y},launch);
+   shapes.push(q.landingStride?.frame??null);
+  }else if(q)assert.equal(q.landingStride,null);
+ }
+ assert.deepEqual([...new Set(shapes)],[2,1,null]);
+ assert.equal(catLapGroundContact('hop-down',25),null);
 });
