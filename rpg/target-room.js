@@ -5,7 +5,7 @@ import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './t
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
-import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts} from './target-room-door-leaf.js?v=312-solid-oak-door';
+import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts} from './target-room-door-leaf.js?v=313-clean-stone-join';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
@@ -499,6 +499,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const bg=catAwake?scene.clean:scene.original,p=doorProgress;
   ctx.drawImage(bg,0,0);
   if(p<=0)scene.doorClosed(ctx);else scene.doorMotion.paintOpen(ctx);
+  if(p<=0||p>=1)scene.doorMotion.paintStoneJoin(ctx);
   if(scoreRaised)scene.scoreBlank(ctx);
   scene.curtains.paint(ctx,now-lightStart,media.matches);
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];

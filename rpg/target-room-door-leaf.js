@@ -99,6 +99,42 @@ export function roomDoorInUse(now,enteredAt,distance=Infinity,reduced=false){
 
 // Replace only the old leaf's original pixels with the newly revealed
 // garden and threshold. No old leaf is ever redrawn over this base.
+// The thin brown strip at the right of the opening was painted into
+// the fixed plate, separate from the old swept leaf. Restore it with
+// mortar and masonry sampled from the adjoining original stone courses.
+function makeDoorStoneJoin(buffer,plate){
+ const x0=117,y0=230,w=106,h=521,stone=buffer(w,h),g=stone.getContext('2d',{willReadFrequently:true});
+ if(!plate)return ()=>{};
+ const original=buffer(251,757),o=original.getContext('2d',{willReadFrequently:true});
+ o.drawImage(plate,0,0);const src=o.getImageData(0,0,251,757).data;
+ const knots=[[230,121,134,12,-5],[245,135,152,16,-9],[260,149,169,18,-14],[278,168,187,17,-11],[294,176,195,18,-8],[310,184,201,17,-7],[324,188,202,17,-4],[343,191,202,19,0],[397,191,201,19,0],[456,192,201,18,0],[525,192,201,19,0],[600,192,202,18,0],[673,192,203,18,0],[721,192,202,17,0],[750,193,202,17,0]];
+ const px=g.createImageData(w,h);
+ let k=0;
+ for(let row=0;row<h;row++){
+  const y=row+y0;if(y>knots.at(-1)[0])continue;
+  while(k+1<knots.length-1&&y>knots[k+1][0])k++;
+  const A=knots[k],B=knots[k+1],t=(y-A[0])/(B[0]-A[0]);
+  const lerp=i=>A[i]+(B[i]-A[i])*t;
+  const left=lerp(1);
+  // Enclose only orphaned mounting tips baked into the old stone;
+  // the new straps still move with the oak face on the left.
+  const upper=Math.max(0,Math.min(1,(y-403)/8,(454-y)/8));
+  const lower=Math.max(0,Math.min(1,(y-654)/8,(706-y)/8));
+  const right=lerp(2)+Math.max(upper,lower)*17;
+  for(let col=0;col<w;col++){
+   const x=col+x0;if(x<left-1||x>right+1)continue;
+   const alpha=Math.min(1,x-left+1,(right+1-x)/3,(y-y0)/4,(751-y)/4);
+   if(alpha<=0)continue;
+   const shade=.70+.19*Math.min(1,(x-left)/Math.max(1,right-left));
+   const xx=Math.min(249,Math.round(x+lerp(3))),yy=Math.max(0,Math.round(y+lerp(4)));
+   const i=(row*w+col)*4,j=(yy*251+xx)*4;
+   for(let c=0;c<3;c++)px.data[i+c]=src[j+c]*shade;
+   px.data[i+3]=alpha*255;
+  }
+ }
+ g.putImageData(px,0,0);
+ return ctx=>ctx.drawImage(stone,x0,y0);
+}
 export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const open={x:99,y:314,w:120,h:568};
  const clean=buffer(open.w,open.h),c=clean.getContext('2d');
@@ -167,8 +203,10 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const nearFixture=new Path2D();
  addPolygon(nearFixture,[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334]]);
  const endU=3/closedRun;
+ const paintStoneJoin=makeDoorStoneJoin(buffer,roomPlate);
  return {
   paintOpen(ctx){ctx.drawImage(clean,open.x,open.y);},
+  paintStoneJoin,
   paintLeaf(ctx,opening){
    if(opening<=0||opening>=1)return;
    const slices=w/pieces;
@@ -217,6 +255,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
     if(q.y>b.y)polygon(ctx,[b,q,project(1,opening,thickness,755),project(1,opening,0,755)],'#633819');
    }
    ctx.restore();
+   paintStoneJoin(ctx);
    // The source lantern remains in front of the door in every phase.
    if(roomPlate){
     ctx.save();ctx.clip(nearFixture);ctx.drawImage(roomPlate,0,0);ctx.restore();
