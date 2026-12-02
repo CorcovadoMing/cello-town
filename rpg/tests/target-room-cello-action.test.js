@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {decodePng} from '../../art/next/scene-png.mjs';
-import {celloReachContact,celloReachCel,celloReachMs} from '../target-room-cello-action.js';
+import {celloReachContact,celloReachCel,celloReachMs,celloFirstContactCel,celloFirstContactMs,celloReleaseCel} from '../target-room-cello-action.js';
+import {celloTiptoeCel} from '../target-room-cello-tiptoe.js';
 import {roomCelloParts} from '../target-room-cello.js';
 import {roomObjects} from '../target-room.js';
 import {heroRoomCelloReach} from '../target-room-cello-reach-art.js';
@@ -12,7 +13,7 @@ const W=152,H=169;
 const sample=(im,f,x,y)=>im.pixels.subarray((y*im.width+f*W+x)*4,(y*im.width+f*W+x+1)*4);
 const texel=(im,f,x,y)=>sample(im,f,x,y)[3];
 
-test('the complete gesture uses its own anticipation, contact and release keys before the note',()=>{
+test('the side approach provides registered anticipation, contact and separate release artwork',()=>{
  assert.equal(celloReachMs,771);
  assert.deepEqual([-1,0,55,179,180,325,326,490,491,628,629,715,716,770,771].map(celloReachCel),[-1,0,1,1,2,2,3,3,4,4,1,1,0,0,-1]);
  const [{approach}]=roomObjects.filter(o=>o.id==='cello');
@@ -48,4 +49,13 @@ test('full-size keys change hair, clothes and boots; bottom registration and sep
   assert.deepEqual(sample(merged,frame,52,130),sample(caseRig,frame,52,130));
  }
  assert.ok(varied(caseRig,3,0,20,150)>500,'the independent case responds to the shoulder weight shift');
+});
+
+test('both live dialogue approaches hold the first registered palm and release through standing art',()=>{
+ assert.equal(celloReachCel(celloFirstContactMs.side-1),2);
+ assert.equal(celloReachCel(celloFirstContactMs.side),celloFirstContactCel);
+ assert.equal(celloTiptoeCel(celloFirstContactMs.rear-1),2);
+ assert.equal(celloTiptoeCel(celloFirstContactMs.rear),celloFirstContactCel);
+ assert.deepEqual([0,137,138,224,225,279,280].map(t=>celloReleaseCel('side',t)),[4,4,1,1,0,0,-1]);
+ assert.deepEqual([0,129,130,229,230,284,285].map(t=>celloReleaseCel('rear',t)),[4,4,5,5,0,0,-1]);
 });

@@ -9,3 +9,17 @@ export function celloReachCel(elapsed){
  }
  return -1;
 }
+
+// Registration tests locate the first painted palm contact on cel 3
+// for both atlases. That cel is held by the dialogue, not a timer.
+export const celloFirstContactCel=3;
+export const celloFirstContactMs=Object.freeze({side:326,rear:291});
+const celloReleaseKeys={side:[[4,138],[1,87],[0,55]],rear:[[4,130],[5,100],[0,55]]};
+export function celloReleaseCel(kind,elapsed){
+ if(!Number.isFinite(elapsed)||elapsed<0)return -1;
+ for(const [cel,ms] of celloReleaseKeys[kind]??[]){
+  if(elapsed<ms)return cel;
+  elapsed-=ms;
+ }
+ return -1;
+}
