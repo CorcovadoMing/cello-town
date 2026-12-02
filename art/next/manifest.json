@@ -4863,6 +4863,36 @@
       }
     },
     {
+      "id": "shore-near-boulder-chipped-face-native",
+      "group": "outdoors",
+      "title": "前景岸石暗裂與內側缺角",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-near-boulder-chipped-face-native.png",
+      "qa": "恢復大岸石內側的缺角及暗裂石紋；保持岩石外緣、水面及前景活花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 59,
+          "height": 38
+        },
+        "pivotInBoxPx": {
+          "x": 29,
+          "y": 28
+        },
+        "topLeftInScenePx": {
+          "x": 399,
+          "y": 766
+        }
+      },
+      "targetPng": {
+        "width": 59,
+        "height": 38,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
