@@ -78,7 +78,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=297-lantern-ivy').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=298-garden-edge-depth').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -448,8 +448,9 @@ function paintLocalDepthActor(layer,actor,now,windTime){
  const bounds={x,y,w,h},depth=actor.drawDepth??actor.groundY??actor.y;
  const occluders=batchOutdoors.cottage.actorOccluders(actor.y,bounds);
  const fanRadius=layer===pet?46:74;
- const fan=batchPondPlants.shore.actorOccluder(depth,{x:actor.x-fanRadius,y,w:2*fanRadius,h});
- if(!occluders.length&&!fan){paint(layer,actor,now);return;}
+ const local={x:actor.x-fanRadius,y,w:2*fanRadius,h};
+ const fan=batchPondPlants.shore.actorOccluder(depth,local),leaves=batchOutdoors.garden.actorOccluder(depth,local);
+ if(!occluders.length&&!fan&&!leaves){paint(layer,actor,now);return;}
  if(!cottageActorStamp){
   const sprite=buffer(w,h),plants=buffer(w,h);
   cottageActorStamp={sprite,plants,sg:sprite.getContext('2d'),pg:plants.getContext('2d')};
@@ -460,6 +461,7 @@ function paintLocalDepthActor(layer,actor,now,windTime){
  pg.save();pg.translate(-x,-y);pg.imageSmoothingEnabled=true;
  for(const patch of occluders)patch.paint(pg,windTime);
  fan?.paint(pg,windTime);
+ leaves?.paint(pg,windTime);
  pg.restore();pg.globalCompositeOperation='destination-in';pg.drawImage(sprite,0,0);pg.globalCompositeOperation='source-over';
  cx.drawImage(sprite,x,y);cx.drawImage(plants,x,y);
 }
