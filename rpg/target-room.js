@@ -141,6 +141,14 @@ const catTrace=[[43,67],[52,62],[63,64],[67,74],[76,63],[80,53],[80,31],[88,21],
 const restoreXs=182,restoreYs=675;
 const openingCatShape=catTrace.map(([x,y])=>({x:x+restoreXs,y:y+restoreYs}));
 export const roomOpeningCatHit=(x,y)=>contains(openingCatShape,x,y);
+// Use the painted right-ear edge where it is in front of the planter.
+// The larger floor-cleanup trace includes bare wood just east of the ear;
+// those pixels must continue to belong to the planter.
+const openingCatFrontEar=[[303,701],[306.5,702],[306.5,710],[305.5,713],[298,713],[298,709],[300,707]]
+ .map(([x,y])=>({x,y}));
+export const roomOpeningCatOwnsTouch=(x,y,propId)=>roomOpeningCatHit(x,y)&&
+ (!propId||(propId==='door-flowers'&&contains(openingCatFrontEar,x,y)));
+
 export function roomCatFloorDonor(x,offset,width){
  // Never sample the original baked cat at the right of the tail. The old
  // x+61 lookup copied the cat's dark forepaws back onto the threshold.
@@ -624,7 +632,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const hit=roomAt(p.x,p.y),z=cameraScale(cat.y);
   // The original opening plate has a visibly seated cat before the
   // companion starts moving. Its exact silhouette is not a floor target.
-  if(!hit&&!catAwake&&roomOpeningCatHit(p.x,p.y)){
+  if(!catAwake&&roomOpeningCatOwnsTouch(p.x,p.y,hit?.id)){
    touchRoute.interrupt();
    if(!media.matches&&!document.hidden){
     catAwake=true;catWakeAt=performance.now();
