@@ -76,9 +76,12 @@ export function makeFishSurfaceWake(buffer,pondClip){
   tailSlots[i][slot]={birth,sample};
   return sample;
  }
- let frames=0,count=0,sum=0,peak=0;
+ let frames=0,count=0,sum=0,peak=0,lastBandTime=NaN,bands=[];
  return {paint(ctx,ms){
-  const bands=surfaceWakeBands(ms,safe,tailAt);count=bands.length;
+  // Reuse only geometry for the same scene time. Water sampling and
+  // all ribbon blending still run against this frame’s pond.
+  if(lastBandTime!==ms){bands=surfaceWakeBands(ms,safe,tailAt);lastBandTime=ms;}
+  count=bands.length;
   if(!count)return false;
   const start=performance.now();g.drawImage(ctx.canvas,x,y,w,h,0,0,w,h);
   ctx.save();ctx.clip(pondClip);ctx.imageSmoothingEnabled=true;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fishPose,fishForward} from '../target-pond-fish.js';
-import {surfaceWakeBands,surfaceWakeTile} from '../target-fish-surface-wake.js';
+import {makeFishSurfaceWake,surfaceWakeBands,surfaceWakeTile} from '../target-fish-surface-wake.js';
 
 test('motion disabled or loading is exact still; invalid coordinates are rejected',()=>{
  assert.deepEqual(surfaceWakeBands(0),[]);
@@ -51,4 +51,18 @@ test('trailing waves remain visible long enough to spread independent of the fis
  const old=new Map(a.map(x=>[x.birth,x]));
  assert.ok(b.some(x=>x.i===0&&x.type==='tail'&&old.has(x.birth)&&x.span-old.get(x.birth).span>2));
  assert.ok(a.some(x=>at+980-x.birth>1220&&x.span>14));
+});
+
+test('the same wake phase still resamples the water on every paint',()=>{
+ const captured=[],world={canvas:{water:1}};
+ const brush=new Proxy(world,{get(target,key){return target[key]??(()=>{});}});
+ const wake=makeFishSurfaceWake(()=>({getContext:()=>({drawImage(source){captured.push(source.water);}})}),{});
+ assert.equal(wake.paint(brush,0),false);
+ assert.equal(wake.paint(brush,7400),true);
+ world.canvas.water=2;
+ assert.equal(wake.paint(brush,7400),true);
+ assert.deepEqual(captured,[1,2]);
+ assert.equal(wake.stats().frames,2);
+ assert.equal(wake.stats().cells,surfaceWakeBands(7400).length);
+ assert.equal(wake.paint(brush,0),false);
 });
