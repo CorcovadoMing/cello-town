@@ -15,6 +15,8 @@ function normalized(s){
 // Preserve the main parity fixture: allow only the exact tested experimental
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
+ // Next room opts in to exact 5 px solids; unconfigured outdoor routing stays identical.
+ 'rpg/navigation.js':'0fbb83a07ea1ee45022df080d703b7d6fdea0e41d2502deef13545437baa788c',
  'rpg/art-slice.js':'7f1d6c0890bbf3af304d34a7e1f8eccc81f242d35869b1f79b02672069181296',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
  '3D/index.html':'f09b2f06771c38e7124e153621e181303d42cb0f04b7685b15b9a1a7a6be9a40',
