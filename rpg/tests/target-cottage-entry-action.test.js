@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cottageEntryDuration,cottageEntryGap,cottagePass,cottagePassOpen,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,projectCottageRing,unprojectCottageEntry} from '../target-cottage-entry-action.js';
+import {cottageEntryDuration,cottageEntryGap,cottagePass,cottagePassOpen,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,projectCottagePushPoint,unprojectCottageEntry} from '../target-cottage-entry-action.js';
 
-test('an actual ring hold precedes panel motion and foot crosses only the partially open aperture',()=>{
- assert.deepEqual(projectCottageRing(0),{x:1300,y:321});
+test('a real oak contact precedes panel motion and foot crosses only the partially open aperture',()=>{
+ assert.deepEqual(projectCottagePushPoint(0),{x:1300,y:356});
  const trace=Array.from({length:cottageEntryDuration+1},(_,t)=>sampleCottageEntry(t));
  const contact=trace.findIndex(q=>q.phase==='contact'),firstOpen=trace.findIndex(q=>q.door>0);
  assert.ok(firstOpen-contact>=145);

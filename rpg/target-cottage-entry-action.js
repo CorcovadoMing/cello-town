@@ -3,7 +3,7 @@ import {cottageStep} from './target-cottage-door.js?v=306-redrawn-oak';
 import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stride';
 
 export const cottageEntryStance=cottageStep;
-export const cottageEntryRing=Object.freeze({x:1300,y:321});
+export const cottageEntryPushPoint=Object.freeze({x:1300,y:356});
 export const cottageEntryHeading=3;
 export const cottagePass=Object.freeze({x:1286,stepY:438,sillY:394,exitY:381});
 export const cottagePushEnd=.36;
@@ -13,9 +13,9 @@ const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const prepare=760,contact=145,push=790,align=425,cross=560;
 export const cottageEntryDuration=prepare+contact+push+align+cross;
 
-export function projectCottageRing(opening){
- const u=(cottageEntryRing.x-doorSection.left)/(doorSection.right-doorSection.left);
- const v=(cottageEntryRing.y-doorSection.top)/(doorSection.bottom-doorSection.top);
+export function projectCottagePushPoint(opening){
+ const u=(cottageEntryPushPoint.x-doorSection.left)/(doorSection.right-doorSection.left);
+ const v=(cottageEntryPushPoint.y-doorSection.top)/(doorSection.bottom-doorSection.top);
  const p=projectDoorEdge(u,opening);
  return {x:p.x,y:mix(p.top,p.bottom,v)};
 }
