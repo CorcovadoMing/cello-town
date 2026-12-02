@@ -12,7 +12,7 @@ const recorder=id=>{
 function setup(){
  const channels=[];
  function buffer(width,height){
-  const src=recorder(channels.length);channels.push(src);
+  const src=recorder(channels.length);channels.push({...src,width,height});
   return {width,height,id:src.id,getContext:()=>src.context};
  }
  const sprite=id=>({id,width:16,height:12}),trunk=sprite('trunk');
@@ -23,7 +23,8 @@ test('woody base stays anchored while branch and leaf samples vary independently
  const {oak,channels}=setup();
  const scene=recorder('scene');
  oak.paint(scene.context,0);oak.paint(scene.context,500);
- const wood=scene.log.filter(x=>x[0]==='drawImage'&&x[1].id===10);
+ const trunks=scene.log.filter(x=>x[0]==='drawImage');
+ const wood=trunks.filter(x=>x[1]===trunks[0][1]);
  assert.equal(wood.length,2);
  assert.deepEqual(wood[0].slice(2),wood[1].slice(2));
  assert.equal(wood[0][3]+wood[0][1].height,oakRoot.y);
@@ -44,9 +45,10 @@ test('shadow and visible canopy use one shared pose sample per time',()=>{
  oak.paintShadow(scene.context,1200);oak.paint(scene.context,1200);
  const sprites=()=>channels[4].log.filter(x=>x[0]==='drawImage').length;
  assert.equal(sprites(),oak.sprayCount+oak.leafCount);
- const dark=channels[5].log.find(x=>x[0]==='drawImage');
+ const fallback=channels.filter(c=>c.width===1005&&c.height===482)[1];
+ const dark=fallback.log.find(x=>x[0]==='drawImage');
  assert.equal(dark[1].id,4);
- assert.ok(scene.log.some(x=>x[0]==='drawImage'&&x[1].id===5));
+ assert.ok(scene.log.some(x=>x[0]==='drawImage'&&x[1].id===fallback.id));
  oak.paintShadow(scene.context,1201);
  assert.equal(sprites(),2*(oak.sprayCount+oak.leafCount));
 });
@@ -102,15 +104,16 @@ test('repeated depth and light trunk passes use one native blit with no draw-tim
 test('solar foliage draws do not build the separate fallback shadow and the fallback stays pose exact',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');
  const paintCalls=()=>channels[4].log.filter(x=>x[0]==='drawImage').length;
- const fallbackCalls=()=>channels[5].log.filter(x=>x[0]==='drawImage').length;
+ const shadows=()=>channels.filter(c=>c.width===1005&&c.height===482);
+ const fallbackCalls=()=>shadows()[1]?.log.filter(x=>x[0]==='drawImage').length??0;
  oak.paint(scene.context,300);
  oak.paint(scene.context,400);
- assert.equal(fallbackCalls(),0);
+ assert.equal(shadows().length,1);assert.equal(fallbackCalls(),0);
  const before=paintCalls();
  oak.paintShadow(scene.context,400);
  oak.paintShadow(scene.context,400);
  assert.equal(paintCalls(),before);
- assert.equal(fallbackCalls(),1);
+ assert.equal(shadows().length,2);assert.equal(fallbackCalls(),1);
  oak.paintShadow(scene.context,500);
  assert.equal(fallbackCalls(),2);
  assert.equal(paintCalls()-before,oak.sprayCount+oak.leafCount);

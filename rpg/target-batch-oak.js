@@ -163,10 +163,11 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  const rightJoint=normalized(right,sprayRightAnchor,[.165,.87]);
  const edge=205;
  const canopy=buffer(1005,482),c=canopy.getContext('2d');
- const silhouette=buffer(canopy.width,canopy.height),g=silhouette.getContext('2d');
+ let silhouette,shadowContext;
  // Cache small light/shade impressions once, rather than flattening
  // the entire crown to the same bright leaf or filtering each animation stamp.
- const leafTones=['brightness(1.26) saturate(.72)','brightness(.96) saturate(.92)',
+ // Only the older synthetic foreground-leaf rig needs these tone stamps.
+ const leafTones=faithful?[]:['brightness(1.26) saturate(.72)','brightness(.96) saturate(.92)',
   'brightness(.84) hue-rotate(12deg) saturate(.84)','brightness(.68) hue-rotate(19deg) saturate(.68)'].map(filter=>{
    const img=buffer(112,88),p=img.getContext('2d');p.filter=filter;
    blit(p,tip,0,0,112,88);
@@ -388,6 +389,8 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   shadowAt=ms;
   // In solar mode the actual posed oak already feeds the whole-scene light.
   // Only create this distinct fallback silhouette if the fallback asks for it.
+  if(!silhouette){silhouette=buffer(canopy.width,canopy.height);shadowContext=silhouette.getContext('2d');}
+  const g=shadowContext;
   g.clearRect(0,0,silhouette.width,silhouette.height);g.drawImage(canopy,0,0);
   g.globalCompositeOperation='source-in';g.fillStyle='#29301a';g.fillRect(0,0,silhouette.width,silhouette.height);
   g.globalCompositeOperation='source-over';
