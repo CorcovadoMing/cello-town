@@ -14,7 +14,7 @@ import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './t
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
-import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
+import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=299-head-doze';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=299-head-doze';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=280';

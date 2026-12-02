@@ -2,7 +2,7 @@ import {createCatPetResponse} from './target-cat-pet-response.js?v=278';
 import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-east-cat-gaze';
-import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
+import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
@@ -78,7 +78,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=298-olive-garden-depth').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=299-reed-arc').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
