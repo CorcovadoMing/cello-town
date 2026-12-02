@@ -111,3 +111,10 @@ test('manuscript inspection faces the actual desk paper, not the latest walking 
  const mirror={...roomObjects.find(o=>o.id==='mirror').approach,heading:6};
  assert.equal(roomInspectionHeading('mirror',mirror),4);
 });
+
+test('cello inspection faces the instrument contact rather than the east aisle',async()=>{
+ const {roomInspectionHeading,roomObjects}=await import('../target-room.js');
+ const actor={...roomObjects.find(o=>o.id==='cello').approach,heading:2};
+ assert.equal(roomInspectionHeading('cello',actor),4);
+ assert.equal(roomInspectionHeading('chest',actor),null);
+});
