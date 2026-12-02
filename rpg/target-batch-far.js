@@ -223,7 +223,7 @@ function restorePathGrain(ctx){
  }
  ctx.putImageData(result,x0,y0);
 }
-export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fenceEastFootShadow,fenceEastPaleSlab,fenceEastTerminalPlantingDepth,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
+export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,roofWestEdgeFlecks,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fenceEastFootShadow,fenceEastPaleSlab,fenceEastTerminalPlantingDepth,fanBankGround,treeAtlases,understory=[],nativeFar,buffer,show=true}){
  const scene=buffer(W,H),bg=scene.getContext('2d');
  bg.drawImage(previous,0,0,W,H);
  if(fanBankGround?.length===2){
@@ -329,6 +329,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ea
    ctx.drawImage(local.raster(ms),0,0);
    // Rebuilt opaque tiles sit in front of the distant woodland.
    if(northRoofMatte)ctx.drawImage(northRoofMatte,1036,0);
+   if(roofWestEdgeFlecks)ctx.drawImage(roofWestEdgeFlecks,1049,61);
    nativeFar?.paint(ctx,ms);
   }
  }};

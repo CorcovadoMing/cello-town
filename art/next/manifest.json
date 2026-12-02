@@ -5411,6 +5411,36 @@
       }
     },
     {
+      "id": "cottage-west-tile-exterior-flecks-native",
+      "group": "architecture",
+      "title": "西瓦外側掉色亮點的林地還原",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-tile-exterior-flecks-native.png",
+      "qa": "僅替換與底圖一致且參考為林地的瓦外脫落亮點；保留陶瓦高光、圓邊與原有遠林動態。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 19,
+          "height": 55
+        },
+        "pivotInBoxPx": {
+          "x": 14,
+          "y": 36
+        },
+        "topLeftInScenePx": {
+          "x": 1049,
+          "y": 61
+        }
+      },
+      "targetPng": {
+        "width": 19,
+        "height": 55,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-north-roof-matte-native",
       "group": "outdoors",
       "title": "石屋屋瓦圓弧與遠景的接觸層",
