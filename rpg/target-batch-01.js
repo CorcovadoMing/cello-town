@@ -1,6 +1,6 @@
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
-import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=266-registered-garden-crop';
+import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=288-gold-basal-leaves';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=284-ivory-shrub';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
 import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
