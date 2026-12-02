@@ -210,3 +210,29 @@ test('the actual flowerbed can force the cat around the hero to the other visibl
  assert.ok(dist(cat.view(),{x:581,y:752})<1);
  assert.equal(cat.view().walking,false);
 });
+
+test('only a hidden, settled patio cat takes one grounded step-out; leaving restores ordinary follow',async()=>{
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const {previewPatioLayout}=await import('../target-patio.js');
+ const nav=createTargetNavigation(13,new Set(),previewPatioLayout.objects);
+ const initial={x:836.26,y:391.95};
+ const seated={x:826,y:449,walking:false}, seat={x:800,y:415,depth:409,id:'patio-chair-east',hidden:true};
+ const rest=()=>createCompanion({navigation:nav,initial,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});
+ const cat=rest(),quiet=rest(),baseline=rest();let previous=cat.view();
+ for(let frame=0;frame<150;frame++){
+  const next=cat.follow(seated,1/60,{roamAllowed:false,seatedView:seat});
+  assert.ok(nav.lineClear(previous,next));
+  assert.ok(dist(previous,next)<=230*.56/60+1e-6);
+  previous=next;
+  const a=quiet.follow(seated,1/60,{roamAllowed:false,seatedView:{...seat,hidden:false}});
+  assert.deepEqual(a,baseline.follow(seated,1/60,{roamAllowed:false}));
+ }
+ assert.equal(previous.x,862);assert.equal(previous.y,445);assert.equal(previous.walking,false);
+ for(let tick=0;tick<18000;tick++)assert.deepEqual(cat.follow(seated,.1,{roamAllowed:false,seatedView:seat}),previous);
+ assert.equal(cat.behavior().mode,'follow');
+ const interrupted=rest();
+ for(let frame=0;frame<10;frame++)interrupted.follow(seated,1/60,{roamAllowed:false,seatedView:seat});
+ for(let frame=1;frame<=200;frame++)interrupted.follow({x:826-frame*.91,y:449+frame*.71,walking:true},1/60,{roamAllowed:false});
+ assert.ok(dist(interrupted.view(),{x:644,y:591})<83);
+ assert.ok(dist(interrupted.view(),previous)>100);
+});

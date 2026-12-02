@@ -196,5 +196,6 @@ export function createPatioSeat(){
   return {...actor,x:actor.x+(o.seat.x-actor.x)*f,y:actor.y+(o.seat.y-actor.y)*f,
    groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,seatId:o.id,walking:false};
  }
- return {go,arrive,leave,figure,seatedOn:id=>mode?.phase==='seated'&&mode.o.id===id,phase:()=>mode?.phase??null,reset(){mode=null;}};
+ const settledView=now=>mode?.phase==='seated'&&now-mode.at>=SIT?{...mode.o.seat,id:mode.o.id}:null;
+ return {go,arrive,leave,figure,settledView,seatedOn:id=>mode?.phase==='seated'&&mode.o.id===id,phase:()=>mode?.phase??null,reset(){mode=null;}};
 }

@@ -1,4 +1,4 @@
-import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,companionYieldPoint} from './target-companion-clearance.js?v=256-outdoor-bed-pocket';
+import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,visiblePatioRest,companionYieldPoint} from './target-companion-clearance.js?v=284-visible-seat-side';
 // Character-specific companion. Village cats keep their own schedules.
 // All points use the camera/scene's world coordinates; never snap across walls.
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -12,10 +12,10 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
  const radius=calm?.radius??106;
  const wait=calm?.idleDelay??6.4;
  const clearance=idleClearance===true?{}:idleClearance,r=clearance?.radius??24;
- let leader=null,side=null;
+ let leader=null,side=null,seatSide=null;
  let age=0,idle=0,quietUntil=wait,outing=null,called=false,expedition=0,mode='follow',desiredGap=gap;
  function resetTemper(){
-  idle=0;quietUntil=age+wait;outing=null;called=false;mode='follow';desiredGap=gap;leader=side=null;
+  idle=0;quietUntil=age+wait;outing=null;called=false;mode='follow';desiredGap=gap;leader=side=seatSide=null;
  }
  function clearRoute(){route=[];lastGoal=queued=null;}
  function pickOuting(player){
@@ -76,7 +76,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return tip;
  }
- function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn}={}){
+ function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn,seatedView=null}={}){
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
@@ -114,6 +114,22 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     }
    }
    mode=called?'called':'follow';
+   if(seatSide&&(moving||called||seatSide.id!==seatedView?.id)){
+    if(seatSide.engaged)clearRoute();
+    seatSide=null;
+   }
+   if(clearance&&!moving&&!called&&seatedView){
+    if(!seatSide&&!cat.walking&&seatedView.hidden){
+     const path=visiblePatioRest(navigation,cat,seatedView);
+     seatSide={id:seatedView.id,engaged:!!path};
+     if(path){clearRoute();route=path;}
+    }
+    if(seatSide?.engaged){
+     leader=seatedView;
+     cat.walking=false;moveRoute(dt*pace*.56);
+     return {...cat};
+    }
+   }
    if(clearance&&!moving&&(called||roamAllowed)){
     const separated=Math.abs(cat.x-player.x)>=(clearance.visibleX??54);
     if(!side&&(called||(!separated&&distance<=radius))){

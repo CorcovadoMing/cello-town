@@ -16,7 +16,7 @@ import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=274-roam-turn';
+import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=280-back-stroke';
 import {createTargetRoom} from './target-room.js?v=283-exact-aisle';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
@@ -28,7 +28,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=284-visible-seat-side';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=263-nav-solid-cache';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=266-partial-sit';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -653,6 +653,11 @@ function loop(t){
  const lap=catLap.sample(t,{cat:lastCat,benchSeated:seatReady&&!catGroomIdle.active()&&!catLoafIdle.active(),exitRequested:bench?.exit,
   reduced:still.matches,launch:lapLaunch,lap:{x:player.x+3,y:benchFeet.y-33}});
  let c;
+ const seatedView=!path.length&&!keys.size&&!player.walking&&!roomIntent&&patioSeat.settledView(t);
+ // The actual chair art is drawn at this seated root, not at the wider
+ // approach coordinate. Do not start a new stop if the cat is already beside
+ // or in front of the chair, even if the patio stays open for a long time.
+ const catSeatView=seatedView?{...seatedView,hidden:seatedPatioHidesCat(seatedView,lastCat)}:null;
  if(lap?.phase==='release'){
   if(companion.rebase(lap.release,lap.travel))c=companion.view();
   if(bench?.exit){bench={state:'standing',at:t,reseat:bench.reseat};status.textContent='你從長椅站起來。';}
@@ -715,7 +720,7 @@ function loop(t){
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
-   companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn});
+   companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView});
  }
  if(c.walking){
   const dx=c.x-lastCat.x,dy=c.y-lastCat.y,heading=headingFor(dx,dy,catHeading);
@@ -914,6 +919,26 @@ function visibleCatPixel(point,root,pose,zoom){
  g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
  g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
  return g.getImageData(0,0,1,1).data[3]>=112;
+}
+let patioCatOcclusionMemo=null;
+function seatedPatioHidesCat(seat,cat){
+ if(cat.walking||cat.y>=seat.depth||seat.y-cat.y>=95||Math.abs(cat.x-seat.x)>=54)return false;
+ const heading=cat.heading??catHeading,catPose=pet.authored?.[heading],seated=seatFrames[2];
+ if(!catPose||!seated)return false;
+ const signature=[seat.id,cat.x,cat.y,heading].join(':');
+ if(patioCatOcclusionMemo?.signature===signature)return patioCatOcclusionMemo.hidden;
+ const z=outdoorActorScale(cat.y),heroZ=outdoorActorScale(player.y),[,,w,h]=catPose.rect;
+ let opaque=0,covered=0;
+ for(const x of [.21,.38,.55,.72,.86])for(const y of [.26,.43,.60,.77,.88]){
+  const p={x:cat.x+(w*x-catPose.foot)*z,y:cat.y+(h*y-h)*z};
+  if(!visibleCatPixel(p,cat,catPose,z))continue;
+  opaque++;
+  // The east stool uses the same authored seated cel mirrored.
+  if(seat.id==='patio-chair-east')p.x=2*seat.x-p.x;
+  if(visibleCatPixel(p,seat,seated,heroZ))covered++;
+ }
+ const hidden=opaque>2&&covered>=opaque*.59;
+ patioCatOcclusionMemo={signature,hidden};return hidden;
 }
 function hitsRestingLapCat(point){
  if(bench?.state!=='seated'||catLap.view()?.phase!=='lap')return false;

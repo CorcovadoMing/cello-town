@@ -99,3 +99,25 @@ export function companionYieldPoint(nav,cat,player,{visibleOnly=false}={}){
  candidates.sort((a,b)=>a.cost-b.cost);
  return candidates[0]?.p??null;
 }
+
+// The visible pose sits on the timber, not at the player's path approach.
+// Unlike a standing player, that point need not itself be walkable.
+export function visiblePatioRest(nav,cat,seat){
+ const preferred=cat.x<seat.x?-1:1;
+ for(const sign of [preferred,-preferred])for(const dy of [30,46,60])for(const dx of [62,74]){
+  const p={x:seat.x+sign*dx,y:seat.y+dy};
+  if(!nav.isWalkable(p.x,p.y))continue;
+  const path=nav.findPath(cat,p);
+  if(!path?.length||path.length>6)continue;
+  let from=cat;const result=[];
+  for(const to of path){
+   const leg=aroundCompanionLeader(nav,from,to,seat,26);
+   if(!leg){result.length=0;break;}
+   result.push(...leg);from=to;
+  }
+  let distance=0;from=cat;
+  for(const to of result){distance+=range(from,to);from=to;}
+  if(result.length&&distance<=235)return result;
+ }
+ return null;
+}
