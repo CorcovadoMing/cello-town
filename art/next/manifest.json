@@ -5013,6 +5013,36 @@
       }
     },
     {
+      "id": "cottage-west-grove-pendants-underleaf-native",
+      "group": "vegetation",
+      "title": "屋背西側樹冠的垂葉暗面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-grove-pendants-underleaf-native.png",
+      "qa": "重建遮蔽錯置的亮葉後的暗垂葉輪廓，分離藍色遠林和日照枝條。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 49,
+          "height": 27
+        },
+        "pivotInBoxPx": {
+          "x": 35,
+          "y": 2
+        },
+        "topLeftInScenePx": {
+          "x": 885,
+          "y": 52
+        }
+      },
+      "targetPng": {
+        "width": 49,
+        "height": 27,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-grove-diagonal-canopy-spray-native",
       "group": "vegetation",
       "title": "屋背西側樹冠的斜垂葉枝",
