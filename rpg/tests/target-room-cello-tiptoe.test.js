@@ -48,6 +48,10 @@ test('independently registered boots lift at the heels but retain their toe floo
  const palm=createHash('sha256');
  for(let y=60;y<69;y++)for(let x=118;x<128;x++)palm.update(sample(body,3,x,y));
  assert.equal(palm.digest('hex'),'6fb3e489c3f8cea78e604bf6801efe066604edec05cbbf7f5619cbd207ae44c8');
+ const linen=(f,x,y)=>{const [r,g,b,a]=sample(composite,f,x,y);return a>210&&r>180&&g>150&&r>g&&g>b;};
+ for(const [f,x,y] of [[2,115,87],[3,120,70],[3,119,77],[3,119,82],[4,115,87]])
+  assert.ok(linen(f,x,y),'the bent sleeve remains readable between lift, touch, and return');
+ for(const f of [0,1,5])assert.equal(alpha(composite,f,119,77),0,'the sleeve does not remain outside the hair after lowering');
  assert.equal(alpha(caseRig,3,120,64),0,'the case does not hide palm contact');
  assert.ok(alpha(composite,3,120,64)>145);
  const stance=celloTiptoeApproach,z=1.17+(stance.y-650)*.00123;

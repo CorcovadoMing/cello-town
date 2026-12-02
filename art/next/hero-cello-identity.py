@@ -32,6 +32,35 @@ def first(name):
  for y in range(H):out.buf[y*W*4:(y+1)*W*4]=source[y*w*4:(y*w+W)*4]
  return out
 
+# Native rear elbow path: wrist (high end), sleeve elbow, shoulder (low end).
+# Render the shaped sleeve at its anatomical overlap, not above ribbon or case.
+# Each key has its own outline, so this volume lifts and falls with the arm.
+REAR_SLEEVE={
+ 2:(((81,111),(86,112),(91,106),(94,104)),((81,114),(87,118),(91,115),(94,105))),
+ 3:(((69,118),(74,115),(80,113),(86,108),(90,104)),((69,121),(74,124),(80,125),(86,119),(90,106))),
+ 4:(((82,111),(86,112),(91,107),(94,104)),((82,114),(87,119),(92,115),(94,105))),
+}
+def layer(top,bottom):
+ f=top[3];b=bottom[3]*(1-f/255);q=f+b
+ if q<=1:return (0,0,0,0)
+ return tuple(round((top[k]*f+bottom[k]*b)/q)for k in range(3))+(round(q),)
+
+def sleeve(index,x,y):
+ if index not in REAR_SLEEVE:return (0,0,0,0)
+ lo,hi=REAR_SLEEVE[index]
+ if not lo[0][0]<=y<=lo[-1][0]:return (0,0,0,0)
+ l,r=line(lo,y),line(hi,y)
+ edge=max(0,min(x+.55-l,r+.55-x,.75)/.75)
+ if not edge:return (0,0,0,0)
+ u=(x-l)/max(1,r-l)
+ # Ivory linen matches the approved sleeve: light upper arm, a soft warm
+ # fold near the elbow, and a narrow brown shaded silhouette.
+ fold=max(0,1-abs(y-(79 if index==3 else 87))/2.5)
+ shade=(max(0,abs(u-.42)*2)**1.45)*.70 + fold*.11
+ inner=(232,208,175);shadow=(104,68,54)
+ rgb=tuple(round(a+(b-a)*min(1,shade))for a,b in zip(inner,shadow))
+ return rgb+(round(edge*254),)
+
 def draw(gesture,body,index):
  east=gesture=='e'
  master=first(f'hero-strap-body-{gesture}')
@@ -48,13 +77,17 @@ def draw(gesture,body,index):
    canonical=master.buf[j:j+4] if 0<=u<W and 0<=v<H else (0,0,0,0)
    posed=body.buf[i:i+4]
    t=ease((v-line(outline,u)+.5)/3.25)
-   # Her arm leaves the sleeve and rises BEHIND the right ribbon. In this
-   # little reachable region the original posed sleeve stays visible only
-   # through the transparent edge of her canonical hair, never painted over it.
-   if not east and index==3 and 57<=y<=87 and x>=line(((57,112),(69,110),(78,101),(86,97)),y):
-    f=canonical[3]; b=posed[3]*(1-f/255);q=f+b
-    if q>1:out.buf[i:i+4]=bytes([round((canonical[k]*f+posed[k]*b)/q)for k in range(3)]+[round(q)])
-    continue
+   if not east:
+    articulated=sleeve(index,x,y)
+    if articulated[3]:
+     # Thicker bent elbow between shoulder and the existing wrist. Her locks
+     # remain in front anywhere they overlap, and the palm above it is original.
+     underlying=layer(articulated,posed)
+     out.buf[i:i+4]=bytes(layer(canonical,underlying))
+     continue
+    if index==3 and 57<=y<=87 and x>=line(((57,112),(69,110),(78,101),(86,97)),y):
+     out.buf[i:i+4]=bytes(layer(canonical,posed))
+     continue
    if east and x>=127:t=1
    if not t:out.buf[i:i+4]=bytes(canonical);continue
    if t==1:out.buf[i:i+4]=posed;continue
