@@ -185,7 +185,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const goldGrassJob=decode(import('./target-batch-01-garden-gold-grass-fringe-native.js'));
  const gardenOuterGrassJob=decode(import('./target-batch-01-garden-outer-grass-native.js'));
  const approachEmbeddedStoneJob=decode(import('./target-batch-01-cottage-approach-embedded-stone-contact-native.js'));
- const cottageApproachJob=decode(import('./target-batch-01-cottage-approach-earth-native.js'));
+ const cottageApproachJob=decode(import('./target-batch-01-cottage-approach-earth-native.js?v=303-step-soil'));
  const pathEdgeStoneGroupJob=decode(import('./target-batch-01-cottage-path-edge-stone-group-native.js'));
  const foregroundWestCloverJob=decode(import('./target-batch-01-foreground-path-west-clover-fan-native.js'));
  const foregroundPathJob=decode(import('./target-batch-01-foreground-path-earth-native.js'));
