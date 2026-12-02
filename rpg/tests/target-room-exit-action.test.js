@@ -31,3 +31,17 @@ test('the dedicated exit route respects stone and furniture and skirts both the 
  assert.ok(exitDetour.at(-1).x+18<latch.x);
  assert.ok(exitDetour.at(-1).y<755);
 });
+
+test('withdrawal and simultaneous leaf settling keep the approach side clear before rounding the slab',()=>{
+ const s=exitReachRoot,r=exitReleaseRoot,d=exitDetour[0];
+ let previous=-Infinity;
+ for(let f=0;f<=1;f+=.01){
+  const at={x:s.x+(r.x-s.x)*f,y:s.y+(r.y-s.y)*f},c=exitDoorFloorEdge(exitPullTo);
+  const cross=(c.latch.x-c.hinge.x)*(at.y-c.hinge.y)-(c.latch.y-c.hinge.y)*(at.x-c.hinge.x);
+  assert.ok(cross<0&&-cross>=previous);previous=-cross;
+ }
+ for(let f=0;f<=1;f+=.01){
+  const at={x:r.x+(d.x-r.x)*f,y:r.y+(d.y-r.y)*f};
+  for(let q=0;q<=1;q+=.025)assert.ok(exitClearOfDoor(at,roomExitDoorClock('clear',260*q).progress,18));
+ }
+});

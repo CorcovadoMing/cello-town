@@ -460,8 +460,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(a.phase==='reach'&&step.fraction===1)next('pull');
   else if(a.phase==='pull'&&step.fraction===1)next('lower');
   else if(a.phase==='lower'&&step.fraction===1)next('step',[exitReleaseRoot]);
-  else if(a.phase==='step'&&walk(exitPullTo,false))next('clear');
-  else if(a.phase==='clear'&&step.fraction===1)next('cross',[...exitDetour]);
+  else if(a.phase==='step'){
+   const reached=walk(exitPullTo,false);
+   actor.heading=exitReachHeading;
+   if(reached)next('clear',[exitDetour[0]]);
+  }else if(a.phase==='clear'){
+   // Withdraw facing the latch, then curve away while the panel settles.
+   // The next leg cannot start until the actual thick edge is clear.
+   walk(doorProgress);
+   if(step.fraction===1)next('cross',[...a.path,...exitDetour.slice(1)]);
+  }
   else if(a.phase==='cross'&&walk(exitCrossAt)){
    lastTarget='exit';exit();return true;
   }
@@ -525,7 +533,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   const mode=layer===hero&&canRun&&a.locomotionMode==='run'?'run':'walk';
   const atlas=mode==='run'?heroRun:((layer===hero&&authoredHero)||layer===pet)?layer.authored:null;
-  const stride=layer===hero?heroStride:catStride;
+  const backing=layer===hero&&moving&&exitDoorAction?.phase==='step'&&heading===exitReachHeading;
+  // Use the native NW steps in reverse while she backs away from the ring.
+  // Traversal, speed and foot root are untouched.
+  const stride=layer===hero?(backing&&heroStride?{...heroStride,frame:(8-heroStride.frame)%8}:heroStride):catStride;
   const gait=!atlas&&moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,heading,z,a.walkDirection):null;
   const pose=atlas?.[frameFromStride(heading,stride,moving)]??(moving?
     layer.steps[heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[heading]);
@@ -667,7 +678,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const dx=actor.x-prev.x,dy=actor.y-prev.y,d=Math.hypot(dx,dy);
    if(d>1e-5){
     const heading=headingFor(dx,dy,prev.heading);
-    actor.heading=prev.walking&&!keys.size?stableWalkHeading(heading,dx,dy,prev.heading):heading;
+    actor.heading=exitDoorAction?.phase==='step'?exitReachHeading:
+      exitDoorAction?.phase==='clear'&&exitDoorAction.fraction<.20?6:
+      prev.walking&&!keys.size?stableWalkHeading(heading,dx,dy,prev.heading):heading;
     actor.walkDirection={x:dx/d,y:dy/d};
    }
    // Leave at once, but give the room cat its planted seated rise before
