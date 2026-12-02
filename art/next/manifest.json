@@ -4623,6 +4623,66 @@
       }
     },
     {
+      "id": "cottage-east-eave-mid-canopy-shadow-native",
+      "group": "vegetation",
+      "title": "東屋檐外的中葉暗底",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-eave-mid-canopy-shadow-native.png",
+      "qa": "只消除中層葉後誤加的亮碎片，較深樹幹、屋瓦及近樹保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 53,
+          "height": 61
+        },
+        "pivotInBoxPx": {
+          "x": 36,
+          "y": 54
+        },
+        "topLeftInScenePx": {
+          "x": 1619,
+          "y": 85
+        }
+      },
+      "targetPng": {
+        "width": 53,
+        "height": 61,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-east-eave-mid-canopy-lobes-native",
+      "group": "vegetation",
+      "title": "東屋檐外清楚的橄欖葉片",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-eave-mid-canopy-lobes-native.png",
+      "qa": "原圖的中層葉形獨立微動，不把石屋或近樹繪進此層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 53,
+          "height": 61
+        },
+        "pivotInBoxPx": {
+          "x": 36,
+          "y": 54
+        },
+        "topLeftInScenePx": {
+          "x": 1619,
+          "y": 85
+        }
+      },
+      "targetPng": {
+        "width": 53,
+        "height": 61,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-high-olive-branch-native",
       "group": "vegetation",
       "title": "屋頂西側遠灌木的高橄欖枝",
