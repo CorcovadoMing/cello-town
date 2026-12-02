@@ -24,10 +24,11 @@ function celAt(sequence,ms){
 function pose(heading,phase,frame=null){
  return {action:'notice',heading,frame,phase,key:'notice:'+heading+':'+phase+':'+(frame??'still')};
 }
-function action(origin,target,hasDip,hasNWDip){
+function action(origin,target,hasDip,hasNWDip,hasEDip){
  const headings=heroNoticeTurn(origin,target.heading,target.clockwise);
  const southeast=hasDip&&target.heading===1,northwest=hasNWDip&&target.heading===5;
- const opts=southeast||northwest?dip.map(([frame,hold])=>[
+ const east=hasEDip&&target.heading===2;
+ const opts=southeast||northwest||east?dip.map(([frame,hold])=>[
   pose(target.heading,'look',(southeast&&target.side<0?11:0)+frame),hold]):
   [[pose(target.heading,'look'),840]];
  return [
@@ -101,7 +102,7 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
    current=celAt(sequence,now-at);
    return current??end(now);
   },
-  sample(now,{enabled,target,origin,hasDip=false,hasNWDip=false}={}){
+  sample(now,{enabled,target,origin,hasDip=false,hasNWDip=false,hasEDip=false}={}){
    if(phase==='release'||phase==='loss')return this.recover(now);
    if(!enabled||!target||!Number.isInteger(origin)){
     if(phase==='notice')return enabled?finishLoss(now):end(now);
@@ -110,7 +111,7 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
    if(phase==='idle'){
     if(at===null||seen!==target.heading){at=now;seen=target.heading;}
     if(now<next||now-at<quiet)return null;
-    phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip);
+    phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip,hasEDip);
    }else if(target.heading!==seen)return finishLoss(now);
    current=celAt(sequence,now-at);
    return current??end(now);

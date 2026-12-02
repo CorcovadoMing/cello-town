@@ -142,3 +142,32 @@ test('touch during a shallow look lifts through the traversed cels before walkin
   assert.equal(n.active(),false);
  }
 });
+
+test('east look uses its own native profile and releases a new route within 124 ms',()=>{
+ const target={heading:2,side:1,clockwise:true},n=createHeroNotice({quiet:0});
+ const keys=[];
+ for(let t=0;t<890;t+=10){
+  const p=n.sample(t,{enabled:true,origin:2,target,hasEDip:true});if(p&&!keys.includes(p.frame))keys.push(p.frame);
+ }
+ assert.deepEqual(keys,[0,1,2,3,4,5,6]);
+ const release=n.recover(900,{requested:true});
+ assert.deepEqual([release.phase,release.heading,release.frame],['release',2,7]);
+ assert.equal(n.recover(1024,{requested:true}),null);
+ n.reset();
+ assert.equal(n.sample(0,{enabled:true,origin:2,target}).frame,null);
+});
+
+test('east pose restores original neutral exactly; fixed case region, skirt and heel rows are unaltered',()=>{
+ const from=label=>decodePng(readFileSync(new URL('../../art/next/source/actors/'+label+'.png',import.meta.url)));
+ const original=from('hero-idle-strap-e'),atlas=from('hero-notice-e');
+ for(let y=0;y<atlas.height;y++){
+  const i=y*atlas.width*4,j=y*original.width*4;
+  assert.ok(atlas.pixels.subarray(i,i+152*4).equals(original.pixels.subarray(j,j+152*4)));
+  for(let f=1;f<7;f++){
+   const k=i+f*152*4,w=y>=131?152*4:55*4;
+   assert.ok(atlas.pixels.subarray(i,i+w).equals(atlas.pixels.subarray(k,k+w)));
+  }
+ }
+ assert.ok(!atlas.pixels.subarray(80*atlas.width*4,81*atlas.width*4).subarray(0,152*4).equals(
+   atlas.pixels.subarray((80*atlas.width+6*152)*4,(80*atlas.width+7*152)*4)));
+});

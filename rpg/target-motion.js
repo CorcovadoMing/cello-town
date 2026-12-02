@@ -1,7 +1,7 @@
 import {createCatPetResponse} from './target-cat-pet-response.js?v=278';
 import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
-import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=271-strong-bow';
+import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-east-cat-gaze';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
@@ -125,7 +125,11 @@ function warmHeroStrap(){
  }
 }
 let heroPetAtlas=null,heroPetJob=null,heroPetStrokeAtlas=null,heroPetStrokeJob=null,heroNoticeAtlas=null,heroNoticeJob=null;
-let heroNoticeNWAtlas=null,heroNoticeNWJob=null;
+let heroNoticeNWAtlas=null,heroNoticeNWJob=null,heroNoticeEAtlas=null,heroNoticeEJob=null;
+function warmHeroNoticeE(){
+ if(!heroNoticeEJob)heroNoticeEJob=import('./target-authored-hero-notice-e.js?v=297-rooted-profile')
+  .then(m=>prepareAtlas(m.heroNoticeE)).then(frames=>{if(frames.length===11)heroNoticeEAtlas=frames;}).catch(()=>{});
+}
 function warmHeroNoticeNW(){
  if(!heroNoticeNWJob)heroNoticeNWJob=import('./target-authored-hero-notice-nw.js?v=271-expressive-bow')
   .then(m=>prepareAtlas(m.heroNoticeNW)).then(frames=>{if(frames.length===11)heroNoticeNWAtlas=frames;}).catch(()=>{});
@@ -406,7 +410,7 @@ function paint(layer,actor,now,g=cx){
   carryPreview.body[actor.heading]?carryPreview.body[actor.heading][frame??seCarry.standingFrame]:
   frame!=null?heroStrapAtlases[actor.body.heading]?.[frame]:null);
  const noticing=!isPet&&!gait&&seat==null&&actor.body?.action==='notice'&&
-  ((span===5?heroNoticeNWAtlas:span===1?heroNoticeAtlas:null)?.[actor.body.frame]??heroStrapAtlases[span]?.[0]??direct);
+  ((span===5?heroNoticeNWAtlas:span===1?heroNoticeAtlas:span===2?heroNoticeEAtlas:null)?.[actor.body.frame]??heroStrapAtlases[span]?.[0]??direct);
  const petting=!isPet&&!gait&&seat==null&&actor.body?.key?.startsWith('pet:')&&(heroPetStrokeAtlas?.[actor.body.stroke?.frame]??heroPetAtlas?.[actor.body.frame]);
  const pose=dismountArt||launchArt||groundedCatArt||chairAnticipation||petting||noticing||strap||(seat!=null?seatFrames[seat]:step>=0?petStretch[step]:groom??nativeStretch??direct??(gait
    ? layer.steps[span*2+gait.pose]
@@ -814,8 +818,9 @@ function loop(t){
  if(noticeAvailable){
   if(target?.heading===1&&!heroNoticeJob)warmHeroNotice();
   if(target?.heading===5&&!heroNoticeNWJob)warmHeroNoticeNW();
+  if(target?.heading===2&&!heroNoticeEJob)warmHeroNoticeE();
  }
- const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:noticeAvailable&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas,hasNWDip:!!heroNoticeNWAtlas});
+ const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:noticeAvailable&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas,hasNWDip:!!heroNoticeNWAtlas,hasEDip:!!heroNoticeEAtlas});
  const strapBody=strapRelease??heroStrapIdle.sample(t,{eligible:!noticeBody&&idleEligible&&!!heroStrapAtlases[figure.heading]&&document.visibilityState!=='hidden',heading:figure.heading});
  const breath=heroIdleMotion.sample(t,idleEligible&&!strapBody&&!noticeBody);
  const idleWeight=heroStrapAtlases[figure.heading]?heroStrapIdle.proceduralWeight(t):1;
