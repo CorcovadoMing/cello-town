@@ -5193,6 +5193,66 @@
       }
     },
     {
+      "id": "oak-west-root-rounded-toes-native",
+      "group": "vegetation",
+      "title": "Two rounded west oak root toes",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-west-root-rounded-toes-native.png",
+      "qa": "Restore the local contact contour and shaded earth between the existing tree and plants; original tree forms, far grass and caster unchanged.",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 98,
+          "height": 83
+        },
+        "pivotInBoxPx": {
+          "x": 49,
+          "y": 78
+        },
+        "topLeftInScenePx": {
+          "x": 173,
+          "y": 350
+        }
+      },
+      "targetPng": {
+        "width": 98,
+        "height": 83,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "oak-west-root-contact-broadleaf-native",
+      "group": "vegetation",
+      "title": "Green lobes overlapping the west oak toes",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/oak-west-root-contact-broadleaf-native.png",
+      "qa": "Separate the near grounded leaves from the restored wood; smooth rooted foliage sway independent of the trunk and shadow.",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 98,
+          "height": 83
+        },
+        "pivotInBoxPx": {
+          "x": 49,
+          "y": 78
+        },
+        "topLeftInScenePx": {
+          "x": 173,
+          "y": 350
+        }
+      },
+      "targetPng": {
+        "width": 98,
+        "height": 83,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-ivory-shrub-basal-olive-fan-native",
       "group": "vegetation",
       "title": "白花灌木底層張開的三片橄欖葉",
