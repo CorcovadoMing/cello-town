@@ -1,5 +1,5 @@
-import {roomCatTapResponse} from './target-room-cat-response.js';
-import {makeActorIdlePainter} from './target-actor-idle.js?v=259-no-legacy-paw-wash';
+import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
+import {makeActorIdlePainter} from './target-actor-idle.js?v=272-emphatic-room-cat';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=249-stretch-release';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';

@@ -1,4 +1,4 @@
-import {neutralIdle} from './target-actor-idle.js?v=259-no-legacy-paw-wash';
+import {neutralIdle} from './target-actor-idle.js?v=272-emphatic-room-cat';
 
 export const catRoomTapDuration=525;
 export function roomCatTapResponse(heading,elapsed){
