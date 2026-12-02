@@ -361,6 +361,66 @@
       }
     },
     {
+      "id": "cottage-pink-border-round-cap-native",
+      "group": "outdoors",
+      "title": "粉花前方嵌草的圓石帽",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-pink-border-round-cap-native.png",
+      "qa": "重建圓石弧面、石面轉折及土邊；草葉另層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 62,
+          "height": 38
+        },
+        "pivotInBoxPx": {
+          "x": 34,
+          "y": 27
+        },
+        "topLeftInScenePx": {
+          "x": 1097,
+          "y": 451
+        }
+      },
+      "targetPng": {
+        "width": 62,
+        "height": 38,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-pink-border-rock-overlap-grass-native",
+      "group": "terrain",
+      "title": "粉花前圓石的前緣細草",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-pink-border-rock-overlap-grass-native.png",
+      "qa": "獨立呈現前緣細草覆住石腳，保留其餘植栽與路面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 62,
+          "height": 38
+        },
+        "pivotInBoxPx": {
+          "x": 34,
+          "y": 27
+        },
+        "topLeftInScenePx": {
+          "x": 1097,
+          "y": 451
+        }
+      },
+      "targetPng": {
+        "width": 62,
+        "height": 38,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-approach-embedded-stone-contact-native",
       "group": "outdoors",
       "title": "石屋小徑北緣的嵌草圓石",
