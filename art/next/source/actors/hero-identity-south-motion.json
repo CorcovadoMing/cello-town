@@ -1,0 +1,132 @@
+{
+  "heading": 0,
+  "cell": [
+    152,
+    169
+  ],
+  "authority": "hero-strap-body-s",
+  "faceWindow": {
+    "x": 58,
+    "y": 66,
+    "width": 38,
+    "height": 26
+  },
+  "poses": {
+    "walk": [
+      {
+        "id": "s:walk:0",
+        "headOffset": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "s:walk:1",
+        "headOffset": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "s:walk:2",
+        "headOffset": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "s:walk:3",
+        "headOffset": [
+          0,
+          -1
+        ]
+      },
+      {
+        "id": "s:walk:4",
+        "headOffset": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "s:walk:5",
+        "headOffset": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "s:walk:6",
+        "headOffset": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "s:walk:7",
+        "headOffset": [
+          0,
+          -1
+        ]
+      }
+    ],
+    "run": [
+      {
+        "id": "s:run:0",
+        "headOffset": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "s:run:1",
+        "headOffset": [
+          0,
+          -1
+        ]
+      },
+      {
+        "id": "s:run:2",
+        "headOffset": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "s:run:3",
+        "headOffset": [
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "s:run:4",
+        "headOffset": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "s:run:5",
+        "headOffset": [
+          0,
+          -1
+        ]
+      },
+      {
+        "id": "s:run:6",
+        "headOffset": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "s:run:7",
+        "headOffset": [
+          0,
+          -3
+        ]
+      }
+    ]
+  }
+}

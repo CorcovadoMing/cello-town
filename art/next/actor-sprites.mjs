@@ -75,19 +75,23 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   validateFrames(label,frames,count,[bytes.readUInt32BE(16),bytes.readUInt32BE(20)]);
   return 'export const '+key+' = '+JSON.stringify({source:dataUrl('image/png',bytes),frames})+';\n';
  }
- function heroWithCanonicalEast(key,label,mode){
+ function heroWithCanonicalGaits(key,label,mode){
   const oldBytes=read(saved(label,'png')),old=decodePng(oldBytes);
-  const curated=decodePng(read(saved('hero-identity-east-combination','png')));
-  const W=152,H=169,cols=8,heading=2;
-  if(old.bpp!==4||curated.bpp!==4||curated.width!==cols*W||curated.height!==3*H)throw Error('Invalid identity east sprite geometry');
+  const W=152,H=169,cols=8;
+  const variants=[[2,'east'],[0,'south']].map(([heading,tag])=>{
+   const art=decodePng(read(saved('hero-identity-'+tag+'-combination','png')));
+   if(art.bpp!==4||art.width!==cols*W||art.height!==3*H)throw Error('Invalid identity gait geometry: '+tag);
+   return {art,heading};
+  });
+  if(old.bpp!==4)throw Error('Invalid old identity sprite geometry');
   const frames=JSON.parse(read(saved(label,'json')));
-  const width=Math.max(old.width,cols*W),height=old.height+H,pixels=Buffer.alloc(width*height*4);
+  const width=Math.max(old.width,cols*W),height=old.height+H*variants.length,pixels=Buffer.alloc(width*height*4);
   // Compact unchanged directions in their existing coordinates. Move the
-  // rewritten east frames into a separate strip so no old body pixels leak.
+  // rewritten direction frames into a separate strip so no old body pixels leak.
   for(let y=0;y<old.height;y++)old.pixels.copy(pixels,y*width*4,y*old.width*4,(y+1)*old.width*4);
-  for(let i=1;i<9;i++){
+  for(const [j,{art:curated,heading}] of variants.entries())for(let i=1;i<9;i++){
    const oldFrame=frames[i*8+heading],xs=(i-1)*W,ys=(mode==='run'?2:1)*H;
-   const newX=xs,newY=old.height;
+   const newX=xs,newY=old.height+j*H;
    const [ox,oy,ow,oh]=oldFrame.rect;
    for(let y=oy;y<oy+oh;y++)pixels.fill(0,(y*width+ox)*4,(y*width+ox+ow)*4);
    for(let y=0;y<H;y++)curated.pixels.copy(pixels,((y+newY)*width+newX)*4,((ys+y)*curated.width+xs)*4,((ys+y)*curated.width+xs+W)*4);
@@ -96,8 +100,8 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   validateFrames(label,frames,72,[width,height]);
   return 'export const '+key+' = '+JSON.stringify({source:dataUrl('image/png',encodePng({width,height,bpp:4,pixels},oldBytes,{adaptive:true})),frames})+';\n';
  }
- const fresh=Object.entries(authored).map(([key,label])=>key==='heroAuthored'?heroWithCanonicalEast(key,label,'walk'):fromPng(key,label,40)).join('');
- const run=heroWithCanonicalEast('heroRunAuthored','hero-run-authored','run');
+ const fresh=Object.entries(authored).map(([key,label])=>key==='heroAuthored'?heroWithCanonicalGaits(key,label,'walk'):fromPng(key,label,40)).join('');
+ const run=heroWithCanonicalGaits('heroRunAuthored','hero-run-authored','run');
  // Each native pixel has a single owner; composite by replacing RGBA, not
  // blending it again. This preserves the existing near-opaque pixel values.
  const descriptors=JSON.parse(read(saved('hero-carry-directions','json')));

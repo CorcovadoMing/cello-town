@@ -13,7 +13,7 @@ import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=280';
 import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=280-native-back-stroke';
-import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=317-canonical-east-316-exit';
+import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=351-narrow-door-south-identity';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
@@ -22,7 +22,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
-import {createTargetRoom} from "./target-room.js?v=317-canonical-east-316-exit";
+import {createTargetRoom} from "./target-room.js?v=351-narrow-door-south-identity";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -100,11 +100,11 @@ async function prepareAtlas(asset){
 const chairTurnJob=wantsBatch?import('./target-authored-patio-east-turn.js?v=290-east-chair-art')
  .then(m=>prepareAtlas(m.heroPatioEastTurn)).catch(()=>null):Promise.resolve(null);
 let eastChairCels=null;chairTurnJob.then(cels=>{eastChairCels=cels;});
-const loadAuthored=()=>import('./target-authored-actor-assets.js?v=317-canonical-east').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
+const loadAuthored=()=>import('./target-authored-actor-assets.js?v=351-narrow-door-south-identity').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
  console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
 });
 const authoredJob=wantsBatch?actorStart.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
-const loadRun=()=>import('./target-authored-hero-run.js?v=317-canonical-east').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
+const loadRun=()=>import('./target-authored-hero-run.js?v=351-narrow-door-south-identity').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
  console.warn('Run sprites unavailable; walking remains available');
  return null;
 });

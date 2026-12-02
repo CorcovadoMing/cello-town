@@ -27,7 +27,7 @@ import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-ta
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
-import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=317-canonical-east-316-exit';
+import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=351-narrow-door-south-identity';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
@@ -543,7 +543,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     layer.steps[heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[heading]);
   const registered=moving&&authoredHero&&layer===hero&&atlas&&pose===atlas[frameFromStride(heading,stride,true)]?
     registeredHeroPose(heroStride,heading,mode):null;
-  return {pose,registered,gait,standingBasis:layer===hero&&heading===2?hero.authored?.[heading]:undefined};
+  return {pose,registered,gait,standingBasis:layer===hero&&(heading===2||heading===0)?hero.authored?.[heading]:undefined};
  }
  function painter(layer,a,now){
   const {pose:p,registered,gait,standingBasis}=sprite(layer,a);

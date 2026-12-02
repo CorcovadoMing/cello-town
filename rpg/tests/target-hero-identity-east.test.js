@@ -44,12 +44,12 @@ test('the reauthored east walk and run maintain reference cheek coverage and pal
   }
  }
 });
-test('the new bundle changes east only; all 64 unedited cells retain their exact native pixels and anchors',()=>{
+test('the current bundle updates south and east locomotion only; all 56 unedited cells retain their exact native pixels and anchors',()=>{
  for(const [label,atl] of [['hero-walk-remade',heroAuthored],['hero-run-authored',heroRunAuthored]]){
   const base=read(label),compiled=decodePng(Buffer.from(atl.source.split(',')[1],'base64')),meta=JSON.parse(source(label,'json'));
   for(let i=0;i<72;i++){
    const f=atl.frames[i];
-   if(i>=8&&i%8===2){assert.deepEqual(f.rect.slice(2),[W,H]);assert.equal(f.foot,76);continue;}
+   if(i>=8&&[0,2].includes(i%8)){assert.deepEqual(f.rect.slice(2),[W,H]);assert.equal(f.foot,76);continue;}
    assert.deepEqual(f,meta[i]);
    const [x,y,w,h]=f.rect;
    for(let j=y;j<y+h;j++)assert.ok(base.pixels.subarray((j*base.width+x)*4,(j*base.width+x+w)*4).equals(compiled.pixels.subarray((j*compiled.width+x)*4,(j*compiled.width+x+w)*4)));
