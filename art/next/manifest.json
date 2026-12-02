@@ -5705,6 +5705,36 @@
       }
     },
     {
+      "id": "cottage-west-crest-second-rounded-tile-native",
+      "group": "architecture",
+      "title": "西屋脊下的圓弧舊陶瓦",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-crest-second-rounded-tile-native.png",
+      "qa": "只恢復西屋脊下單片瓦的陶紋和下緣圓弧，不動相鄰瓦片、屋脊及樹林。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 31,
+          "height": 23
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 18
+        },
+        "topLeftInScenePx": {
+          "x": 1113,
+          "y": 63
+        }
+      },
+      "targetPng": {
+        "width": 31,
+        "height": 23,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-gable-east-terminal-tile-wear-native",
       "group": "architecture",
       "title": "東斜山牆末片陶瓦的舊釉",
