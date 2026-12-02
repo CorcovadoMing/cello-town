@@ -1,3 +1,4 @@
+import {roomDoorOpenArt} from './target-room-door-open-art.js?v=309-empty-aperture';
 import {roomDoorAssemblyArt} from './target-room-door-assembly-art.js?v=308-one-ring';
 // Open oak leaf, independently projected from the fixed room plate.
 // The walk collider is not its screen silhouette. Each vertical strip has
@@ -40,24 +41,22 @@ export function makeRoomDoorLeaf(plate,buffer){
 // hardware may change. The original wall, cat, plants, lamp and rug
 // are intentionally not part of the cropped assembly.
 export const closedRoomDoorBounds=Object.freeze({x:50,y:239,w:168,h:660});
-const closedRoomDoorTexture=atob(roomDoorAssemblyArt);
 const addPolygon=(path,polygon)=>{
  polygon.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();
 };
+function drawIndexedDoorArt(encoded,buffer,width,height){
+ const bytes=atob(encoded),w=bytes.charCodeAt(0)*256+bytes.charCodeAt(1),h=bytes.charCodeAt(2)*256+bytes.charCodeAt(3);
+ if(w!==width||h!==height||bytes.length!==772+w*h)throw new Error('Invalid registered room door texture');
+ const canvas=buffer(w,h),g=canvas.getContext('2d'),data=g.createImageData(w,h);
+ for(let i=0;i<w*h;i++){
+  const k=4+3*bytes.charCodeAt(772+i),p=i*4;
+  data.data[p]=bytes.charCodeAt(k);data.data[p+1]=bytes.charCodeAt(k+1);data.data[p+2]=bytes.charCodeAt(k+2);data.data[p+3]=255;
+ }
+ g.putImageData(data,0,0);return canvas;
+}
 export function makeRoomClosedDoor(buffer){
  const {x,y,w,h}=closedRoomDoorBounds,canvas=buffer(w,h),g=canvas.getContext('2d');
- const width=closedRoomDoorTexture.charCodeAt(0)*256+closedRoomDoorTexture.charCodeAt(1);
- const height=closedRoomDoorTexture.charCodeAt(2)*256+closedRoomDoorTexture.charCodeAt(3);
- if(width!==134||height!==512||closedRoomDoorTexture.length!==772+width*height)throw new Error('Invalid closed room door texture');
- const wood=buffer(width,height),paint=wood.getContext('2d'),data=paint.createImageData(width,height);
- for(let i=0;i<width*height;i++){
-  const k=4+3*closedRoomDoorTexture.charCodeAt(772+i),p=i*4;
-  data.data[p]=closedRoomDoorTexture.charCodeAt(k);
-  data.data[p+1]=closedRoomDoorTexture.charCodeAt(k+1);
-  data.data[p+2]=closedRoomDoorTexture.charCodeAt(k+2);
-  data.data[p+3]=255;
- }
- paint.putImageData(data,0,0);
+ const wood=drawIndexedDoorArt(roomDoorAssemblyArt,buffer,134,512);
  g.translate(-x,-y);
  const aperture=new Path2D();
  aperture.moveTo(61,892);aperture.bezierCurveTo(63,761,60,536,62,369);
@@ -95,4 +94,90 @@ export function makeRoomClosedDoor(buffer){
 // This visual timer never changes navigation or interaction targets.
 export function roomDoorInUse(now,enteredAt,distance=Infinity,reduced=false){
  return now-enteredAt<(reduced?120:390)||distance<76;
+}
+
+
+// Replace only the old leaf's original pixels with the newly revealed
+// garden and threshold. No old leaf is ever redrawn over this base.
+export function makeRoomDoorMotionArt(buffer,paintClosed){
+ const open={x:99,y:314,w:120,h:568};
+ const clean=buffer(open.w,open.h),c=clean.getContext('2d');
+ const cleanArt=drawIndexedDoorArt(roomDoorOpenArt,buffer,108,468);
+ const oldLeaf=new Path2D();
+ for(const {outline} of roomDoorLeafParts)addPolygon(oldLeaf,outline.map(({x,y})=>[x,y]));
+ const matte=buffer(open.w,open.h),m=matte.getContext('2d',{willReadFrequently:true});
+ m.translate(-open.x,-open.y);m.fill(oldLeaf);
+ const pixels=m.getImageData(0,0,open.w,open.h);
+ // A faint blend only within the already-visible garden prevents a
+ // vertical compositing seam, without retaining any old wood under it.
+ for(let y=0;y<open.h;y++){
+  const row=y*open.w;
+  let left=open.w;
+  for(let x=0;x<open.w;x++)if(pixels.data[(row+x)*4+3]){left=x;break;}
+  if(left===open.w)continue;
+  for(let x=Math.max(0,left-11);x<left;x++){
+   const t=(11-left+x)/11;
+   pixels.data[(row+x)*4+3]=Math.round(255*t*t*(3-2*t));
+  }
+  // The silhouette edge itself must not leave a second antialiased slab.
+  for(let x=left;x<open.w;x++)if(pixels.data[(row+x)*4+3])pixels.data[(row+x)*4+3]=255;
+ }
+ m.putImageData(pixels,0,0);
+ c.imageSmoothingQuality='high';c.drawImage(cleanArt,0,0,open.w,open.h);
+ c.globalCompositeOperation='destination-in';c.drawImage(matte,0,0);c.globalCompositeOperation='source-over';
+ const x=60,y=242,w=147,h=625,leaf=buffer(w,h),l=leaf.getContext('2d');
+ l.translate(-x,-y);
+ const edge=new Path2D();
+ edge.moveTo(63,850);edge.bezierCurveTo(65,739,61,512,62,368);
+ edge.bezierCurveTo(62,309,84,263,111,250);edge.bezierCurveTo(148,238,185,277,195,314);
+ edge.bezierCurveTo(209,366,208,607,207,755);edge.lineTo(63,850);edge.closePath();
+ l.save();l.clip(edge);paintClosed(l);
+ // The lamp obscures part of the square texture at rest, but it isn't
+ // a hole in the leaf. Extend that same wood upward behind the fixture
+ // for a genuinely unbroken moving face, affecting only source alpha.
+ const grain=buffer(w,h),g=grain.getContext('2d');
+ g.translate(-x,-y);paintClosed(g);
+ l.globalCompositeOperation='destination-over';
+ l.drawImage(grain,0,116,w,86,x,y,w,168);
+ l.globalCompositeOperation='source-over';l.restore();
+ const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,pieces=48;
+ const project=(u,opening)=>{
+  const d=1-u,angle=opening*Math.PI*.50,cos=Math.cos(angle),sin=Math.sin(angle),p=1/(1-.11*d*sin);
+  const foot=hingeY+d*(closedDrop*cos+66*sin)*p;
+  return {x:hingeX-closedRun*d*cos*p,foot,scale:p,base:y-hingeY-d*closedDrop};
+ };
+ return {
+  paintOpen(ctx){ctx.drawImage(clean,open.x,open.y);},
+  paintLeaf(ctx,opening){
+   if(opening<=0||opening>=1)return;
+   const opacity=1-Math.max(0,(opening-.955)/.045),slices=w/pieces;
+   ctx.save();ctx.globalAlpha=opacity;
+   for(let i=0;i<pieces;i++){
+    const a=project(i/pieces,opening),b=project((i+1)/pieces,opening);
+    ctx.drawImage(leaf,i*slices,0,slices,h,a.x,a.foot+a.base*a.scale,Math.max(.06,b.x-a.x)+.19,h*a.scale);
+   }
+   ctx.restore();
+  },
+  blocks(actor,opening){
+   if(opening<=0||opening>=1)return false;
+   const foot=project(0,opening);
+   const x=Math.min(hingeX,Math.max(foot.x,actor.x));
+   const depth=hingeY+(hingeX-x)/(Math.max(1,hingeX-foot.x))*(foot.foot-hingeY);
+   return actor.x+54>=foot.x&&actor.x-54<hingeX+4&&actor.y<depth;
+  },
+ };
+}
+export const roomDoorSwingMs=570;
+const smoothDoor=x=>{const q=Math.max(0,Math.min(1,x));return q*q*(3-2*q);};
+export function createRoomDoorSwing(){
+ let start=0,target=0,changed=0;
+ const value=(now,reduced)=>reduced?target:start+(target-start)*smoothDoor((now-changed)/roomDoorSwingMs);
+ return {
+  enter(now,reduced=false){start=reduced?0:1;target=0;changed=now+(reduced?0:155);},
+  advance(now,wantOpen,reduced=false){
+   const next=+!!wantOpen;
+   if(next!==target){start=value(now,reduced);target=next;changed=now;}
+   return value(now,reduced);
+  },
+ };
 }

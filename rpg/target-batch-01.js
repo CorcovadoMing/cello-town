@@ -343,7 +343,11 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   },
   doorAjar,
   paintCottageLantern(ctx){ctx.drawImage(lanternWall,1095,203);ctx.drawImage(lantern,1095,203);},
-  paintCottageDoorRecess(ctx){ctx.drawImage(doorRecess,1194,215);ctx.drawImage(recessRug,1216,337);ctx.drawImage(doorArchRing,1165,185);},
+  paintCottageDoorRecess(ctx,opening=0){
+   ctx.drawImage(doorRecess,1194,215);
+   if(opening>0)paintOpenCottageRecess(ctx);
+   ctx.drawImage(recessRug,1216,337);ctx.drawImage(doorArchRing,1165,185);
+  },
   paintCottageStone(ctx){ctx.drawImage(cottageStone,856,395);ctx.drawImage(hydrangeaStone,985,408);},
   paintFarGap(ctx){if(showWoodland){ctx.drawImage(westCottageCoolOpenings,892,0);ctx.drawImage(westCottageFarTrunk,892,0);ctx.drawImage(westRoofGapDeep,1012,96);ctx.drawImage(fenceFirstBayDepth,58,216);ctx.drawImage(farGap,384,110);ctx.drawImage(oakForkBacking,311,53);ctx.drawImage(farUnderleaf,620,118);ctx.drawImage(fenceCenterUnderstory,626,244);ctx.drawImage(farTeal,600,91);ctx.drawImage(farCoral,710,125);ctx.drawImage(farUpper,610,65);}},
   paintRoofWestFoliage(ctx,ms){
@@ -508,4 +512,24 @@ function makeBatchPlant(img,buffer,{x,y,width,height}){
    }
   }
  };
+}
+
+
+// The perspective of the room beyond the door is unchanged. Only the
+// exposed left recess is painted without its old stationary oak insert.
+let clearRecess;
+function paintOpenCottageRecess(ctx){
+ if(!clearRecess){
+  clearRecess=document.createElement('canvas');clearRecess.width=55;clearRecess.height=132;
+  const g=clearRecess.getContext('2d'),data=g.createImageData(55,132);
+  for(let y=0;y<132;y++)for(let x=0;x<55;x++){
+   const p=(y*55+x)*4,t=x/54,v=y/131;
+   const noise=(Math.sin(x*9.81+y*17.52)+Math.sin(x*.37+y*.21))*.85;
+   const color=.54+.31*Math.sin(t*1.21)+.12*Math.sin(v*2.8)+noise*.013;
+   data.data[p]=108*color;data.data[p+1]=67*color;data.data[p+2]=38*color;
+   data.data[p+3]=255*Math.min(1,Math.max(0,(t-.03)*21),Math.max(0,(1-t)*5),Math.max(0,v*16),Math.max(0,(1-v)*11));
+  }
+  g.putImageData(data,0,0);
+ }
+ ctx.drawImage(clearRecess,1194,221);
 }

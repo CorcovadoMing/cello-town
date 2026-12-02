@@ -21,7 +21,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
-import {createTargetRoom} from "./target-room.js?v=308-one-ring";
+import {createTargetRoom} from "./target-room.js?v=309-single-moving-leaf";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -81,7 +81,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=307-west-structure').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=309-empty-recess').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -330,7 +330,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx){
  batch.paintCottageStone(ground);
  batch.paintCottagePorch(ground);
  batch.paintChimneyMasonry(ground);
- batch.paintWindowMortar(ground);batch.paintEaveRim(ground);batch.paintCottageDoorRecess(ground);batch.paintCottageLantern(ground);
+ batch.paintWindowMortar(ground);batch.paintEaveRim(ground);batch.paintCottageDoorRecess(ground,doorFrame);batch.paintCottageLantern(ground);
  doorArt.paint(ground,doorFrame,false);
  batchFurniture?.paint(ground);
  batchPlant.paint(ground,ms,!batchSun);
@@ -917,7 +917,7 @@ function loop(t){
     if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(actor.x>1550&&actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     for(const o of batchActorSilhouettes)if(actor.y<o.depth&&actor.x+65>=o.minX&&actor.x-65<=o.maxX){
-     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx);batch.paintCottageLantern(cx);doorArt.paint(cx,doorFrame,false);}cx.restore();
+     cx.save();cx.clip(o.clip);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx,doorFrame);batch.paintCottageLantern(cx);doorArt.paint(cx,doorFrame,false);}cx.restore();
     }
     batch.occludeCottageBench(cx,actor);
    }
