@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {idleDisplacement} from '../target-actor-idle.js';
+import {createCatPondWatch,pondWatchTarget} from '../target-cat-pond-watch.js';
+const cat={x:477,y:873,heading:5}, fish=[{x:213,y:788},{x:252,y:859}];
+test('pond watch chooses a visible nearby fish from the dry southeast approach',()=>{
+ assert.equal(pondWatchTarget(cat,fish)?.index,1);
+ assert.equal(pondWatchTarget({...cat,x:650},fish),null);
+ assert.equal(pondWatchTarget(cat,[{x:155,y:844}]),null);
+});
+test('the watch keeps the priority of fresh input and retains its quiet cooldown',()=>{
+ const a=createCatPondWatch(),input={eligible:true,cat,fish};
+ assert.equal(a.sample(0,input),null);
+ assert.equal(a.sample(269,input),null);
+ const first=a.sample(270,input);assert.equal(first.heading,5);assert.equal(first.body.action,'pond-watch');
+ const still=a.sample(1050,input);assert.equal(still.heading,6);assert.ok(still.body.nod<-2);
+ assert.ok(still.body.reachX<-4);
+ assert.ok(idleDisplacement('cat',6,19,14,57,49,still.body,true)[0]<-3);
+ assert.deepEqual(idleDisplacement('cat',6,19,43,57,49,still.body,true),[0,0]);
+ assert.deepEqual(a.sample(1120,{...input,fish:[fish[0],{x:244,y:861}]}).target,{x:244,y:861});
+ assert.equal(a.sample(1220,{...input,eligible:false}),null);
+ assert.equal(a.holding(),false);a.reset();
+ assert.equal(a.sample(3000,input),null);
+ assert.equal(a.sample(30*60*1000+270,input),null);
+ assert.ok(a.sample(30*60*1000+540,input));
+});

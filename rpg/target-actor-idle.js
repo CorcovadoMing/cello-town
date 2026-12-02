@@ -159,7 +159,7 @@ export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
    const [ex,ey]=idle.ear?attachedTip(mapped.ears[idle.ear<0?0:1],x,y,idle.ear,true):[0,0];
    const [tx,ty]=idle.tail?attachedTip(mapped.tail,x,y,idle.tail,false):[0,0];
    const tail=(1-head)*(1-smooth(.61,.76,depth));
-   return [((c-1)*u-s*v)*head+ex+tx*tail,(s*u+(c-1)*v-idle.nod)*head+ey+ty*tail];
+   return [((c-1)*u-s*v+(idle.reachX??0))*head+ex+tx*tail,(s*u+(c-1)*v-idle.nod)*head+ey+ty*tail];
   }
   if(idle.ear)return attachedTip(mapped.ears[idle.ear<0?0:1],x,y,idle.ear,true);
   if(idle.tail)return attachedTip(mapped.tail,x,y,idle.tail,false);
