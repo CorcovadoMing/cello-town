@@ -10,7 +10,7 @@ import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
 import {createNavigation} from './navigation.js?v=51';
-import {createCompanion} from './target-companion.js?v=253-room-yield';
+import {createCompanion} from './target-companion.js?v=261-planted-recall';
 import {benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
