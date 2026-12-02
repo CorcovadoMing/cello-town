@@ -19,7 +19,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=293-bench-dismount';
 import {createTargetRoom} from './target-room.js?v=295-cat-listen';
-import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=291-real-fish';
+import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=250-geometry-cache';
@@ -723,6 +723,13 @@ function loop(t){
   snap:still.matches||document.hidden||!!lap||!!heroPet.active(),
  });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
+ const pondLift=catPondWatch.recover(t,{
+  requested:player.walking||path.length>0||keys.size>0||companion.behavior().mode==='called',
+  // Do not defer safety sidesteps, capture at the bench, door, or the
+  // direct pet interaction. The watch and its lift never own input.
+  snap:still.matches||document.hidden||pettingCat||!!lap||!!bench||!!patioSeat.phase()||
+   roomIntent!==null||Math.hypot(player.x-lastCat.x,player.y-lastCat.y)<40,
+ });
  const patioPhase=patioSeat.phase();
  const benchPhase=bench?.state;
  const catMayYield=!stretch&&!roomIntent&&(!benchPhase||benchPhase==='approach')&&(!patioPhase||patioPhase==='approach');
@@ -745,7 +752,7 @@ function loop(t){
   return false;
  }:undefined;
  if(c==null){
-  if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||!wake)c=companion.view();
+  if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||pondLift||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
    companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView});
  }
@@ -777,9 +784,9 @@ function loop(t){
  const mayWatch=batch&&!!catAuthored&&groomingAllowed&&inPondWatchArea(c)&&
   (catPondWatch.holding()||c.body?.action!=='lick')&&c.groomCel<0&&c.standingStretchCel<0&&c.alertCel<0&&c.loafCel<0;
  const fishAt=batchMotionOrigin===null?0:Math.max(0,t-batchMotionOrigin);
- const watch=catPondWatch.sample(t,{eligible:mayWatch,cat:c,fish:mayWatch?[fishPose(fishAt,0),fishPose(fishAt,1)]:[]});
+ const watch=catPondWatch.sample(t,{eligible:mayWatch&&!pondLift,cat:c,fish:mayWatch?[fishPose(fishAt,0),fishPose(fishAt,1)]:[]});
  catWatchingPond=watch?.target??null;
- if(watch){c.heading=catHeading=watch.heading;c.body=watch.body;}
+ if(watch||pondLift){const pose=watch??pondLift;c.heading=catHeading=pose.heading;c.body=pose.body;}
  if(stretch&&!stretch.native&&(c.walking||player.walking||stretchFrame(Math.max(0,t-stretch.at),petStretch.length)<0))stretch=null;
  const stretchPose=stretch&&!stretch.native?stretchFrame(Math.max(0,t-stretch.at),petStretch.length):-1;
  const figure=patioSeat.figure(t,benchFigure(t),still.matches);

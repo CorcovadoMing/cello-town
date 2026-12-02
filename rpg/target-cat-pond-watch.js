@@ -13,10 +13,28 @@ export function pondWatchTarget(cat,fish){
   .filter(f=>f.d>=100&&f.d<=270&&f.x<cat.x-85).sort((a,b)=>a.d-b.d)[0]??null;
 }
 export function createCatPondWatch(){
- let active=null,candidateAt=null,next=0;
+ let active=null,candidateAt=null,next=0,lift=null;
  return {
   holding(){return !!active;},
-  reset(){active=null;candidateAt=null;},
+  reset(){active=null;candidateAt=null;lift=null;},
+  // A floor tap starts the heroine immediately. Only the cat completes
+  // the raised-head motion before its own pursuit uses the existing route.
+  // Sampling the actual last drawn values avoids starting a second bend.
+  recover(now,{requested=false,snap=false}={}){
+   if(snap){lift=null;return null;}
+   if(requested&&active){
+    const from=active.pose;active=null;candidateAt=null;
+    if(from&&Math.hypot(from.body.reachX,from.body.nod)>2)
+     lift={at:now,from};
+   }
+   if(!lift)return null;
+   const remaining=1-ramp(0,168,now-lift.at);
+   if(!remaining){lift=null;return null;}
+   const {heading,body}=lift.from;
+   const [look,nod,ear,tail,reachX]=['look','nod','ear','tail','reachX'].map(key=>q(body[key]*remaining));
+   return {heading,body:{key:['pond-lift',heading,look,nod,ear,reachX,tail].join(':'),
+     look,nod,ear,tail,reachX,action:'pond-lift'}};
+  },
   sample(now,{eligible,cat,fish}){
    if(!eligible){active=null;candidateAt=null;return null;}
    if(!active){
@@ -46,7 +64,7 @@ export function createCatPondWatch(){
    const reachX=q(-5.6*interest*Math.cos(bearing));
    const tail=q(2.25*interest*Math.sin(t*.0028));
    const key=['pond-watch',a.heading,look,nod,ear,reachX,tail].join(':');
-   return {heading:a.heading,target:{x:target.x,y:target.y},body:{key,look,nod,ear,tail,reachX,action:'pond-watch'}};
+   return a.pose={heading:a.heading,target:{x:target.x,y:target.y},body:{key,look,nod,ear,tail,reachX,action:'pond-watch'}};
   },
  };
 }

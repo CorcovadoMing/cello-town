@@ -24,3 +24,29 @@ test('the watch keeps the priority of fresh input and retains its quiet cooldown
  assert.equal(a.sample(30*60*1000+270,input),null);
  assert.ok(a.sample(30*60*1000+540,input));
 });
+
+test('a new floor move releases the drawn neck first, retaining bearings and planted paws',()=>{
+ const a=createCatPondWatch(),input={eligible:true,cat,fish};
+ a.sample(0,input);a.sample(270,input);
+ const bent=a.sample(1000,input);assert.ok(bent.body.reachX<-4);
+ const first=a.recover(1010,{requested:true});
+ assert.equal(first.heading,bent.heading);
+ for(const k of ['look','nod','ear','tail','reachX'])assert.equal(first.body[k],bent.body[k]);
+ assert.equal(a.holding(),false);
+ assert.equal(a.sample(1010,{...input,eligible:false}),null);
+ const midway=a.recover(1094,{requested:true});assert.ok(midway.body.reachX<0&&midway.body.reachX>first.body.reachX);
+ assert.deepEqual(idleDisplacement('cat',midway.heading,19,43,57,49,midway.body,true),[0,0]);
+ assert.ok(a.recover(1177,{requested:true}));
+ assert.equal(a.recover(1178,{requested:true}),null);
+ assert.equal(a.sample(1600,input),null);
+});
+
+test('an unextended glance and close or reduced input never hold follow',()=>{
+ const a=createCatPondWatch(),input={eligible:true,cat,fish};
+ a.sample(0,input);a.sample(270,input);
+ assert.equal(a.recover(300,{requested:true}),null);
+ const b=createCatPondWatch();b.sample(0,input);b.sample(270,input);
+ b.sample(1000,input);assert.ok(b.recover(1010,{requested:true}));
+ assert.equal(b.recover(1011,{requested:true,snap:true}),null);
+ assert.equal(b.recover(1035,{requested:true,snap:true}),null);
+});
