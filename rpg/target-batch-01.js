@@ -8,7 +8,7 @@ import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=267-reed-arch';
 import {makeBatchOak} from './target-batch-oak.js?v=290-prepared-reads';
-import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=284-visible-seat-side';
+import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=293-stool-foot-contact';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
 export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady,{sun=true}={}){
@@ -67,7 +67,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   })
  ]);
  const outdoors=Promise.all([
-  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js?v=194-petals')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js?v=242-root-leaves')),decode(import('./target-batch-01-garden-gold-front-aligned.js?v=191-petals')),decode(import('./target-batch-01-garden-pink-front-aligned.js?v=292-east-stems')),decode(import('./target-batch-01-garden-soil-aligned.js')),decode(import('./target-batch-01-garden-stones-aligned.js')),
+  decode(import('./target-batch-01-garden-daisy.js')),decode(import('./target-batch-01-garden-leaf.js')),decode(import('./target-batch-01-garden-cosmos-aligned.js?v=194-petals')),decode(import('./target-batch-01-garden-broadleaf-aligned.js')),decode(import('./target-batch-01-garden-daisy-aligned.js?v=242-root-leaves')),decode(import('./target-batch-01-garden-gold-front-aligned.js?v=191-petals')),decode(import('./target-batch-01-garden-pink-front-aligned.js?v=292-east-stems')),decode(import('./target-batch-01-garden-soil-aligned.js?v=293-east-arc')),decode(import('./target-batch-01-garden-stones-aligned.js')),
   decode(import('./target-batch-01-blue-hydrangea-aligned.js')),decode(import('./target-batch-01-lupin-aligned.js?v=196-florets')),
   decode(import('./target-batch-01-cottage-window-aligned.js')),decode(import('./target-batch-01-cottage-wall-vine-native.js?v=290-blossoms')),decode(import('./target-batch-01-cottage-barrel-aligned.js?v=207-barrel')),decode(import('./target-batch-01-white-aligned.js?v=189-foliage')),decode(import('./target-batch-01-right-oak-native-bark.js')),decode(import('./target-batch-01-right-oak-native-canopy.js?v=229-oak-edge')),
   // Required native fence fern replaces the old corner groundcover pin.

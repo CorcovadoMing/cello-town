@@ -18,7 +18,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=293-bench-dismount';
-import {createTargetRoom} from './target-room.js?v=292-stand-parts';
+import {createTargetRoom} from './target-room.js?v=293-actor-cache';
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=291-real-fish';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -78,7 +78,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=322-cosmos-stand-coil').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=323-soil-stool-dismount').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -224,7 +224,7 @@ if(batch&&catAuthored)import('./target-cat-bench-coil-art.js?v=292-native-east')
  benchCoilEast=await prepareAtlas(catBenchCoilEast);
 }).catch(()=>{});
 let benchDismountWest=null;
-if(batch&&catAuthored)import('./target-cat-bench-dismount-art.js').then(async ({catBenchDismountWest})=>{
+if(batch&&catAuthored)import('./target-cat-bench-dismount-art.js?v=293-native-west').then(async ({catBenchDismountWest})=>{
  benchDismountWest=await prepareAtlas(catBenchDismountWest);
 }).catch(()=>{});
 const catStandChoice=createCatStandChoice();
