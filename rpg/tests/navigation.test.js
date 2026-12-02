@@ -28,3 +28,14 @@ test('actual town trunk centres retain spawn and reachable interaction destinati
   const n=createNavigation({trees,blocked}),spawn={x:460,y:425}; assert.ok(n.isWalkable(spawn.x,spawn.y));
   for(const end of [{x:303,y:325},{x:615,y:432},{x:710,y:460}]) {const route=n.findPath(spawn,end); assert.ok(route,JSON.stringify(end));let prev=spawn;for(const p of route){assert.ok(n.lineClear(prev,p));prev=p;}assert.deepEqual(route.at(-1),end);assert.ok(n.findPath(end,spawn));}
 });
+
+test('optional exact raster does not miss a short blocked-cell interval between ordinary samples',()=>{
+ const blocked=(x,y)=>Math.floor(x/5)===1&&Math.floor(y/5)===1;
+ const opts={width:45,height:45,tileSize:30,blocked};
+ const a={x:0.42,y:10.89},b={x:30.42,y:8.09};
+ const sampled=createNavigation(opts),exact=createNavigation({...opts,blockedCellSize:5});
+ assert.equal(sampled.lineClear(a,b),true);
+ assert.equal(exact.lineClear(a,b),false);
+ assert.equal(exact.lineClear(b,a),false);
+ assert.equal(exact.lineClear({x:7,y:7},b),false,'a solid origin was never passable');
+});

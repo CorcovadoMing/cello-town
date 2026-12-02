@@ -9,7 +9,7 @@ export function treeBlockedTiles(trees, tileSize = 30) {
   return tiles;
 }
 
-export function createNavigation({width = 960, height = 560, tileSize = 30, trees = [], blocked = () => false} = {}) {
+export function createNavigation({width = 960, height = 560, tileSize = 30, trees = [], blocked = () => false, blockedCellSize = 0} = {}) {
   const tiles = treeBlockedTiles(trees, tileSize), cols = Math.ceil(width / tileSize), rows = Math.ceil(height / tileSize);
   // Numeric row index preserves off-board tree cells used by epsilon tests,
   // without allocating coordinate strings in the per-half-pixel hot loop.
@@ -17,11 +17,38 @@ export function createNavigation({width = 960, height = 560, tileSize = 30, tree
   for (const tile of tiles) {const [cx, cy] = tile.split(',').map(Number); if (!treeRows.has(cy)) treeRows.set(cy, new Set()); treeRows.get(cy).add(cx);}
   const hasTrees = tiles.size > 0;
   const treeCell = (cx, cy) => treeRows.get(cy)?.has(cx) || false;
+  const exactRaster=Number.isFinite(blockedCellSize)&&blockedCellSize>=1&&!hasTrees;
   const finite = p => p && Number.isFinite(p.x) && Number.isFinite(p.y);
   const isWalkable = (x, y) => Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < width && y < height && (!hasTrees || !treeCell(Math.floor(x / tileSize), Math.floor(y / tileSize))) && !blocked(x, y);
   const centre = (cx, cy) => ({x: (cx + .5) * tileSize, y: (cy + .5) * tileSize});
+  // The room's collision mask is constant inside each raster cell.
+  // Check every interval cut by those cell edges, even a subpixel corner
+  // crossing that half-pixel samples on a long segment can miss.
+  function rasterClear(a,b,size) {
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const signX=Math.sign(dx),signY=Math.sign(dy);
+    let ix=Math.floor(a.x/size),iy=Math.floor(a.y/size),left=0;
+    const nextX=()=>dx?((ix+(signX>0?1:0))*size-a.x)/dx:Infinity;
+    const nextY=()=>dy?((iy+(signY>0?1:0))*size-a.y)/dy:Infinity;
+    const cellWalkable=(x,y)=>isWalkable(Math.min(width-1e-9,(x+.5)*size),Math.min(height-1e-9,(y+.5)*size));
+    for(;;){
+      const tx=nextX(),ty=nextY(),right=Math.min(1,tx,ty);
+      // Consult the cell index itself, not another floating-point sample
+      // that could round over the edge of a genuinely visited sliver.
+      if(right>left&&!cellWalkable(ix,iy))return false;
+      if(right>=1)return true;
+      // At a crossed boundary, floor() belongs to the larger index even
+      // when travelling west/up. This also covers mixed-sign corners.
+      const cx=ix+(tx===right&&signX>0?1:0),cy=iy+(ty===right&&signY>0?1:0);
+      if(!cellWalkable(cx,cy))return false;
+      if(tx===right)ix+=signX;
+      if(ty===right)iy+=signY;
+      left=right;
+    }
+  }
   function lineClear(a, b) {
     if (!finite(a) || !finite(b) || !isWalkable(a.x, a.y) || !isWalkable(b.x, b.y)) return false;
+    if(exactRaster)return rasterClear(a,b,blockedCellSize);
     // Include every grid boundary, so even a diagonal touching a blocked tile
     // corner is rejected. Subpixel samples also respect existing static hazards.
     const dx = b.x - a.x, dy = b.y - a.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), times = [0, 1];

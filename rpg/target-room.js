@@ -15,7 +15,7 @@ import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHe
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
-import {createNavigation} from './navigation.js?v=51';
+import {createNavigation} from './navigation.js?v=283-room-raster';
 import {createCompanion} from './target-companion.js?v=261-planted-recall';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
@@ -108,7 +108,7 @@ export function createRoomNavigation(radius=10){
   const x=(i+.5)*stride,y=(j+.5)*stride;
   if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomOccluders.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
  }
- return createNavigation({width,height,tileSize:30,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
+ return createNavigation({width,height,tileSize:30,blockedCellSize:stride,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
 const traceSubpath=(g,list)=>{list.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();};
 const trace=(g,list)=>{g.beginPath();traceSubpath(g,list);};

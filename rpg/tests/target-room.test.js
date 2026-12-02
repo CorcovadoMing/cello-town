@@ -141,3 +141,28 @@ test('stand tap box is not painted as a wall below the real visible page',async(
  assert.equal(occludes(1318,650),true);  // front leg
  assert.notEqual(roomDepthShapes(ch)[0],ch.hit);
 });
+
+test('room planner routes around the exact 5px blocked corner that stalled the real aisle touch',()=>{
+ const goal={x:1360.00001565,y:615.0000453};
+ assert.equal(roomAt(goal.x,goal.y),undefined);
+ const blockedShortcut={x:1275,y:585};
+ assert.equal(n.lineClear(roomSpawn,blockedShortcut),false);
+ const route=n.findPath(roomSpawn,goal);
+ assert.deepEqual(route,[{x:1245,y:585},goal]);
+ // Same fixed movement budget that reliably found the old sliver after
+ // its preflight approval. All frame-length moves now agree with planning.
+ let p=roomSpawn,frame=0;
+ for(const waypoint of route){
+  for(;;){
+   const dx=waypoint.x-p.x,dy=waypoint.y-p.y,d=Math.hypot(dx,dy);
+   if(d<.00001)break;
+   const u=Math.min(1,2.005859375/d);
+   const next={x:p.x+dx*u,y:p.y+dy*u};
+   assert.equal(n.lineClear(p,next),true);
+   p=next;frame++;
+  }
+ }
+ assert.ok(frame>400&&frame<700);
+ assert.ok(Math.hypot(p.x-goal.x,p.y-goal.y)<1e-7);
+ assert.deepEqual(n.findPath(roomSpawn,{x:530,y:914}),[{x:530,y:914}]);
+});
