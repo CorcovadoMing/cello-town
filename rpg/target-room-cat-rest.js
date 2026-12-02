@@ -1,4 +1,4 @@
-import {createCatStretchIdle} from './target-cat-stretch-idle.js';
+import {createCatStretchIdle,createCatStretchReturn} from './target-cat-stretch-idle.js';
 
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=233-loaf-forepaw';
@@ -6,9 +6,9 @@ import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=233-loaf-forepaw';
 // Room idle choice uses the exact outdoor wash and resting assets. All
 // navigation/foreground/mirror eligibility stays with the room renderer.
 export function createRoomCatRest({cooldown=71000}={}){
- const gesture=createCatStretchIdle(620);
+ const gesture=createCatStretchIdle(620),stretchReturn=createCatStretchReturn();
  let standingDone=false,standingActive=null,standingChoice='alert',standingCel=-1,alertRelease=null;
- const stopStanding=()=>{gesture.reset();standingActive=alertRelease=null;standingCel=-1;};
+ const stopStanding=()=>{gesture.reset();stretchReturn.reset();standingActive=alertRelease=null;standingCel=-1;};
  const wash=createCatGroomIdle(),loaf=createRoomCatLoaf({cooldown});
  let nextKind='wash',phase=null,leaving=false,next=0;
  const clear=()=>{wash.reset();loaf.reset();phase=null;leaving=false;};
@@ -43,6 +43,15 @@ export function createRoomCatRest({cooldown=71000}={}){
     // This affects the companion only; the heroine route already started.
     const frame=alertRelease.cel;
     return {atlas:'alert',cel:frame,phase:'release',key:'alert:'+frame};
+   }
+   const stretchCel=stretchReturn.sample(now,{
+    from:standingActive==='stretch'?standingCel:-1,requested:departing,
+   });
+   if(stretchCel>=0){
+    // Freeze only the cat's ground contact while the extended forepaws
+    // withdraw. The new player route is already active in the room loop.
+    gesture.reset();standingActive=null;standingCel=-1;
+    return {atlas:'stretch',cel:stretchCel,phase:'release',key:'stretch:'+stretchCel};
    }
    const ready=eligible&&!departing&&now>=next;
    // Only one standing action per visit. Alternate when the player

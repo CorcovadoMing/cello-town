@@ -73,8 +73,19 @@ test('a later room visit alternates into real stretch only with clear forepaw sp
  r.reset();
  r.sample(2000,opts); assert.equal(r.sample(2620,opts)?.key,'stretch:0');
  assert.equal(r.sample(3820,opts)?.key,'stretch:6');
- assert.equal(r.sample(3836,{...opts,departing:true}),null);
- assert.equal(r.sample(3852,opts),null);
+ const seen=[];
+ for(let t=3836;t<4210;t+=16){
+  const pose=r.sample(t,{...opts,eligible:false,departing:t===3836});
+  if(pose?.phase==='release'&&pose.cel!==seen.at(-1))seen.push(pose.cel);
+ }
+ assert.deepEqual(seen,[6,8,9,10,11,12]);
+ assert.equal(r.sample(4210,{...opts,departing:true}),null);
+ // A changed motion preference removes even an in-progress release.
+ const fast={...opts,stretchTiming:{frame:()=>6}};
+ r.reset();r.sample(5000,opts);assert.equal(r.sample(5620,opts)?.atlas,'alert');
+ r.reset();r.sample(6000,fast);assert.equal(r.sample(6620,fast)?.key,'stretch:6');
+ assert.equal(r.sample(6636,{...fast,departing:true})?.phase,'release');
+ assert.equal(r.sample(6652,{...fast,hardReset:true}),null);
 });
 
 test('a departure during strong looking-across preserves the native planted recenter cels',()=>{

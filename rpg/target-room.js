@@ -1,5 +1,5 @@
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
-import {createRoomCatRest} from './target-room-cat-rest.js?v=235-alert-recenter';
+import {createRoomCatRest} from './target-room-cat-rest.js?v=249-stretch-release';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=229-neutral-cancel';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
