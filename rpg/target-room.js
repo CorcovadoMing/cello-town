@@ -23,6 +23,7 @@ import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=299-head-doze';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=375-bench-cat';
+import {createRoomCatEastWash} from './target-room-cat-east-wash.js';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=280';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=280-native-back-stroke';
@@ -266,9 +267,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null;
  let catReactionAt=null,catReaction=null,catHitContext=null;
- const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0;
- function catRestSafe(root){
-  if(!root||!roomLoafVisible(root,cameraScale(root.y)))return false;
+ const catLoaf=createRoomCatRest(),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0;
+ function catRestSafe(root,heading=1){
+  if(!root||root.heading!==heading)return false;
+  if(heading===1?!roomLoafVisible(root,cameraScale(root.y)):mirrorProjection(root,68,51,cameraScale(root.y)))return false;
   const scale=cameraScale(root.y),clear=14*scale;
   return [[-clear,0],[clear,0],[0,-clear],[0,clear]].every(([dx,dy])=>
    navigation.lineClear(root,{x:root.x+dx,y:root.y+dy}))&&
@@ -406,7 +408,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const staged=arrivalPreview&&Number.isFinite(exteriorOpening)&&exteriorOpening>0;
   actor={...(staged?arrivalRoomStance:roomSpawn),heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
-  if(arrivalPreview)touchRoute.reset();else touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
+  if(arrivalPreview)touchRoute.reset();else touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
   const now=performance.now();
@@ -431,7 +433,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function exit(){
   if(!inside)return false;
-  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=arrivalClose=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
+  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=arrivalClose=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
@@ -553,7 +555,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const p=exitReachFrames?.[exitCel()];
    if(p)return {pose:p,registered:null,gait:null,standingBasis:hero.authored?.[heading]};
   }
-  if(!moving&&layer===pet&&heading===1&&catRest&&catRestAtlas?.[catRest.atlas]?.[catRest.cel])
+  if(!moving&&layer===pet&&catRest&&heading===(catRest.atlas==='eastWash'?2:1)&&catRestAtlas?.[catRest.atlas]?.[catRest.cel])
    return {pose:catRestAtlas[catRest.atlas][catRest.cel],registered:null,gait:null,standingBasis:pet.authored?.[heading]};
   if(!moving&&layer===hero&&heading===1&&petPose&&petAtlas?.[petPose.frame]){
    const stroke=petStrokeBlinkBank?.pose(petPose.stroke?.frame,petStrokeBlink)??petStrokeFrames()?.[petPose.stroke?.frame];
@@ -778,7 +780,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   catHeadingPivot=null;
   if(catAwake){
-   if((!catRestAtlas||!catRestAtlas.alert||!catRestAtlas.stretch)&&pet.authored){
+   if((!catRestAtlas||!catRestAtlas.alert||!catRestAtlas.stretch||!catRestAtlas.eastWash)&&pet.authored){
     const loaded=catRestFrames();
     if(loaded?.loaf?.length>=21&&loaded?.seated?.length>20)catRestAtlas=loaded;
    }
@@ -791,7 +793,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const waking=catWakeAt!==null&&catRestAtlas?.seated&&!media.matches&&!document.hidden&&
     roomLoafVisible(cat,cameraScale(cat.y))?roomOpeningCatRise(t-catWakeAt):null;
    if(!waking)catWakeAt=null;
-   catRest=waking??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
+   const eastSafe=catRestAtlas?.eastWash?.length===6&&catRestSafe(cat,2);
+   const east=eastWash.sample(t,{eligible:eastSafe&&!catReaction&&catRestUnoccluded(cat)&&
+    !cat.walking&&!inputLocked()&&Math.abs(catSupport?.offset??0)<.12&&companion.behavior().mode==='follow',
+    departing,hardReset:!eastSafe||media.matches||document.hidden||inputLocked()});
+   catRest=waking??east??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden){
