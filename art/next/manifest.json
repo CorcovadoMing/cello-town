@@ -4713,6 +4713,36 @@
       }
     },
     {
+      "id": "central-far-teal-hanging-crown-native",
+      "group": "vegetation",
+      "title": "中央紅花背後垂落的闊葉層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/central-far-teal-hanging-crown-native.png",
+      "qa": "只重建參考圖紅花上方的遠景寬葉及葉尖，紅花、暗林與欄柱各自保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 84,
+          "height": 53
+        },
+        "pivotInBoxPx": {
+          "x": 54,
+          "y": 5
+        },
+        "topLeftInScenePx": {
+          "x": 750,
+          "y": 89
+        }
+      },
+      "targetPng": {
+        "width": 84,
+        "height": 53,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottageside-far-gold-shoot-native",
       "group": "vegetation",
       "title": "石屋旁欄後的遠景黃綠新梢",
