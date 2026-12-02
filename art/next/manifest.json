@@ -4893,6 +4893,36 @@
       }
     },
     {
+      "id": "meadow-ivory-blooms-rear-fork-native",
+      "group": "vegetation",
+      "title": "白花後方矮木的分叉枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/meadow-ivory-blooms-rear-fork-native.png",
+      "qa": "只恢復白花與藍繡球後方的矮木枝幹，遮罩剔除周圍葉片，前方活花、木椅和草地維持。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 39,
+          "height": 38
+        },
+        "pivotInBoxPx": {
+          "x": 19,
+          "y": 34
+        },
+        "topLeftInScenePx": {
+          "x": 941,
+          "y": 332
+        }
+      },
+      "targetPng": {
+        "width": 39,
+        "height": 38,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",

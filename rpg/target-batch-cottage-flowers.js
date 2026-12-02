@@ -130,7 +130,7 @@ function prepare(image,source,pin,buffer){
 }
 export const cottageHydrangeaPinkPin=piece('native-pink-below-hydrangea','nativeVergePink',1117.5,456,113,58,11,.45,.2,false,false);
 export const cottageWallVinePin=piece('native-wall-vine','wallVine',1176,278,156,157,23,.33,.18,false,false);
-export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,nativeVergePink,rearShrub,buffer}){
+export function makeCottageFlowers({meadowRearFork,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,nativeVergePink,rearShrub,buffer}){
  const art={blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,...(nativeVergePink?{nativeVergePink}:{}),...(wallVine?{wallVine}:{})};
  const pins=cottageFlowerPins.map(p=>nativeVergePink&&p.id==='pink-blossoms-on-left-path-verge'?cottageHydrangeaPinkPin:p);
  if(wallVine)pins.push(cottageWallVinePin);
@@ -144,7 +144,10 @@ export function makeCottageFlowers({blueHydrangea,lupin,windowFlower,wallVine,ba
   ctx.save();ctx.imageSmoothingEnabled=true;
   // Hydrangeas sit behind the lower white cluster. The barrel has one
   // independently rooted plant, not a second flower cluster over its staves.
-  for(const lay of layers)lay.paint(ctx,ms);
+  for(let i=0;i<layers.length;i++){
+   layers[i].paint(ctx,ms);
+   if(i===0&&meadowRearFork)ctx.drawImage(meadowRearFork,941,332);
+  }
   ctx.restore();
  },casters,stats:()=>({groups:layers.length,casts:casters.length,frames:Math.max(...layers.map(x=>x.frames())),
   activePixels:layers.reduce((acc,x)=>acc+x.active,0)})};
