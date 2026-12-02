@@ -4743,6 +4743,36 @@
       }
     },
     {
+      "id": "cottage-gable-east-infill-stone-native",
+      "group": "architecture",
+      "title": "右側山牆斜樑之間的石填面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-gable-east-infill-stone-native.png",
+      "qa": "恢復山牆右側三角填面的石紋、陰影及自然缺角，保持斜木樑、瓦片與窗框。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 65,
+          "height": 34
+        },
+        "pivotInBoxPx": {
+          "x": 35,
+          "y": 26
+        },
+        "topLeftInScenePx": {
+          "x": 1309,
+          "y": 139
+        }
+      },
+      "targetPng": {
+        "width": 65,
+        "height": 34,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
