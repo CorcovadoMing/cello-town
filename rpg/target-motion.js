@@ -436,7 +436,10 @@ function tryHeroPet(now){
     companion.behavior().mode!=='follow')return false;
  const plan=heroPetRoute(player,lastCat,nav,{catClearance:30*outdoorActorScale(lastCat.y),preferBehindCat:true});
  if(!plan)return false;
- if(!plan.route.length&&!catGroomIdle.active()&&!catLoafIdle.active()){
+ // A strongly turned head needs its own planted return before we
+ // can use the neutral forehead socket, even if we're already in reach.
+ const alertNeedsReturn=lastCat.alertCel>=7&&lastCat.alertCel<=11;
+ if(!plan.route.length&&!catGroomIdle.active()&&!catLoafIdle.active()&&!alertNeedsReturn){
   if(!heroPet.begin(now,player,lastCat,{clear:nav.lineClear(player,lastCat)}))return false;
   status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }else{
@@ -647,7 +650,7 @@ function loop(t){
  });
  const alertRecovery=catAlertReturn.sample(t,{
   from:catAlertIdle.active()?lastCat.alertCel:-1,requested:catDeparting,
-  snap:still.matches||document.hidden||!!lap||pettingCat,
+  snap:still.matches||document.hidden||!!lap||!!heroPet.active(),
  });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
  const patioPhase=patioSeat.phase();
@@ -697,7 +700,7 @@ function loop(t){
  const figure=patioSeat.figure(t,benchFigure(t),still.matches);
  if(batch&&!heroPetJob&&!player.walking&&!path.length)warmHeroPet();
  const petClear=(heroPetRouteActive||heroPet.active())&&!player.walking&&!path.length&&!keys.size&&!lap&&!stretch&&!bench&&!patioSeat.phase()&&nav.lineClear(figure,c);
- if(heroPetRouteActive&&!path.length&&!player.walking&&!catGroomIdle.active()&&!catLoafIdle.active()){
+ if(heroPetRouteActive&&!path.length&&!player.walking&&!catGroomIdle.active()&&!catLoafIdle.active()&&alertRecovery<0){
   heroPetRouteActive=false;
   if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches}))status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }
