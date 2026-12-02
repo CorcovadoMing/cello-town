@@ -10,7 +10,7 @@ import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-wind
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
 import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorParts} from './target-room-mirror-model.js?v=284-mirror-members';
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
-import {makeRoomCello,roomCelloAt,roomCelloParts} from './target-room-cello.js?v=282-cello-components';
+import {makeRoomCello,roomCelloAt,roomCelloParts,physicalCelloFoot} from './target-room-cello.js?v=302-physical-cradle';
 import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=283-contact-silhouette';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
@@ -44,7 +44,7 @@ const shape=(points)=>world(points);
 const floor=shape([[31,460],[95,414],[268,381],[338,349],[433,329],[565,339],[716,339],
  [793,355],[919,367],[1032,422],[1080,458],[1080,608],[27,608],[31,538]]);
 const prop=(id,label,approach,hit,foot,depth,dialog)=>({id,label,approach:pt(approach),hit:shape(hit),
- foot:id==='stand'?physicalMusicStandFoot(shape(foot)):id==='wardrobe'?physicalWardrobeFoot(shape(foot)):shape(foot??[]),depth:depth*S,dialog});
+ foot:id==='stand'?physicalMusicStandFoot(shape(foot)):id==='wardrobe'?physicalWardrobeFoot(shape(foot)):id==='cello'?physicalCelloFoot(shape(foot)):shape(foot??[]),depth:depth*S,dialog});
 export const roomObjects=[
  prop('exit','回到小鎮',[67,564],[[24,219],[79,166],[141,217],[143,512],[98,573],[35,565]],[],562),
  prop('wardrobe','衣櫃',[327,408],[[179,114],[319,93],[331,392],[268,443],[204,448],[194,388]],[[188,383],[302,359],[326,394],[270,448],[202,461],[188,424]],445,['衣櫃','柚木把手摸起來微微發亮。旁邊的全身鏡，還留著午後的光。']),

@@ -21,3 +21,13 @@ const contains=(p,x,y)=>{let inside=false;for(let i=0,j=p.length-1;i<p.length;j=
 export function roomCelloAt(x,y){return roomCelloParts.some(p=>contains(p.outline,x,y));}
 export function roomCelloFrontAt(x,y,feet){return roomCelloParts.some(p=>feet<p.depth&&contains(p.outline,x,y));}
 export const makeRoomCello=(plate,buffer)=>makeProjectedRoomParts(roomCelloParts,plate,buffer);
+
+// The instrument and bag still occupy the existing solid volume. Its front
+// ground edge follows the splayed left and right cradle feet, not the old
+// extra wedge on the rug. Keep the right/rear limits near the chest intact.
+export function physicalCelloFoot(points){
+ const left=roomCelloParts.find(p=>p.id==='left-endpin-cradle-leg').depth;
+ const right=roomCelloParts.find(p=>p.id==='front-angled-cradle-leg').depth;
+ const front=[[1494,right+5],[1458,right+3],[1426,right-5],[1384,left+7],[1370,left+3]];
+ return [...points.slice(0,4),...front.map(([x,y])=>({x,y})),points[points.length-1]];
+}
