@@ -1,3 +1,5 @@
+import {roomCatTapResponse} from './target-room-cat-response.js';
+import {makeActorIdlePainter} from './target-actor-idle.js?v=259-no-legacy-paw-wash';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=249-stretch-release';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
@@ -11,7 +13,7 @@ import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=2
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
 import {createNavigation} from './navigation.js?v=51';
 import {createCompanion} from './target-companion.js?v=261-planted-recall';
-import {benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
+import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
 export const roomSize={width:1672,height:941};
@@ -163,7 +165,7 @@ function overlay(canvas){
 // Keep the original room walking pace and use the outdoors walk/run ratio.
 export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocomotionSpeed('walk');
 export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,catRestFrames=()=>null,carryPreview={},onExit=()=>{},onFrame=()=>{},art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
- const paintHumanStride=makeHumanWalkPainter(buffer),touchRoute=createTouchRoute();
+ const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let heroStride=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
  const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
@@ -174,6 +176,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null;
+ let catReactionAt=null,catReaction=null,catHitContext=null;
  const catLoaf=createRoomCatRest();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0;
  function catRestSafe(root){
   if(!root||!roomLoafVisible(root,cameraScale(root.y)))return false;
@@ -203,6 +206,22 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // Room depth sorting paints a foreground player after the cat. Do not
   // choose to settle behind her case merely because the floor is walkable.
   return root.x+10*catZ<left||root.x-10*catZ>right;
+ }
+ function acknowledgeCat(point,z,now){
+  if(actor.walking||cat.walking||catRest||cat.heading===1||route.length||pending||!pet.authored||
+     Math.abs(catSupport?.offset??0)>.12||!catRestUnoccluded(cat))return false;
+  const pose=pet.authored[cat.heading];
+  if(!pose||mirrorProjection(cat,pose.rect[2],pose.rect[3],z))return false;
+  const sample=benchLapCatPixel(point,cat,pose,z);
+  if(!sample)return false;
+  catHitContext??=buffer(1,1).getContext('2d',{willReadFrequently:true});
+  const g=catHitContext;
+  g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
+  g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
+  if(g.getImageData(0,0,1,1).data[3]<112)return false;
+  if(!media.matches&&!document.hidden)catReactionAt??=now;
+  setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，耳朵動了動。');
+  return true;
  }
  function cancelPet(){
   const wasActive=petApproach||touchPet.active();
@@ -253,14 +272,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,catRest:catRest?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,catRest:catRest?.key??null,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,heroStride,actor.walking&&!media.matches):null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  catAwake=false;catWakeAt=null;catYieldUntil=0;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -283,7 +302,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(touchPet.queue(performance.now(),callCat))return true;
   cancelPet();
   if(!companion.call())return false;
-  catYieldUntil=0;catAwake=true;touchRoute.interrupt();
+  catYieldUntil=0;catReactionAt=catReaction=null;catAwake=true;touchRoute.interrupt();
   setStatus('你輕聲呼喚，橘白貓朝你走來。');
   return true;
  }
@@ -345,6 +364,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   ctx.ellipse(a.x+support,a.y,Math.max(8,shadowWidth*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
   ctx.save();ctx.translate(a.x+support,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   if(gait)paintHumanStride(ctx,p,gait,a.heading);
+  else if(layer===pet&&catReaction?.ear&&!a.walking)paintIdle(ctx,p,'cat',a.heading,catReaction,true);
   else paintRoomPose(ctx,p,registered);
   // Legacy warped boots keep their old upper-body tint clip. The authored
   // sprites use exactly the same registration in their color and sun tint.
@@ -434,13 +454,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }
    const departing=actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
     companion.behavior().mode==='called'||!!root?.d.open;
+   if(departing||media.matches||document.hidden)catReactionAt=null;
+   catReaction=catReactionAt===null?null:roomCatTapResponse(cat.heading,Math.max(0,t-catReactionAt));
+   if(!catReaction)catReactionAt=null;
    const safe=!!catRestAtlas&&catRestSafe(cat);
    const waking=catWakeAt!==null&&catRestAtlas?.seated&&!media.matches&&!document.hidden&&
     roomLoafVisible(cat,cameraScale(cat.y))?roomOpeningCatRise(t-catWakeAt):null;
    if(!waking)catWakeAt=null;
-   catRest=waking??catLoaf.sample(t,{eligible:safe&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
+   catRest=waking??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
-   if(catRest||petApproach||touchPet.active())cat=companion.view();
+   if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
    else if(!root?.d.open&&!document.hidden){
     const sidestep=companion.yieldTo(actor,dt);
     if(sidestep?.walking)catYieldUntil=t+165;
@@ -465,7 +488,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
   if(petPose){strapIdle.reset();strapBody=null;}
-  const key=[petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
   const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;
@@ -497,8 +520,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const cancelledPet=cancelPet();
   const chooseMode=target=>canRun&&(queuedMode??(touch?touchRoute.destination(e,target):'walk'))==='run'?'run':'walk';
   canvas.focus({preventScroll:true});
-  if(hit){if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
-  if(onCat&&(cancelledPet||tryPet(performance.now()))){touchRoute.interrupt();return;}
+  if(hit){catReactionAt=catReaction=null;if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
+  if(onCat&&(cancelledPet||tryPet(performance.now())||acknowledgeCat(p,z,performance.now()))){touchRoute.interrupt();return;}
+  catReactionAt=catReaction=null;
   const next=navigation.findPath(actor,p);
   if(next){
    route=Math.hypot(actor.x-p.x,actor.y-p.y)>.05?next:[];
