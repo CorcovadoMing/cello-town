@@ -427,12 +427,12 @@ function tryHeroPet(now){
     companion.behavior().mode!=='follow')return false;
  const plan=heroPetRoute(player,lastCat,nav,{catClearance:30*outdoorActorScale(lastCat.y),preferBehindCat:true});
  if(!plan)return false;
- if(!plan.route.length&&!catLoafIdle.active()){
+ if(!plan.route.length&&!catGroomIdle.active()&&!catLoafIdle.active()){
   if(!heroPet.begin(now,player,lastCat,{clear:nav.lineClear(player,lastCat)}))return false;
   status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }else{
   path=plan.route;heroPetRouteActive=true;player.locomotionMode='walk';wake=true;
-  status.textContent='你走到橘白貓旁邊。';
+  status.textContent=path.length?'你走到橘白貓旁邊。':'你等橘白貓站穩。';
  }
  return true;
 }
