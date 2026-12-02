@@ -5163,6 +5163,36 @@
       }
     },
     {
+      "id": "pond-raised-east-lily-stem-native",
+      "group": "outdoors",
+      "title": "抬高睡蓮葉的直立葉柄與下唇",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-raised-east-lily-stem-native.png",
+      "qa": "恢復右側高位睡蓮葉的葉柄、下唇及與水面相接處；只與原葉片共用動畫座標，底圖水與倒影不畫入。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 40,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 17,
+          "y": 5
+        },
+        "topLeftInScenePx": {
+          "x": 109,
+          "y": 780
+        }
+      },
+      "targetPng": {
+        "width": 40,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
