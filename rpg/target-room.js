@@ -1,3 +1,4 @@
+import {celloReachCel,celloReachMs} from './target-room-cello-action.js?v=300-near-rim';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
@@ -216,7 +217,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
- let scoreRaised=false,scoreCel=-1,scoreLeanFrames=null;
+ let scoreRaised=false,scoreCel=-1,scoreLeanFrames=null,celloCel=-1,celloFrames=null;
  let heroStride=null,heroLanding=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
  const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -330,6 +331,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
+  if(authoredHero)import('./target-room-cello-reach-art.js?v=300-near-rim').then(async ({heroRoomCelloReach})=>{
+   const sheet=await image(heroRoomCelloReach.source);celloFrames=heroRoomCelloReach.frames.map(frame=>({...frame,sheet}));
+  }).catch(()=>{});
   const clean=cleanCat(original);
   if(authoredHero)import('./target-room-score-lean-art.js?v=294-native-north').then(async ({heroScoreLean})=>{
    const sheet=await image(heroScoreLean.source);scoreLeanFrames=heroScoreLean.frames.map(frame=>({...frame,sheet}));
@@ -341,14 +345,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=-1;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -416,6 +420,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const stroke=petStrokeFrames()?.[petPose.stroke?.frame];
    return stroke?{pose:stroke,registered:{x:0,y:stroke.yRise,lower:0},gait:null}:{pose:petAtlas[petPose.frame],registered:null,gait:null};
   }
+  if(!moving&&layer===hero&&heading===4&&celloFrames?.[celloCel])
+   return {pose:celloFrames[celloCel],registered:null,gait:null,standingBasis:hero.authored[heading]};
   if(!moving&&layer===hero&&heading===4&&scoreLeanFrames?.[scoreCel])
    return {pose:scoreLeanFrames[scoreCel],registered:null,gait:null,standingBasis:hero.authored[heading]};
   if(!moving&&layer===hero&&heroLanding&&!media.matches){
@@ -511,7 +517,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(!inside)return;
   const dt=last?Math.min(.04,(t-last)*.001):0;last=t;
   const prev={x:actor.x,y:actor.y,walking:actor.walking,heading:actor.heading};
-  actor.walking=false;scoreCel=scoreRaised&&!media.matches?3:-1;
+  actor.walking=false;scoreCel=scoreRaised&&!media.matches?3:-1;celloCel=-1;
   const strapRelease=strapIdle.recover(t,{requested:!!(route.length||keys.size||pending),
    snap:media.matches||document.hidden||!!root?.d.open||touchPet.active()});
   if(!strapRelease&&!root?.d.open&&dt>0){
@@ -530,6 +536,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
       const elapsed=t-inspectionTurn.readAt;
       if(elapsed<scoreInspectionMs)scoreCel=scoreInspectionCel(elapsed);
       else{scoreCel=3;pending=inspectionTurn=null;interact(o);}
+     }else if(o.id==='cello'&&heading===4&&celloFrames&&!carryPreview.body[4]){
+      actor.heading=heading;inspectionTurn.reachAt??=t;
+      const elapsed=t-inspectionTurn.reachAt;
+      if(elapsed<celloReachMs)celloCel=celloReachCel(elapsed);
+      else{pending=inspectionTurn=null;interact(o);}
      }else{pending=inspectionTurn=null;interact(o);}
     }else{pending=inspectionTurn=null;interact(o);}
    }
@@ -619,7 +630,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
   if(petPose){strapIdle.reset();strapBody=null;}
-  const key=[scoreRaised,scoreCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
   const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;
