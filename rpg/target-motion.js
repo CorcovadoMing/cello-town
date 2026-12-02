@@ -357,8 +357,8 @@ function reset(paint=true){
  status.textContent=canRun?'點一下走，同地連點維持跑。途中點新位置即可改路。':'草地和小徑都可以走，點地面讓橘白貓跟上。';
 }
 reset(!(canonicalStartup&&batch));
-function marker(x,y,scale){cx.fillStyle='rgba(74,50,30,.24)';cx.beginPath();cx.ellipse(x,y+1,18*scale,5*scale,0,0,Math.PI*2);cx.fill();}
-function paint(layer,actor,now){
+function marker(x,y,scale,g=cx){g.fillStyle='rgba(74,50,30,.24)';g.beginPath();g.ellipse(x,y+1,18*scale,5*scale,0,0,Math.PI*2);g.fill();}
+function paint(layer,actor,now,g=cx){
  const stride=layer.stride,span=actor.heading??1,isPet=layer===pet;
  const nativeStretch=isPet&&actor.standingStretchCel>=0?standingStretch?.poses[actor.standingStretchCel]:
   isPet&&actor.alertCel>=0?standingAlert?.poses[actor.alertCel]:
@@ -398,23 +398,42 @@ function paint(layer,actor,now){
    : layer.idle[span]));
  if(!pose)return;
  const lift=isPet&&actor.placeAboveBench;
- if(!lift)marker(actor.x+support,actor.y,zoom*(isPet?.48:1));
- cx.save();cx.translate(actor.x+support,actor.y);cx.scale(zoom,zoom);
- if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east')cx.scale(-1,1);
- cx.imageSmoothingEnabled=false;
+ if(!lift)marker(actor.x+support,actor.y,zoom*(isPet?.48:1),g);
+ g.save();g.translate(actor.x+support,actor.y);g.scale(zoom,zoom);
+ if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east')g.scale(-1,1);
+ g.imageSmoothingEnabled=false;
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;
  if(registered){
   const [sx,sy]=pose.rect, lower=Math.min(h-1,70), top=h-lower;
   const x=registered.x-pose.foot,y=registered.y-h;
-  cx.drawImage(pose.sheet,sx,sy,w,top,x,y,w,top);
-  cx.drawImage(pose.sheet,sx,sy+top,w,lower,x,y+top,w,lower+registered.lower);
+  g.drawImage(pose.sheet,sx,sy,w,top,x,y,w,top);
+  g.drawImage(pose.sheet,sx,sy+top,w,lower,x,y+top,w,lower+registered.lower);
  }
- else if(gait&&direct)cx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
- else if(gait){if(isPet)paintStride(cx,pose,gait,true,span);else paintHumanStride(cx,pose,gait,span,blend,hero.steps);}
+ else if(gait&&direct)g.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
+ else if(gait){if(isPet)paintStride(g,pose,gait,true,span);else paintHumanStride(g,pose,gait,span,blend,hero.steps);}
  else if(!groundedCatArt&&!strap&&!petting&&!noticing&&seat==null&&step<0&&!groom&&!nativeStretch&&actor.body&&actor.body.key!=='0'){
-  paintIdle(cx,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
- }else cx.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h+(pose.yRise??0),w,h);
- cx.restore();
+  paintIdle(g,pose,isPet?'cat':'hero',span,actor.body,isPet&&!!direct);
+ }else g.drawImage(pose.sheet,...pose.rect,-pose.foot-rearBias,-h+(pose.yRise??0),w,h);
+ g.restore();
+}
+let cottageActorStamp=null;
+function paintCottageDepthActor(layer,actor,now,windTime){
+ // Outside the cottage's western plant pocket, use the unmodified direct
+ // actor path. The bounded alpha stamp is made only on actual overlap.
+ const x=Math.floor(actor.x)-116,y=Math.floor(actor.y)-206,w=232,h=224;
+ const occluders=batchOutdoors.cottage.actorOccluders(actor.y,{x,y,w,h});
+ if(!occluders.length){paint(layer,actor,now);return;}
+ if(!cottageActorStamp){
+  const sprite=buffer(w,h),plants=buffer(w,h);
+  cottageActorStamp={sprite,plants,sg:sprite.getContext('2d'),pg:plants.getContext('2d')};
+ }
+ const {sprite,plants,sg,pg}=cottageActorStamp;
+ sg.clearRect(0,0,w,h);pg.clearRect(0,0,w,h);
+ sg.save();sg.translate(-x,-y);paint(layer,actor,now,sg);sg.restore();
+ pg.save();pg.translate(-x,-y);pg.imageSmoothingEnabled=true;
+ for(const patch of occluders)patch.paint(pg,windTime);
+ pg.restore();pg.globalCompositeOperation='destination-in';pg.drawImage(sprite,0,0);pg.globalCompositeOperation='source-over';
+ cx.drawImage(sprite,x,y);cx.drawImage(plants,x,y);
 }
 function paintStride(g,pose,cycle,isPet,heading){
  const [sx,sy,w,h]=pose.rect;
@@ -794,7 +813,7 @@ function loop(t){
     if(!caseDrawn&&(actor.drawDepth??actor.groundY??actor.y)>=outdoorCaseAnchor.y){
      paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;
     }
-    paint(layer,actor,t);batchFurniture?.occlude(cx,actor);
+    paintCottageDepthActor(layer,actor,t,at);batchFurniture?.occlude(cx,actor);
     if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(actor.x>1550&&actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     for(const o of batchActorSilhouettes)if(actor.y<o.depth&&actor.x+65>=o.minX&&actor.x-65<=o.maxX){

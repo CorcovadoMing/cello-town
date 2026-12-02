@@ -52,6 +52,14 @@ function transparentBounds(image,buffer){
  return [x1,y1,Math.min(width,x2+2)-x1,Math.min(height,y2+2)-y1];
 }
 const margin=6;
+// This correction is only for the four physically freestanding plants
+// behind the left cottage footpath, never wall vines or flower boxes.
+const actorDepthPins=new Set(['shaded-shrub-behind-blossoms','lupins-left-of-hydrangeas','hydrangeas-below-lantern','white-blossoms-aligned']);
+export function cottageActorOccluders(layers,footY,{x,y,w,h}){
+ return layers.filter(layer=>actorDepthPins.has(layer.id)&&footY<layer.depth-4&&
+  x+w>layer.x&&x<layer.x+layer.w&&y+h>layer.y&&y<layer.y+layer.h);
+}
+
 export const cottageFrameInterval=40;
 export function cottageRasterTime(ms,phase){
  const stagger=(phase%4)*(cottageFrameInterval/4);
@@ -96,7 +104,7 @@ function prepare(image,source,pin,buffer){
  for(let j=0;j<h;j++)reach[j]=smooth((clamp((h-margin-j)/height)-pin.lock)/(1-pin.lock));
  const flowX=new Float64Array(w),flowY=new Float64Array(w);
  let previous=null,frames=0;
- return {x,y,w,h,depth:pin.y,frames:()=>frames,active:count,
+ return {id:pin.id,x,y,w,h,depth:pin.y,frames:()=>frames,active:count,
   raster(ms){
    if(!(ms>0))return base;
    const tick=cottageRasterTime(ms,pin.phase);
@@ -140,7 +148,7 @@ export function makeCottageFlowers({meadowRearFork,blueHydrangea,lupin,windowFlo
  if(nativeVergePink&&(boxes.nativeVergePink[2]!==cottageHydrangeaPinkPin.width||boxes.nativeVergePink[3]!==cottageHydrangeaPinkPin.height))throw Error('Native hydrangea companion dimensions disagree');
  const layers=pins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>pins[i].shadow);
- return {paint(ctx,ms=0){
+ return {actorOccluders:(y,rect)=>cottageActorOccluders(layers,y,rect),paint(ctx,ms=0){
   ctx.save();ctx.imageSmoothingEnabled=true;
   // Hydrangeas sit behind the lower white cluster. The barrel has one
   // independently rooted plant, not a second flower cluster over its staves.
