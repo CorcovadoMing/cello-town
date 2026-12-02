@@ -129,3 +129,16 @@ test('when a cat leaves early the heroine lifts from the shallow pose, rather th
  assert.equal(n.sample(466,{...options,target:null})?.frame,1);
  assert.equal(n.recover(477,{requested:true}),null);
 });
+
+test('touch during a shallow look lifts through the traversed cels before walking, not the deep exit',()=>{
+ for(const [heading,side,first] of [[1,1,0],[1,-1,11],[5,1,0]]){
+  const target={heading,clockwise:false,side},n=createHeroNotice({quiet:0});
+  const options={target,origin:heading,enabled:true,hasDip:true,hasNWDip:true};
+  n.sample(0,options);
+  assert.equal(n.sample(265,options)?.frame,first+3);
+  assert.equal(n.recover(266,{requested:true})?.key,'notice:'+heading+':release:'+(first+2));
+  assert.equal(n.recover(287,{requested:true})?.frame,first+1);
+  assert.equal(n.recover(308,{requested:true}),null);
+  assert.equal(n.active(),false);
+ }
+});

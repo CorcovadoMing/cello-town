@@ -79,7 +79,15 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
     if(!Number.isInteger(f)||f%11<2||f%11>=9)return end(now);
     const first=f>=11?11:0;
     const {heading}=current;
-    sequence=[[pose(heading,'release',first+8),60],[pose(heading,'release',first+9),42],[pose(heading,'release',first+10),22]];
+    if(f%11<6){
+     // The player may leave before the head has reached the deep dip.
+     // Lift through the native approach in reverse, within the same
+     // short input window; jumping to the deep exit reads as a bow.
+     sequence=[];
+     for(let i=f%11-1;i>=1;i--)sequence.push([pose(heading,'release',first+i),21]);
+    }else{
+     sequence=[[pose(heading,'release',first+8),60],[pose(heading,'release',first+9),42],[pose(heading,'release',first+10),22]];
+    }
     phase='release';at=now;
    }
    if(phase!=='release'&&phase!=='loss')return null;
