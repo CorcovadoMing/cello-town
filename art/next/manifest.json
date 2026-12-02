@@ -3389,6 +3389,36 @@
       }
     },
     {
+      "id": "cottage-east-terminal-tile-mouths-native",
+      "group": "architecture",
+      "title": "石屋東檐末端兩個筒瓦口",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-terminal-tile-mouths-native.png",
+      "qa": "局部恢復兩片瓦唇的圓弧與瓦口暗面；不含木梁、遠林與葉片。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 56,
+          "height": 29
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1578,
+          "y": 160
+        }
+      },
+      "targetPng": {
+        "width": 56,
+        "height": 29,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "sunny-path-fringe-native",
       "group": "terrain",
       "title": "小徑向陽碎草邊與泥土交界",
