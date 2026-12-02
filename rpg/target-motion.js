@@ -241,8 +241,8 @@ const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtl
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
 const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffer);
 const lapLaunch={x:benchApproach.x-48,y:benchApproach.y+1};
-let roomEpoch=0,roomIntent=null;
-function cancelRoom(){roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
+let roomEpoch=0,roomIntent=null,doorFacing=null;
+function cancelRoom(){doorFacing=null;roomIntent=null;roomEpoch++;door.leave(performance.now(),still.matches);}
 const room=createTargetRoom({canvas,status,hero,heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},catRestFrames:()=>({loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
  last=undefined;lastDraw='';path=[];touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  Object.assign(player,cottageStep,{walking:false,heading:0});
@@ -343,7 +343,7 @@ function reset(){
  heroPet.cancel();heroPetRouteActive=false;heroPetPose=null;
  touchRoute.reset();
  if(room.active())room.exit();
- catRecallPivot.reset();roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();
+ catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
  catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
@@ -515,7 +515,10 @@ function move(q,budget){
 }
 function arriveCottage(now){
  if(!door.arrive(now,still.matches))return;
- player.walking=false;player.heading=4;
+ player.walking=false;
+ const turn=!still.matches&&hero.authored?benchTurnHeadings(player.heading,4):[];
+ if(turn.length)doorFacing={at:now,turn};
+ else{player.heading=4;doorFacing=null;}
  roomIntent=++roomEpoch;
  status.textContent='你來到石屋門前，門緩緩打開。';
 }
@@ -573,6 +576,11 @@ function loop(t){
   if(!path.length&&door.state()==='approach')arriveCottage(t);
   if(!path.length&&patioSeat.arrive(t,player,still.matches)){player.walking=false;status.textContent='你在庭院木椅上坐了一會。';}
   if(!path.length&&bench?.state==='approach')seatBench(t);
+ }
+ if(doorFacing){
+  const i=Math.max(0,Math.floor((t-doorFacing.at)/56));
+  if(still.matches||i>=doorFacing.turn.length){player.heading=4;doorFacing=null;}
+  else player.heading=doorFacing.turn[i];
  }
  if(!player.walking&&!path.length)player.locomotionMode='walk';
  if(player.walking&&hero.authored){
@@ -677,7 +685,7 @@ function loop(t){
   if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches}))status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }
  heroPetPose=heroPet.sample(t,figure,c,{clear:petClear,reduced:still.matches||document.hidden});
- const idleEligible=bench?.state!=='turning'&&patioSeat.phase()!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
+ const idleEligible=roomIntent===null&&bench?.state!=='turning'&&patioSeat.phase()!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}
  // Looking for a sightline has no consumer while an actor is moving,
