@@ -1,4 +1,4 @@
-import {BATCH_SUN,groundShadowTransform,sunRayVisible,rayToSun,projectBatchWorld,BATCH_CAMERA_RAY,traceSunBox} from './target-batch-sun-rays.js?v=278-reuse-sun-ray';
+import {BATCH_SUN,groundShadowTransform,sunRayVisible,rayToSun,BATCH_ELEVATION_SCALE,BATCH_CAMERA_RAY,traceSunBox} from './target-batch-sun-rays.js?v=278-reuse-sun-ray';
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
@@ -134,8 +134,10 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
   for(const c of images){
    const distance=(c.depth-point.y)/direction.y;
    if(distance<=0)continue;
-   const projected=projectBatchWorld({x:point.x+distance*direction.x,y:c.depth,z:point.z+distance*direction.z});
-   const sx=projected.x-c.x,sy=projected.y-c.y;
+   // Same orthographic projection, without a world point and screen point
+   // object for each dust-ray/caster intersection.
+   const sx=point.x+distance*direction.x-c.x;
+   const sy=c.depth-BATCH_ELEVATION_SCALE*(point.z+distance*direction.z)-c.y;
    if(sx<0||sy<0||sx>=c.w||sy>=c.h)continue;
    const stamp=c.revision?.()??last;
    if(c.alphaStamp!==stamp)dirty.set(c,stamp);
