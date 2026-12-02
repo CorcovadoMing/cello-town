@@ -1,6 +1,6 @@
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
 import {makeRoomCello,roomCelloAt,roomCelloParts} from './target-room-cello.js?v=282-cello-components';
-import {makeMusicChair,musicChairAt,musicChairParts} from './target-room-chair.js?v=282-projected-members';
+import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=282-projected-members';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=280-back-stroke';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
@@ -99,6 +99,13 @@ export function roomAt(x,y){
  if(deskChairAt(x,y))return chairInFront;
  if(musicChairAt(x,y))return roomObjects.find(o=>o.id==='music-chair');
  return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id!=='music-chair'&&o.id!=='desk-chair'&&contains(o.hit,x,y));
+}
+// Once an object's foreground is split into real depth pieces, its broad
+// inspection hull cannot obscure a visible hand in the air beside a leg.
+// Other blockers are unchanged, including undescribed backgrounds.
+export function roomPetPointCovered(root,point){
+ return roomObjects.some(o=>o.id==='music-chair'?
+  musicChairFrontAt(point.x,point.y,root.y):root.y<o.depth&&contains(o.hit,point.x,point.y));
 }
 export function createRoomNavigation(radius=10){
  const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
@@ -251,7 +258,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function visiblePetContact(heroRoot,catRoot,plan=null){
   const marks=plan??petContacts(heroRoot,catRoot,cameraScale);
   if(!marks||!navigation.lineClear(heroRoot,catRoot))return false;
-  const covered=(root,point)=>roomObjects.some(o=>root.y<o.depth&&contains(o.hit,point.x,point.y));
+  const covered=roomPetPointCovered;
   // A camera direction for the pet cels does not exist in the mirror yet.
   // Leave the normal reflection and cat behavior alone in that area.
   const reflected=(root,layer)=>{
