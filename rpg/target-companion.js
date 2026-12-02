@@ -76,7 +76,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return tip;
  }
- function follow(player,elapsed,{roamAllowed=true,beforeStep}={}){
+ function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn}={}){
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
@@ -103,7 +103,10 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     if(!navigation.lineClear(cat,outing.goal)){outing=null;clearRoute();rejoining=true;}
     else{
      mode=outing.returning?'return':'explore';
-     route=[outing.goal];moveRoute(dt*pace*(outing.returning?.43:.32),beforeStep);
+     route=[outing.goal];
+     moveRoute(dt*pace*(outing.returning?.43:.32),outing.returning&&!outing.departed&&beforeOutingReturn
+      ? (root,aim)=>{if(!beforeOutingReturn(root,aim))return false;outing.departed=true;return true;}
+      : beforeStep);
      if(outing.returning&&d(cat,outing.goal)<1.5){
       outing=null;clearRoute();mode='follow';idle=0;quietUntil=age+wait+1;
      }

@@ -1,3 +1,4 @@
+import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=271-strong-bow';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
@@ -13,7 +14,7 @@ import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=261-planted-recall';
+import {createCompanion} from './target-companion.js?v=274-roam-turn';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=272-emphatic-room-cat';
 import {createTargetRoom} from './target-room.js?v=272-emphatic-listen';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
@@ -236,7 +237,7 @@ const heroPet=createHeroPetContact();
 let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null;
-const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot();
+const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
 let stretchReadKey='',stretchReadValue=true;
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
@@ -677,10 +678,19 @@ function loop(t){
   catHeading=heading;
   return false;
  }:undefined;
+ const roamAllowed=catWalkingFree&&!path.length&&!keys.size&&!still.matches;
+ const canRoamTurn=roamAllowed&&!catDeparting&&!document.hidden&&!!catAuthored;
+ if(!canRoamTurn||companion.behavior().mode!=='return')catRoamReturn.reset();
+ const beforeOutingReturn=canRoamTurn?(root,aim)=>{
+  const heading=catRoamReturn.sample(t,catHeading,root,aim);
+  if(heading===null)return true;
+  catHeading=heading;
+  return false;
+ }:undefined;
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
-   companion.follow(player,dt,{roamAllowed:catWalkingFree&&!path.length&&!keys.size&&!still.matches,beforeStep:beforeRecallStep});
+   companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn});
  }
  if(c.walking){
   const dx=c.x-lastCat.x,dy=c.y-lastCat.y,heading=headingFor(dx,dy,catHeading);
