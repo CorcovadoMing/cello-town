@@ -18,6 +18,7 @@ const carryTarget=new URL('../../rpg/target-hero-carry-preview-art.js',import.me
 const petTarget=new URL('../../rpg/target-authored-hero-pet.js',import.meta.url);
 const heroNoticeETarget=new URL('../../rpg/target-authored-hero-notice-e.js',import.meta.url);
 const heroRoomCelloReachTarget=new URL('../../rpg/target-room-cello-reach-art.js',import.meta.url);
+const catEastLickTarget=new URL('../../rpg/target-cat-east-chest-lick-art.js',import.meta.url);
 const heroScoreLeanTarget=new URL('../../rpg/target-room-score-lean-art.js',import.meta.url);
 const catBenchDismountTarget=new URL('../../rpg/target-cat-bench-dismount-art.js',import.meta.url);
 const catBenchCoilTarget=new URL('../../rpg/target-cat-bench-coil-art.js',import.meta.url);
@@ -103,6 +104,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const pet=fromPng('heroPetAuthored','hero-pet-contact',6);
  const heroNoticeE=fromPng('heroNoticeE','hero-notice-e',11);
  const heroRoomCelloReach=fromPng('heroRoomCelloReach','hero-room-cello-reach',5);
+ const catEastLick=fromPng('catEastLick','cat-east-chest-lick',6);
  const heroScoreLean=fromPng('heroScoreLean','hero-score-lean-n',4);
  const catBenchDismount=fromPng('catBenchDismountWest','cat-bench-dismount-west',5);
  const catBenchCoil=fromPng('catBenchCoilEast','cat-bench-coil-east',5);
@@ -116,11 +118,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(read(strokeTarget).toString()!==stroke)throw Error('Hero stroke bundle differs from its tracked source sheet');
   if(read(heroNoticeETarget).toString()!==heroNoticeE)throw Error('East cat gaze bundle differs from its tracked source sheet');
   if(read(heroRoomCelloReachTarget).toString()!==heroRoomCelloReach)throw Error('Cello reach bundle differs from its tracked source sheet');
+  if(read(catEastLickTarget).toString()!==catEastLick)throw Error('Cat east grooming differs from its tracked source');
   if(read(heroScoreLeanTarget).toString()!==heroScoreLean)throw Error('Room score lean bundle differs from its tracked source sheet');
   if(read(catBenchDismountTarget).toString()!==catBenchDismount)throw Error('Cat dismount bundle differs from its tracked source sheet');
   if(read(catBenchCoilTarget).toString()!==catBenchCoil)throw Error('Cat bench coil bundle differs from its tracked source sheet');
   if(read(eastChairTarget).toString()!==eastChair)throw Error('Hero east chair bundle differs from its tracked source sheet');
   if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
- console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+9)+' actor source atlases and their frame bounds.');
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
+ console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+10)+' actor source atlases and their frame bounds.');
 }
