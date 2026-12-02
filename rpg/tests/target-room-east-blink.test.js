@@ -1,3 +1,5 @@
+import {createEastBlinkBank} from "../target-hero-blink.js";
+
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -28,4 +30,25 @@ test('native east blink alternatives only edit eyelid material, preserving every
   }
   assert.ok(changed>=16&&changed<=110);
  }
+});
+
+test('one shared asset fetch/decode serves ordinary outdoor and room logical frames',async()=>{
+ let loads=0;const asset=Array.from({length:36},(_,i)=>({i}));
+ const bank=createEastBlinkBank(async()=>{loads++;return asset;});
+ assert.equal(bank.ready,false);
+ assert.equal(bank.pose(2,'walk',false,1),null);
+ assert.equal(bank.warm(),bank.warm());
+ await bank.warm();assert.equal(loads,1);assert.equal(bank.ready,true);
+ assert.equal(bank.pose(2,'walk',false,1),asset[1]);
+ assert.equal(bank.pose(2,'run',false,1),asset[3]);
+ for(let i=0;i<8;i++){
+  const logical=(i+1)*8+2;
+  assert.equal(bank.pose(logical,'walk',true,0),asset[4+2*i]);
+  assert.equal(bank.pose(logical,'run',true,1),asset[21+2*i]);
+ }
+ assert.equal(bank.pose(11,'walk',true,1),null);
+ assert.equal(bank.pose(2,'walk',true,1),null);
+ assert.equal(bank.pose(10,'walk',false,1),null);
+ assert.equal(bank.pose(10,'walk',true,-1),null);
+ await bank.warm();assert.equal(loads,1);
 });

@@ -219,7 +219,7 @@ function overlay(canvas,setScoreRaised){
 }
 // Keep the original room walking pace and use the outdoors walk/run ratio.
 export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocomotionSpeed('walk');
-export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},onExit=()=>{},onFrame=()=>{},transitionLocked=()=>false,art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
+export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},blinkClock=createHeroBlink(),eastBlinkBank=null,onExit=()=>{},onFrame=()=>{},transitionLocked=()=>false,art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
@@ -366,13 +366,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
   return original;
  }).catch(error=>{imageJob=null;throw error;});
- const heroBlinkClock=createHeroBlink();let sideCelloBlink=-1,eastBlink=-1,eastBlinkFrames=null,eastBlinkJob=null;
+ let sideCelloBlink=-1,eastBlink=-1;
  function warmEastBlink(){
-  if(!authoredHero||media.matches||eastBlinkJob)return;
-  eastBlinkJob=import('./target-room-east-blink-art.js').then(async({heroRoomEastBlink})=>{
-   const sheet=await image(heroRoomEastBlink.source);
-   eastBlinkFrames=heroRoomEastBlink.frames.map(frame=>({...frame,sheet}));
-  }).catch(()=>{eastBlinkJob=null;});
+  if(authoredHero&&!media.matches)eastBlinkBank?.warm();
  }
  function loadCello(kind){
   if(celloAtlases[kind])return celloAtlases[kind];
@@ -407,7 +403,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloBlink:inside?sideCelloBlink:-1,eastBlink:inside?eastBlink:-1,eastBlinkReady:!!eastBlinkFrames,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloBlink:inside?sideCelloBlink:-1,eastBlink:inside?eastBlink:-1,eastBlinkReady:!!eastBlinkBank?.ready,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(arrivalHeading,exteriorOpening){
   const staged=arrivalPreview&&Number.isFinite(exteriorOpening)&&exteriorOpening>0;
   actor={...(staged?arrivalRoomStance:roomSpawn),heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
@@ -594,9 +590,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     layer.steps[heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[heading]);
   const registered=moving&&authoredHero&&layer===hero&&atlas&&pose===atlas[frameFromStride(heading,stride,true)]?
     registeredHeroPose(heroStride,heading,mode):null;
-  const blinking=layer===hero&&atlas&&heading===2&&eastBlink>=0&&eastBlinkFrames?eastBlinkFrames[
-   (moving?2+(mode==='run'?8:0)+((key-2)/8-1):(mode==='run'?1:0))*2+eastBlink
-  ]:null;
+  const blinking=layer===hero&&atlas&&heading===2?eastBlinkBank?.pose(key,mode,moving,eastBlink):null;
   return {pose:blinking??pose,registered,gait,standingBasis:layer===hero&&(heading===2||heading===0)?hero.authored?.[heading]:undefined};
  }
  function painter(layer,a,now){
@@ -844,9 +838,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(doorReadyAt!==null&&t>doorReadyAt){exit();return;}
    doorReadyAt=t;
   }else doorReadyAt=null;
-  const blink=heroBlinkClock(t,{reduced:media.matches,hidden:document.hidden});
-  if(!media.matches&&!eastBlinkFrames)warmEastBlink();
-  eastBlink=eastBlinkFrames&&actor.heading===2&&celloCel<0&&!inputLocked()&&!heroLanding&&
+  const blink=blinkClock(t,{reduced:media.matches,hidden:document.hidden});
+  if(!media.matches&&!eastBlinkBank?.ready)warmEastBlink();
+  eastBlink=eastBlinkBank?.ready&&actor.heading===2&&celloCel<0&&!inputLocked()&&!heroLanding&&
    (actor.walking||!(carryPreview.body?.[actor.heading]||strapBody))?blink:-1;
   sideCelloBlink=!(actor.walking||media.matches)&&blink>=0&&celloCel>=0&&
    (celloMoment?.kind??pending?.celloKind)==='side'&&celloAtlases.side?.blinks?blink:-1;

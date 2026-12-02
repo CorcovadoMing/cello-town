@@ -13,3 +13,19 @@ export function createHeroBlink({initial=3200,minGap=3900,spread=2900,seed=0x694
   return time>=38&&time<103?1:0;
  };
 }
+
+// Both scenes use the same packed whole-body artwork, logical gait key and
+// decoded image. A scene change neither reloads it nor resets the blink clock.
+export function createEastBlinkBank(load){
+ let job=null,frames=null;
+ return {
+  get ready(){return !!frames;},
+  warm(){return job??=Promise.resolve().then(load).then(out=>frames=out).catch(()=>null);},
+  pose(key,mode,moving,phase){
+   if((phase!==0&&phase!==1)||!frames||!Number.isInteger(key)||key%8!==2||
+      (moving?(key<10||key>66):key!==2))return null;
+   const index=moving?2+(mode==='run'?8:0)+(key-2)/8-1:mode==='run'?1:0;
+   return frames[index*2+phase]??null;
+  },
+ };
+}
