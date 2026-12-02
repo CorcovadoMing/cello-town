@@ -244,16 +244,30 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
      Math.abs(catSupport?.offset??0)>.12||!catRestUnoccluded(cat))return false;
   const pose=pet.authored[cat.heading];
   if(!pose||mirrorProjection(cat,pose.rect[2],pose.rect[3],z))return false;
-  const sample=benchLapCatPixel(point,cat,pose,z);
+  if(!catPosePixel(point,cat,pose,z))return false;
+  if(!media.matches&&!document.hidden)catReactionAt??=now;
+  setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
+  return true;
+ }
+ function catPosePixel(point,root,pose,z){
+  const sample=benchLapCatPixel(point,root,pose,z);
   if(!sample)return false;
   catHitContext??=buffer(1,1).getContext('2d',{willReadFrequently:true});
   const g=catHitContext;
   g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
   g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
-  if(g.getImageData(0,0,1,1).data[3]<112)return false;
-  if(!media.matches&&!document.hidden)catReactionAt??=now;
-  setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
-  return true;
+  return g.getImageData(0,0,1,1).data[3]>=112;
+ }
+ function hitsLiveCat(point,z){
+  if(!catAwake||Math.abs(point.x-cat.x)>=25*z||point.y>cat.y+7*z||point.y<cat.y-48*z)return false;
+  // Keep the generous moving/warped affordance. A planted pose can use
+  // the actually rendered opaque fur and a small local finger margin.
+  if(cat.walking||catReaction||catBackPetPose(petPose?.stroke))return true;
+  const {pose}=sprite(pet,cat);
+  if(!pose)return true;
+  const root={x:cat.x+(catSupport?.offset??0),y:cat.y},pad=2.5*z;
+  return [[0,0],[-pad,0],[pad,0],[0,-pad],[0,pad]].some(([dx,dy])=>
+   catPosePixel({x:point.x+dx,y:point.y+dy},root,pose,z));
  }
  function cancelPet(){
   const wasActive=petApproach||touchPet.active();
@@ -578,7 +592,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }else setStatus('橘白貓坐在門邊。');
    return;
   }
-  const onCat=catAwake&&Math.abs(p.x-cat.x)<25*z&&p.y<=cat.y+7*z&&p.y>=cat.y-48*z;
+  const onCat=hitsLiveCat(p,z);
   if(touchPet.active()){
    if(!hit&&onCat){touchRoute.interrupt();touchPet.queue(performance.now(),null);return;}
    if(!navigation.findPath(actor,hit?.approach??p)){touchRoute.interrupt();return;}
