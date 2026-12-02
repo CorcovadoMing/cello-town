@@ -4533,6 +4533,36 @@
       }
     },
     {
+      "id": "garden-white-arc-soil-recess-native",
+      "group": "outdoors",
+      "title": "白花弧下的暗土凹處",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-white-arc-soil-recess-native.png",
+      "qa": "只復原同一株花底的暗土層；不取莖葉，不改原生風吹與投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 34,
+          "height": 21
+        },
+        "pivotInBoxPx": {
+          "x": 15,
+          "y": 16
+        },
+        "topLeftInScenePx": {
+          "x": 1103,
+          "y": 679
+        }
+      },
+      "targetPng": {
+        "width": 34,
+        "height": 21,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-west-mulch-grass-overlap-native",
       "group": "outdoors",
       "title": "前景花圃西端跨上土面的草葉",
