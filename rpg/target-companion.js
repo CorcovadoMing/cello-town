@@ -31,7 +31,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return null;
  }
- function moveRoute(left){
+ function moveRoute(left,beforeStep){
   for(let i=0;i<5&&route.length&&left>1e-6;i++){
    let aim=route[0];
    if(clearance&&leader&&!companionSegmentClear(cat,aim,leader,r)){
@@ -43,6 +43,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
    if(range<1e-6){route.shift();continue;}
    const step=Math.min(left,range),ratio=step/range,next={x:cat.x+dx*ratio,y:cat.y+dy*ratio};
    if(!navigation.isWalkable(next.x,next.y)||!navigation.lineClear(cat,next)){clearRoute();break;}
+   if(beforeStep&&!beforeStep(cat,aim))return;
    cat.x=next.x;cat.y=next.y;cat.walking=true;cat.travel+=step;
    cat.facing=Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'back':'front');
    left-=step;if(step===range)route.shift();
@@ -75,7 +76,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return tip;
  }
- function follow(player,elapsed,{roamAllowed=true}={}){
+ function follow(player,elapsed,{roamAllowed=true,beforeStep}={}){
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
@@ -102,7 +103,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     if(!navigation.lineClear(cat,outing.goal)){outing=null;clearRoute();rejoining=true;}
     else{
      mode=outing.returning?'return':'explore';
-     route=[outing.goal];moveRoute(dt*pace*(outing.returning?.43:.32));
+     route=[outing.goal];moveRoute(dt*pace*(outing.returning?.43:.32),beforeStep);
      if(outing.returning&&d(cat,outing.goal)<1.5){
       outing=null;clearRoute();mode='follow';idle=0;quietUntil=age+wait+1;
      }
@@ -121,7 +122,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
      if(!side.arrived){
       if(!route.length&&d(cat,side.p)>1){side=null;}
       else{
-       moveRoute(dt*pace*(called?1:.78));
+       moveRoute(dt*pace*(called?1:.78),beforeStep);
        if(d(cat,side.p)<.75){
         side.arrived=true;clearRoute();called=rejoining=false;mode='follow';idle=0;quietUntil=age+wait;
        }
@@ -165,7 +166,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     const legal=visibleCompanionSide(navigation,cat,player,{...clearance,radius:r});
     if(!legal){clearRoute();return {...cat};}
     route=legal.path;lastGoal=legal.p;queued=null;
-    moveRoute(left);return {...cat};
+    moveRoute(left,beforeStep);return {...cat};
    }
   }
   if(steady)left=dt*Math.max(0,Math.min(limit,leadSpeed+(crumbDistance-1.4)*6));
@@ -177,7 +178,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
    const next=navigation.findPath(cat,goal);
    if(Array.isArray(next)&&next.length){route=next.map(point);lastGoal=point(goal);queued=null;}
   }
-  moveRoute(left);
+  moveRoute(left,beforeStep);
   return {...cat};
  }
  function rebase(ground,travel=cat.travel){

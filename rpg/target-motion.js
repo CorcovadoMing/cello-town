@@ -1,3 +1,4 @@
+import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=254-touch-shallow-lift';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose} from './target-cat-stretch-idle.js?v=255-shallow-cat-recovery';
@@ -12,7 +13,7 @@ import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
+import {createCompanion} from './target-companion.js?v=261-planted-recall';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=259-no-legacy-paw-wash';
 import {createTargetRoom} from './target-room.js?v=260-pet-resume';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
@@ -235,7 +236,7 @@ const heroPet=createHeroPetContact();
 let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null;
-const heroNotice=createHeroNotice();
+const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot();
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
 const catLap=createCatLap({navigation:nav}),paintIdle=makeActorIdlePainter(buffer);
@@ -335,7 +336,7 @@ function reset(){
  heroPet.cancel();heroPetRouteActive=false;heroPetPose=null;
  touchRoute.reset();
  if(room.active())room.exit();
- roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();
+ catRecallPivot.reset();roomEpoch++;roomIntent=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
  catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
@@ -622,10 +623,18 @@ function loop(t){
  const benchPhase=bench?.state;
  const catMayYield=!stretch&&!roomIntent&&(!benchPhase||benchPhase==='approach')&&(!patioPhase||patioPhase==='approach');
  const catWalkingFree=catMayYield&&!benchPhase&&!patioPhase;
+ const recallCanTurn=!player.walking&&!path.length&&!keys.size&&!roomIntent&&!still.matches&&!document.hidden&&companion.behavior().mode==='called';
+ if(!recallCanTurn)catRecallPivot.reset();
+ const beforeRecallStep=recallCanTurn?(root,aim)=>{
+  const heading=catRecallPivot.sample(t,catHeading,root,aim);
+  if(heading===null)return true;
+  catHeading=heading;
+  return false;
+ }:undefined;
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
-   companion.follow(player,dt,{roamAllowed:catWalkingFree&&!path.length&&!keys.size&&!still.matches});
+   companion.follow(player,dt,{roamAllowed:catWalkingFree&&!path.length&&!keys.size&&!still.matches,beforeStep:beforeRecallStep});
  }
  if(c.walking){
   const dx=c.x-lastCat.x,dy=c.y-lastCat.y,heading=headingFor(dx,dy,catHeading);
@@ -897,6 +906,7 @@ function callTownCat(){
  if(heroPet.queue(performance.now(),callTownCat))return;
  cancelHeroPet();
  if(catLap.view()||stretch&&!stretch.native||!companion.call())return;
+ catRecallPivot.request(!lastCat.walking&&!player.walking&&!path.length&&!keys.size&&!still.matches&&!document.hidden);
  wake=true;status.textContent='你輕聲呼喚，橘白貓朝你走來。';
 }
 catCallButton?.addEventListener('click',callTownCat);
