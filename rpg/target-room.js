@@ -4,7 +4,7 @@ import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStanc
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitDoorClearance} from './target-room-exit-action.js?v=314-private-exit';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
-import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel} from './target-room-cello-action.js?v=313-contact-dialog';
+import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=313-contact-dialog';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
@@ -525,8 +525,15 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return true;
  }
  function cancelCelloInspection(){
-  celloMoment=null;celloCel=-1;
-  if(pending?.celloKind)pending=inspectionTurn=null;
+  // A valid new target is accepted by the caller. When the heroine was
+  // actually reaching, lower on those same planted toes before consuming
+  // that route; newer valid touches replace it even during withdrawal.
+  const kind=pending?.celloKind;
+  if(kind&&inspectionTurn?.reachAt!=null&&celloAbortCel(celloCel,0)>=0&&!media.matches&&!document.hidden)
+   celloMoment={kind,phase:'abort',from:celloCel,at:null};
+  else if(celloMoment?.phase!=='abort')celloMoment=null;
+  celloCel=-1;
+  if(kind)pending=inspectionTurn=null;
  }
  function interact(o){
   lastTarget=o.id;
@@ -710,8 +717,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const prev={x:actor.x,y:actor.y,walking:actor.walking,heading:actor.heading};
   actor.walking=false;scoreCel=scoreRaised&&!media.matches?3:-1;celloCel=-1;
   if(celloMoment){
-   if(media.matches)celloMoment=null;
-   else if(celloMoment.phase==='hold'&&root?.d.open)celloCel=celloFirstContactCel;
+   if(media.matches||(celloMoment.phase==='abort'&&(document.hidden||inputLocked())))celloMoment=null;
+   else if(celloMoment.phase==='abort'){
+    celloMoment.at??=t;
+    celloCel=celloAbortCel(celloMoment.from,t-celloMoment.at);
+    if(celloCel<0)celloMoment=null;
+   }else if(celloMoment.phase==='hold'&&root?.d.open)celloCel=celloFirstContactCel;
    else{
     if(celloMoment.phase==='hold'){celloMoment.phase='return';celloMoment.at=t;}
     celloCel=celloReleaseCel(celloMoment.kind,t-celloMoment.at);
@@ -723,8 +734,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const greetRelease=roomGreet.recover(t,{requested:!!(route.length||keys.size||pending),
    snap:media.matches||document.hidden||inputLocked()||!!root?.d.open||touchPet.active()});
   const arrivalAct=advanceArrival(t,dt);
-  const exitingAct=!arrivalAct&&!root?.d.open&&dt>0&&advanceExitAction(t,dt);
-  if(!arrivalAct&&!exitingAct&&!strapRelease&&!greetRelease&&!root?.d.open&&dt>0){
+  const celloAborting=celloMoment?.phase==='abort';
+  const exitingAct=!arrivalAct&&!celloAborting&&!root?.d.open&&dt>0&&advanceExitAction(t,dt);
+  if(!arrivalAct&&!exitingAct&&!celloAborting&&!strapRelease&&!greetRelease&&!root?.d.open&&dt>0){
    if(keys.size){
     let x=0,y=0;for(const k of keys){x+=controls[k][0];y+=controls[k][1];}
     const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
@@ -782,7 +794,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   // No new action or orientation: use the same optional six-cel outdoor
   // strap adjustment only when the player is quietly facing its authored way.
-  const strapEligible=!roomGreet.active()&&!heroLanding&&!petApproach&&!touchPet.active()&&authoredHero&&!actor.walking&&!keys.size&&!route.length&&!pending&&!root?.d.open
+  const strapEligible=!roomGreet.active()&&!celloMoment&&!heroLanding&&!petApproach&&!touchPet.active()&&authoredHero&&!actor.walking&&!keys.size&&!route.length&&!pending&&!root?.d.open
     &&!media.matches&&!document.hidden;
   if(strapEligible&&!strapAtlas)strapAtlas=strapFrames();
   strapBody=strapRelease??strapIdle.sample(t,{eligible:strapEligible&&!!strapAtlas?.[actor.heading],heading:actor.heading});

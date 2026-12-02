@@ -23,3 +23,19 @@ export function celloReleaseCel(kind,elapsed){
  }
  return -1;
 }
+
+// Both instrument approaches have the same neutral / lean / reach order
+// before contact. Withdrawal uses those approved complete poses in reverse.
+// This is not the post-contact release and never opens the dialog.
+const abortKeys={
+ 1:[[1,31],[0,34]],
+ 2:[[2,26],[1,43],[0,35]],
+};
+export function celloAbortCel(from,elapsed){
+ if(!Number.isFinite(elapsed)||elapsed<0)return -1;
+ for(const [cel,hold] of abortKeys[from]??[]){
+  if(elapsed<hold)return cel;
+  elapsed-=hold;
+ }
+ return -1;
+}

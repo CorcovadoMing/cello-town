@@ -63,3 +63,13 @@ test('both live dialogue approaches hold the first registered palm and release t
  assert.deepEqual([0,137,138,224,225,279,280].map(t=>celloReleaseCel('side',t)),[4,4,1,1,0,0,-1]);
  assert.deepEqual([0,129,130,229,230,284,285].map(t=>celloReleaseCel('rear',t)),[4,4,5,5,0,0,-1]);
 });
+
+test('a pre-contact cello cancellation returns from the exact lifted pose using whole planted keys',async()=>{
+ const {celloAbortCel}=await import('../target-room-cello-action.js');
+ assert.deepEqual([0,25,26,68,69,103,104].map(t=>celloAbortCel(2,t)),[2,2,1,1,0,0,-1]);
+ assert.deepEqual([0,30,31,64,65].map(t=>celloAbortCel(1,t)),[1,1,0,0,-1]);
+ // Already-neutral or post-contact poses keep their previous behavior.
+ assert.equal(celloAbortCel(0,10),-1);
+ assert.equal(celloAbortCel(3,10),-1);
+ assert.equal(celloAbortCel(2,NaN),-1);
+});
