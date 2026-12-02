@@ -22,6 +22,7 @@ const catWestGreetTarget=new URL('../../rpg/target-cat-west-greet-art.js',import
 const catEastLickTarget=new URL('../../rpg/target-cat-east-chest-lick-art.js',import.meta.url);
 const heroScoreLeanTarget=new URL('../../rpg/target-room-score-lean-art.js',import.meta.url);
 const catBenchDismountTarget=new URL('../../rpg/target-cat-bench-dismount-art.js',import.meta.url);
+const catWholeLapTarget=new URL('../../rpg/target-cat-lap-whole-art.js',import.meta.url);
 const catBenchCoilTarget=new URL('../../rpg/target-cat-bench-coil-art.js',import.meta.url);
 const eastChairTarget=new URL('../../rpg/target-authored-patio-east-turn.js',import.meta.url);
 const strokeTarget=new URL('../../rpg/target-authored-hero-pet-stroke.js',import.meta.url);
@@ -109,6 +110,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const catEastLick=fromPng('catEastLick','cat-east-chest-lick',6);
  const heroScoreLean=fromPng('heroScoreLean','hero-score-lean-n',4);
  const catBenchDismount=fromPng('catBenchDismountWest','cat-bench-dismount-west',5);
+ const catWholeLap=fromPng('catWholeLap','cat-lap-whole',17);
  const catBenchCoil=fromPng('catBenchCoilEast','cat-bench-coil-east',5);
  const eastChair=fromPng('heroPatioEastTurn','hero-patio-east-turn',7);
  const stroke=fromPng('heroPetStroke','hero-pet-stroke',10);
@@ -124,9 +126,10 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(read(catEastLickTarget).toString()!==catEastLick)throw Error('Cat east grooming differs from its tracked source');
   if(read(heroScoreLeanTarget).toString()!==heroScoreLean)throw Error('Room score lean bundle differs from its tracked source sheet');
   if(read(catBenchDismountTarget).toString()!==catBenchDismount)throw Error('Cat dismount bundle differs from its tracked source sheet');
-  if(read(catBenchCoilTarget).toString()!==catBenchCoil)throw Error('Cat bench coil bundle differs from its tracked source sheet');
+  if(read(catWholeLapTarget).toString()!==catWholeLap)throw Error('Cat whole-body lap bundle differs from its tracked source sheet');
+ if(read(catBenchCoilTarget).toString()!==catBenchCoil)throw Error('Cat bench coil bundle differs from its tracked source sheet');
   if(read(eastChairTarget).toString()!==eastChair)throw Error('Hero east chair bundle differs from its tracked source sheet');
   if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(catWestGreetTarget,catWestGreet);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(catWholeLapTarget,catWholeLap);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(catWestGreetTarget,catWestGreet);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
  console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+11)+' actor source atlases and their frame bounds.');
 }
