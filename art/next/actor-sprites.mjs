@@ -79,7 +79,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  function heroWithCanonicalGaits(key,label,mode){
   const oldBytes=read(saved(label,'png')),old=decodePng(oldBytes);
   const W=152,H=169,cols=8;
-  const variants=[[2,'east'],[0,'south'],[1,'southeast']].map(([heading,tag])=>{
+  const variants=[[2,'east'],[0,'south']].map(([heading,tag])=>{
    const art=decodePng(read(saved('hero-identity-'+tag+'-combination','png')));
    if(art.bpp!==4||art.width!==cols*W||art.height!==3*H)throw Error('Invalid identity gait geometry: '+tag);
    return {art,heading};

@@ -17,7 +17,7 @@ export function registeredHeroPose(stride,heading,mode='walk'){
  const phase=(i%4+Math.max(0,Math.min(1,stride.fraction??0)))/4;
  const running=mode==='run';
  const pulse=Math.sin(2*Math.PI*phase);
- if(h===0||h===1||h===2){
+ if(h===0||h===2){
   // Native east flight sprites already leave seven rows of clearance.
   // Approach either contact with a vertical placement of the whole cel;
   // never scale the heroine's head, torso, legs or separately rigged case.

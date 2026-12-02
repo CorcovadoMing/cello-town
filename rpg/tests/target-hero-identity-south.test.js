@@ -54,10 +54,10 @@ test('the south case remains a single closed volume behind moving shoulders, wit
 });
 
 
-test('live walk and run bundles use the complete native south source and leave the established east source intact while packing southeast',()=>{
+test('live walk and run bundles use the complete native south source and leave the established east source intact',()=>{
  for(const [row,atlas] of [[1,heroAuthored],[2,heroRunAuthored]]){
   const compiled=decodePng(Buffer.from(atlas.source.split(',')[1],'base64'));
-  for(const [heading,tag] of [[0,'south'],[1,'southeast'],[2,'east']]){
+  for(const [heading,tag] of [[0,'south'],[2,'east']]){
    const expected=read('hero-identity-'+tag+'-combination');
    for(let step=0;step<8;step++){
     const frame=atlas.frames[(step+1)*8+heading];
