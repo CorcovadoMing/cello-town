@@ -2,17 +2,32 @@
 const pause=6550;
 // Ordinary open eyes remain the exact existing heroine and cat artwork.
 const strokes=[[12,165],[13,245],[1,390],[2,300],[3,420],[4,515],[5,245]];
+// The interruption is only the existing 83ms hand-off into the cat's
+// established dismount. Leave from the last rendered whole pair, not
+// the end-of-stroke drawing if her hand hasn't reached the tail yet.
+const withdrawal={
+ 12:[12],13:[13,12],1:[1,13,12],2:[2,1,13,12],
+ 3:[3,5],4:[4,5],5:[5],
+};
 export function createLapAffection(){
- let style=null,at=null,interruptedAt=null,seen=false,live=-1;
- const reset=()=>{style=at=interruptedAt=null;seen=false;live=-1;};
+ let style=null,at=null,interrupt=null,seen=false,live=-1;
+ const reset=()=>{style=at=interrupt=null;seen=false;live=-1;};
  const pose=(raw,kind)=>raw>=12?raw+(kind==='folded'?2:0):raw+(kind==='folded'?6:0);
  return {
   reset,
   sample(now,{phase=null,poseStyle='palms',enabled=false}={}){
    if(!enabled||!Number.isFinite(now)){reset();return null;}
    if(phase==='prep-down'&&live>=0){
-    interruptedAt??=now;
-    if(now-interruptedAt<83)return {index:pose(5,style),action:'interrupt'};
+    interrupt??={at:now,last:now,step:0};
+    if(now-interrupt.at<83){
+     const path=withdrawal[live];
+     // Never skip the actual withdrawing hand on a late mobile paint.
+     // The cat's next phase still cuts this optional pose at the old cap.
+     if(interrupt.step+1<path.length&&now-interrupt.last>=14){
+      interrupt.step++;interrupt.last=now;
+     }
+     return {index:pose(path[interrupt.step],style),action:'interrupt'};
+    }
     live=-1;
     return null;
    }

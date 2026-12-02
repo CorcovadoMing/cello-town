@@ -19,3 +19,33 @@ test('new touch shows a bounded arm lift without extending the cat jump',()=>{
  assert.equal(main.sample(7620,{...settings,phase:'hop-down'}),null);
  assert.equal(main.sample(8660,{...settings,enabled:false}),null);
 });
+
+test('departing from forehead withdraws the actual hand and cat poses without jumping to the tail exit',()=>{
+ for(const [style,cels] of [['palms',[2,1,13,12]],['folded',[8,7,15,14]]]){
+  const m=createLapAffection(),s={phase:'lap',poseStyle:style,enabled:true};
+  m.sample(0,s);assert.equal(m.sample(7420,s)?.index,cels[0]);
+  const down={...s,phase:'prep-down'};
+  assert.deepEqual([7440,7460,7480,7500].map(t=>m.sample(t,down)?.index),cels);
+  assert.equal(m.sample(7523,down),null);
+  assert.equal(m.sample(7580,{...s,phase:'hop-down'}),null);
+ }
+});
+test('a later stroke starts on its actual shoulder or tail contact cel before raising the hand',()=>{
+ for(const [at,from] of [[7780,3],[8240,4]]){
+  const m=createLapAffection(),s={phase:'lap',enabled:true};
+  m.sample(0,s);assert.equal(m.sample(at,s)?.index,from);
+  const down={...s,phase:'prep-down'};
+  assert.equal(m.sample(at+20,down)?.index,from);
+  assert.equal(m.sample(at+40,down)?.index,5);
+ }
+});
+
+test('a slow paint retains the first withdrawal intermediate without increasing the handoff',()=>{
+ const m=createLapAffection(),s={phase:'lap',enabled:true};
+ m.sample(0,s);m.sample(7420,s);
+ const down={...s,phase:'prep-down'};
+ assert.equal(m.sample(7440,down)?.index,2);
+ assert.equal(m.sample(7483,down)?.index,1);
+ assert.equal(m.sample(7507,down)?.index,13);
+ assert.equal(m.sample(7523,down),null);
+});
