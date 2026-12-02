@@ -87,12 +87,13 @@ test('reference companion pink replaces only its verge pin at native scale',()=>
  assert.throws(()=>makeCottageFlowers({...opts,nativeVergePink:fake}),/dimensions disagree/);
 });
 
-test('only the four freestanding cottage groups can occlude a rear actor',async()=>{
+test('freestanding cottage groups can occlude a rear actor, unlike the window box',async()=>{
  const {cottageActorOccluders,cottageFlowerPins}=await import('../target-batch-cottage-flowers.js');
  const layers=cottageFlowerPins.map(p=>({id:p.id,x:p.x-p.width/2,y:p.y-p.height,w:p.width,h:p.height,depth:p.y}));
  const at=(x,y)=>cottageActorOccluders(layers,y,{x:x-60,y:y-140,w:120,h:154}).map(p=>p.id);
  assert.ok(at(861,370).includes('lupins-left-of-hydrangeas'));
  assert.ok(at(978,321).includes('shaded-shrub-behind-blossoms'));
  assert.deepEqual(at(848,456),[]);
- assert.deepEqual(at(1450,390),[],'window and barrel fixtures keep their original pass');
+ assert.ok(at(1450,390).includes('pink-blossoms-in-existing-barrel'));
+ assert.deepEqual(at(1500,390),[],'window box remains part of the fixed facade');
 });

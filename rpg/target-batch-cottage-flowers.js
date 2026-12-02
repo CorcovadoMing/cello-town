@@ -52,11 +52,14 @@ function transparentBounds(image,buffer){
  return [x1,y1,Math.min(width,x2+2)-x1,Math.min(height,y2+2)-y1];
 }
 const margin=6;
-// This correction is only for the four physically freestanding plants
-// behind the left cottage footpath, never wall vines or flower boxes.
-const actorDepthPins=new Set(['shaded-shrub-behind-blossoms','lupins-left-of-hydrangeas','hydrangeas-below-lantern','white-blossoms-aligned']);
+// Physically freestanding plants can overlap an actor; wall vines and the
+// window box are behind the walkable plane. Barrel flowers move from their
+// rim, but sort at the barrel's measured ground contact, not at the rim.
+const barrelFlowerId='pink-blossoms-in-existing-barrel';
+const barrelFlowerActorDepth=441;
+const actorDepthPins=new Set(['shaded-shrub-behind-blossoms','lupins-left-of-hydrangeas','hydrangeas-below-lantern','white-blossoms-aligned',barrelFlowerId]);
 export function cottageActorOccluders(layers,footY,{x,y,w,h}){
- return layers.filter(layer=>actorDepthPins.has(layer.id)&&footY<layer.depth-4&&
+ return layers.filter(layer=>actorDepthPins.has(layer.id)&&footY<(layer.id===barrelFlowerId?barrelFlowerActorDepth:layer.depth-4)&&
   x+w>layer.x&&x<layer.x+layer.w&&y+h>layer.y&&y<layer.y+layer.h);
 }
 
