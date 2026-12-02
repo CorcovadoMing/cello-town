@@ -61,9 +61,12 @@ export function createCatStretchReturn(){
   if(snap||!Number.isFinite(now)){reset();return -1;}
   if(!plan){
    if(!requested||!Number.isInteger(from)||from<2||from>11)return -1;
-   const cels=from<=3?Array.from({length:from+1},(_,i)=>from-i):
+   const cels=from<=5?Array.from({length:from+1},(_,i)=>from-i):
     [...(from<8?[from]:[]),...Array.from({length:13-Math.max(8,from)},(_,i)=>Math.max(8,from)+i)];
-   plan=cels.map((cel,i)=>[cel,i===0?38:cel===12||cel===0?40:56]);
+   // The intermediate loading cels have not reached the deep hold.
+   // Retrace those contacts instead of pushing the chest farther down
+   // after the heroine has started away.
+   plan=cels.map((cel,i)=>[cel,from===4||from===5?36:i===0?38:cel===12||cel===0?40:56]);
    index=0;at=now;
   }
   if(now-at>=plan[index][1]){

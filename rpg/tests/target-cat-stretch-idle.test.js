@@ -59,3 +59,14 @@ test('manual authored stretch tolerates the RAF timestamp preceding the touch an
  assert.deepEqual(west.map(k=>k.cel),[-1,-1,-1,0]);
  assert.equal(p(4000,0).finished,true);
 });
+
+test('shallow stretch visually unloads the traversed paw placements without reaching the full bow',async()=>{
+ const {createCatStretchReturn}=await import('../target-cat-stretch-idle.js');
+ for(const from of [4,5]){
+  const r=createCatStretchReturn(),out=[];
+  for(let t=0;t<=36*(from+1);t+=36){
+   out.push(r.sample(t,{from:t===0?from:-1,requested:true}));
+  }
+  assert.deepEqual(out,[...Array.from({length:from+1},(_,i)=>from-i),-1]);
+ }
+});
