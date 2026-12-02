@@ -143,7 +143,7 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
   ctx.drawImage(frontFanBroadBlade,-7,-68);ctx.restore();
  };
  // Reuse the same wind raster. The caller clips it to real actor pixels.
- const foregroundFan=lowerFan?{...lowerFan,paint(ctx,ms){
+ const foregroundFan=lowerFan?{...lowerFan,w:Math.max(lowerFan.w,frontFanBroadBlade?412+frontFanBroadBlade.width-lowerFan.x:0),paint(ctx,ms){
   lowerFan.paint(ctx,ms);paintFrontFanBlade(ctx,ms);
  }}:null;
  return {count:layers.length,registered:registered.length,casters,

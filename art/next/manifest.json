@@ -3910,7 +3910,7 @@
       "placement": {
         "status": "fixed",
         "boxPx": {
-          "width": 46,
+          "width": 82,
           "height": 69
         },
         "pivotInBoxPx": {
@@ -3923,7 +3923,7 @@
         }
       },
       "targetPng": {
-        "width": 46,
+        "width": 82,
         "height": 69,
         "basis": "per-image"
       }
