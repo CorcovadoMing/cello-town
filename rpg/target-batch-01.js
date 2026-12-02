@@ -154,7 +154,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const shoreDaisyRearAnchorJob=decode(import('./target-batch-01-shore-daisy-rear-anchor-native.js'));
  const barrelHoopWearJob=decode(import('./target-batch-01-cottage-barrel-hoop-wear-native.js'));
  const gableCapWearJob=decode(import('./target-batch-01-cottage-gable-cap-wear-native.js'));
- const eastRoofWearJob=decode(import('./target-batch-01-cottage-east-roof-wear-native.js'));
+ const eastRoofWearJob=decode(import('./target-batch-01-cottage-east-roof-wear-native.js?v=364-weathered-roof-sw-blink'));
  const roofWestEdgeFlecksJob=decode(import('./target-batch-01-cottage-west-tile-exterior-flecks-native.js'));
  const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=254-eave-tip'));
  const westEaveSeamJob=decode(import('./target-batch-01-cottage-west-eave-seam-native.js'));
