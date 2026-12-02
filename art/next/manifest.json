@@ -4683,6 +4683,36 @@
       }
     },
     {
+      "id": "cottage-window-pot-clay-face-native",
+      "group": "architecture",
+      "title": "窗台盆器的圓唇與斜面陶色",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-pot-clay-face-native.png",
+      "qa": "只恢復盆口及盆身的圓角、陶色和腳座；保留上方花葉、窗框與石台。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 38,
+          "height": 26
+        },
+        "pivotInBoxPx": {
+          "x": 18,
+          "y": 22
+        },
+        "topLeftInScenePx": {
+          "x": 1484,
+          "y": 304
+        }
+      },
+      "targetPng": {
+        "width": 38,
+        "height": 26,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
