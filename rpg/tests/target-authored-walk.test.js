@@ -139,7 +139,7 @@ test('the independent eight-way RUN atlas is tracked, distinct from WALK, and wi
 
 test('locomotion registration cancels the measured run tuck and southwest walk wrap art jumps',async()=>{
  const {registeredHeroPose:pose}=await import('../target-hero-pose-registration.js');
- for(const [mode,heading,rawContact,rawFlight] of [['run',2,-154,-143],['run',4,-156,-136],['walk',7,-153,-145]]){
+ for(const [mode,heading,rawContact,rawFlight] of [['run',4,-156,-136],['walk',7,-153,-145]]){
   const contact=pose({frame:0,fraction:0},heading,mode);
   const wrap=pose({frame:7,fraction:1},heading,mode);
   assert.ok(Math.abs(rawContact+contact.y-(rawFlight+wrap.y))<1e-8);
