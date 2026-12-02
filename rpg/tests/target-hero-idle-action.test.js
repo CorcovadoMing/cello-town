@@ -207,3 +207,15 @@ test('NE has a solid bodice between the body and lifted forearm, not a backgroun
   }
  }
 });
+
+test('touch takes over at the byte-exact neutral endpoints without an extra frame hold',()=>{
+ const idle=createHeroStrapIdle({delay:0,cooldown:3000}),opts={heading:1,eligible:true};
+ for(const [time,expected] of [[0,0],[strapDuration-120,5]]){
+  idle.reset();idle.sample(0,opts);
+  if(time>500)idle.sample(500,opts);
+  assert.equal(idle.sample(time,opts)?.frame,expected);
+  assert.equal(idle.recover(time+8,{requested:true}),null);
+  assert.equal(idle.active(),false);
+  assert.equal(idle.sample(time+16,opts),null);
+ }
+});

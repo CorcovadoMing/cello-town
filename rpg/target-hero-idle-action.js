@@ -15,11 +15,12 @@ export function strapFrameAt(elapsed){
 // reach, 3 grip, 4 release. Early interrupts reverse an incomplete reach;
 // from the held pose, finish the existing hand-release (4) then settle (5).
 const recoveries=[
- [[0,40]], [[1,45],[0,45]], [[2,45],[1,55],[0,45]],
- [[3,48],[4,85],[5,58]], [[4,62],[5,50]], [[5,45]],
+ null, [[1,45],[0,45]], [[2,45],[1,55],[0,45]],
+ [[3,48],[4,85],[5,58]], [[4,62],[5,50]], null,
 ];
 export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800,supportsHeading=heading=>heading===strapHeading}={}){
  let started=null,last=null,due=0,lastFrame=-1,activeHeading=null,recovery=null,neutralUntil=0;
+ const finish=now=>{started=recovery=null;lastFrame=-1;last=now;due=now+cooldown;neutralUntil=now+180;return null;};
  const reset=()=>{started=last=null;due=0;lastFrame=-1;activeHeading=null;recovery=null;neutralUntil=0;};
  const body=(frame,releasing=false)=>({key:'strap:'+frame,action:'strap',frame,heading:activeHeading,...(releasing?{releasing}:null)});
  return {reset,
@@ -38,7 +39,11 @@ export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800,suppo
    if(!recovery){
     if(!requested||lastFrame<0)return null;
     if(last===null||now<last||now-last>maxTick){reset();return null;}
-    recovery={plan:recoveries[lastFrame],step:0,at:now};started=null;
+    const plan=recoveries[lastFrame];
+    // Cels 0 and 5 are the exact planted neutral artwork. No reach has
+    // started (or the hand has already let go), so don't hold the tap.
+    if(!plan)return finish(now);
+    recovery={plan,step:0,at:now};started=null;
    }
    if(now<recovery.at||now-recovery.at>maxTick){reset();return null;}
    const {plan}=recovery;
@@ -47,9 +52,7 @@ export function createHeroStrapIdle({delay=3950,cooldown=14000,maxTick=800,suppo
     // closed grip directly to walking without ever showing the release.
     recovery.step++;recovery.at=now;
    }
-   if(recovery.step>=plan.length){
-    recovery=null;lastFrame=-1;last=now;due=now+cooldown;neutralUntil=now+180;return null;
-   }
+   if(recovery.step>=plan.length)return finish(now);
    return body(plan[recovery.step][0],true);
   },
   sample(now,{eligible=false,heading=null}={}){

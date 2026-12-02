@@ -3,7 +3,7 @@ import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=233-loaf-forepaw';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose} from './target-cat-stretch-idle.js?v=248-outdoor-alert-release';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
-import {createHeroStrapIdle} from './target-hero-idle-action.js?v=226-carry-eight';
+import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=229-neutral-cancel';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
@@ -14,7 +14,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=255-outdoor-bed-pocket';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=244-native-bench-loaf';
-import {createTargetRoom} from './target-room.js?v=249-stretch-release';
+import {createTargetRoom} from './target-room.js?v=250-neutral-tap';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=275-pond-edges';
