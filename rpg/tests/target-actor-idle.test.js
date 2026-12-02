@@ -145,3 +145,23 @@ test('the native west lick turns the muzzle down toward the chest without displa
  assert.deepEqual(dip(49,18),[0,0],'tail remains still');
  for(let x=0;x<57;x++)for(let y=35;y<49;y++)assert.deepEqual(dip(x,y),[0,0]);
 });
+
+test('bench launch plants, turns inward, and loads the original paw-root before moving into the leap',async()=>{
+ const {catLapTakeoff}=await import('../target-actor-idle.js');
+ const turn=[5,4,3,2];
+ assert.deepEqual(catLapTakeoff('anticipate',0,turn),{heading:5,cel:-1});
+ assert.deepEqual(catLapTakeoff('anticipate',82,turn),{heading:3,cel:-1});
+ assert.deepEqual(catLapTakeoff('anticipate',190,turn),{heading:2,cel:0});
+ assert.deepEqual(catLapTakeoff('anticipate',382,turn),{heading:2,cel:3});
+ assert.deepEqual(catLapTakeoff('hop-up',84,turn),{heading:2,cel:4});
+ assert.equal(catLapTakeoff('hop-up',180,turn),null);
+ assert.equal(catLapTakeoff('hop-down',30,turn),null);
+ assert.equal(catLapTakeoff('anticipate',210,null),null);
+ const fs=await import('node:fs');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const p=decodePng(fs.readFileSync(new URL('../../art/next/source/actors/cat-bench-coil-east.png',import.meta.url)));
+ for(let i=1;i<5;i++)for(let y=53;y<58;y++){
+  const start=y*p.width*4,frame=start+i*74*4;
+  assert.deepEqual(p.pixels.subarray(frame,frame+74*4),p.pixels.subarray(start,start+74*4));
+ }
+});
