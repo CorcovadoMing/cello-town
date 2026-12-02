@@ -2743,7 +2743,7 @@
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/registered-fence-01/fence-distal-white-shrub.png",
-      "qa": "原圖可見花枝與葉片的透明分離，固定原地支點，畫在欄木後方。",
+      "qa": "依參考圖重切不規則象牙色花頭、細梗與重疊葉；移除大而重複的雛菊副本，同原地支點與欄木遮擋。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
@@ -2768,6 +2768,36 @@
       "sourceMinimumPx": {
         "width": 546,
         "height": 130
+      }
+    },
+    {
+      "id": "fence-distal-pale-sprig",
+      "group": "outdoors",
+      "title": "石屋西側白花後的淡黃綠花枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/registered-fence-01/fence-distal-pale-sprig.png",
+      "qa": "依參考圖分離的葉片和細梗，保留樹幹、葉間透明及白花前景；原位支點使用既有風動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 65,
+          "height": 57
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 56
+        },
+        "topLeftInScenePx": {
+          "x": 960,
+          "y": 75
+        }
+      },
+      "targetPng": {
+        "width": 65,
+        "height": 57,
+        "basis": "per-image"
       }
     },
     {

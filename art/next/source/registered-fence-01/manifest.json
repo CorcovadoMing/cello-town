@@ -108,5 +108,15 @@
     "anchorX": 1036,
     "anchorY": 308,
     "paintDepth": 287
+  },
+  {
+    "name": "fence-distal-pale-sprig",
+    "x": 960,
+    "y": 75,
+    "w": 65,
+    "h": 57,
+    "anchorX": 985,
+    "anchorY": 131,
+    "paintDepth": 131
   }
 ]

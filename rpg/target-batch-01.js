@@ -167,7 +167,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const foregroundPathJob=decode(import('./target-batch-01-foreground-path-earth-native.js'));
  const northBrokenTurfJob=decode(import('./target-batch-01-oak-north-path-broken-turf-edge-native.js'));
  const sunnyPathJob=decode(import('./target-batch-01-sunny-path-fringe-native.js'));
- const fenceVinesJob=import('./target-batch-01-fence-registered.js').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
+ const fenceVinesJob=import('./target-batch-01-fence-registered.js?v=270-distal-white-botany').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
  const farUpperJob=decode(import('./target-batch-01-far-fence-upper-leaf-native.js'));
  const cottageBarrelClimbersJob=decode(import('./target-batch-01-cottage-barrel-rear-climbing-leaves-native.js'));
  const cottageBasalOverleafJob=decode(import('./target-batch-01-cottage-white-basal-overleaf-native.js'));
@@ -346,7 +346,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   },
   makePlate(buffer){
    const nativeFar=makeBatchShore({registered:fenceVines.filter(p=>p.name.includes('-distal-')),includeLegacy:false,buffer});
-   return makeFarBackground({previous:plateImage,clean,westEaveSeam,northRoofMatte,roofWestEdgeFlecks,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fenceEastFootShadow,fenceEastPaleSlab,fenceEastTerminalPlantingDepth,fanBankGround:fanShore.slice(0,2),treeAtlases,understory:[null,null,gardenDaisyFront],nativeFar,buffer,show:showWoodland});
+   return makeFarBackground({previous:plateImage,clean,westEaveSeam,northRoofMatte,roofWestEdgeFlecks,eastRoofWear,gableCapWear,barrelHoopWear,shoreDaisyRearAnchor,cottageWhiteRootContact,fenceFootContact,fenceWestGap,westWoodlandBacking,fenceEastFootShadow,fenceEastPaleSlab,fenceEastTerminalPlantingDepth,fanBankGround:fanShore.slice(0,2),treeAtlases,nativeFar,buffer,show:showWoodland});
   },
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants,shorePoints){
    const plantCaster=plant.caster?[plant.caster]:[];
