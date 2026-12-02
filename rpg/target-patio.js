@@ -44,7 +44,7 @@ export const previewPatioLayout={...outdoorPlacement,
  const left=prop.id.endsWith('west')?504:764;
  // The new seat is backless: don't trigger the old tall chair silhouette
  // by clicking empty lawn over it. Keep solid feet and approach unchanged.
- return {...prop,hit:[[left,386],[left+69,386],[left+73,406],[left+69,428],[left,428]]};
+ return {...prop,bootFloorOffset:8,hit:[[left,386],[left+69,386],[left+73,406],[left+69,428],[left,428]]};
 })};
 const q=p=>p.hit??p.solid;
 function inside(list,x,y){
@@ -148,6 +148,12 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
   },
  };
 }
+// A fixed desk-chair pose brings boots to the older seat height. Keep
+// pelvis/torso fixed to the new stool and ease only the lower cels to its floor.
+export function patioBootContact(offset,seatProgress){
+ const q=Math.max(0,Math.min(1,(seatProgress-.65)/.35));
+ return (offset??0)*q*q*(3-2*q);
+}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>x*x*(3-2*x);
 const SIT=390,EAST_PLANTED=.42;
@@ -202,7 +208,7 @@ export function createPatioSeat({eastAnticipation=()=>false}={}){
   const chairAnticipation=east&&u<=EAST_PLANTED?
     u<.05?0:u<.135?1:u<.30?2:u<.39?4:6:null;
   return {...actor,x:actor.x+(o.seat.x-actor.x)*f,y:actor.y+(o.seat.y-actor.y)*f,
-   groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,chairAnticipation,seatId:o.id,walking:false};
+   groundY:actor.y,drawDepth:actor.y+(o.seat.depth-actor.y)*f,heading:o.seat.heading,seat,chairAnticipation,seatId:o.id,bootContact:patioBootContact(o.bootFloorOffset,q),walking:false};
  }
  const settledView=now=>mode?.phase==='seated'&&now-mode.at>=SIT?{...mode.o.seat,id:mode.o.id}:null;
  return {go,arrive,leave,figure,settledView,seatedOn:id=>mode?.phase==='seated'&&mode.o.id===id,phase:()=>mode?.phase??null,reset(){mode=null;}};

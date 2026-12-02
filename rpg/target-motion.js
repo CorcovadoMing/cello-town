@@ -29,7 +29,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=290-east-chair-turn';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=293-stool-foot-contact';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=263-nav-solid-cache';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=266-partial-sit';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -408,7 +408,8 @@ function paint(layer,actor,now,g=cx){
    : layer.idle[span]));
  if(!pose)return;
  const lift=isPet&&actor.placeAboveBench;
- if(!lift)marker(actor.x+support,actor.y,zoom*(isPet?.48:1),g);
+ const bootContact=!isPet&&seat===2&&!chairAnticipation?(actor.bootContact??0):0;
+ if(!lift)marker(actor.x+support,actor.y+bootContact,zoom*(isPet?.48:1),g);
  g.save();g.translate(actor.x+support,actor.y);g.scale(zoom,zoom);
  if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east'&&!chairAnticipation)g.scale(-1,1);
  g.imageSmoothingEnabled=false;
@@ -418,6 +419,11 @@ function paint(layer,actor,now,g=cx){
   const x=registered.x-pose.foot,y=registered.y-h;
   g.drawImage(pose.sheet,sx,sy,w,top,x,y,w,top);
   g.drawImage(pose.sheet,sx,sy+top,w,lower,x,y+top,w,lower+registered.lower);
+ }
+ else if(bootContact>0){
+  const [sx,sy]=pose.rect,lower=Math.min(46,h-1),upper=h-lower,y=-h+(pose.yRise??0);
+  g.drawImage(pose.sheet,sx,sy,w,upper,-pose.foot,y,w,upper);
+  g.drawImage(pose.sheet,sx,sy+upper,w,lower,-pose.foot,y+upper,w,lower+bootContact/zoom);
  }
  else if(gait&&direct)g.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
  else if(gait){if(isPet)paintStride(g,pose,gait,true,span);else paintHumanStride(g,pose,gait,span,blend,hero.steps);}
