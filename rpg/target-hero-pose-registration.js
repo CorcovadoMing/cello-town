@@ -27,3 +27,9 @@ export function registeredHeroPose(stride,heading,mode='walk'){
  const clearance=running?7*flight:0;
  return {x,y,lower:idleSole-sole-y-clearance,clearance};
 }
+
+export const heroRunLandingHold=64;
+export function heroRunLanding(stride){
+ if(!stride||![3,7].includes(stride.frame))return null;
+ return {frame:(stride.frame+1)%8,fraction:0};
+}
