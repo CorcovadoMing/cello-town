@@ -70,3 +70,20 @@ test('every complete gait pose carries the same exact open east eye window, with
   for(let y=95;y<=111;y++)assert.ok(sample(body,i*W+90,row*H+y)[3]>170,`disconnected neckline ${id}:${y}`);
  }
 });
+
+test('the moving east bag joins the unchanged original hair on the actual leather layer',()=>{
+ const body=read('hero-identity-east-body'),rig=read('hero-identity-east-case'),joined=read('hero-identity-east-combination'),standing=read('hero-strap-case-e');
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)assert.deepEqual(sample(rig,x,y),sample(standing,x,y));
+ for(const row of [1,2])for(let key=0;key<8;key++){
+  let leaks=0,contactRows=0;
+  for(let y=42;y<92;y++){
+   let l=0,r=0;for(let x=33;x<96;x++){
+    if(sample(rig,key*W+x,row*H+y)[3]>115)l=x;
+    if(!r&&sample(body,key*W+x,row*H+y)[3]>115)r=x;
+   }
+   if(l&&r&&r-l<8)contactRows++;
+   if(l&&r-l>1&&r-l<8)for(let x=l+1;x<r;x++)if(sample(joined,key*W+x,row*H+y)[3]<125)leaks++;
+  }
+  assert.ok(contactRows>=46&&leaks<=2,`east seam row ${row}/${key}: ${contactRows} registered rows, ${leaks} translucencies`);
+ }
+});

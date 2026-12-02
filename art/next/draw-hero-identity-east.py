@@ -110,6 +110,30 @@ def author_figure(head,body,offset):
    f=front[3]*(1-t);b=back[3]*t;q=f+b
    if q>1:out.buf[i:i+4]=bytes([round((front[k]*f+back[k]*b)/q)for k in range(3)]+[round(q)])
  return out
+def complete_east_case():
+ # Source luggage was cut against the canonical standing hair and dress.
+ # Put back its already-occluded leather only where those objects covered
+ # the bag. The authored brown contour, buckles and body stay untouched.
+ shell=first(cw,case)
+ authority=first(bw,idleBody)
+ for y in range(37,142):
+  span=[x for x in range(30,84) if shell.buf[(y*W+x)*4+3]>170]
+  if not span:continue
+  end=max(span)
+  reach=5 if 43<=y<=128 else 3
+  if not any(authority.buf[(y*W+x)*4+3]>170 for x in range(end+1,min(W,end+reach+2))):continue
+  # Continue adjacent inboard leather across the original body-shaped
+  # cut, not the near-black antialias at its old occlusion edge.
+  seam=[tuple(shell.buf[(y*W+x)*4:(y*W+x)*4+3]) for x in range(max(span[0],end-6),end-2)
+        if shell.buf[(y*W+x)*4+3]>165]
+  if not seam:continue
+  rgb=[round(median(c[j] for c in seam)) for j in range(3)]
+  for x in range(end+1,min(86,end+reach+1)):
+   o=(y*W+x)*4
+   if authority.buf[o+3]<85 or shell.buf[o+3]>165:continue
+   shell.buf[o:o+4]=bytes(rgb+[252])
+ return shell
+closedCase=complete_east_case()
 def carry(row,phase):
  angle=(.010 if row else .005)*(1,-1,-.4,.5)[phase%4]+(.020 if row else 0)
  dx=-.4 if not row else -1.65
@@ -120,7 +144,7 @@ def carry(row,phase):
    u=x-62-dx;v=y-95-dy
    sx=round(62+cos(angle)*u+sin(angle)*v)
    sy=round(95-sin(angle)*u+cos(angle)*v)
-   k=(sy*cw+sx)*4;j=(y*W+x)*4;out.buf[j:j+4]=case[k:k+4]
+   k=(sy*W+sx)*4;j=(y*W+x)*4;out.buf[j:j+4]=closedCase.buf[k:k+4]
  return out
 allBody=Cel(8*W,3*H);allRig=Cel(8*W,3*H);allInk=Cel(8*W,3*H)
 for out,data,span in ((allBody,idleBody,bw),(allRig,idleRig,rw),(allInk,idleFull,iw)):out.paste(first(span,data),0,0)
