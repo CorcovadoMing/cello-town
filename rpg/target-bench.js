@@ -27,6 +27,9 @@ export const benchApproach={
 // The artwork projects the seat slightly behind the physical stand-up point.
 export const benchFeet = {...benchApproach,y:townBench.depth+8};
 export const benchSitDuration=390;
+export function benchSitProgressMs(elapsed,reducedMotion=false){
+ return reducedMotion?benchSitDuration:Math.max(0,Math.min(benchSitDuration,elapsed));
+}
 export function benchPose(elapsed,reducedMotion=false){
  if(reducedMotion)return 2;
  return elapsed<108?0:elapsed<254?1:2;

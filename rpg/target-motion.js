@@ -27,7 +27,7 @@ import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=263-nav-solid-cache';
-import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=252-cat-touch';
+import {townBench,benchApproach,benchFeet,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=266-partial-sit';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
 import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=100';
 import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
@@ -505,15 +505,18 @@ function stopBench(now){
  if(bench?.state==='seated'){
   if(catLap.view()){
    bench.exit=true;bench.reseat=false;status.textContent='等橘白貓跳回地面。';
-  }else{bench={state:'standing',at:now};status.textContent='你從長椅站起來。';}
+  }else{
+   const from=benchSitProgressMs(now-bench.at,still.matches);
+   bench={state:'standing',at:now,from};status.textContent='你從長椅站起來。';
+  }
  }
  else if(bench?.state==='standing')bench.reseat=false;
  else if(bench?.state==='approach'||bench?.state==='turning')bench=null;
 }
 function benchFigure(t){
  if(bench?.state!=='seated'&&bench?.state!=='standing')return player;
- const t0=still.matches?benchSitDuration:t-bench.at;
- const elapsed=bench.state==='seated'?t0:Math.max(0,benchSitDuration-t0);
+ const t0=still.matches?benchSitDuration:Math.max(0,t-bench.at);
+ const elapsed=bench.state==='seated'?t0:Math.max(0,(bench.from??benchSitDuration)-t0);
  const u=Math.min(1,Math.max(0,elapsed/benchSitDuration)),ease=u*u*(3-2*u);
  return {...player,y:player.y+(benchFeet.y-player.y)*ease,groundY:player.y,seat:benchPose(elapsed,still.matches)};
 }
@@ -563,7 +566,7 @@ function loop(t){
   snap:still.matches||document.hidden||!!heroPet.active()});
  heroStrapReleasing=!!strapRelease;
  const noticeRelease=heroNotice.recover(t,{requested:!!(path.length||keys.size),snap:still.matches||document.hidden||!!heroPet.active()});
- if(bench?.state==='standing'&&(still.matches||t-bench.at>=benchSitDuration)){
+ if(bench?.state==='standing'&&(still.matches||t-bench.at>=(bench.from??benchSitDuration))){
   const reseat=bench.reseat;bench=null;
   if(reseat){if(path.length)bench={state:'approach'};else seatBench(t);}
  }

@@ -61,3 +61,16 @@ test('resting lap cat samples its actual atlas frame instead of claiming a fixed
  assert.equal(benchLapCatPixel({x:1487,y:434},root,pose,1),null);
  assert.equal(benchLapCatPixel({x:1487,y:415},root,null,1),null);
 });
+
+test('standing from a partially played sit reverses from the visible progress, not the final seat',async()=>{
+ const {benchSitProgressMs,benchPose,benchSitDuration}=await import('../target-bench.js');
+ assert.equal(benchSitProgressMs(-2),0);
+ for(const elapsed of [61,161,263]){
+  const from=benchSitProgressMs(elapsed);
+  assert.equal(from,elapsed);
+  assert.equal(benchPose(from),benchPose(elapsed));
+  assert.equal(benchPose(from-from),0);
+ }
+ assert.equal(benchSitProgressMs(800),benchSitDuration);
+ assert.equal(benchSitProgressMs(61,true),benchSitDuration);
+});
