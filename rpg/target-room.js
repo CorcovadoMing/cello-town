@@ -19,7 +19,7 @@ import {headingFor,walkingFrame} from './target-directions.js?v=086';
 export const roomSize={width:1672,height:941};
 const S=roomSize.width/1080;
 const pt=([x,y])=>({x:x*S,y:y*S}),world=a=>a.map(pt);
-const inspectionFocus=Object.freeze({mirror:{x:568,y:490},manuscript:{x:975,y:384},cello:{x:1410,y:690}});
+const inspectionFocus=Object.freeze({mirror:{x:568,y:490},manuscript:{x:975,y:384},stand:{x:1287,y:488},cello:{x:1410,y:690}});
 export function roomInspectionHeading(id,actor){
  const focus=inspectionFocus[id];
  return focus?headingFor(focus.x-actor.x,focus.y-actor.y,actor.heading):null;
