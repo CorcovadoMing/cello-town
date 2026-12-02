@@ -5855,6 +5855,36 @@
       }
     },
     {
+      "id": "cottage-chimney-lower-ochre-tile-native",
+      "group": "architecture",
+      "title": "煙囪下方赭色筒瓦的窯燒紋",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-chimney-lower-ochre-tile-native.png",
+      "qa": "只恢復煙囪下方同一片赭瓦的窯燒紋與捲曲暗邊；保留鄰瓦、煙囪與屋頂外形。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 38,
+          "height": 36
+        },
+        "pivotInBoxPx": {
+          "x": 19,
+          "y": 28
+        },
+        "topLeftInScenePx": {
+          "x": 1443,
+          "y": 128
+        }
+      },
+      "targetPng": {
+        "width": 38,
+        "height": 36,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-second-barrel-tile-face-native",
       "group": "architecture",
       "title": "西屋簷第二片筒瓦的舊陶面",
