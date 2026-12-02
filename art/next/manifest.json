@@ -4893,6 +4893,66 @@
       }
     },
     {
+      "id": "cottage-west-grove-canopy-pocket-native",
+      "group": "vegetation",
+      "title": "屋背西緣老葉後的小暗隙",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-grove-canopy-pocket-native.png",
+      "qa": "補原圖的遠層深度，保留白花和杉木欄。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 56,
+          "height": 46
+        },
+        "pivotInBoxPx": {
+          "x": 31,
+          "y": 41
+        },
+        "topLeftInScenePx": {
+          "x": 832,
+          "y": 95
+        }
+      },
+      "targetPng": {
+        "width": 56,
+        "height": 46,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-west-grove-angled-leaves-native",
+      "group": "vegetation",
+      "title": "屋背西緣的斜枝葉簇",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-grove-angled-leaves-native.png",
+      "qa": "重新描出缺少的整組葉片，保留枝間暗處和原有前景白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 56,
+          "height": 46
+        },
+        "pivotInBoxPx": {
+          "x": 31,
+          "y": 41
+        },
+        "topLeftInScenePx": {
+          "x": 832,
+          "y": 95
+        }
+      },
+      "targetPng": {
+        "width": 56,
+        "height": 46,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-high-olive-branch-native",
       "group": "vegetation",
       "title": "屋頂西側遠灌木的高橄欖枝",
