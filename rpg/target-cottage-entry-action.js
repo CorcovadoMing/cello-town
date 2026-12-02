@@ -1,5 +1,5 @@
 import {projectExteriorLeafEnd} from './target-door-projection.js?v=352-solid-oak-end';
-import {exteriorEntryRoot,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=353-canonical-press-plane';
+import {exteriorEntryRoot,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=355-door-contact-woodland';
 import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stride';
 
 export const cottageEntryStance=exteriorEntryRoot;

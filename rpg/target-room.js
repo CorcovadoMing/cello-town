@@ -29,7 +29,7 @@ import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-ta
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
-import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=354-restore-southeast';
+import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
@@ -237,7 +237,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   roomEntryCloseCel(arrivalClose.sample.phase,arrivalClose.sample.fraction,doorProgress):-1;
  function warmArrivalClose(){
   if(!arrivalPreview||!authoredHero||media.matches||arrivalFrames||arrivalArtJob)return;
-  arrivalArtJob=import('./target-room-entry-close-art.js?v=322-west-body').then(async ({heroRoomEntryClose})=>{
+  arrivalArtJob=import('./target-room-entry-close-art.js?v=355-door-contact-woodland').then(async ({heroRoomEntryClose})=>{
    if(heroRoomEntryClose.frames.length!==29)return;
    const sheet=await image(heroRoomEntryClose.source);
    arrivalFrames=heroRoomEntryClose.frames.map(frame=>({...frame,sheet}));

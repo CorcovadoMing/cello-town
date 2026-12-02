@@ -137,7 +137,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const recessRugJob=decode(import('./target-batch-01-cottage-recess-rug-native.js'));
  const doorArchRingJob=decode(import('./target-batch-01-cottage-door-arch-ring-native.js'));
  const doorRecessJob=decode(import('./target-batch-01-cottage-arch-room-generated.js'));
- const oakForkBackingJob=decode(import('./target-batch-01-oak-fork-backing-native.js'));
+ const oakForkBackingJob=decode(import('./target-batch-01-oak-fork-backing-native.js?v=355-door-contact-woodland'));
  const fanShoreJob=Promise.all([decode(import('./target-batch-01-shore-fan-bank-earth-native.js')),decode(import('./target-batch-01-shore-fan-shallow-water-native.js')),decode(import('./target-batch-01-shore-fan-foot-rock-native.js'))]);
  const roofChimneySprigJob=decode(import('./target-batch-01-cottage-east-chimney-hooked-sprig-native.js'));
  const roofEastHangingLeafJob=decode(import('./target-batch-01-cottage-east-hanging-leaf-native.js'));
