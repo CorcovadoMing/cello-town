@@ -100,7 +100,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const meadowRearForkJob=decode(import('./target-batch-01-meadow-ivory-blooms-rear-fork-native.js'));
  const westFanArchBladeJob=decode(import('./target-batch-01-shore-west-fan-arching-blade-native.js'));
  const westCottageCoolOpeningsJob=decode(import('./target-batch-01-cottage-far-woodland-cool-openings-native.js'));
- const westCottageFarTrunkJob=decode(import('./target-batch-01-cottage-far-woodland-trunk-fork-native.js'));
+ const westCottageFarTrunkJob=decode(import('./target-batch-01-cottage-far-woodland-trunk-fork-native.js?v=271-full-fork'));
  const centralBarrelWearJob=decode(import('./target-batch-01-cottage-central-barrel-weathering-native.js'));
  const benchSidePendantJob=decode(import('./target-batch-01-right-oak-bench-side-pendant-leaf-native.js'));
  const rightRootLawnJob=decode(import('./target-batch-01-right-oak-root-lawn-fringe-native.js'));
@@ -167,7 +167,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const foregroundPathJob=decode(import('./target-batch-01-foreground-path-earth-native.js'));
  const northBrokenTurfJob=decode(import('./target-batch-01-oak-north-path-broken-turf-edge-native.js'));
  const sunnyPathJob=decode(import('./target-batch-01-sunny-path-fringe-native.js'));
- const fenceVinesJob=import('./target-batch-01-fence-registered.js?v=270-distal-white-botany').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
+ const fenceVinesJob=import('./target-batch-01-fence-registered.js?v=271-distal-white-botany').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
  const farUpperJob=decode(import('./target-batch-01-far-fence-upper-leaf-native.js'));
  const cottageBarrelClimbersJob=decode(import('./target-batch-01-cottage-barrel-rear-climbing-leaves-native.js'));
  const cottageBasalOverleafJob=decode(import('./target-batch-01-cottage-white-basal-overleaf-native.js'));

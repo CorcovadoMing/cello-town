@@ -24,11 +24,12 @@ test('the four original fence vines are positioned by native pixels and retain i
  assert.equal(poses.size,vines.length);
 });
 
-test('the two distal sprays preserve distinct source coordinates, sizes and transparency',()=>{
+test('the distal shrubs and separate pale sprig preserve distinct source coordinates, sizes and transparency',()=>{
  const distal=placements.filter(p=>p.name.includes('-distal-'));
  assert.deepEqual(distal.map(p=>[p.name,p.x,p.y,p.anchorX,p.anchorY,p.w,p.h]),[
   ['fence-distal-coral-flowers',729,112,804,194,128,98],
   ['fence-distal-white-shrub',887,96,949,192,160,105],
+  ['fence-distal-pale-sprig',960,75,985,131,65,57],
  ]);
  for(const p of distal){
   const bytes=Buffer.from(artwork[p.name].split(',')[1],'base64');
