@@ -1,6 +1,7 @@
 // Compile explicitly drawn lids into complete 1:1 pose cels; there is no runtime
 // eye layer, clipping operation, transformation or change to the base open pose.
 import fs from 'node:fs';
+import {drawEastBlink} from './draw-east-blink.mjs';
 import {decodePng,encodePng} from './scene-png.mjs';
 const source=new URL('source/actors/hero-room-cello-reach.png',import.meta.url);
 const target=new URL('../../rpg/target-room-cello-blink-art.js',import.meta.url);
@@ -10,23 +11,7 @@ const make=(x,y)=>((y*im.width+x)*4);
 for(const [f,[dx,dy]] of offsets.entries())for(let closed=0;closed<2;closed++){
  const row=closed*H;
  for(let y=0;y<H;y++)im.pixels.copy(pixels,make(f*W,row+y),make(f*W,y),make((f+1)*W,y));
- for(let i=0;i<11;i++){
-  const x=99+i; const [top,low]=[[78,81],[76,82],[75,83],[74,83],[74,83],[74,83],[74,82],[75,82],[76,81],[77,81],[78,80]][i];
-  const arc=[79,80,80,81,81,81,81,80,80,79,79][i]-(closed?0:3);
-  const qw=make(f*W+x+dx,85+dy),skin=[...im.pixels.subarray(qw,qw+3)];
-  const ink=[96,54,42],mix=i===0||i===10?.43:i===1||i===9?.75:1;
-  for(let y=top;y<=low;y++){
-   if(!closed&&y>arc)continue;
-   const j=make(f*W+x+dx,row+y+dy),a=pixels[j+3];
-   if(a<250)continue;
-   const edge=y===arc,under=y===arc+1,level=Math.max(-10,Math.min(7,(y-83)*1.6));
-   for(let k=0;k<3;k++){
-    const target=edge?ink[k]:skin[k]+level-(under?12:0);
-    const blend=mix*(y===top&&!edge?.65:1);
-    pixels[j+k]=Math.round(pixels[j+k]+(target-pixels[j+k])*blend);
-   }
-  }
- }
+ drawEastBlink(pixels,(x,y)=>make(f*W+x,row+y),dx,dy,closed);
 }
 const output=encodePng({width:im.width,height:2*H,bpp:4,pixels},input,{adaptive:true});
 const pack={source:'data:image/png;base64,'+output.toString('base64'),frames:offsets.flatMap((_,i)=>[0,1].map(s=>({rect:[i*W,s*H,W,H],foot:76})))};

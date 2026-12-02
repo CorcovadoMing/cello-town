@@ -366,7 +366,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
   return original;
  }).catch(error=>{imageJob=null;throw error;});
- const heroBlinkClock=createHeroBlink();let sideCelloBlink=-1;
+ const heroBlinkClock=createHeroBlink();let sideCelloBlink=-1,eastBlink=-1,eastBlinkFrames=null,eastBlinkJob=null;
+ function warmEastBlink(){
+  if(!authoredHero||media.matches||eastBlinkJob)return;
+  eastBlinkJob=import('./target-room-east-blink-art.js').then(async({heroRoomEastBlink})=>{
+   const sheet=await image(heroRoomEastBlink.source);
+   eastBlinkFrames=heroRoomEastBlink.frames.map(frame=>({...frame,sheet}));
+  }).catch(()=>{eastBlinkJob=null;});
+ }
  function loadCello(kind){
   if(celloAtlases[kind])return celloAtlases[kind];
   const state=celloAtlases[kind]={frames:null,failed:false};
@@ -400,7 +407,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloBlink:inside?sideCelloBlink:-1,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloBlink:inside?sideCelloBlink:-1,eastBlink:inside?eastBlink:-1,eastBlinkReady:!!eastBlinkFrames,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(arrivalHeading,exteriorOpening){
   const staged=arrivalPreview&&Number.isFinite(exteriorOpening)&&exteriorOpening>0;
   actor={...(staged?arrivalRoomStance:roomSpawn),heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
@@ -424,7 +431,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(inside)return;
   warmArrivalClose();await preload();if(inside||!valid())return;
   if(!root)root=overlay(canvas,v=>{scoreRaised=v;});
-  init(arrivalHeading,exteriorOpening);inside=true;warmExitReach();
+  init(arrivalHeading,exteriorOpening);inside=true;warmExitReach();warmEastBlink();
   setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
   canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(loop);
  }
@@ -582,11 +589,15 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // Traversal, speed and foot root are untouched.
   const stride=layer===hero?(backing&&heroStride?{...heroStride,frame:(8-heroStride.frame)%8}:heroStride):catStride;
   const gait=!atlas&&moving&&layer===hero?humanWalkSample(a.travel,indoorStepDistance,heading,z,a.walkDirection):null;
-  const pose=atlas?.[frameFromStride(heading,stride,moving)]??(moving?
+  const key=frameFromStride(heading,stride,moving);
+  const pose=atlas?.[key]??(moving?
     layer.steps[heading*2+(gait?gait.pose:walkingFrame(a.travel,layer.stride,2))]:layer.idle[heading]);
   const registered=moving&&authoredHero&&layer===hero&&atlas&&pose===atlas[frameFromStride(heading,stride,true)]?
     registeredHeroPose(heroStride,heading,mode):null;
-  return {pose,registered,gait,standingBasis:layer===hero&&(heading===2||heading===0)?hero.authored?.[heading]:undefined};
+  const blinking=layer===hero&&atlas&&heading===2&&eastBlink>=0&&eastBlinkFrames?eastBlinkFrames[
+   (moving?2+(mode==='run'?8:0)+((key-2)/8-1):(mode==='run'?1:0))*2+eastBlink
+  ]:null;
+  return {pose:blinking??pose,registered,gait,standingBasis:layer===hero&&(heading===2||heading===0)?hero.authored?.[heading]:undefined};
  }
  function painter(layer,a,now){
   const {pose:p,registered,gait,standingBasis}=sprite(layer,a);
@@ -834,9 +845,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    doorReadyAt=t;
   }else doorReadyAt=null;
   const blink=heroBlinkClock(t,{reduced:media.matches,hidden:document.hidden});
+  if(!media.matches&&!eastBlinkFrames)warmEastBlink();
+  eastBlink=eastBlinkFrames&&actor.heading===2&&celloCel<0&&!inputLocked()&&!heroLanding&&
+   (actor.walking||!(carryPreview.body?.[actor.heading]||strapBody))?blink:-1;
   sideCelloBlink=!(actor.walking||media.matches)&&blink>=0&&celloCel>=0&&
    (celloMoment?.kind??pending?.celloKind)==='side'&&celloAtlases.side?.blinks?blink:-1;
-  const key=[sideCelloBlink,doorProgress,arrivalClose?.sample.phase,arrivalClose?.sample.fraction,arrivalCel(),exitCel(),scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[sideCelloBlink,eastBlink,doorProgress,arrivalClose?.sample.phase,arrivalClose?.sample.fraction,arrivalCel(),exitCel(),scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
   const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;
