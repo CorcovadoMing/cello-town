@@ -5073,6 +5073,36 @@
       }
     },
     {
+      "id": "cottage-fence-golden-shrub-side-branch-native",
+      "group": "vegetation",
+      "title": "石屋外柵下金葉灌木的右側枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-fence-golden-shrub-side-branch-native.png",
+      "qa": "重建一組有可辨認的枝梗及單獨葉形；不改木柵、繡球和旁側白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 57,
+          "height": 59
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 55
+        },
+        "topLeftInScenePx": {
+          "x": 938,
+          "y": 257
+        }
+      },
+      "targetPng": {
+        "width": 57,
+        "height": 59,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottageside-far-gold-shoot-native",
       "group": "vegetation",
       "title": "石屋旁欄後的遠景黃綠新梢",
