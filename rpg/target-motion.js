@@ -4,7 +4,7 @@ import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStre
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
-import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=229-neutral-cancel';
+import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=253-outdoor-cat-clearance';
 import {registeredHeroPose} from './target-hero-pose-registration.js?v=212';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';
@@ -425,7 +425,7 @@ function tryHeroPet(now){
  if(!heroPetAtlas||!heroAuthored||!catAuthored||still.matches||document.hidden||catLap.view()||stretch||
     player.walking||path.length||keys.size||roomIntent||bench||patioSeat.phase()||lastCat.body?.loaf||lastCat.body?.groom||
     companion.behavior().mode!=='follow')return false;
- const plan=heroPetRoute(player,lastCat,nav);
+ const plan=heroPetRoute(player,lastCat,nav,{catClearance:30*outdoorActorScale(lastCat.y),preferBehindCat:true});
  if(!plan)return false;
  if(!plan.route.length&&!catLoafIdle.active()){
   if(!heroPet.begin(now,player,lastCat,{clear:nav.lineClear(player,lastCat)}))return false;

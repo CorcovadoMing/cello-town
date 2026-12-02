@@ -11,7 +11,7 @@ export function companionSegmentClear(a,b,leader,radius){
  return Math.hypot(ax+t*dx,ay+t*dy)>=radius-.001;
 }
 
-export function aroundCompanionLeader(nav,a,b,leader,radius){
+export function aroundCompanionLeader(nav,a,b,leader,radius,{preferBehind=false}={}){
  const clear=(p,q)=>companionSegmentClear(p,q,leader,radius)&&nav.lineClear(p,q);
  if(clear(a,b))return [b];
  if(range(b,leader)<radius)return null;
@@ -33,7 +33,12 @@ export function aroundCompanionLeader(nav,a,b,leader,radius){
   seen.add(i);
   for(let j=1;j<nodes.length;j++){
    if(seen.has(j)||!clear(nodes[i],nodes[j]))continue;
-   const c=cost[i]+range(nodes[i],nodes[j]);
+   const step=range(nodes[i],nodes[j]);
+   // A rear arc can keep a small stationary companion in front of the
+   // heroine instead of hidden by her case. This is path choice, not draw order.
+   const hides=preferBehind&&(nodes[i].y+nodes[j].y)*.5>leader.y+3&&
+    Math.abs((nodes[i].x+nodes[j].x)*.5-leader.x)<radius+15;
+   const c=cost[i]+step*(hides?2.8:1);
    if(c<cost[j]-.0001){cost[j]=c;prev[j]=i;}
   }
  }

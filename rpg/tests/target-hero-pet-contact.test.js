@@ -127,3 +127,27 @@ test('the piano-room pet approach walks around the planted cat without changing 
  }
  assert.ok(petContacts(safe.goal,cat,scaleAt).filter(Boolean).every(mark=>mark.error<=3));
 });
+
+test('garden petting takes the visible rear arc while keeping the planted target and same contact pose',async()=>{
+ const {heroPetRoute}=await import('../target-hero-pet-contact.js');
+ const {aroundCompanionLeader,companionSegmentClear}=await import('../target-companion-clearance.js');
+ const {createTargetNavigation}=await import('../target-ground.js');
+ const {previewPatioLayout}=await import('../target-patio.js');
+ const navigation=createTargetNavigation(13,undefined,previewPatioLayout.objects);
+ const hero={x:791,y:617},cat={x:735.90,y:576.33,heading:1};
+ const {outdoorActorScale}=await import("../target-authored-walk.js");
+ const radius=30*outdoorActorScale(cat.y);
+ const usual=heroPetRoute(hero,cat,navigation,{catClearance:radius});
+ const visible=heroPetRoute(hero,cat,navigation,{catClearance:radius,preferBehindCat:true});
+ assert.ok(usual.route[0].y>cat.y+20);
+ assert.ok(visible.route[0].y<=cat.y&&visible.route[1].y<cat.y-20);
+ assert.deepEqual(visible.route.slice(-2),usual.route.slice(-2));
+ for(let i=0;i<visible.route.length;i++){
+  const from=i?visible.route[i-1]:hero,to=visible.route[i];
+  assert.ok(navigation.lineClear(from,to)&&companionSegmentClear(from,to,cat,radius));
+ }
+ // A blocked rear arc does not make otherwise walkable petting impossible.
+ const northWall={isWalkable:(_x,y)=>y>=-2,lineClear:(p,q)=>p.y>=-2&&q.y>=-2};
+ const front=aroundCompanionLeader(northWall,{x:-45,y:10},{x:45,y:10},{x:0,y:0},23,{preferBehind:true});
+ assert.ok(front&&front.every(q=>q.y>=-2));
+});
