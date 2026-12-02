@@ -1,5 +1,5 @@
 import {makeRoomCello,roomCelloAt,roomCelloParts} from './target-room-cello.js?v=282-cello-components';
-import {makeMusicChair,musicChairAt,musicChairParts} from './target-room-chair.js?v=281-music-chair-model';
+import {makeMusicChair,musicChairAt,musicChairParts} from './target-room-chair.js?v=282-projected-members';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=280-back-stroke';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
