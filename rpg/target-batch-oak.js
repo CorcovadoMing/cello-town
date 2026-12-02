@@ -289,7 +289,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   ink.putImageData(repair,0,0);
   c.save();c.globalCompositeOperation='destination-over';c.drawImage(holes,0,0);c.restore();
   nativeRest=c.getImageData(0,0,w,h);nativeFrame=c.createImageData(w,h);
-  nativeWind=createCanopyGust({rgba:nativeRest.data,w,h,x:-edge,y:-155,side:'left'});
+  nativeWind=createCanopyGust({rgba:nativeRest.data,w,h,x:-edge,y:-155,side:'left',reuseOutput:true});
  }
  const restLeaf={rotation:0,scale:1};
  function sample(ms){

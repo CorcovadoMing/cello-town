@@ -198,7 +198,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  if(!dynamic)return {box,paintedPixels,get:()=>s,last:()=>0};
  const c=buffer(w,h),g=c.getContext('2d'),frame=g.createImageData(w,h);
  if(steadyCrown){
-  const pose=createCanopyGust({rgba:ink,w,h,x,y,side:'right'});
+  const pose=createCanopyGust({rgba:ink,w,h,x,y,side:'right',reuseOutput:true});
   let stamp=0;
   return {box,paintedPixels,active:paintedPixels,last:()=>stamp,get(ms=0){
    const step=Math.round(Math.max(ms,0)*30/1000)*1000/30;

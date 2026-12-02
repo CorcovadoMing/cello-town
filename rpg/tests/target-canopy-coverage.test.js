@@ -58,3 +58,18 @@ test('sparse canopy tips reach intermediate and diagonal bilinear taps',()=>{
  assert.ok(out[(7*w+12)*4+3]>10,'diagonal subpixel coverage is not clipped');
  assert.equal(out[(6*w+17)*4+3],0,'must not expand outside the sample footprint');
 });
+
+test('dedicated wind raster buffer remains byte exact across phases, reset and replacement',()=>{
+ const w=37,h=23,rgba=new Uint8ClampedArray(w*h*4);let n=613;
+ for(let i=0;i<rgba.length;i++){n=(Math.imul(n,1664525)+1013904223)>>>0;rgba[i]=i%4===3&&i%17<7?0:n>>>24;}
+ for(const side of ['left','right']){
+  const options={rgba,w,h,x:side==='left'?170:1520,y:244,side};
+  const stock=createCanopyGust(options),trial=createCanopyGust({...options,reuseOutput:true});
+  const full=new Uint8ClampedArray(rgba.length);
+  let reused=new Uint8ClampedArray(rgba.length);
+  for(const t of [0,1,50,320,911,1177,5400,0,883,7600,67,12012]){
+   if(t===5400||t===883)reused=new Uint8ClampedArray(rgba.length).fill(193);
+   assert.deepEqual(trial(reused,t),stock(full,t),`side=${side}, ms=${t}`);
+  }
+ }
+});

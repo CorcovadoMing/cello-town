@@ -25,7 +25,7 @@ export function canopyWindPose(ms,side,x,y){
  return shove(wind(ms,side),f.reach,f.cos,f.sin,f.cos2,f.sin2);
 }
 
-export function createCanopyGust({rgba,w,h,x,y,side}){
+export function createCanopyGust({rgba,w,h,x,y,side,reuseOutput=false}){
  const active=[],fields=[];
  // A gust samples up to 3.8 px horizontally and .98 px vertically.
  // Mark the complete bilinear footprint, including the interior and
@@ -50,8 +50,12 @@ export function createCanopyGust({rgba,w,h,x,y,side}){
   active.push((j<<16)|i);fields.push(f.reach,f.cos,f.sin,f.cos2,f.sin2);
  }
  const field=Float32Array.from(fields),pixels=Uint32Array.from(active);
+ // The native raster owns its persistent frame exclusively. Every
+ // active lane is overwritten, so unchanged bytes only need one copy.
+ let seeded=null;
  return (out,ms)=>{
-  out.set(rgba);if(!(ms>0))return out;
+  if(!reuseOutput||seeded!==out||!(ms>0)){out.set(rgba);seeded=out;}
+  if(!(ms>0))return out;
   const [fade,s,c,u,v]=wind(ms,side);
   for(let i=0;i<pixels.length;i++){
    const xy=pixels[i],row=xy>>>16,col=xy&65535,z=i*5;
