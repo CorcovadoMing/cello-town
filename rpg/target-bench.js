@@ -56,3 +56,13 @@ export function benchTurnHeadings(from,to=1){
  const d=(to-from+8)%8,step=d<=4?1:-1,n=Math.min(d,8-d);
  return n?Array.from({length:n+1},(_,i)=>(from+i*step+8)%8):[];
 }
+
+
+// Map the actual resting cat sprite to its atlas pixel. Transparent corners
+// still belong to the exposed bench; world collisions are unchanged.
+export function benchLapCatPixel(point,root,pose,scale){
+ if(!point||!root||!pose||!(scale>0))return null;
+ const [sx,sy,w,h]=pose.rect;
+ const x=Math.floor((point.x-root.x)/scale+pose.foot),y=Math.floor((point.y-root.y)/scale+h);
+ return x>=0&&x<w&&y>=0&&y<h?{x:sx+x,y:sy+y}:null;
+}

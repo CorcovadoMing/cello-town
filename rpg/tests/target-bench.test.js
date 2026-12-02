@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {townBench,benchApproach,benchFeet,benchPose,benchTapHit,benchWoodForeground} from '../target-bench.js';
+import {townBench,benchApproach,benchFeet,benchPose,benchTapHit,benchWoodForeground,benchLapCatPixel} from '../target-bench.js';
 import {objectAt,createTargetNavigation} from '../target-ground.js';
 test('playable bench has a blocked seat and a reachable stand-up point based on its footprint',()=>{
  const nav=createTargetNavigation();
@@ -50,4 +50,14 @@ test('arrivals turn through adjacent native standing bearings before the southea
   if(path.length)assert.equal(path.at(-1),1);
   for(let i=1;i<path.length;i++)assert.ok([1,7].includes((path[i]-path[i-1]+8)%8));
  }
+});
+
+
+test('resting lap cat samples its actual atlas frame instead of claiming a fixed bench rectangle',()=>{
+ const root={x:1479,y:432},pose={rect:[64,100,60,50],foot:24};
+ assert.deepEqual(benchLapCatPixel({x:1487,y:415},root,pose,1),{x:96,y:133});
+ assert.deepEqual(benchLapCatPixel({x:1487,y:415},root,pose,1.2),{x:94,y:135});
+ assert.equal(benchLapCatPixel({x:1530,y:430},root,pose,1),null);
+ assert.equal(benchLapCatPixel({x:1487,y:434},root,pose,1),null);
+ assert.equal(benchLapCatPixel({x:1487,y:415},root,null,1),null);
 });
