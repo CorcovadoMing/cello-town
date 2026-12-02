@@ -117,3 +117,17 @@ test('interrupt the first attentive turn without ever using the opposite alert s
  assert.equal(r.sample(661,{...opts,departing:true})?.cel,4);
  assert.equal(r.sample(669,{...opts,departing:true,hardReset:true}),null);
 });
+
+test('the second-sound lean has its own planted release into the already-seen near orientation',()=>{
+ const r=createRoomCatRest(),opts={...options,alertTiming:{frame:()=>6}};
+ r.sample(0,opts);assert.equal(r.sample(620,opts)?.key,'alert:6');
+ const frames=[];
+ for(let ms=636;ms<915;ms+=8){
+  const p=r.sample(ms,{...opts,eligible:false,departing:true});
+  if(p&&frames.at(-1)!==p.cel){assert.equal(p.phase,'release');frames.push(p.cel);}
+ }
+ assert.deepEqual(frames,[6,5,4,3,2,1,0]);
+ assert.equal(r.sample(920,{...opts,departing:true}),null);
+ r.reset();r.sample(0,opts);r.sample(620,opts);
+ assert.equal(r.sample(638,{...opts,departing:true,hardReset:true}),null);
+});

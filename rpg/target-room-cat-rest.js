@@ -35,7 +35,12 @@ export function createRoomCatRest({cooldown=71000}={}){
    if(!alertRelease&&departing&&standingActive==='alert'){
     // The first near-side glance has its own authored neck line. Return
     // through the keys already shown, never jump across to the other look.
-    const cels=standingCel>=4&&standingCel<=5?
+    const cels=standingCel===6?
+     // The second-sound key still carries the near-side lean. If the
+     // player leaves here, reverse it rather than jump to neutral or
+     // play the not-yet-seen far-side look.
+     [[6,27],[5,29],[4,27],[3,30],[2,33],[1,27],[0,26]]:
+     standingCel>=4&&standingCel<=5?
      Array.from({length:standingCel+1},(_,i)=>[standingCel-i,i===0?28:i===standingCel?28:37]):
      standingCel>=7&&standingCel<=10?[[10,55],[11,50],[12,36]]:null;
     if(cels)alertRelease={cels,index:0,at:now};
