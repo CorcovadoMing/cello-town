@@ -120,7 +120,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const bronzePadLipJob=decode(import('./target-batch-01-pond-bronze-pad-underlip-contact-native.js'));
  const midEastBroadLaminaJob=decode(import('./target-batch-01-pond-mid-east-lily-broad-lamina-native.js'));
  const upperLilyDepthJob=decode(import('./target-batch-01-pond-upper-two-lily-depth-native.js'));
- const roofWoodlandDepthJob=decode(import('./target-batch-01-cottage-roof-rear-woodland-depth-native.js'));
+ const roofWoodlandDepthJob=decode(import('./target-batch-01-cottage-roof-rear-woodland-depth-native.js?v=363-chimney-depth-west-blink'));
  const roofWoodlandMidJob=decode(import('./target-batch-01-cottage-roof-rear-mid-canopy-native.js'));
  const westWingDarkGroveJob=decode(import('./target-batch-01-cottage-west-wing-dark-grove-base-native.js'));
  const westWingOlivePlaneJob=decode(import('./target-batch-01-cottage-west-wing-olive-branch-plane-native.js'));
