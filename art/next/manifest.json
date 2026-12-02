@@ -3329,6 +3329,36 @@
       }
     },
     {
+      "id": "east-bench-landing-edge-grass-native",
+      "group": "terrain",
+      "title": "木凳踏石外緣的分層草束",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/east-bench-landing-edge-grass-native.png",
+      "qa": "分開接地細草面與前緣細葉。踏石、花、木凳、盆器和風動植栽不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 207,
+          "height": 54
+        },
+        "pivotInBoxPx": {
+          "x": 108,
+          "y": 49
+        },
+        "topLeftInScenePx": {
+          "x": 1335,
+          "y": 475
+        }
+      },
+      "targetPng": {
+        "width": 207,
+        "height": 54,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "east-bench-walkway-fine-turf-native",
       "group": "terrain",
       "title": "石屋東側踏石外緣的細草",
