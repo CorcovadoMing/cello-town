@@ -9,3 +9,21 @@ test('canopy darkens moss midtones more than sunlit leaf tips without changing b
  assert.equal(result[3],173);assert.equal(result[7],254);
  assert.deepEqual(result.slice(8,12),wood);assert.deepEqual(result.slice(12,16),clear);
 });
+
+test('integer RGBA lookup matches the original smoothstep byte-for-byte',()=>{
+ const oldSmooth=(lo,hi,x)=>{const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t);};
+ const source=new Uint8ClampedArray(1<<19);let seed=0xa7cd;
+ for(let i=0;i<source.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;source[i]=seed>>>24;}
+ for(const weight of [.83,1,1.16]){
+  const expected=source.slice(),found=source.slice();
+  for(let k=0;k<expected.length;k+=4){
+   if(!expected[k+3])continue;
+   const [r,g,b]=expected.subarray(k,k+3);
+   const leaf=oldSmooth(-7,9,g-r)*oldSmooth(8,29,g-b);
+   const sun=oldSmooth(119,202,g)*oldSmooth(0,49,b),mix=leaf*weight*(1-sun*.88);
+   expected[k]=r*(1-.30*mix);expected[k+1]=g*(1-.19*mix);expected[k+2]=b*(1-.10*mix);
+  }
+  gradeCanopyInk(found,weight);
+  assert.deepEqual(found,expected);
+ }
+});
