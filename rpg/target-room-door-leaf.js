@@ -142,7 +142,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  l.globalCompositeOperation='source-over';l.restore();
  // Coordinates describe one rigid arched oak slab rotating about its
  // right jamb. Width and depth use the same perspective, not an alpha fade.
- const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,pieces=48,thickness=15;
+ const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,pieces=48,thickness=30;
  const profile=[368,305,276,258,249,248,253,262,276,294,313];
  const topAt=u=>{const f=u*(profile.length-1),i=Math.min(profile.length-2,Math.floor(f));return profile[i]+(profile[i+1]-profile[i])*(f-i);};
  const edgeWood=buffer(24,512),e=edgeWood.getContext('2d'),edgePixels=e.createImageData(24,512);
