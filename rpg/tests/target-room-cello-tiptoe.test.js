@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {decodePng} from '../../art/next/scene-png.mjs';
 import {celloGestureFor,celloTiptoeApproach,celloTiptoeHeading,celloTiptoeContact,celloTiptoeCel,celloTiptoeMs} from '../target-room-cello-tiptoe.js';
 import {roomCelloParts} from '../target-room-cello.js';
@@ -30,10 +31,23 @@ test('independently registered boots lift at the heels but retain their toe floo
  };
  const faces=Array.from({length:6},(_,i)=>measured(body,i));
  assert.deepEqual(faces.map(f=>f.floor),[167,167,167,167,167,167]);
- assert.deepEqual(faces.map(f=>f.top),[29,31,27,23,27,31]);
+ assert.deepEqual(faces.map(f=>f.top),[38,40,36,32,36,39]);
+ const canonical=decodePng(fs.readFileSync(new URL('../../art/next/source/actors/hero-strap-body-n.png',import.meta.url)));
+ const sample=(im,f,x,y)=>im.pixels.subarray((y*im.width+f*W+x)*4,(y*im.width+f*W+x+1)*4);
+ for(const [f,[dx,dy]] of [[0,0],[0,2],[0,-2],[1,-6],[0,-2],[0,1]].entries()){
+  for(let y=40;y<77;y++)for(let x=35;x<108;x++)
+   assert.deepEqual(sample(body,f,x+dx,y+dy),sample(canonical,0,x,y));
+ }
  assert.ok(faces.every(f=>Math.abs(f.footCenter-76.5)<2));
- assert.ok(faces[3].load<faces[0].load*.72,'less floor contact when heels are visibly raised');
+ assert.ok(faces[3].load<faces[0].load*.75&&faces[3].load<faces[1].load*.72,'less floor contact when heels are visibly raised');
  assert.deepEqual([0,1,2,3,4,5].map(f=>measured(caseRig,f).top),[19,21,17,13,17,20]);
+ // The near hair stays in front of the forearm; the exposed palm farther
+ // out remains byte-identical to its accepted native contact art.
+ assert.ok(alpha(canonical,0,110,79)>=250);
+ assert.ok(sample(canonical,0,110,79).subarray(0,3).every((n,k)=>Math.abs(n-sample(body,3,111,73)[k])<=3));
+ const palm=createHash('sha256');
+ for(let y=60;y<69;y++)for(let x=118;x<128;x++)palm.update(sample(body,3,x,y));
+ assert.equal(palm.digest('hex'),'6fb3e489c3f8cea78e604bf6801efe066604edec05cbbf7f5619cbd207ae44c8');
  assert.equal(alpha(caseRig,3,120,64),0,'the case does not hide palm contact');
  assert.ok(alpha(composite,3,120,64)>145);
  const stance=celloTiptoeApproach,z=1.17+(stance.y-650)*.00123;

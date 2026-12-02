@@ -48,9 +48,13 @@ def draw(gesture,body,index):
    canonical=master.buf[j:j+4] if 0<=u<W and 0<=v<H else (0,0,0,0)
    posed=body.buf[i:i+4]
    t=ease((v-line(outline,u)+.5)/3.25)
-   # During rear contact the raised hand is outside the hair. The exact high
-   # palm and its antialiased contour are part of the articulated pose.
-   if not east and index==3 and x>=112 and 57<=y<=76:t=1
+   # Her arm leaves the sleeve and rises BEHIND the right ribbon. In this
+   # little reachable region the original posed sleeve stays visible only
+   # through the transparent edge of her canonical hair, never painted over it.
+   if not east and index==3 and 57<=y<=87 and x>=line(((57,112),(69,110),(78,101),(86,97)),y):
+    f=canonical[3]; b=posed[3]*(1-f/255);q=f+b
+    if q>1:out.buf[i:i+4]=bytes([round((canonical[k]*f+posed[k]*b)/q)for k in range(3)]+[round(q)])
+    continue
    if east and x>=127:t=1
    if not t:out.buf[i:i+4]=bytes(canonical);continue
    if t==1:out.buf[i:i+4]=posed;continue

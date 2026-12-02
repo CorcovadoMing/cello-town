@@ -7,10 +7,12 @@ HERE=Path(__file__).resolve().parent
 source=HERE/'source/actors'
 h=runpy.run_path(str(HERE/'draw-hero-notice.py'))
 Cel,read_png,write_compact=(h[x] for x in ('Cel','read_png','write_compact'))
+identity=runpy.run_path(str(HERE/'hero-cello-identity.py'))
 W,H=152,169
 # Native registration from the complete sprites. Shares a planted boot
 # baseline; x is the midpoint of the boot pair rather than the advancing arm.
-# All authored head/body/clothes/boots are taken from the new image sheet.
+# The articulated pose supplies body, clothes, and boots. Identity materials
+# keep her own hair/face at the authored shoulder travel across those poses.
 keys=[(25,327,181.,0.,0.,0.),(390,688,543.,.1,2.,.005),
  (748,1077,899.5,.35,-2.,.012),(1111,1458,1258.,.78,-5.5,.018),
  (1481,1810,1624.,.37,-1.75,.009),(1842,2140,1990.5,.1,.7,.003)]
@@ -55,10 +57,11 @@ def rig(cfg):
  return out
 body=Cel(W*len(keys),H);case=Cel(body.w,H);merged=Cel(body.w,H)
 for i,key in enumerate(keys):
- b=native(key);c=rig(key)
+ b=identity['draw']('n',native(key),i);c=rig(key)
  body.paste(b,i*W,0);case.paste(c,i*W,0)
  # Rear view sees luggage in front of her jacket, never in place of it.
  frame=h['composite'](c,b,Cel(W,H),True)
+ if not i:frame=identity['first']('hero-idle-strap-n')
  merged.paste(frame,i*W,0)
 write_compact(body,source/'hero-room-cello-rear-body.png')
 write_compact(case,source/'hero-room-cello-rear-case-rig.png')
