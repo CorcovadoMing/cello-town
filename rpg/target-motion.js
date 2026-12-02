@@ -1,3 +1,4 @@
+import {createCatPetResponse} from './target-cat-pet-response.js?v=278';
 import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=271-strong-bow';
@@ -15,7 +16,7 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=274-roam-turn';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=277-grounded-cat';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=278-contact-lean';
 import {createTargetRoom} from './target-room.js?v=276-read-stand';
 import {createPondFish} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -233,7 +234,7 @@ if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  }).catch(()=>{/* The scene can still play every other idle without it. */});
 },450));
 const touchRoute=createTouchRoute();
-const heroPet=createHeroPetContact();
+const heroPet=createHeroPetContact(),catPetResponse=createCatPetResponse();
 let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null;
@@ -342,7 +343,7 @@ function paintRunningBatchGround(at,doorFrame,dt){
 
 let batchLast=-Infinity,batchMotionOrigin=null;
 function reset(paint=true){
- heroPet.cancel();heroPetRouteActive=false;heroPetPose=null;
+ heroPet.cancel();catPetResponse.reset();heroPetRouteActive=false;heroPetPose=null;
  touchRoute.reset();
  if(room.active())room.exit();
  catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();
@@ -729,6 +730,11 @@ function loop(t){
   if(petClear&&heroPet.begin(t,figure,c,{clear:true,reduced:still.matches}))status.textContent='你輕輕摸了摸橘白貓的額頭。';
  }
  heroPetPose=heroPet.sample(t,figure,c,{clear:petClear,reduced:still.matches||document.hidden});
+ const petLean=catPetResponse.sample(t,{
+  enabled:!!catAuthored&&c.heading===1&&!c.walking&&!still.matches&&!document.hidden,
+  touching:!!heroPetPose?.contact,withdrawing:heroPetPose?.frame===4,
+ });
+ if(petLean)c.body=petLean;
  const idleEligible=!heroLanding&&roomIntent===null&&bench?.state!=='turning'&&patioSeat.phase()!=='turning'&&!heroPet.active()&&!heroPetRouteActive&&wake&&!player.walking&&!path.length&&figure.seat==null&&!still.matches;
  if(idleEligible&&batch&&heroAuthored?.length===72)warmHeroStrap();
  if(heroPetPose){heroStrapIdle.reset();heroStrapReleasing=false;}

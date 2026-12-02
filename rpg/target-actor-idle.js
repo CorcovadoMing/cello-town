@@ -119,6 +119,17 @@ export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
  }
  if(authoredCat&&!idle.loaf&&!idle.groom){
   const mapped=authoredCatAppendages[heading]??authoredCatAppendages[1];
+  if(idle.petTilt!==undefined&&heading===1&&w===45&&h===51){
+   // Same 45x51 registered SE idle the forehead socket was measured on.
+   // Rotate about the held forehead (22+6, 51-42), never around center.
+   // The joint blends out at shoulder height and the paws stay exact.
+   if(y>=39)return [0,0];
+   const ox=28,oy=9,u=x-ox,v=y-oy;
+   const c=Math.cos(idle.petTilt),s=Math.sin(idle.petTilt);
+   const head=(1-smooth(24,39,y))*(1-smooth(15,23,Math.abs(u)));
+   const [tx,ty]=attachedTip(mapped.tail,x,y,idle.tail??0,false);
+   return [((c-1)*u-s*v)*head+tx,s*u*head+(c-1)*v*head+ty];
+  }
   if(idle.look!==undefined){
    const depth=y/h;if(depth>=.76)return [0,0];
    const [e0,e1]=mapped.ears,hx=(e0[2]+e1[2])*.5,hy=(e0[3]+e1[3])*.5+3;
@@ -184,7 +195,7 @@ export function makeActorIdlePainter(buffer){
    ctx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
    return;
   }
-  const listening=kind==='cat'&&authoredCat&&idle.look!==undefined;
+  const listening=kind==='cat'&&authoredCat&&(idle.look!==undefined||idle.petTilt!==undefined);
   const PAD=listening?8:4,cache=listening?listenCache:normalCache;
   const e=get(pose,cache,PAD),{c,g,base,out,W,H}=e;
   const key=`${heading}:${authoredCat}:${idle.key}`;
