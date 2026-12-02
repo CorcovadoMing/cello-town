@@ -331,7 +331,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
-  if(authoredHero)import('./target-room-cello-reach-art.js?v=300-near-rim').then(async ({heroRoomCelloReach})=>{
+  if(authoredHero)import('./target-room-cello-reach-art.js?v=303-rounded-cello-hand').then(async ({heroRoomCelloReach})=>{
    const sheet=await image(heroRoomCelloReach.source);celloFrames=heroRoomCelloReach.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{});
   const clean=cleanCat(original);
