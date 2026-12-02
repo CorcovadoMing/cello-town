@@ -2,6 +2,7 @@
 // canvas sprites (not on the larger generation strip). Do not borrow these
 // sockets for other headings or for cels with a different head silhouette.
 import {outdoorActorScale} from './target-authored-walk.js';
+import {aroundCompanionLeader,companionSegmentClear} from './target-companion-clearance.js';
 export const heroPetPalm=Object.freeze([null,null,Object.freeze({x:60,y:-12}),Object.freeze({x:63,y:-12}),null,null]);
 export const catPetForehead=Object.freeze({x:6,y:-42});
 export const contactHold=Object.freeze([105,185,440,540,225,155]);
@@ -91,7 +92,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
 // A short final southeast approach creates the same facing the contact
 // poses were drawn for. If the natural approach point is blocked, leave
 // the ordinary cat/ground tap behavior alone rather than snap or turn.
-export function heroPetRoute(hero,cat,navigation,{scaleAt=outdoorActorScale,maxRange=135}={}){
+export function heroPetRoute(hero,cat,navigation,{scaleAt=outdoorActorScale,maxRange=135,catClearance=0}={}){
  if(!valid(hero)||hero.walking||hero.seat!=null||!eligible(cat)||gap(hero,cat)>maxRange)return null;
  const goal=heroPetApproach(cat,navigation,scaleAt);
  if(!goal)return null;
@@ -100,5 +101,18 @@ export function heroPetRoute(hero,cat,navigation,{scaleAt=outdoorActorScale,maxR
  if(!navigation.isWalkable(setup.x,setup.y)||!navigation.lineClear(setup,goal))return null;
  const route=navigation.findPath(hero,setup);
  if(!Array.isArray(route)||!route.length)return null;
- return {goal,route:[...route,goal]};
+ if(!(catClearance>0))return {goal,route:[...route,goal]};
+ // The indoor cat stays planted throughout this approach. Treat its
+ // footprint as a small, temporary obstacle, not terrain or a new paw
+ // anchor. Preserve the final SE contact line and exact authored socket.
+ if(!companionSegmentClear(setup,goal,cat,catClearance))return null;
+ let from=hero;
+ const clear=[];
+ for(const to of route){
+  if(gap(from,to)<.001)continue;
+  const section=aroundCompanionLeader(navigation,from,to,cat,catClearance);
+  if(!section)return null;
+  clear.push(...section);from=to;
+ }
+ return {goal,route:[...clear,goal]};
 }

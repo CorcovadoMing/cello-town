@@ -1,7 +1,7 @@
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=249-stretch-release';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
-import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=229-neutral-cancel';
+import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=251-indoors-cat-clearance';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=133';
@@ -223,7 +223,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
      Math.abs(catSupport?.offset??0)>.12||companion.behavior().mode!=='follow')return false;
   petAtlas??=petFrames();
   if(!petAtlas)return false;
-  const plan=heroPetRoute(actor,cat,navigation,{scaleAt:cameraScale,maxRange:175});
+  const plan=heroPetRoute(actor,cat,navigation,{scaleAt:cameraScale,maxRange:175,catClearance:30*cameraScale(cat.y)});
   if(!plan||!visiblePetContact(plan.goal,cat))return false;
   if(plan.route.length||catRest){
    route=plan.route;petApproach=true;actor.locomotionMode='walk';

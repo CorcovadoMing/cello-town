@@ -107,3 +107,23 @@ test('cancelling after the hand has started reaching still draws withdrawal',()=
  assert.equal(action.sample(130,hero,cat,clear).frame,4);
  assert.equal(action.takeReady(),null);
 });
+
+test('the piano-room pet approach walks around the planted cat without changing its authored hand socket', async()=>{
+ const {heroPetRoute}=await import('../target-hero-pet-contact.js');
+ const {companionSegmentClear}=await import('../target-companion-clearance.js');
+ const {createRoomNavigation}=await import('../target-room.js');
+ const navigation=createRoomNavigation(),scaleAt=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
+ const hero={x:1080,y:920},cat={x:1036.08,y:885.91,heading:1};
+ const base=heroPetRoute(hero,cat,navigation,{scaleAt,maxRange:175});
+ const radius=30*scaleAt(cat.y),safe=heroPetRoute(hero,cat,navigation,{scaleAt,maxRange:175,catClearance:radius});
+ assert.ok(!companionSegmentClear(hero,base.route[0],cat,radius));
+ assert.deepEqual(safe.goal,base.goal);
+ assert.deepEqual(safe.route.slice(-2),base.route.slice(-2)); // final SE alignment is identical
+ assert.ok(safe.route.length>base.route.length);
+ const from=[hero,...safe.route];
+ for(let i=1;i<from.length;i++){
+  assert.ok(navigation.lineClear(from[i-1],from[i]));
+  assert.ok(companionSegmentClear(from[i-1],from[i],cat,radius));
+ }
+ assert.ok(petContacts(safe.goal,cat,scaleAt).filter(Boolean).every(mark=>mark.error<=3));
+});
