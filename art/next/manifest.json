@@ -4923,6 +4923,36 @@
       }
     },
     {
+      "id": "shore-west-fan-arching-blade-native",
+      "group": "vegetation",
+      "title": "西岸蘆葉向左彎出的長葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-west-fan-arching-blade-native.png",
+      "qa": "只恢復西岸石後向左拱出的蘆葉，從葉柄錨定風動；原有活葉、岸石、水面維持。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 78,
+          "height": 65
+        },
+        "pivotInBoxPx": {
+          "x": 70,
+          "y": 61
+        },
+        "topLeftInScenePx": {
+          "x": 19,
+          "y": 451
+        }
+      },
+      "targetPng": {
+        "width": 78,
+        "height": 65,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",

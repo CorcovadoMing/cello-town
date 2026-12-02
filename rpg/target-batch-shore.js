@@ -116,7 +116,7 @@ function prepRegistered(a,i,buffer) {
  if(a.image.naturalWidth!==a.w||a.image.naturalHeight!==a.h) throw Error('Registered shore dimensions disagree');
  return prep(p,a.image,[0,0,a.w,a.h],buffer);
 }
-export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
+export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
  const patches=legacyShorePatches(registered,includeLegacy),sprites={reed,flowers},sources={};
  for(const {kind} of patches)sources[kind]??=crop(sprites[kind],buffer);
  const layers=patches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
@@ -142,6 +142,10 @@ export function makeBatchShore({reed,flowers,registered=[],bankRock,middleRock,b
   if(daisyLowerStone)ctx.drawImage(daisyLowerStone,365,697);
   if(foregroundMainBoulder)ctx.drawImage(foregroundMainBoulder,270,818);
   if(upperSedgeWedge)ctx.drawImage(upperSedgeWedge,248,603);
+  if(westFanArchBlade){
+   ctx.save();ctx.translate(89,512);ctx.transform(1,0,.013*Math.sin(ms/1330),1,0,0);
+   ctx.drawImage(westFanArchBlade,-70,-61);ctx.restore();
+  }
   for(const c of casters)c.paint(ctx,ms);
   // The new visible lamina shares the rooted bank pose without adding a second shadow.
   if(frontFanBroadBlade){
