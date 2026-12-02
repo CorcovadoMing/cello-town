@@ -5493,6 +5493,36 @@
       }
     },
     {
+      "id": "cottage-east-eave-woodland-fork-native",
+      "group": "vegetation",
+      "title": "石屋東簷外缺失的深林叉幹",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-eave-woodland-fork-native.png",
+      "qa": "只還原東簷外原圖可見的暗林與細長側幹，排除屋瓦、前方黃葉和牆面；原有風動保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 59,
+          "height": 78
+        },
+        "pivotInBoxPx": {
+          "x": 31,
+          "y": 66
+        },
+        "topLeftInScenePx": {
+          "x": 1613,
+          "y": 111
+        }
+      },
+      "targetPng": {
+        "width": 59,
+        "height": 78,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
