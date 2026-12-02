@@ -4,7 +4,7 @@ import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './t
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
-import {makeRoomDoorLeaf,makeRoomClosedDoor,roomDoorInUse,roomDoorLeafParts} from './target-room-door-leaf.js?v=306-redrawn-oak';
+import {makeRoomDoorLeaf,makeRoomClosedDoor,roomDoorInUse,roomDoorLeafParts} from './target-room-door-leaf.js?v=307-registered-assembly';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
@@ -338,7 +338,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(authoredHero)import('./target-room-score-lean-art.js?v=294-native-north').then(async ({heroScoreLean})=>{
    const sheet=await image(heroScoreLean.source);scoreLeanFrames=heroScoreLean.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{});
-  scene={original,scoreBlank:makeScoreBlank(original,buffer),musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),doorClosed:makeRoomClosedDoor(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  scene={original,scoreBlank:makeScoreBlank(original,buffer),musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),doorClosed:makeRoomClosedDoor(buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison

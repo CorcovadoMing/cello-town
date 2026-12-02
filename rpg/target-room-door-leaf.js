@@ -1,4 +1,4 @@
-import {paintNewOakDoor,paintDoorIron} from './target-door-texture.js?v=306-redrawn-oak';
+import {roomDoorAssemblyArt} from './target-room-door-assembly-art.js?v=307-registered-assembly';
 // Open oak leaf, independently projected from the fixed room plate.
 // The walk collider is not its screen silhouette. Each vertical strip has
 // the depth of its lower contact, from the near toe to its recessed hinge.
@@ -36,48 +36,60 @@ export function makeRoomDoorLeaf(plate,buffer){
 }
 
 
-// Registered interior aperture. The stone arch, lantern, threshold and
-// surrounding floor remain from the original plate; only the interior
-// opening and its own physical leaf are replaced while shut.
-export function makeRoomClosedDoor(plate,buffer){
- const left=49,top=248,right=215,bottom=899,w=right-left,h=bottom-top;
- const canvas=buffer(w,h), g=canvas.getContext('2d');
- const oak=buffer(w,h),wood=oak.getContext('2d');
- paintNewOakDoor(wood,w,h,{interior:true});
- paintDoorIron(wood,{x:88-left,y:605-top,scale:1.63,hingeX:178-left,hinges:[384-top,713-top]});
- // Recover only the exposed footprint of the old open toe. The donor
- // is the immediately adjoining untouched stone threshold below it.
- g.save();g.beginPath();
- roomDoorLeafParts[0].outline.forEach(({x,y},i)=>i?g.lineTo(x-left,y-top):g.moveTo(x-left,y-top));
- g.closePath();g.clip();g.beginPath();g.rect(100-left,809-top,115,92);g.clip();
- g.drawImage(plate,100,871,115,65,100-left,808-top,115,91);g.restore();
- const seam=new Path2D();
- seam.moveTo(60-left,892-top);seam.bezierCurveTo(63-left,759-top,60-left,536-top,62-left,369-top);
- seam.bezierCurveTo(61-left,313-top,80-left,265-top,109-left,251-top);
- seam.bezierCurveTo(137-left,241-top,176-left,271-top,192-left,311-top);
- seam.bezierCurveTo(208-left,347-top,208-left,515-top,211-left,677-top);
- seam.lineTo(212-left,780-top);seam.lineTo(60-left,892-top);
- seam.closePath();
- g.save();g.clip(seam);
- g.fillStyle='#392314';g.fillRect(0,0,w,h);
- // Set the door face visibly behind the wall lip. Its construction is
- // distinct from the outer arched doorway and the original pivoted leaf.
- g.save();g.translate(3,4);g.scale(.974,.988);g.clip(seam);
- g.drawImage(oak,0,0);g.restore();
- // The warm lantern strikes the left side; the deeper stone reveals a
- // narrow dark stop on the hinge side and along the threshold.
- const ambient=g.createLinearGradient(15,15,w-3,h*.42);
- ambient.addColorStop(0,'rgba(248,174,96,.18)');ambient.addColorStop(.5,'rgba(84,45,26,.04)');ambient.addColorStop(1,'rgba(21,15,13,.38)');
- g.fillStyle=ambient;g.fillRect(0,0,w,h);
- g.strokeStyle='#33231a';g.lineWidth=6.4;g.stroke(seam);
- g.strokeStyle='rgba(190,127,73,.52)';g.lineWidth=1.15;g.stroke(seam);
- g.beginPath();g.moveTo(61-left,884-top);g.lineTo(211-left,772-top);g.lineWidth=1.4;g.strokeStyle='rgba(203,148,94,.43)';g.stroke();
- g.restore();
- // The existing hanging lantern is in front of the aperture, never part
- // of its leaf. Preserve its silhouette and the warm iron/glass light.
- const lamp=[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334],[19,257]];
- g.save();g.beginPath();lamp.forEach(([x,y],i)=>i?g.lineTo(x-left,y-top):g.moveTo(x-left,y-top));g.closePath();g.clip();g.drawImage(plate,-left,-top);g.restore();
- return ctx=>ctx.drawImage(canvas,left,top);
+// Only the actual opening, the old swept oak silhouette, and its own
+// hardware may change. The original wall, cat, plants, lamp and rug
+// are intentionally not part of the cropped assembly.
+export const closedRoomDoorBounds=Object.freeze({x:50,y:239,w:168,h:660});
+const closedRoomDoorTexture=atob(roomDoorAssemblyArt);
+const addPolygon=(path,polygon)=>{
+ polygon.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();
+};
+export function makeRoomClosedDoor(buffer){
+ const {x,y,w,h}=closedRoomDoorBounds,canvas=buffer(w,h),g=canvas.getContext('2d');
+ const width=closedRoomDoorTexture.charCodeAt(0)*256+closedRoomDoorTexture.charCodeAt(1);
+ const height=closedRoomDoorTexture.charCodeAt(2)*256+closedRoomDoorTexture.charCodeAt(3);
+ if(width!==134||height!==512||closedRoomDoorTexture.length!==772+width*height)throw new Error('Invalid closed room door texture');
+ const wood=buffer(width,height),paint=wood.getContext('2d'),data=paint.createImageData(width,height);
+ for(let i=0;i<width*height;i++){
+  const k=4+3*closedRoomDoorTexture.charCodeAt(772+i),p=i*4;
+  data.data[p]=closedRoomDoorTexture.charCodeAt(k);
+  data.data[p+1]=closedRoomDoorTexture.charCodeAt(k+1);
+  data.data[p+2]=closedRoomDoorTexture.charCodeAt(k+2);
+  data.data[p+3]=255;
+ }
+ paint.putImageData(data,0,0);
+ g.translate(-x,-y);
+ const aperture=new Path2D();
+ aperture.moveTo(61,892);aperture.bezierCurveTo(63,761,60,536,62,369);
+ aperture.bezierCurveTo(61,314,80,265,108,248);
+ aperture.bezierCurveTo(136,239,175,271,193,311);
+ aperture.bezierCurveTo(208,347,208,514,211,678);
+ aperture.lineTo(213,781);aperture.lineTo(61,892);aperture.closePath();
+ const originalOpenLeaf=new Path2D();
+ for(const {outline} of roomDoorLeafParts)addPolygon(originalOpenLeaf,outline.map(({x,y})=>[x,y]));
+ // The near masonry isn't a ruler-straight edge. Cover only the few
+ // notches where the old daylight reaches beyond the median aperture
+ // edge, plus the exposed tip of the old swept sill.
+ const apertureNotches=new Path2D();
+ for(const notch of [
+  [[57,374],[64,370],[65,387],[59,393]],
+  [[55,544],[65,539],[66,565],[56,562]],
+  [[57,629],[65,626],[65,651],[58,650]],
+  [[54,734],[65,725],[66,755],[58,757]],
+  [[64,885],[74,876],[89,865],[103,855],[119,850],[127,849],[117,866],[116,870],[100,873],[84,887],[70,893]],
+ ])addPolygon(apertureNotches,notch);
+ // The independent loaded texture contains the complete closed leaf and
+ // structural shadows as one paint, never a stretched photograph of the
+ // old plank or a simulated translucent strip over the threshold.
+ for(const path of [aperture,originalOpenLeaf,apertureNotches]){
+  g.save();g.clip(path);g.imageSmoothingQuality='high';g.drawImage(wood,x,y,w,h);g.restore();
+ }
+ // Erase the masked overlay over the fixture rather than redrawing it:
+ // its exact source pixels, glass and light belong to the original room.
+ const lamp=new Path2D();
+ addPolygon(lamp,[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334],[19,257]]);
+ g.globalCompositeOperation='destination-out';g.fill(lamp);g.globalCompositeOperation='source-over';
+ return ctx=>ctx.drawImage(canvas,x,y);
 }
 
 // This visual timer never changes navigation or interaction targets.
