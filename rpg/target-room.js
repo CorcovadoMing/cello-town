@@ -12,7 +12,7 @@ import {makeRoomCello,roomCelloAt,roomCelloParts} from './target-room-cello.js?v
 import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=283-contact-silhouette';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
-import {makeActorIdlePainter} from './target-actor-idle.js?v=291-bank-watch';
+import {makeActorIdlePainter} from './target-actor-idle.js?v=292-bench-takeoff';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=237-opening-rise';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=249-stretch-release';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
