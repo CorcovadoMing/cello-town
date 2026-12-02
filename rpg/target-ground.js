@@ -51,9 +51,17 @@ export function createTargetNavigation(radius=13,excluded,patio=patioObjects){
  // Cache static blocking at quarter-tile resolution, shared by all path queries.
  const stride=4,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
  const solid=new Uint8Array(cols*rows);
+ // Same solid predicates and sample order as objectAt, but this fixed
+ // nav map needs no per-sample object lookup or exclusion check.
+ const footprint=collidersFor(patio).filter(o=>!excluded?.has(o.id)).map(o=>o.contains);
+ function blocked(x,y){
+  if(x<0||y<0||x>=width||y>=height)return true;
+  for(let k=0;k<footprint.length;k++)if(footprint[k](x,y))return true;
+  return false;
+ }
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=i*stride+stride/2,y=j*stride+stride/2;
-  if(offsets.some(([dx,dy])=>x+dx<0||y+dy<0||x+dx>=width||y+dy>=height||objectAt(x+dx,y+dy,excluded,patio)))solid[j*cols+i]=1;
+  for(const [dx,dy] of offsets)if(blocked(x+dx,y+dy)){solid[j*cols+i]=1;break;}
  }
  return createNavigation({width,height,tileSize:28,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }

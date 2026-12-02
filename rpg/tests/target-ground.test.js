@@ -35,3 +35,19 @@ test('exposed eastern oak root stops feet without blocking nearby grass',()=>{
  assert.ok(p.every((q,i)=>actual.lineClear(p[i-1]??from,q)));
  for(const o of patio)assert.ok(actual.isWalkable(o.approach.x,o.approach.y),o.id);
 });
+
+test('all outdoor quarter-tile samples keep the exact picking-footprint result',()=>{
+ const W=1672,H=941,r=13,q=r*.707;
+ const offsets=[[0,0],[r,0],[-r,0],[0,r],[0,-r],[q,q],[-q,q],[q,-q],[-q,-q]];
+ const patio=previewPatioLayout.objects;
+ for(const excluded of [undefined,new Set(patio.map(p=>p.id))]){
+  const n=createTargetNavigation(r,excluded,patio);
+  let checked=0;
+  for(let y=2;y<H;y+=4)for(let x=2;x<W;x+=4){
+   const expected=!offsets.some(([dx,dy])=>x+dx<0||y+dy<0||x+dx>=W||y+dy>=H||objectAt(x+dx,y+dy,excluded,patio));
+   if(n.isWalkable(x,y)!==expected)assert.equal(n.isWalkable(x,y),expected,`x=${x}, y=${y}`);
+   checked++;
+  }
+  assert.equal(checked,98230);
+ }
+});
