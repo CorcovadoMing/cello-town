@@ -90,8 +90,8 @@ const batchJob=wantsBatch?import('./target-batch-01.js?v=320-gable-desk-oak-chai
 async function prepareAtlas(asset){
  const sheet=await image(asset.source);return asset.frames.map(frame=>({...frame,sheet}));
 }
-const chairTurnJob=wantsBatch?image('../art/next/source/actors/hero-patio-east-turn.png').then(sheet=>
- Array.from({length:7},(_,i)=>({sheet,rect:[i*140,0,140,177],foot:65}))).catch(()=>null):Promise.resolve(null);
+const chairTurnJob=wantsBatch?import('./target-authored-patio-east-turn.js?v=290-east-chair-art')
+ .then(m=>prepareAtlas(m.heroPatioEastTurn)).catch(()=>null):Promise.resolve(null);
 let eastChairCels=null;chairTurnJob.then(cels=>{eastChairCels=cels;});
 const loadAuthored=()=>import('./target-authored-actor-assets.js?v=207-rug-barrel').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
  console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
