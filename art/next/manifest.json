@@ -5283,6 +5283,36 @@
       }
     },
     {
+      "id": "pond-mid-east-lily-broad-lamina-native",
+      "group": "outdoors",
+      "title": "睡蓮中層東側葉的完整寬輪廓",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-mid-east-lily-broad-lamina-native.png",
+      "qa": "重做中層東側整片葉的寬輪廓、被白粉花遮蔽的左端及下緣，保留現有獨立動畫、前後順序與水面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 60,
+          "height": 27
+        },
+        "pivotInBoxPx": {
+          "x": 35,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 85,
+          "y": 799
+        }
+      },
+      "targetPng": {
+        "width": 60,
+        "height": 27,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",

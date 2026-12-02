@@ -52,7 +52,7 @@ function crop(img,buffer){
  a=Math.max(0,a-3);b=Math.max(0,b-3);
  return [a,b,Math.min(w,d+4)-a,Math.min(h,e+4)-b];
 }
-function makeNativeLilies({image,parts},eastLilyStem,lowerEastWaterContact,bronzePadLip){
+function makeNativeLilies({image,parts},eastLilyStem,lowerEastWaterContact,bronzePadLip,midEastBroadLamina){
  const padIndex=parts.findIndex(p=>p.id===flowerId),f=parts.find(p=>p.id==='bloom');
  if(padIndex<0||!f||parts.length!==16)throw Error('Native lily atlas needs the pads and paired blossom');
  const pads=parts.filter(p=>p!==f),poses=pads.map(()=>batchLilyPose(0));let stamp=null;
@@ -70,7 +70,8 @@ function makeNativeLilies({image,parts},eastLilyStem,lowerEastWaterContact,bronz
     ctx.drawImage(lowerEastWaterContact,92-cx,826-cy);ctx.restore();
    }
    if(p.id==='bronze-right'&&bronzePadLip)ctx.drawImage(bronzePadLip,130-cx,793-cy);
-   sprite(ctx,p,-p.w/2,-p.h/2);
+   if(p.id==='center-east'&&midEastBroadLamina)ctx.drawImage(midEastBroadLamina,85-cx,799-cy);
+   else sprite(ctx,p,-p.w/2,-p.h/2);
    // Keep the bloom on the very same pad pivot, including during roll.
    if(p.id===flowerId)sprite(ctx,f,f.x-cx,f.y-cy);
    ctx.restore();
@@ -78,8 +79,8 @@ function makeNativeLilies({image,parts},eastLilyStem,lowerEastWaterContact,bronz
   ctx.restore();
  }};
 }
-export function makeBatchLilies({bloom,pad,buffer,native,eastLilyStem,lowerEastWaterContact,bronzePadLip}){
- if(native)return makeNativeLilies(native,eastLilyStem,lowerEastWaterContact,bronzePadLip);
+export function makeBatchLilies({bloom,pad,buffer,native,eastLilyStem,lowerEastWaterContact,bronzePadLip,midEastBroadLamina}){
+ if(native)return makeNativeLilies(native,eastLilyStem,lowerEastWaterContact,bronzePadLip,midEastBroadLamina);
  const pr=crop(pad,buffer),br=crop(bloom,buffer);
  // Cache the calibrated colors and display scale before animation.
  const filters=['brightness(.80) saturate(.90)','brightness(.99) saturate(.86)',
