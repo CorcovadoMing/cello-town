@@ -334,6 +334,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(touchPet.queue(performance.now(),callCat))return true;
   cancelPet();
   if(!companion.call())return false;
+  // The opening plate is a seated cat. Recall owns its route immediately,
+  // but its paws stay at that root until the existing authored rise ends.
+  // A repeated call cannot restart a rise that's already being played.
+  if(!catAwake&&pet.authored&&!media.matches&&!document.hidden)catWakeAt=performance.now();
   catYieldUntil=0;catReactionAt=catReaction=null;catAwake=true;touchRoute.interrupt();
   setStatus('你輕聲呼喚，橘白貓朝你走來。');
   return true;
