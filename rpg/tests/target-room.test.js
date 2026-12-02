@@ -101,3 +101,13 @@ test('the exposed garden paving at the bottom of the doorway takes exits, not th
  assert.ok(n.findPath(roomSpawn,roomAt(117,923).approach));
  assert.ok(n.findPath(roomSpawn,{x:192,y:906}));
 });
+
+test('manuscript inspection faces the actual desk paper, not the latest walking bearing',async()=>{
+ const {roomInspectionHeading,roomObjects}=await import('../target-room.js');
+ const actor={...roomObjects.find(o=>o.id==='manuscript').approach,heading:5};
+ assert.equal(roomInspectionHeading('manuscript',actor),4);
+ assert.equal(roomInspectionHeading('manuscript',{...actor,heading:3}),4);
+ assert.equal(roomInspectionHeading('desk-chair',actor),null);
+ const mirror={...roomObjects.find(o=>o.id==='mirror').approach,heading:6};
+ assert.equal(roomInspectionHeading('mirror',mirror),4);
+});

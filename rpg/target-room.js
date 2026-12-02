@@ -17,6 +17,11 @@ import {headingFor,walkingFrame} from './target-directions.js?v=086';
 export const roomSize={width:1672,height:941};
 const S=roomSize.width/1080;
 const pt=([x,y])=>({x:x*S,y:y*S}),world=a=>a.map(pt);
+const inspectionFocus=Object.freeze({mirror:{x:568,y:490},manuscript:{x:975,y:384}});
+export function roomInspectionHeading(id,actor){
+ const focus=inspectionFocus[id];
+ return focus?headingFor(focus.x-actor.x,focus.y-actor.y,actor.heading):null;
+}
 const shape=(points)=>world(points);
 const floor=shape([[31,460],[95,414],[268,381],[338,349],[433,329],[565,339],[716,339],
  [793,355],[919,367],[1032,422],[1080,458],[1080,608],[27,608],[31,538]]);
@@ -164,7 +169,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
  let scene,promise,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
-  pending=null,mirrorTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
+  pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
@@ -251,7 +256,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  catAwake=false;catWakeAt=null;pending=mirrorTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  catAwake=false;catWakeAt=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
   if(inside)return;
@@ -263,7 +268,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function exit(){
   if(!inside)return false;
-  inside=false;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=mirrorTurn=null;
+  inside=false;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=inspectionTurn=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
@@ -285,13 +290,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(!item)return false;
   const next=navigation.findPath(actor,item.approach);
   if(!next){setStatus('這裡被擋住了，請換個方向。');return false;}
-  route=next;pending=item;mirrorTurn=null;keys.clear();actor.locomotionMode=chooseMode(item.id);setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
+  route=next;pending=item;inspectionTurn=null;keys.clear();actor.locomotionMode=chooseMode(item.id);setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
  }
- const mirrorLook=()=>headingFor(568-actor.x,490-actor.y,actor.heading);
  function interact(o){
   lastTarget=o.id;
   if(o.id==='exit'){exit();return;}
-  if(o.id==='mirror')actor.heading=mirrorLook();
+  const heading=roomInspectionHeading(o.id,actor);if(heading!==null)actor.heading=heading;
   setStatus(o.label+'。');
   root.show(o.dialog,o.id==='manuscript');
  }
@@ -383,12 +387,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
    }else if(consumeWalkRoute(route,roomLocomotionSpeed(actor.locomotionMode)*dt,motion)&&pending){
     const o=pending;actor.walking=false;
-    if(o.id==='mirror'&&authoredHero&&!media.matches){
-     mirrorTurn??={at:t,headings:benchTurnHeadings(actor.heading,mirrorLook())};
-     const step=Math.floor((t-mirrorTurn.at)/benchTurnStepMs);
-     if(step<mirrorTurn.headings.length)actor.heading=mirrorTurn.headings[step];
-     else{pending=mirrorTurn=null;interact(o);}
-    }else{pending=mirrorTurn=null;interact(o);}
+    const heading=roomInspectionHeading(o.id,actor);
+    if(heading!==null&&authoredHero&&!media.matches){
+     inspectionTurn??={at:t,headings:benchTurnHeadings(actor.heading,heading)};
+     const step=Math.floor((t-inspectionTurn.at)/benchTurnStepMs);
+     if(step<inspectionTurn.headings.length)actor.heading=inspectionTurn.headings[step];
+     else{pending=inspectionTurn=null;interact(o);}
+    }else{pending=inspectionTurn=null;interact(o);}
    }
   }
   if(!inside)return;
@@ -483,7 +488,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const next=navigation.findPath(actor,p);
   if(next){
    route=Math.hypot(actor.x-p.x,actor.y-p.y)>.05?next:[];
-   keys.clear();pending=mirrorTurn=null;
+   keys.clear();pending=inspectionTurn=null;
    if(!route.length){touchRoute.interrupt();actor.locomotionMode='walk';return;}
    actor.locomotionMode=chooseMode(null);
    setStatus(actor.locomotionMode==='run'?'你朝新地點跑去。':'琴房裡只聽見木地板的腳步。');
@@ -512,7 +517,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   if(k==='Escape'){goToObject('exit');e.preventDefault();e.stopImmediatePropagation();return;}
   if(!(k in controls))return;
-  cancelPet();route=[];pending=mirrorTurn=null;actor.locomotionMode='walk';touchRoute.interrupt();
+  cancelPet();route=[];pending=inspectionTurn=null;actor.locomotionMode='walk';touchRoute.interrupt();
   if(!afterPet||held.has(k))keys.add(k);
   else{const [dx,dy]=controls[k];route=navigation.findPath(actor,{x:actor.x+12*dx,y:actor.y+12*dy})??[];}
   e.preventDefault();e.stopImmediatePropagation();
