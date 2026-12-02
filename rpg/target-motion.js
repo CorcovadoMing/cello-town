@@ -22,7 +22,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
-import {createTargetRoom} from "./target-room.js?v=322-arrival-close";
+import {createTargetRoom} from "./target-room.js?v=322-native-arrival-close";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -688,7 +688,7 @@ function useCottage(now,mode=()=> 'walk'){
  warmCottageEntry();
  const next=nav.findPath(player,cottageStep);
  if(!next)return false;
- leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode=mode();door.approach();
+ leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode=mode();door.approach();room.warmArrivalClose();
  holdStrapArrival();
  if(!path.length)arriveCottage(now);
  else status.textContent=player.locomotionMode==='run'?'跑向石屋門前。':'走到石屋門前。';
