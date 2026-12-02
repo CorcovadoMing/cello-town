@@ -3299,6 +3299,36 @@
       }
     },
     {
+      "id": "south-central-path-meadow-fringe-native",
+      "group": "terrain",
+      "title": "中央小徑南側的細葉草帶",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/south-central-path-meadow-fringe-native.png",
+      "qa": "以原圖重建小徑和粉花之間的一段自然草緣；與土徑、活花、風動投影和角色分層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 209,
+          "height": 94
+        },
+        "pivotInBoxPx": {
+          "x": 107,
+          "y": 80
+        },
+        "topLeftInScenePx": {
+          "x": 830,
+          "y": 552
+        }
+      },
+      "targetPng": {
+        "width": 209,
+        "height": 94,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "sunny-path-fringe-native",
       "group": "terrain",
       "title": "小徑向陽碎草邊與泥土交界",
