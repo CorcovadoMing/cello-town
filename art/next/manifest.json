@@ -5313,6 +5313,36 @@
       }
     },
     {
+      "id": "pond-upper-two-lily-depth-native",
+      "group": "outdoors",
+      "title": "睡蓮上方兩葉的藍綠水底深邊",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/pond-upper-two-lily-depth-native.png",
+      "qa": "兩個分開水下輪廓跟隨原葉片；沒有複製水面、蓋住白粉花或重做既有漣漪。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 72,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 10
+        },
+        "topLeftInScenePx": {
+          "x": 45,
+          "y": 758
+        }
+      },
+      "targetPng": {
+        "width": 72,
+        "height": 35,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
