@@ -233,7 +233,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const farGapJob=decode(import('./target-batch-01-far-woodland-white-gap-native.js'));
  const westSpanTimberJob=decode(import('./target-batch-01-fence-west-span-timber-native.js'));
  const midEastTimberJob=decode(import('./target-batch-01-fence-mid-east-timber-native.js'));
- const westTimberAssemblyJob=decode(import('./target-batch-01-cottage-west-timber-assembly-native.js'));
+ const westTimberAssemblyJob=decode(import('./target-batch-01-cottage-west-timber-assembly-native.js?v=372-eave-gaze-blink'));
  const westFarHolesDepthJob=decode(import('./target-batch-01-west-cottage-far-holes-depth-native.js'));
  const westFarHolesLeavesJob=decode(import('./target-batch-01-west-cottage-far-holes-canopy-native.js'));
  const terminalFenceJob=Promise.all([decode(import('./target-batch-01-fence-east-terminal-occlusion-native.js')),decode(import('./target-batch-01-fence-east-terminal-wood-native.js'))]);
