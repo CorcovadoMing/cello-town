@@ -85,7 +85,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=361-bench-blink-golden-branch').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=331-reflection-support').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -367,7 +367,7 @@ const batchActorSilhouettes=silhouettes.filter(o=>o.id==='cottage'||o.id==='plan
 const cottageSilhouette=silhouettes.find(o=>o.id==='cottage').clip;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
-function paintBatchGround(ms=0,doorFrame=0,ground=cx){
+function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batchOutdoors.edge.sample(ms);
  batchPlate.paint(ground,ms);
  batch.paintFarGap(ground);
@@ -375,7 +375,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx){
  batch.paintRoofWestFoliage(ground,ms);
  batch.paintGroundFringe(ground);
  batch.paintFenceTimber(ground);
- if(batchSun){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);batchSun.paintWater(ground,ms);batch.paintPadLocalWater(ground,ms,waterClip);fishDisplacement?.paint(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
+ if(batchSun){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);if(!omitReflection)batchSun.paintWater(ground,ms);batch.paintPadLocalWater(ground,ms,waterClip);fishDisplacement?.paint(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
  else batchOak.paintShadow(ground,ms);
  batch.paintOakRootContact(ground);
  batchOutdoors.garden.paintSoil(ground);
@@ -410,24 +410,26 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx){
 // player and companion positions can still change on a faster display.
 let batchGroundCanvas=null,batchGroundContext=null,fastTickScore=0;
 let storedGroundTime=NaN,storedDoorFrame=NaN,seenGroundTime=NaN,seenDoorFrame=NaN;
+let storedReflectionCut=false,seenReflectionCut=false;
 function paintRunningBatchGround(at,doorFrame,dt){
  // Avoid a second full-size blit in the original <=60fps or stalled path.
- const repeat=at===seenGroundTime&&doorFrame===seenDoorFrame;
- seenGroundTime=at;seenDoorFrame=doorFrame;
+ const omitReflection=!!(entryCamera&&entryCamera.zoom>1&&batchSun?.reflectionIsLeftOf?.(-entryCamera.tx/entryCamera.zoom));
+ const repeat=at===seenGroundTime&&doorFrame===seenDoorFrame&&omitReflection===seenReflectionCut;
+ seenGroundTime=at;seenDoorFrame=doorFrame;seenReflectionCut=omitReflection;
  fastTickScore=Math.max(0,Math.min(8,fastTickScore+(repeat&&dt>0&&dt<.012?4:-1)));
  if(fastTickScore<3){
   storedGroundTime=NaN;
-  paintBatchGround(at,doorFrame);
+  paintBatchGround(at,doorFrame,cx,omitReflection);
   return;
  }
  if(!batchGroundCanvas){
   const image=buffer(W,H),context=image.getContext('2d',{alpha:false});
-  if(!context){paintBatchGround(at,doorFrame);return;}
+  if(!context){paintBatchGround(at,doorFrame,cx,omitReflection);return;}
   batchGroundCanvas=image;batchGroundContext=context;
  }
- if(at!==storedGroundTime||doorFrame!==storedDoorFrame){
-  paintBatchGround(at,doorFrame,batchGroundContext);
-  storedGroundTime=at;storedDoorFrame=doorFrame;
+ if(at!==storedGroundTime||doorFrame!==storedDoorFrame||omitReflection!==storedReflectionCut){
+  paintBatchGround(at,doorFrame,batchGroundContext,omitReflection);
+  storedGroundTime=at;storedDoorFrame=doorFrame;storedReflectionCut=omitReflection;
  }
  cx.drawImage(batchGroundCanvas,0,0);
 }

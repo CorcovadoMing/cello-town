@@ -3,7 +3,7 @@ import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=298-garden-edge-depth';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=297-lantern-ivy';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
-import {makeBatchSun} from './target-batch-sun.js?v=288-sedge-manuscript-dust';
+import {makeBatchSun} from './target-batch-sun.js?v=331-reflection-support';
 import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=299-reed-arc';

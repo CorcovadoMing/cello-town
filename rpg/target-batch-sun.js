@@ -2,7 +2,7 @@ import {BATCH_SUN,groundShadowTransform,sunRayVisible,rayToSun,BATCH_ELEVATION_S
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
-import {makeReferenceLight} from './target-reference-light.js?v=192-pigment';
+import {makeReferenceLight} from './target-reference-light.js?v=331-reflection-support';
 const W=1672,H=941;
 const depthProjection=.8;
 const skyDistance=1e7;
@@ -168,6 +168,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    authored.paintGround(ctx,ms);
    ctx.restore();
   },
+  reflectionIsLeftOf:authored.reflectionIsLeftOf,
   paintWater(ctx,ms){
    sample(ms);ctx.save();ctx.clip(waterClip);ctx.imageSmoothingEnabled=true;
    authored.paintWater(ctx,ms);

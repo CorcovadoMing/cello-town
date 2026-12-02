@@ -102,15 +102,18 @@ export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exa
  p.save();p.translate(0,-top);
  const body=p.createLinearGradient(0,588,0,795);
  body.addColorStop(0,'#24574275');body.addColorStop(.55,'#25564061');body.addColorStop(1,'#22584400');
- p.fillStyle=body;p.beginPath();p.moveTo(-5,585);
- for(const [x,y] of [[52,587],[70,581],[95,593],[138,596],[180,610],[199,626],[221,634],
+ const bodyOutline=[[52,587],[70,581],[95,593],[138,596],[180,610],[199,626],[221,634],
   [235,652],[215,667],[230,682],[213,690],[224,708],[251,722],[221,742],[237,751],
-  [202,762],[192,786],[157,773],[142,744],[120,733],[115,710],[78,707],[58,679],[21,666],[-5,658]])p.lineTo(x,y);
- p.closePath();p.filter='blur(2px)';p.fill();p.restore();
+  [202,762],[192,786],[157,773],[142,744],[120,733],[115,710],[78,707],[58,679],[21,666],[-5,658]];
+ const bodyBlur=2;
+ p.fillStyle=body;p.beginPath();p.moveTo(-5,585);
+ for(const [x,y] of bodyOutline)p.lineTo(x,y);
+ p.closePath();p.filter=`blur(${bodyBlur}px)`;p.fill();p.restore();
  // Exposed sky between the left edge of the frame and the reflected
  // crown: a low-energy cyan base, overlaid by broken bright wave facets.
  // It ends above the lily cluster instead of tinting the whole water plate.
- p.save();p.translate(18,666-top);p.scale(50,89);
+ const skySpotX=18,skySpotRadiusX=50;
+ p.save();p.translate(skySpotX,666-top);p.scale(skySpotRadiusX,89);
  const sky=p.createRadialGradient(-.21,-.06,.09,0,0,1);
  sky.addColorStop(0,'#85cbd965');sky.addColorStop(.54,'#76bed24f');
  sky.addColorStop(1,'#5caec300');p.fillStyle=sky;p.fillRect(-1,-1,2,2);p.restore();
@@ -168,6 +171,23 @@ export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exa
  const foliageGain=(x,y)=>exactReflection?1-.59*Math.max(0,Math.min(1,(x-31)/24,(254-x)/28,(y-600)/25,(770-y)/25)):1;
  // Sky artwork replaces sprayed highlights only at the left-hand gaps.
  const skyGain=(x,y)=>exactReflectionSky?1-.68*Math.max(0,Math.min(1,(107-x)/20,(y-597)/13,(724-y)/25)):1;
+ // The entire authored reflection layer has a conservative right extent
+ // independent of time. A quadratic reaches its extremum before the
+ // convex-hull control point (for the main crest: .40, .71, .24).
+ // Reserve three more world pixels for coverage and camera filtering.
+ const crestRight=.40+.31*.31/.78;
+ const echoRight=Math.ceil(Math.max(
+  ...pools.map(([x,_y,width])=>x+width/2),
+  Math.max(...bodyOutline.map(([x])=>x))+6*bodyBlur,skySpotX+skySpotRadiusX,
+  ...canopyBodies.map(({x,vertices})=>x+2.8+Math.max(...vertices.map(v=>v[0]))),
+  ...branches.map(([x0,_y0,x1,_y1,x2,_y2,width])=>Math.max(x0+2,x1+2.6,x2+2)+width/2),
+  ...marks.map(m=>m.x+1+m.s*3+1.6+crestRight*m.w*1.09*(m.kind===3?1.17:1)),
+  ...leafSplotches.map(m=>m.x+4.5+.47*m.w),
+  ...ribbons.map(m=>m.x+3.25+.53*m.w*1.1),
+  ...windows.map(m=>m.x+2.6+.57*m.w*1.05),
+  ...[[exactReflectionShadow,72,.58],[exactReflection,29,1],[exactReflectionSky,0,.70]]
+   .map(([image,x,drift])=>image?x+image.naturalWidth+drift*1.45:0),
+ ))+3;
  let waterAt=-1;
  function updateWater(ms){
   if(ms===waterAt)return;
@@ -253,6 +273,7 @@ export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exa
  }
  return {
   paintGround(ctx,ms){calibrated.paint(ctx,ms);exactOak?.paint(ctx,ms);},
+  reflectionIsLeftOf(minX){return Number.isFinite(minX)&&minX>echoRight;},
   paintWater(ctx,ms){updateWater(ms);ctx.drawImage(echo,0,top);},
  };
 }
