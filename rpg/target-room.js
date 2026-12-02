@@ -1,3 +1,4 @@
+import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
 import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorParts} from './target-room-mirror-model.js?v=284-mirror-members';
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
@@ -70,7 +71,7 @@ const standDepth=[
  [[109,232],[118,231],[126,237],[133,247],[143,248],[149,254],[146,261],[136,261],[124,254],[119,245],[112,243]],
  [[111,236],[117,234],[120,241],[121,251],[127,264],[131,269],[126,273],[123,270],[118,267],[115,256],[111,248]],
 ].map(poly=>poly.map(([x,y])=>({x:1195+x,y:392+y})));
-export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):o.id==='desk-chair'?deskChairParts.map(p=>p.outline):o.id==='mirror'?roomMirrorParts.map(p=>p.outline):o.id==='door-flowers'?roomDoorPlanterParts.map(p=>p.outline):[o.hit];
+export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):o.id==='desk-chair'?deskChairParts.map(p=>p.outline):o.id==='mirror'?roomMirrorParts.map(p=>p.outline):o.id==='door-flowers'?roomDoorPlanterParts.map(p=>p.outline):o.id==='chest'?windowChestParts.map(p=>p.outline):[o.hit];
 
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
@@ -98,10 +99,11 @@ const exteriorSill=[[64,879],[95,876],[113,868],[145,875],[164,889],[147,916],[1
  .map(([x,y])=>({x,y}));
 export function roomAt(x,y){
  if(contains(exteriorSill,x,y))return roomExit;
+ if(windowChestAt(x,y))return roomObjects.find(o=>o.id==='chest');
  if(roomDoorPlanterAt(x,y))return roomObjects.find(o=>o.id==='door-flowers');
  if(deskChairAt(x,y))return chairInFront;
  if(musicChairAt(x,y))return roomObjects.find(o=>o.id==='music-chair');
- return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&contains(o.hit,x,y));
+ return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
 }
 // Once an object's foreground is split into real depth pieces, its broad
 // inspection hull cannot obscure a visible hand in the air beside a leg.
@@ -295,7 +297,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
-  scene={original,doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  scene={original,windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -427,6 +429,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    painter(l,a,now);
    for(const o of roomOccluders){
     if(o.id==='desk-chair'){scene.deskChair.paintOver(ctx,a);continue;}
+    if(o.id==='chest'){scene.windowChest.paintOver(ctx,a);continue;}
     if(o.id==='door-flowers'){scene.doorPlanter.paintOver(ctx,a);continue;}
     if(o.id==='mirror'){
      scene.mirrorModel.paintOver(ctx,a);
