@@ -119,6 +119,16 @@ export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
  }
  if(authoredCat&&!idle.loaf&&!idle.groom){
   const mapped=authoredCatAppendages[heading]??authoredCatAppendages[1];
+  if(idle.look!==undefined){
+   const depth=y/h;if(depth>=.76)return [0,0];
+   const [e0,e1]=mapped.ears,hx=(e0[2]+e1[2])*.5,hy=(e0[3]+e1[3])*.5+3;
+   const head=(1-smooth(hy-1,hy+12,y))*(1-smooth(12,21,Math.abs(x-hx)));
+   const u=x-hx,v=y-hy,c=idle.lookCos??Math.cos(idle.look),s=idle.lookSin??Math.sin(idle.look);
+   const [ex,ey]=idle.ear?attachedTip(mapped.ears[idle.ear<0?0:1],x,y,idle.ear,true):[0,0];
+   const [tx,ty]=idle.tail?attachedTip(mapped.tail,x,y,idle.tail,false):[0,0];
+   const tail=(1-head)*(1-smooth(.61,.76,depth));
+   return [((c-1)*u-s*v)*head+ex+tx*tail,(s*u+(c-1)*v-idle.nod)*head+ey+ty*tail];
+  }
   if(idle.ear)return attachedTip(mapped.ears[idle.ear<0?0:1],x,y,idle.ear,true);
   if(idle.tail)return attachedTip(mapped.tail,x,y,idle.tail,false);
  }
@@ -158,9 +168,8 @@ export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
  return [0,0];
 }
 export function makeActorIdlePainter(buffer){
- const cache=new WeakMap();
- const PAD=4;
- function get(pose){
+ const normalCache=new WeakMap(),listenCache=new WeakMap();
+ function get(pose,cache,PAD){
   let entry=cache.get(pose);
   if(entry)return entry;
   const [sx,sy,w,h]=pose.rect, W=w+PAD*2,H=h+PAD*2;
@@ -175,7 +184,9 @@ export function makeActorIdlePainter(buffer){
    ctx.drawImage(pose.sheet,...pose.rect,-pose.foot,-h,w,h);
    return;
   }
-  const {c,g,base,out,W,H}=get(pose), e=cache.get(pose);
+  const listening=kind==='cat'&&authoredCat&&idle.look!==undefined;
+  const PAD=listening?8:4,cache=listening?listenCache:normalCache;
+  const e=get(pose,cache,PAD),{c,g,base,out,W,H}=e;
   const key=`${heading}:${authoredCat}:${idle.key}`;
   if(e.key!==key){
    const o=out.data,last=(kind==='hero'?Math.ceil(.80*h):Math.ceil((idle.groom||idle.loaf?1:.88)*h))+PAD;

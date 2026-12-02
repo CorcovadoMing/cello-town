@@ -220,7 +220,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
   if(g.getImageData(0,0,1,1).data[3]<112)return false;
   if(!media.matches&&!document.hidden)catReactionAt??=now;
-  setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，耳朵動了動。');
+  setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
   return true;
  }
  function cancelPet(){
@@ -364,7 +364,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   ctx.ellipse(a.x+support,a.y,Math.max(8,shadowWidth*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
   ctx.save();ctx.translate(a.x+support,a.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   if(gait)paintHumanStride(ctx,p,gait,a.heading);
-  else if(layer===pet&&catReaction?.ear&&!a.walking)paintIdle(ctx,p,'cat',a.heading,catReaction,true);
+  else if(layer===pet&&catReaction&&(catReaction.ear||catReaction.look||catReaction.nod||catReaction.tail)&&!a.walking)paintIdle(ctx,p,'cat',a.heading,catReaction,true);
   else paintRoomPose(ctx,p,registered);
   // Legacy warped boots keep their old upper-body tint clip. The authored
   // sprites use exactly the same registration in their color and sun tint.
