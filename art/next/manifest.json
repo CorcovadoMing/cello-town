@@ -5403,6 +5403,66 @@
       }
     },
     {
+      "id": "cottage-west-wing-dark-grove-base-native",
+      "group": "vegetation",
+      "title": "石屋西翼屋頂後的深林底層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-wing-dark-grove-base-native.png",
+      "qa": "只還原主屋後缺失的原圖深林、樹皮與自然透空；遮罩完全排除屋瓦、煙囪和牆面。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 190,
+          "height": 77
+        },
+        "pivotInBoxPx": {
+          "x": 72,
+          "y": 37
+        },
+        "topLeftInScenePx": {
+          "x": 1036,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 190,
+        "height": 77,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "cottage-west-wing-olive-branch-plane-native",
+      "group": "vegetation",
+      "title": "石屋西翼屋頂後的橄欖枝層",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-wing-olive-branch-plane-native.png",
+      "qa": "從參考畫分離不重複的中層亮葉，在原位隨風微動，不從水面或建築取像。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 190,
+          "height": 77
+        },
+        "pivotInBoxPx": {
+          "x": 72,
+          "y": 37
+        },
+        "topLeftInScenePx": {
+          "x": 1036,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 190,
+        "height": 77,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-ridge-west-chimney-olive-cluster-native",
       "group": "vegetation",
       "title": "煙囪左側屋脊後的橄欖色葉叢",
