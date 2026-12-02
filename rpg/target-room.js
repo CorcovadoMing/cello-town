@@ -1,3 +1,4 @@
+import {makeRoomMusicStand,roomMusicStandParts} from './target-room-music-stand.js?v=292-stand-members';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb} from './target-room-inner-jamb.js?v=289-stone-jamb';
@@ -66,18 +67,7 @@ const doorwaySolids=[
   [[74,443],[130,427],[134,470],[127,506],[111,539],[98,558],[78,561],[75,525]],560,'door-leaf'),
 ];
 const roomOccluders=[...doorwaySolids,...roomObjects.filter(o=>o.id!=='exit')];
-// Depth silhouettes follow the original PNG pixels, not the generous
-// tap rectangle. Trace in this small native crop (1195,392); the page
-// backing, turned upright and each of the three feet are separate.
-const standDepth=[
- [[26,107],[32,103],[61,47],[65,43],[103,45],[106,43],[119,46],[125,50],[143,51],[167,53],[170,59],[147,108],[137,132],[132,133],[89,124],[30,116]],
- [[100,127],[116,128],[116,133],[111,135],[114,140],[111,145],[114,151],[111,160],[110,191],[116,194],[117,201],[115,207],[112,211],[113,218],[117,225],[117,232],[98,233],[99,224],[98,218],[100,211],[98,204],[98,194],[101,188],[101,163],[99,159],[101,151],[99,145],[101,137]],
- [[98,228],[116,228],[118,238],[113,245],[99,251],[86,251],[85,244],[90,235]],
- [[96,232],[102,235],[100,243],[92,248],[87,251],[80,259],[70,263],[67,260],[70,253],[78,248],[84,240],[89,234]],
- [[109,232],[118,231],[126,237],[133,247],[143,248],[149,254],[146,261],[136,261],[124,254],[119,245],[112,243]],
- [[111,236],[117,234],[120,241],[121,251],[127,264],[131,269],[126,273],[123,270],[118,267],[115,256],[111,248]],
-].map(poly=>poly.map(([x,y])=>({x:1195+x,y:392+y})));
-export const roomDepthShapes=o=>o.id==='stand'?standDepth:o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):o.id==='desk-chair'?deskChairParts.map(p=>p.outline):o.id==='mirror'?roomMirrorParts.map(p=>p.outline):o.id==='door-flowers'?roomDoorPlanterParts.map(p=>p.outline):o.id==='chest'?windowChestParts.map(p=>p.outline):o.id==='wardrobe'?wardrobeParts.map(p=>p.outline):o.id==='manuscript'?manuscriptDeskParts.map(p=>p.outline):o.id==='shelf'?roomBookshelfParts.map(p=>p.outline):[o.hit];
+export const roomDepthShapes=o=>o.id==='stand'?roomMusicStandParts.map(p=>p.outline):o.id==='music-chair'?musicChairParts.map(p=>p.outline):o.id==='cello'?roomCelloParts.map(p=>p.outline):o.id==='desk-chair'?deskChairParts.map(p=>p.outline):o.id==='mirror'?roomMirrorParts.map(p=>p.outline):o.id==='door-flowers'?roomDoorPlanterParts.map(p=>p.outline):o.id==='chest'?windowChestParts.map(p=>p.outline):o.id==='wardrobe'?wardrobeParts.map(p=>p.outline):o.id==='manuscript'?manuscriptDeskParts.map(p=>p.outline):o.id==='shelf'?roomBookshelfParts.map(p=>p.outline):[o.hit];
 
 export const roomSpawn=pt([248,506]);
 export const catSpawn=pt([177,502]);
@@ -108,7 +98,7 @@ export function roomAt(x,y){
  if(roomDoorPlanterAt(x,y))return roomObjects.find(o=>o.id==='door-flowers');
  if(deskChairAt(x,y))return chairInFront;
  if(musicChairAt(x,y))return roomObjects.find(o=>o.id==='music-chair');
- return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id==='wardrobe'?wardrobeAt(x,y):o.id==='manuscript'?manuscriptDeskAt(x,y):o.id==='shelf'?roomBookshelfParts.some(p=>contains(p.outline,x,y)):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
+ return roomObjects.find(o=>o.id==='cello'?roomCelloAt(x,y):o.id==='mirror'?roomMirrorAt(x,y):o.id==='wardrobe'?wardrobeAt(x,y):o.id==='manuscript'?manuscriptDeskAt(x,y):o.id==='stand'?roomMusicStandParts.some(p=>contains(p.outline,x,y)):o.id==='shelf'?roomBookshelfParts.some(p=>contains(p.outline,x,y)):o.id!=='music-chair'&&o.id!=='desk-chair'&&o.id!=='door-flowers'&&o.id!=='chest'&&contains(o.hit,x,y));
 }
 // Once an object's foreground is split into real depth pieces, its broad
 // inspection hull cannot obscure a visible hand in the air beside a leg.
@@ -318,7 +308,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
   const clean=cleanCat(original);
-  scene={original,bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  scene={original,musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -456,6 +446,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(!caseDrawn&&a.y>=parked.y){paintParkedCase(ctx,casePose,parked);caseDrawn=true;}
    painter(l,a,now);
    for(const o of roomOccluders){
+    if(o.id==='stand'){scene.musicStand.paintOver(ctx,a);continue;}
     if(o.id==='shelf'){scene.bookshelf.paintOver(ctx,a);continue;}
     if(o.id==='manuscript'){scene.manuscriptDesk.paintOver(ctx,a);continue;}
     if(o.id==='desk-chair'){scene.deskChair.paintOver(ctx,a);continue;}

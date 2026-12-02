@@ -129,10 +129,10 @@ test('the reading stance looks at the stand, not the neighboring cello or arriva
  assert.equal(roomInspectionHeading('music-chair',stand.approach),null);
 });
 
-test('stand tap box is not painted as a wall below the real visible page',async()=>{
+test('stand neither targets nor occludes the air below its visible page',async()=>{
  const {roomDepthShapes}=await import('../target-room.js');
  const stand=roomObjects.find(o=>o.id==='stand'),ch=roomObjects.find(o=>o.id==='music-chair');
- assert.equal(roomAt(1339,553)?.id,'stand');
+ assert.equal(roomAt(1339,553),undefined); // empty space does not steal floor taps
  const inside=(poly,x,y)=>poly.reduce((hit,b,i)=>{const a=poly[(i+poly.length-1)%poly.length];return (a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x?!hit:hit;},false);
  const occludes=(x,y)=>roomDepthShapes(stand).some(p=>inside(p,x,y));
  assert.equal(occludes(1339,553),false); // empty space, right of the turned post
