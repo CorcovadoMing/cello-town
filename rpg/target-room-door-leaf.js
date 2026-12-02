@@ -1,4 +1,4 @@
-import {roomDoorAssemblyArt} from './target-room-door-assembly-art.js?v=307-registered-assembly';
+import {roomDoorAssemblyArt} from './target-room-door-assembly-art.js?v=308-one-ring';
 // Open oak leaf, independently projected from the fixed room plate.
 // The walk collider is not its screen silhouette. Each vertical strip has
 // the depth of its lower contact, from the near toe to its recessed hinge.
