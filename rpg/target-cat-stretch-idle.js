@@ -83,3 +83,22 @@ export function manualCatStretchPose(now,at,heading,timing){
  const cel=timing.frame(elapsed-turnMs);
  return {heading:1,cel,finished:cel<0};
 }
+
+
+// The strongly turned alert poses need their original unwind before the
+// paws start a new route. This sampler never owns the player's route.
+export function createCatAlertReturn(){
+ let cel=-1,at=0;
+ const reset=()=>{cel=-1;at=0;};
+ return {reset,sample(now,{from=-1,requested=false,snap=false}={}){
+  if(snap||!Number.isFinite(now)){reset();return -1;}
+  if(cel<0){
+   if(!requested||from<7||from>10)return -1;
+   cel=10;at=now;
+  }else if(now-at>=(cel===10?55:cel===11?50:36)){
+   if(cel===12){reset();return -1;}
+   cel++;at=now;
+  }
+  return cel;
+ }};
+}

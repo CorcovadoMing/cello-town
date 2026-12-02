@@ -39,3 +39,17 @@ test('same approved standing pixels and all four paws do not slide during head o
  assert.equal(c.sample(100,true,time),0);assert.ok(c.sample(1010,true,time)>2);
  assert.equal(c.sample(1015,false,time),-1);
 });
+
+
+test('an outdoor strong alert relinquishes its head turn in planted native cels; shallow and reduced cancel immediately',async()=>{
+ const {createCatAlertReturn}=await import('../target-cat-stretch-idle.js');
+ const a=createCatAlertReturn();
+ assert.equal(a.sample(0,{from:5,requested:true}),-1);
+ assert.equal(a.sample(10,{from:8,requested:true}),10);
+ assert.equal(a.sample(60),10);
+ assert.equal(a.sample(65),11);
+ assert.equal(a.sample(200),12); // one displayed cel on a late animation frame
+ assert.equal(a.sample(236),-1);
+ assert.equal(a.sample(300,{from:10,requested:true}),10);
+ assert.equal(a.sample(316,{snap:true}),-1);
+});
