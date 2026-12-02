@@ -277,6 +277,7 @@ export function createRoomDoorSwing(){
  const value=(now,reduced)=>reduced?target:start+(target-start)*smoothDoor((now-changed)/roomDoorSwingMs);
  return {
   enter(now,reduced=false){start=reduced?0:1;target=0;changed=now+(reduced?0:155);},
+  closeFrom(opening,now){start=opening;target=0;changed=now;},
   advance(now,wantOpen,reduced=false){
    const next=+!!wantOpen;
    if(next!==target){start=value(now,reduced);target=next;changed=now;}

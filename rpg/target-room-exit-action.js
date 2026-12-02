@@ -1,0 +1,38 @@
+// Native piano-room points. Motion is tied to the real door and floor,
+// not to screen or device size.
+export const exitReachRoot=Object.freeze({x:176,y:785});
+export const exitReachHeading=5;
+export const exitPullTo=.50;
+export const exitCrossAt=.80;
+export const exitReleaseRoot=Object.freeze({x:188,y:815});
+export const exitDetour=Object.freeze([{x:163,y:871},{x:110,y:872},{x:110,y:749}].map(Object.freeze));
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>x*x*(3-2*x);
+const durations={reach:390,pull:680,lower:330};
+export function roomExitDoorClock(phase,elapsed,reduced=false){
+ const fraction=durationFraction(phase,elapsed,reduced);
+ const eased=ease(fraction);
+ return {
+  fraction,
+  progress:phase==='pull'?exitPullTo*eased:phase==='lower'||phase==='step'?exitPullTo:
+   phase==='clear'?exitPullTo+(exitCrossAt-exitPullTo)*eased:phase==='cross'?exitCrossAt:0,
+ };
+}
+function durationFraction(phase,elapsed,reduced){
+ const duration=durations[phase]??(phase==='clear'?260:0);
+ return reduced?1:duration?clamp(elapsed/duration):0;
+}
+// The projected latch edge on the floor includes the actual 2× oak
+// thickness, not just the near image face.
+export function exitDoorFloorEdge(opening){
+ const angle=opening*Math.PI*.57,c=Math.cos(angle),s=Math.sin(angle);
+ const scale=1/(1-.11*(s+30/146*c));
+ return {hinge:{x:206,y:755},latch:{x:206-(146*c+30*s)*scale,y:755+(96*c+66*s+30*(-.48*s+.39*c))*scale}};
+}
+export function exitDoorClearance(point,opening){
+ const {hinge:a,latch:b}=exitDoorFloorEdge(opening);
+ const dx=b.x-a.x,dy=b.y-a.y;
+ const u=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy));
+ return Math.hypot(point.x-a.x-u*dx,point.y-a.y-u*dy);
+}
+export const exitClearOfDoor=(point,opening,radius=10)=>exitDoorClearance(point,opening)>=radius;

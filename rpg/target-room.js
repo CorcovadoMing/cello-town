@@ -1,3 +1,4 @@
+import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitDoorClearance} from './target-room-exit-action.js?v=314-private-exit';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
 import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel} from './target-room-cello-action.js?v=313-contact-dialog';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
@@ -5,7 +6,7 @@ import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './t
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
-import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts} from './target-room-door-leaf.js?v=313-clean-stone-join';
+import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts} from './target-room-door-leaf.js?v=314-articulated-exit-test';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
@@ -121,13 +122,13 @@ export function roomPetPointCovered(root,point){
  return roomObjects.some(o=>o.id==='music-chair'?
   musicChairFrontAt(point.x,point.y,root.y):root.y<o.depth&&contains(o.hit,point.x,point.y));
 }
-export function createRoomNavigation(radius=10){
+export function createRoomNavigation(radius=10,{ignoreOldDoorLeaf=false}={}){
  const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
  const dots=[[0,0],[radius,0],[0,radius],[-radius,0],[0,-radius],[radius*.71,radius*.71],[-radius*.71,radius*.71],[radius*.71,-radius*.71],[-radius*.71,-radius*.71]];
  const solid=new Uint8Array(cols*rows);
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=(i+.5)*stride,y=(j+.5)*stride;
-  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomOccluders.some(o=>contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
+  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomOccluders.some(o=>(!ignoreOldDoorLeaf||o.id!=='door-leaf')&&contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
  }
  return createNavigation({width,height,tileSize:30,blockedCellSize:stride,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
@@ -226,6 +227,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  let scene,promise,imageJob,inside=false,navigation,companion,actor,cat,oldCat,keys=new Set(),catAwake=false,
   pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  const doorSwing=createRoomDoorSwing();let doorProgress=0,exitQueued=false,doorReadyAt=null;
+ const exitFlowPreview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('door-action')==='preview';
+ let exitNavigation=null,exitDoorAction=null,exitSafetyOpening=null;
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
@@ -359,14 +362,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,doorProgress,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,doorProgress,exitDoorAction:exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length},player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
   touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
-  doorSwing.enter(performance.now(),media.matches);doorProgress=media.matches?0:1;exitQueued=false;doorReadyAt=null;
+  doorSwing.enter(performance.now(),media.matches);doorProgress=media.matches?0:1;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=null;
   roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true}={}){
@@ -379,7 +382,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function exit(){
   if(!inside)return false;
-  inside=false;exitQueued=false;doorReadyAt=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
+  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
@@ -388,7 +391,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(!canCallCat())return false;
   touchRoute.interrupt();
   if(touchPet.queue(performance.now(),callCat))return true;
-  cancelPet();cancelCelloInspection();
+  cancelPet();cancelCelloInspection();cancelExitAction();
   const alreadyCalling=companion.behavior().mode==='called';
   if(!companion.call())return false;
   if(!alreadyCalling)roomRecallPivot.request(catAwake&&!catRest&&!catReaction&&!cat.walking&&!!pet.authored&&
@@ -406,6 +409,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   cancelPet();
   const item=roomObjects.find(o=>o.id===id);
   if(!item)return false;
+  if(id==='exit'&&exitFlowPreview){
+   if(exitDoorAction){const mode=chooseMode('exit');if(exitDoorAction.phase==='approach')actor.locomotionMode=mode;return true;}
+   exitNavigation??=createRoomNavigation(10,{ignoreOldDoorLeaf:true});
+   const path=exitNavigation.findPath(actor,exitReachRoot);
+   if(!path)return false;
+   cancelCelloInspection();pending=inspectionTurn=null;route=[];keys.clear();exitSafetyOpening=null;
+   actor.locomotionMode=chooseMode('exit');
+   exitDoorAction={phase:'approach',at:null,fraction:0,path};
+   setStatus('你走向門環。');return true;
+  }
   const kind=item.id==='cello'?(pending?.celloKind??celloGestureFor(actor)):null;
   let celloKind=kind;
   let next=navigation.findPath(actor,kind==='rear'?celloTiptoeApproach:item.approach);
@@ -413,8 +426,38 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    celloKind='side';next=navigation.findPath(actor,item.approach);
   }
   if(!next){setStatus('這裡被擋住了，請換個方向。');return false;}
-  cancelCelloInspection();exitQueued=false;doorReadyAt=null;route=next;pending=celloKind?{...item,celloKind}:item;inspectionTurn=null;
+  cancelCelloInspection();cancelExitAction();exitQueued=false;doorReadyAt=null;route=next;pending=celloKind?{...item,celloKind}:item;inspectionTurn=null;
   if(celloKind&&authoredHero&&!media.matches)loadCello(celloKind);keys.clear();actor.locomotionMode=chooseMode(item.id);setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
+ }
+ function cancelExitAction(){
+  if(!exitDoorAction)return;
+  exitDoorAction=null;
+  if(doorProgress>0){
+   // Don't shut the leaf onto an interrupted actor still on the sill.
+   if(actor.x<222&&actor.y<870)exitSafetyOpening=doorProgress;
+   else doorSwing.closeFrom(doorProgress,performance.now());
+  }
+ }
+ function advanceExitAction(t,dt){
+  const a=exitDoorAction;
+  if(!a)return false;
+  const next=(phase,path=[])=>{a.phase=phase;a.fraction=0;a.at=t;a.path=path;};
+  const walk=(opening,check=true,mode='walk')=>consumeWalkRoute(a.path,roomLocomotionSpeed(mode)*dt,(pt,budget)=>motion(pt,budget,exitNavigation,check?opening:null));
+  if(a.phase==='approach'){
+   if(walk(0,false,actor.locomotionMode)&&doorProgress<=.001){actor.heading=exitReachHeading;next('reach');}
+   return true;
+  }
+  const step=roomExitDoorClock(a.phase,t-a.at,media.matches);
+  a.fraction=step.fraction;doorProgress=step.progress;
+  if(a.phase==='reach'&&step.fraction===1)next('pull');
+  else if(a.phase==='pull'&&step.fraction===1)next('lower');
+  else if(a.phase==='lower'&&step.fraction===1)next('step',[exitReleaseRoot]);
+  else if(a.phase==='step'&&walk(exitPullTo,false))next('clear');
+  else if(a.phase==='clear'&&step.fraction===1)next('cross',[...exitDetour]);
+  else if(a.phase==='cross'&&walk(exitCrossAt)){
+   lastTarget='exit';exit();return true;
+  }
+  return true;
  }
  function cancelCelloInspection(){
   celloMoment=null;celloCel=-1;
@@ -427,12 +470,18 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   setStatus(o.label+'。');
   root.show(o.dialog,o.id==='manuscript');
  }
- function motion(aim,budget){
+ function motion(aim,budget,nav=navigation,opening=null){
   const dx=aim.x-actor.x,dy=aim.y-actor.y,d=Math.hypot(dx,dy);
   if(d<.001)return {arrived:true,spent:0};
   const dist=Math.min(d,budget),q=dist/d;
   const dest={x:actor.x+dx*q,y:actor.y+dy*q};
-  if(!navigation.lineClear(actor,dest))return {arrived:false,spent:0};
+  if(!nav.lineClear(actor,dest))return {arrived:false,spent:0};
+  if(opening!==null){
+   const clearance=exitDoorClearance(dest,opening);
+   // The authored planted toes are deliberately near the slab at the
+   // handle. A valid interrupted step may move away, never into it.
+   if(clearance<10&&clearance<=exitDoorClearance(actor,opening))return {arrived:false,spent:0};
+  }
   Object.assign(actor,dest);actor.travel+=dist;
   actor.heading=headingFor(dx,dy,actor.heading);actor.walkDirection={x:dx/d,y:dy/d};actor.walking=dist>0;
   return {arrived:dist>=d,spent:dist};
@@ -569,11 +618,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   const strapRelease=strapIdle.recover(t,{requested:!!(route.length||keys.size||pending),
    snap:media.matches||document.hidden||!!root?.d.open||touchPet.active()});
-  if(!strapRelease&&!root?.d.open&&dt>0){
+  const exitingAct=!root?.d.open&&dt>0&&advanceExitAction(t,dt);
+  if(!exitingAct&&!strapRelease&&!root?.d.open&&dt>0){
    if(keys.size){
     let x=0,y=0;for(const k of keys){x+=controls[k][0];y+=controls[k][1];}
     const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
-   }else if(consumeWalkRoute(route,roomLocomotionSpeed(actor.locomotionMode)*dt,motion)&&pending){
+   }else if(consumeWalkRoute(route,roomLocomotionSpeed(actor.locomotionMode)*dt,(pt,budget)=>motion(pt,budget,exitSafetyOpening!==null?exitNavigation:navigation,exitSafetyOpening))&&pending){
     const o=pending;actor.walking=false;
     const heading=routeHeading(o,actor);
     if(heading!==null&&authoredHero&&!media.matches){
@@ -685,7 +735,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
   if(petPose){strapIdle.reset();strapBody=null;}
-  doorProgress=doorSwing.advance(t,wantsExitDoor(),media.matches);
+  if(exitSafetyOpening!==null&&(actor.x>=222||actor.y>=870)){
+   doorSwing.closeFrom(exitSafetyOpening,t);exitSafetyOpening=null;
+  }
+  if(!exitDoorAction||exitDoorAction.phase==='approach'){
+   if(exitSafetyOpening!==null)doorProgress=exitSafetyOpening;
+   else doorProgress=doorSwing.advance(t,wantsExitDoor(),media.matches);
+  }
   if(exitQueued&&doorProgress===1){
    if(doorReadyAt!==null&&t>doorReadyAt){exit();return;}
    doorReadyAt=t;
@@ -705,7 +761,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // The original opening plate has a visibly seated cat before the
   // companion starts moving. Its exact silhouette is not a floor target.
   if(!catAwake&&roomOpeningCatOwnsTouch(p.x,p.y,hit?.id)){
-   touchRoute.interrupt();cancelCelloInspection();
+   touchRoute.interrupt();cancelCelloInspection();cancelExitAction();
    if(!media.matches&&!document.hidden){
     catAwake=true;catWakeAt=performance.now();
     setStatus('橘白貓聽見你，從門邊站起來。');
@@ -723,12 +779,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const chooseMode=target=>canRun&&(queuedMode??(touch?touchRoute.destination(e,target):'walk'))==='run'?'run':'walk';
   canvas.focus({preventScroll:true});
   if(hit){catReactionAt=catReaction=null;if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
-  if(onCat&&(cancelledPet||tryPet(performance.now())||acknowledgeCat(p,z,performance.now()))){touchRoute.interrupt();cancelCelloInspection();return;}
+  if(onCat&&(cancelledPet||tryPet(performance.now())||acknowledgeCat(p,z,performance.now()))){touchRoute.interrupt();cancelCelloInspection();cancelExitAction();return;}
   catReactionAt=catReaction=null;
-  const next=navigation.findPath(actor,p);
+  const next=(exitDoorAction||exitSafetyOpening!==null?exitNavigation:navigation).findPath(actor,p);
   if(next){
    route=Math.hypot(actor.x-p.x,actor.y-p.y)>.05?next:[];
-   cancelCelloInspection();keys.clear();pending=inspectionTurn=null;exitQueued=false;doorReadyAt=null;
+   cancelCelloInspection();cancelExitAction();keys.clear();pending=inspectionTurn=null;exitQueued=false;doorReadyAt=null;
    if(!route.length){touchRoute.interrupt();actor.locomotionMode='walk';return;}
    actor.locomotionMode=chooseMode(null);
    setStatus(actor.locomotionMode==='run'?'你朝新地點跑去。':'琴房裡只聽見木地板的腳步。');
@@ -757,7 +813,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   if(k==='Escape'){goToObject('exit');e.preventDefault();e.stopImmediatePropagation();return;}
   if(!(k in controls))return;
-  cancelPet();cancelCelloInspection();route=[];pending=inspectionTurn=null;exitQueued=false;doorReadyAt=null;actor.locomotionMode='walk';touchRoute.interrupt();
+  cancelPet();cancelCelloInspection();cancelExitAction();route=[];pending=inspectionTurn=null;exitQueued=false;doorReadyAt=null;actor.locomotionMode='walk';touchRoute.interrupt();
   if(!afterPet||held.has(k))keys.add(k);
   else{const [dx,dy]=controls[k];route=navigation.findPath(actor,{x:actor.x+12*dx,y:actor.y+12*dy})??[];}
   e.preventDefault();e.stopImmediatePropagation();
