@@ -24,7 +24,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=245-chair-switch';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=239-root-footprint';
 import {townBench,benchApproach,benchFeet,benchSitDuration,benchPose,benchTapHit,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
@@ -73,7 +73,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=275-petals-patio-cat').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=276-oak-bench-cat').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'))).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;

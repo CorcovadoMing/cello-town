@@ -91,17 +91,29 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
   ctx.drawImage(p.image??image,s.x,s.y,s.width,s.height,d.x,d.y,d.width,d.height);
  };
 
+ // Contact gradients are fixed to the furniture. Cache per destination
+ // canvas for the ordinary identity-space paint; nonidentity callers keep fresh gradients.
+ const contactsFor=new WeakMap();
  return {
   rect:plate,
   paint(ctx){
    // Small soft contact penumbrae at the feet, not another texture or
    // footprint. Tighter and warmer than the old shadow beneath the bench.
+   const reusable=ctx.getTransform?.().isIdentity===true;
+   let cache=reusable?contactsFor.get(ctx):null;
+   if(reusable&&!cache){cache=[];contactsFor.set(ctx,cache);}
+   let contactIndex=0;
    ctx.save();
    for(const p of pieces){
     const d=p.dest,x=d.x+d.width*.52,y=d.y+d.height-2,r=d.width*.48;
     ctx.save();ctx.translate(x,y);ctx.scale(1,.27);
-    const shadow=ctx.createRadialGradient(0,0,1,0,0,r);
-    shadow.addColorStop(0,'rgba(55,42,19,.32)');shadow.addColorStop(.65,'rgba(55,42,19,.18)');shadow.addColorStop(1,'rgba(55,42,19,0)');
+    let shadow=cache?.[contactIndex];
+    if(!shadow){
+     shadow=ctx.createRadialGradient(0,0,1,0,0,r);
+     shadow.addColorStop(0,'rgba(55,42,19,.32)');shadow.addColorStop(.65,'rgba(55,42,19,.18)');shadow.addColorStop(1,'rgba(55,42,19,0)');
+     if(cache)cache[contactIndex]=shadow;
+    }
+    contactIndex++;
     ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fill();ctx.restore();
     // Seat-board penumbra remains diffuse. Anchor the west stool's
     // short darker contact to the two actual post bottoms.
@@ -109,8 +121,14 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
     const contacts=p.o.id==='patio-chair-west'?[[.17,-8],[.78,0]]:table?(layout?.tableContacts??[]):[];
     for(const [f,dy] of contacts){
      ctx.save();ctx.translate(d.x+d.width*f,y+dy);ctx.scale(1,.41);
-     const radius=d.width*(table ? .057 : .139),foot=ctx.createRadialGradient(0,0,0,0,0,radius);
-     foot.addColorStop(0,'rgba(34,36,16,.60)');foot.addColorStop(.53,'rgba(34,36,16,.36)');foot.addColorStop(1,'rgba(34,36,16,0)');
+     const radius=d.width*(table ? .057 : .139);
+     let foot=cache?.[contactIndex];
+     if(!foot){
+      foot=ctx.createRadialGradient(0,0,0,0,0,radius);
+      foot.addColorStop(0,'rgba(34,36,16,.60)');foot.addColorStop(.53,'rgba(34,36,16,.36)');foot.addColorStop(1,'rgba(34,36,16,0)');
+      if(cache)cache[contactIndex]=foot;
+     }
+     contactIndex++;
      ctx.fillStyle=foot;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();
     }
    }
