@@ -1,6 +1,6 @@
 import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
 import {doorSection,projectDoorEdge,doorLeafOpacity} from './target-door-projection.js?v=089';
-import {recoverCottageLeaf} from './target-door-texture.js?v=089';
+import {recoverCottageLeaf} from './target-door-texture.js?v=305-native-closed';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
 // opening and walkable doorstep are separate: never route into the collider.
 export const cottageStep=Object.freeze({x:1262,y:438});
@@ -30,6 +30,7 @@ export function ajarDoorPose(progress){
 }
 export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,retouch=null,approvedAjar=null){
  const leaf=original||approvedClosedTexture?recoverCottageLeaf(original,buffer,approvedClosedTexture):null;
+ const nativeClosed=approvedAjar?recoverCottageLeaf(approvedAjar,buffer,null,true):null;
  const aperture=new Path2D();
  aperture.moveTo(1198.5,394);aperture.lineTo(1198.5,276);
  aperture.bezierCurveTo(1198.5,243,1225,219,1256,219);
@@ -38,14 +39,17 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
  const pieces=44;
  return {paint(cx,progress,surround=true){
   if(approvedAjar&&!surround){
-   // This renderer's stone/cavity plates contain no door. The only leaf is
-   // the independent sprite; at full-open nothing from the leaf is painted.
-   const {width,depth,opacity}=ajarDoorPose(progress);
-   if(opacity<=0)return;
-   const {left,top,hingeX,hingeY}=ajarLeaf;
-   cx.save();cx.clip(aperture);cx.globalAlpha=opacity;
-   cx.translate(hingeX,hingeY);cx.scale(width,depth);
-   cx.drawImage(approvedAjar,left-hingeX,top-hingeY);
+   if(progress>=1)return;
+   // The recess and frame are structural plates. The upright wood face
+   // itself owns the whole aperture at rest, then pivots away when used.
+   const {left,top,right,bottom}=doorSection;
+   cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);
+   if(progress===0)cx.drawImage(nativeClosed,left,top,right-left,bottom-top);
+   else for(let i=0;i<pieces;i++){
+    const here=projectDoorEdge(i/pieces,progress),there=projectDoorEdge((i+1)/pieces,progress);
+    const w=nativeClosed.width/pieces;
+    cx.drawImage(nativeClosed,w*i,0,w,nativeClosed.height,here.x,here.top,Math.max(.05,there.x-here.x)+.26,here.bottom-here.top);
+   }
    cx.restore();return;
   }
   if(surround)paintCottageRetouch(cx,retouch);

@@ -4,7 +4,7 @@ import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './t
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
-import {makeRoomDoorLeaf,roomDoorLeafParts} from './target-room-door-leaf.js?v=288-angled-oak-door';
+import {makeRoomDoorLeaf,makeRoomClosedDoor,roomDoorInUse,roomDoorLeafParts} from './target-room-door-leaf.js?v=305-closed-interior';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
@@ -338,7 +338,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(authoredHero)import('./target-room-score-lean-art.js?v=294-native-north').then(async ({heroScoreLean})=>{
    const sheet=await image(heroScoreLean.source);scoreLeanFrames=heroScoreLean.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{});
-  scene={original,scoreBlank:makeScoreBlank(original,buffer),musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  scene={original,scoreBlank:makeScoreBlank(original,buffer),musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),doorClosed:makeRoomClosedDoor(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -465,9 +465,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(gait)ctx.restore();
   ctx.restore();
  }
+ function exitDoorOpen(now){
+  const exitDistance=pending?.id==='exit'?Math.hypot(actor.x-pending.approach.x,actor.y-pending.approach.y):Infinity;
+  return roomDoorInUse(now,lightStart,exitDistance,media.matches);
+ }
  function render(now=performance.now()){
+  const doorOpen=exitDoorOpen(now);
   const bg=catAwake?scene.clean:scene.original;
-  ctx.drawImage(bg,0,0);if(scoreRaised)scene.scoreBlank(ctx);scene.curtains.paint(ctx,now-lightStart,media.matches);
+  ctx.drawImage(bg,0,0);if(!doorOpen)scene.doorClosed(ctx);if(scoreRaised)scene.scoreBlank(ctx);scene.curtains.paint(ctx,now-lightStart,media.matches);
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
   actors.sort((u,v)=>u.a.y-v.a.y);
   const reflected=actors.map(({a,l})=>({
@@ -489,7 +494,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     if(o.id==='manuscript'){scene.manuscriptDesk.paintOver(ctx,a);continue;}
     if(o.id==='desk-chair'){scene.deskChair.paintOver(ctx,a);continue;}
     if(o.id==='inner-jamb'){scene.innerJamb.paintOver(ctx,a);continue;}
-    if(o.id==='door-leaf'){scene.doorLeaf.paintOver(ctx,a);continue;}
+    if(o.id==='door-leaf'){if(doorOpen)scene.doorLeaf.paintOver(ctx,a);continue;}
     if(o.id==='wardrobe'){scene.wardrobe.paintOver(ctx,a);continue;}
     if(o.id==='chest'){scene.windowChest.paintOver(ctx,a);continue;}
     if(o.id==='door-flowers'){scene.doorPlanter.paintOver(ctx,a);continue;}
@@ -630,7 +635,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
   if(petPose){strapIdle.reset();strapBody=null;}
-  const key=[scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
+  const key=[exitDoorOpen(t),scoreRaised,scoreCel,celloCel,petPose?.key,actor.x,actor.y,actor.heading,actor.walking,actor.locomotionMode,heroStride?.frame,heroLanding?.frame,strapBody?.key,cat.x,cat.y,cat.walking,cat.heading,catSupport?.offset,catRest?.key,catReaction?.key,catAwake,media.matches,!!carryPreview.body?.[actor.heading],!!carryPreview.parked,media.matches?0:Math.floor((t-lightStart)/(1000/24))].join(':');
   const drew=key!==lastKey;
   if(drew){lastKey=key;render(t);}
   const pose=actor.walking&&!media.matches?actor.locomotionMode+':'+actor.heading+':'+(authoredHero?frameFromStride(actor.heading,heroStride,true):humanWalkSample(actor.travel,indoorStepDistance,actor.heading,cameraScale(actor.y),actor.walkDirection).pose):null;
