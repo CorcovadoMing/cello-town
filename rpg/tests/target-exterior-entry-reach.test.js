@@ -1,0 +1,37 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {exteriorEntryGrip,exteriorEntryGripWorld,exteriorEntryRoot,exteriorEntryPreparedScale,exteriorEntryTarget,exteriorEntryPushKeys,exteriorEntryCel} from '../target-exterior-entry-reach.js';
+test('the right palm follows a physical point on the oak, with no camera dependence',()=>{
+ assert.deepEqual(exteriorEntryGrip(0),exteriorEntryGripWorld);
+ const points=exteriorEntryPushKeys.map(exteriorEntryGrip);
+ assert.ok(points.every((p,i)=>!i||(p.x<points[i-1].x&&p.y<points[i-1].y)));
+ const a=points.at(-1);assert.ok(Math.abs(a.x-1268.8043)<.001&&Math.abs(a.y-340.3199)<.001);
+ const t=exteriorEntryTarget(.36);
+ assert.ok(Math.abs(t.x*exteriorEntryPreparedScale+exteriorEntryRoot.x-a.x)<1e-8);
+});
+test('prep, braced push, release and squeeze use separate native whole pose keys',()=>{
+ assert.equal(exteriorEntryCel('approach',.8,0),-1);assert.equal(exteriorEntryCel('prep',0,0),0);
+ assert.equal(exteriorEntryCel('prep',1,0),3);
+ assert.deepEqual(exteriorEntryPushKeys.map(p=>exteriorEntryCel('push',.4,p)),[3,4,5,6,7,8,9,10,11]);
+ assert.equal(exteriorEntryCel('release',1,.36),14);assert.equal(exteriorEntryCel('squeeze',1,.72),17);
+});
+import fs from 'node:fs';
+import {decodePng} from '../../art/next/scene-png.mjs';
+import {heroExteriorEntry} from '../target-exterior-entry-art.js';
+test('real pressure keys paint skin on each calibrated plank point without moving the rooted near boot',()=>{
+ const read=n=>fs.readFileSync(new URL('../../art/next/source/actors/'+n+'.png',import.meta.url)),sheet=decodePng(read('hero-exterior-entry'));
+ assert.equal(heroExteriorEntry.frames.length,18);
+ exteriorEntryPushKeys.forEach((p,i)=>{
+  const f=heroExteriorEntry.frames[3+i],[sx,sy,,h]=f.rect,w=exteriorEntryTarget(p);
+  assert.ok(Math.hypot(w.x-f.palm[0],w.y-f.palm[1])<.001);
+  const x=sx+f.foot+Math.round(w.x),y=sy+h+Math.round(w.y),off=(sheet.width*y+x)*4,[r,g,b,a]=sheet.pixels.subarray(off,off+4);
+  assert.ok(a>230&&r>205&&r>g+30&&g>b+12,JSON.stringify({p,r,g,b,a}));
+  const sole=(sheet.width*(sy+h-3)+sx+f.foot-2)*4;
+  assert.ok(sheet.pixels[sole+3]>210);
+ });
+ const standing=JSON.parse(fs.readFileSync(new URL('../../art/next/source/actors/hero-walk-remade.json',import.meta.url)))[3],original=decodePng(read('hero-walk-remade'));
+ const [ox,oy,w,h]=standing.rect,[sx,sy,,sh]=heroExteriorEntry.frames[0].rect,dx=heroExteriorEntry.frames[0].foot-standing.foot;
+ for(let row=0;row<h;row++){
+  const a=(original.width*(oy+row)+ox)*4,b=(sheet.width*(sy+sh-h+row)+sx+dx)*4;
+  assert.equal(original.pixels.subarray(a,a+w*4).compare(sheet.pixels.subarray(b,b+w*4)),0);
+ }
+});

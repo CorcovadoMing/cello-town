@@ -1,0 +1,28 @@
+import {doorSection,projectDoorEdge} from './target-door-projection.js';
+// The palm braces on a real oak board just below the original ring,
+// projected with exactly the same affine panel slices as the oak face.
+export const exteriorEntryRoot=Object.freeze({x:1262,y:438});
+export const exteriorEntryHeading=3;
+export const exteriorEntryPreparedScale=1.0421875;
+export const exteriorEntryGripWorld=Object.freeze({x:1300,y:356});
+export const exteriorEntryHoldThrough=.36;
+export const exteriorEntryPushKeys=Object.freeze([0,.045,.09,.135,.18,.225,.27,.315,.36]);
+const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,Number.isFinite(v)?v:0));
+export function exteriorEntryGrip(opening){
+ const {left,right,top,bottom}=doorSection,u=(exteriorEntryGripWorld.x-left)/(right-left),v=(exteriorEntryGripWorld.y-top)/(bottom-top);
+ const p=projectDoorEdge(u,clamp(opening));
+ return {x:p.x,y:p.top+(p.bottom-p.top)*v};
+}
+export function exteriorEntryTarget(opening,scale=exteriorEntryPreparedScale,root=exteriorEntryRoot){
+ const {x,y}=exteriorEntryGrip(opening);
+ return {x:(x-root.x)/scale,y:(y-root.y)/scale};
+}
+export const exteriorEntryCel=(kind,fraction,opening)=>{
+ const f=clamp(fraction);
+ if(kind==='contact')return 3;
+ if(kind==='prep'||kind==='prepare'||kind==='reach')return Math.min(3,Math.floor(4*f));
+ if(kind==='push')return 3+exteriorEntryPushKeys.reduce((best,q,i)=>Math.abs(q-clamp(opening,0,exteriorEntryHoldThrough))<Math.abs(exteriorEntryPushKeys[best]-clamp(opening,0,exteriorEntryHoldThrough))?i:best,0);
+ if(kind==='release'||kind==='align')return 12+Math.min(2,Math.floor(3*f));
+ if(kind==='squeeze'||kind==='slip'||kind==='cross')return 15+Math.min(2,Math.floor(3*f));
+ return -1;
+};
