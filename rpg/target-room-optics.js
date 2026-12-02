@@ -179,7 +179,7 @@ export function makeRoomOptics(buffer,roomObjects){
  }
  function drawMirror(ctx,original,actors,groundScale){
   const seen=[];
-  for(const {actor,layer,sprite} of actors){
+  for(const {actor,layer,sprite,paintPose} of actors){
    if(!actor)continue;
    const normal=layer.idle[actor.heading]??layer.idle[1];
    if(!normal)continue;
@@ -189,7 +189,7 @@ export function makeRoomOptics(buffer,roomObjects){
    const walk=actor.walking&&layer.steps?.length;
    const step=actor.walkPose??(Math.floor((actor.travel??0)/layer.stride)%2);
    const {pose,registered,standingBasis}=sprite?sprite(p.heading):{pose:walk?layer.steps[p.heading*2+step]:layer.idle[p.heading]};
-   if(pose)seen.push({...p,pose,registered,standingBasis});
+   if(pose)seen.push({...p,pose,registered,standingBasis,paintPose});
   }
   if(!seen.length)return false;
   ctx.save();trace(ctx,mirrorGlass);ctx.clip();
@@ -199,7 +199,8 @@ export function makeRoomOptics(buffer,roomObjects){
    ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(p.x,p.y);
    ctx.transform(-1,0,-turn,1,0,0);
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
-   if(p.registered||p.standingBasis){const [,,basisW,basisH]=p.standingBasis?.rect??p.pose.rect;ctx.scale(p.w/basisW,p.h/basisH);paintRoomPose(ctx,p.pose,p.registered);}
+   if(p.paintPose){ctx.scale(p.w/w,p.h/h);p.paintPose(ctx,p.pose,p.heading);}
+   else if(p.registered||p.standingBasis){const [,,basisW,basisH]=p.standingBasis?.rect??p.pose.rect;ctx.scale(p.w/basisW,p.h/basisH);paintRoomPose(ctx,p.pose,p.registered);}
    else ctx.drawImage(p.pose.sheet,...p.pose.rect,-p.w*sx,-p.h,p.w,p.h);
    ctx.restore();
   }

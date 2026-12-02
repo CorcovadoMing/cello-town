@@ -25,7 +25,7 @@ import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=270-land-run';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
-import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=221-strap-anchor';
+import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
 import {createCompanion} from './target-companion.js?v=261-planted-recall';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
@@ -242,7 +242,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(actor.walking||cat.walking||catRest||cat.heading===1||route.length||pending||!pet.authored||
      Math.abs(catSupport?.offset??0)>.12||!catRestUnoccluded(cat))return false;
   const pose=pet.authored[cat.heading];
-  if(!pose||mirrorProjection(cat,pose.rect[2],pose.rect[3],z))return false;
+  if(!pose)return false;
   if(!catPosePixel(point,cat,pose,z))return false;
   if(!media.matches&&!document.hidden)catReactionAt??=now;
   setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
@@ -446,7 +446,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
   actors.sort((u,v)=>u.a.y-v.a.y);
   const reflected=actors.map(({a,l})=>({
-   actor:a,layer:l,sprite:heading=>sprite(l,a,heading)}));
+   actor:a,layer:l,sprite:heading=>sprite(l,a,heading),
+   // The pane sees the other side. Use that native atlas heading and
+   // the same listening clock, rather than reflecting the displayed face.
+   paintPose:l===pet&&catReactionAt!==null&&catReaction&&!media.matches?
+    (g,pose,heading)=>paintIdle(g,pose,'cat',heading,roomCatTapResponse(heading,now-catReactionAt)??catReaction,true):null}));
   reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
   scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
   const {parked:casePose}=carryPreview,parked={x:roomSpawn.x+92,y:roomSpawn.y-21,scale:cameraScale(roomSpawn.y-21)};

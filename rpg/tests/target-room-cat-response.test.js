@@ -27,3 +27,34 @@ test('listening moves the head silhouette without moving any paw or lower-body s
  }
  assert.ok(largest>=5&&largest<8);
 });
+
+test('the mirror paints the listening gesture from its own native atlas heading inside the existing glass clip',async()=>{
+ const {makeRoomOptics,mirrorProjection}=await import('../target-room-optics.js');
+ const log=[],grad={addColorStop(){}};
+ const g=new Proxy({},{
+  get(_,method){
+   if(method==='createLinearGradient'||method==='createRadialGradient')return ()=>grad;
+   return (...args)=>log.push([method,...args]);
+  }
+ });
+ const mirror=makeRoomOptics(()=>({getContext:()=>g}),[]);
+ const actor={x:698,y:800,heading:2,walking:false};
+ const layer={idle:Array.from({length:8},(_,h)=>({rect:[0,0,54,50],foot:27,sheet:{h}})),stride:16};
+ const projected=mirrorProjection(actor,54,50,1.1);
+ assert.ok(projected&&projected.heading!==actor.heading);
+ const original={name:'original glass'};
+ const descriptor={actor,layer,sprite:heading=>({pose:layer.idle[heading]})};
+ log.length=0;
+ assert.ok(mirror.drawMirror(g,original,[{...descriptor,paintPose:(ctx,pose,heading)=>
+  log.push(['planted listen',pose.sheet.h,roomCatTapResponse(heading,145)])}],()=>1.1));
+ const clipped=log.findIndex(([m])=>m==='clip'),animated=log.findIndex(([m])=>m==='planted listen');
+ const glaze=log.findIndex(([m,img])=>m==='drawImage'&&img===original);
+ assert.ok(clipped>=0&&clipped<animated&&animated<glaze);
+ assert.equal(log[animated][1],projected.heading);
+ assert.deepEqual(log[animated][2],roomCatTapResponse(projected.heading,145));
+ assert.notEqual(log[animated][2].look,roomCatTapResponse(actor.heading,145).look);
+ log.length=0;
+ assert.ok(mirror.drawMirror(g,original,[descriptor],()=>1.1));
+ assert.ok(log.some(([m,img])=>m==='drawImage'&&img===layer.idle[projected.heading].sheet));
+ assert.ok(!log.some(([m])=>m==='planted listen'));
+});
