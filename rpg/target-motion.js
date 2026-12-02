@@ -109,7 +109,7 @@ function warmHeroStrap(){
      const frames=await prepareAtlas(asset);if(frames.length===seCarry.frameCount)heroStrapAtlases[heading]=frames;
     }));
     if(carryMode!=='attached'){
-     const demo=await import('./target-hero-carry-preview-art.js?v=235');
+     const demo=await import('./target-hero-carry-preview-art.js?v=273-se-strap-pull');
      await Promise.all(Object.entries(demo.heroCleanBodyByFacing).map(async ([heading,asset])=>{carryPreview.body[heading]=await prepareAtlas(asset);}));
      if(carryMode==='parked')carryPreview.parked=(await prepareAtlas(demo.heroCaseDetachedSE))[0];
     }
