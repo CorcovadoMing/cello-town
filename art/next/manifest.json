@@ -5523,6 +5523,66 @@
       }
     },
     {
+      "id": "clearing-far-crossing-woodland-native",
+      "group": "vegetation",
+      "title": "Crossing woodland behind the clearing",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/clearing-far-crossing-woodland-native.png",
+      "qa": "Restore only the missing far trunks and blue-green openings behind the clearing; exclude foreground flowers and oak.",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 219,
+          "height": 114
+        },
+        "pivotInBoxPx": {
+          "x": 104,
+          "y": 66
+        },
+        "topLeftInScenePx": {
+          "x": 674,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 219,
+        "height": 114,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "clearing-far-distinct-sunlit-sprays-native",
+      "group": "vegetation",
+      "title": "Sunlit sprays behind the clearing",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/clearing-far-distinct-sunlit-sprays-native.png",
+      "qa": "Separately trace reference leaves and wind hinges so the dark spaces and foreground plants remain distinct.",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 219,
+          "height": 114
+        },
+        "pivotInBoxPx": {
+          "x": 104,
+          "y": 66
+        },
+        "topLeftInScenePx": {
+          "x": 674,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 219,
+        "height": 114,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-ridge-west-chimney-olive-cluster-native",
       "group": "vegetation",
       "title": "煙囪左側屋脊後的橄欖色葉叢",
