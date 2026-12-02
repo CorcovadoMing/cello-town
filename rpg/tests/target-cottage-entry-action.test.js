@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cottageEntryDuration,cottageEntryGap,cottagePass,cottagePassOpen,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,projectCottagePushPoint,unprojectCottageEntry} from '../target-cottage-entry-action.js';
+import {cottageEntryHeadingFor,cottageDoorWatchHeading,cottageEntryDuration,cottageEntryGap,cottagePass,cottagePassOpen,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,projectCottagePushPoint,unprojectCottageEntry} from '../target-cottage-entry-action.js';
 
 test('a real oak contact precedes panel motion and foot crosses only the partially open aperture',()=>{
  assert.deepEqual(projectCottagePushPoint(0),{x:1300,y:356});
@@ -33,4 +33,11 @@ test('camera push is foot-anchored, matches indoor projected scale, and reverses
  const c=cottageEntryCamera(1);assert.equal(c.zoom*c.heroScale,1.334);
  assert.equal(sampleCottageEntry(900,true).camera.zoom,1);
  assert.equal(sampleCottageEntry(1200,true).phase,'arrived');
+});
+
+test('watches the oak northwest rather than following northward travel from both twist and squeeze into the room',()=>{
+ assert.equal(cottageEntryHeadingFor('push'),3);
+ for(const phase of ['twist','cross','arrived'])assert.equal(cottageEntryHeadingFor(phase),cottageDoorWatchHeading);
+ assert.equal(cottageDoorWatchHeading,5);
+ assert.equal(cottageEntryHeadingFor('cross',true),4);
 });

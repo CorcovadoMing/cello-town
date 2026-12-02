@@ -5,7 +5,14 @@ import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stri
 export const cottageEntryStance=cottageStep;
 export const cottageEntryPushPoint=Object.freeze({x:1300,y:356});
 export const cottageEntryHeading=3;
-export const cottagePass=Object.freeze({x:1292,stepY:438,sillY:394,exitY:381});
+// She looks back toward the oak, independent of her northward travel.
+export const cottageDoorWatchHeading=5;
+export function cottageEntryHeadingFor(phase,wide=false){
+ if(phase==='twist')return cottageDoorWatchHeading;
+ if(phase==='cross'||phase==='arrived')return wide?4:cottageDoorWatchHeading;
+ return cottageEntryHeading;
+}
+export const cottagePass=Object.freeze({x:1291.55,stepY:438,sillY:394,exitY:381});
 export const cottagePushEnd=.36;
 export const cottagePassOpen=.60;
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p;

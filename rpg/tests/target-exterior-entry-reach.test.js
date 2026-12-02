@@ -45,8 +45,9 @@ test('each whole painted sideways pose fits; the forward body and case do not',(
   assert.deepEqual([lo,hi],f.span);
   const z=exteriorEntryPreparedScale;
   assert.ok(cottageEntryCrossClear(cottagePass,cottagePassOpen,{left:lo*z,right:hi*z}));
-  assert.ok((hi-lo)*z>54&&(hi-lo)*z<59);
+  assert.ok((hi-lo)*z>54&&(hi-lo)*z<63);
+  assert.equal(f.heading,5);
  }
  const {left,right}=cottageEntryGap(cottagePassOpen);
- assert.ok(heroExteriorEntry.frames[25].span[1]-heroExteriorEntry.frames[25].span[0]>right-left);
+ assert.ok(heroExteriorEntry.frames[19].span[1]-heroExteriorEntry.frames[19].span[0]>right-left);
 });

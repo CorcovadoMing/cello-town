@@ -22,7 +22,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
-import {createTargetRoom} from "./target-room.js?v=351-narrow-door-south-identity";
+import {createTargetRoom} from "./target-room.js?v=352-northwest-south-west";
 import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -43,8 +43,8 @@ import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=349-heavy-door-entry';
-import {exteriorEntryCel} from './target-exterior-entry-reach.js?v=350-narrow-side-shuffle';
-import {cottageEntryHeading,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=350-narrow-side-shuffle';
+import {exteriorEntryCel} from './target-exterior-entry-reach.js?v=352-northwest-south-west';
+import {cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=352-northwest-south-west';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.querySelector('#town-cat-call');
@@ -84,7 +84,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=349-fine-bench-turf').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=352-west-fine-turf').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -292,7 +292,7 @@ const usePresentedCottageEntry=!!batch;
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
  if(!usePresentedCottageEntry||!heroAuthored||entryArt||entryArtJob)return;
- entryArtJob=import('./target-exterior-entry-art.js?v=350-narrow-side-shuffle').then(async ({heroExteriorEntry})=>{
+ entryArtJob=import('./target-exterior-entry-art.js?v=352-northwest-south-west').then(async ({heroExteriorEntry})=>{
   entryArt=await prepareAtlas(heroExteriorEntry);
  }).catch(()=>{}).finally(()=>{entryArtJob=null;});
 }
@@ -727,7 +727,7 @@ function loop(t){
   // the seat without violating the collider or moving the companion anchor.
  }else if(entryReturn){
   const f=Math.min(1,(t-entryReturn.at)/350),y=entryReturn.y+(cottagePass.stepY-entryReturn.y)*f;
-  player.travel+=Math.abs(y-player.y);player.y=y;player.walking=f<1;player.heading=0;player.walkDirection={x:0,y:1};
+  player.travel+=Math.abs(y-player.y);player.y=y;player.walking=f<1;player.heading=entryReturn.wide?0:cottageDoorWatchHeading;player.walkDirection={x:0,y:1};
   if(f===1){entryReturn=null;door.closeFrom(lastDoor,t);}
  }else if(entryAction){
   entryAction.elapsed+=dt*1000;
@@ -742,12 +742,12 @@ function loop(t){
   const old=prevPlayer;
   if((point.phase!=='cross'&&point.phase!=='arrived')||cottageEntryCrossClear(point,point.door,sideFootprint)){
    const dx=point.x-old.x,dy=point.y-old.y,d=Math.hypot(dx,dy);
-   Object.assign(player,{x:point.x,y:point.y,walking:d>1e-6,heading:point.phase==='align'||point.phase==='twist'?2:point.phase==='cross'||point.phase==='arrived'?(entryAction.wide?4:2):cottageEntryHeading});
+   Object.assign(player,{x:point.x,y:point.y,walking:d>1e-6,heading:cottageEntryHeadingFor(point.phase,entryAction.wide)});
    if(d>1e-6){player.travel+=d;player.walkDirection={x:dx/d,y:dy/d};}
    entryView=point;entryCamera=point.camera;
    if(point.phase==='arrived'&&!entryAction.entering){
     const ticket=entryAction.ticket;entryAction.entering=true;
-    room.enter({valid:()=>ticket===roomEpoch}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
+    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:entryAction.wide?1:cottageDoorWatchHeading}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
    }
   }
  }else if(!strapRelease&&!noticeRelease&&keys.size){
@@ -782,7 +782,7 @@ function loop(t){
   const dx=player.x-prevPlayer.x,dy=player.y-prevPlayer.y;
   if(Math.hypot(dx,dy)>1e-5){
    const heading=headingFor(dx,dy,prevPlayer.heading);
-   player.heading=prevPlayer.walking&&keys.size===0?stableWalkHeading(heading,dx,dy,prevPlayer.heading):heading;
+   if(!entryAction&&!entryReturn)player.heading=prevPlayer.walking&&keys.size===0?stableWalkHeading(heading,dx,dy,prevPlayer.heading):heading;
    const magnitude=Math.hypot(dx,dy);player.walkDirection={x:dx/magnitude,y:dy/magnitude};
   }
  }

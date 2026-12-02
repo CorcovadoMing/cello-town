@@ -238,9 +238,10 @@
     "phase": "rotate",
     "palm": null,
     "span": [
-      -41,
-      34
-    ]
+      -42,
+      36
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -253,9 +254,10 @@
     "phase": "rotate",
     "palm": null,
     "span": [
-      -51,
-      44
-    ]
+      -48,
+      43
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -268,9 +270,10 @@
     "phase": "rotate",
     "palm": null,
     "span": [
-      -28,
-      28
-    ]
+      -34,
+      35
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -285,7 +288,8 @@
     "span": [
       -28,
       28
-    ]
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -298,9 +302,10 @@
     "phase": "sidestep",
     "palm": null,
     "span": [
-      -27,
-      28
-    ]
+      -30,
+      30
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -313,9 +318,10 @@
     "phase": "sidestep",
     "palm": null,
     "span": [
-      -27,
-      27
-    ]
+      -29,
+      29
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -330,7 +336,8 @@
     "span": [
       -28,
       28
-    ]
+    ],
+    "heading": 5
   },
   {
     "rect": [
@@ -343,8 +350,9 @@
     "phase": "recover",
     "palm": null,
     "span": [
-      -40,
-      34
-    ]
+      -34,
+      28
+    ],
+    "heading": 5
   }
 ]
