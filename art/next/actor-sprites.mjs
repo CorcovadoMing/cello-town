@@ -26,6 +26,7 @@ const catBenchDismountTarget=new URL('../../rpg/target-cat-bench-dismount-art.js
 const catWholeLapTarget=new URL('../../rpg/target-cat-lap-whole-art.js',import.meta.url);
 const lapAffectionTarget=new URL('../../rpg/target-lap-affection-art.js',import.meta.url);
 const exteriorEntryTarget=new URL('../../rpg/target-exterior-entry-art.js',import.meta.url);
+const roomEntryCloseTarget=new URL('../../rpg/target-room-entry-close-art.js',import.meta.url);
 const roomExitReachTarget=new URL('../../rpg/target-room-exit-reach-art.js',import.meta.url);
 const catBenchCoilTarget=new URL('../../rpg/target-cat-bench-coil-art.js',import.meta.url);
 const eastChairTarget=new URL('../../rpg/target-authored-patio-east-turn.js',import.meta.url);
@@ -143,6 +144,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const catWholeLap=fromPng('catWholeLap','cat-lap-whole',17);
  const lapAffection=fromPng('lapAffectionAsset','lap-affection-complete',16);
  const exteriorEntry=fromPng('heroExteriorEntry','hero-exterior-entry',26);
+ const roomEntryClose=fromPng('heroRoomEntryClose','hero-room-entry-close',29);
  const roomExitReach=fromPng('heroRoomExitReach','hero-room-exit-reach',19);
  const catBenchCoil=fromPng('catBenchCoilEast','cat-bench-coil-east',5);
  const eastChair=fromPng('heroPatioEastTurn','hero-patio-east-turn',7);
@@ -163,10 +165,11 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(read(catWholeLapTarget).toString()!==catWholeLap)throw Error('Cat whole-body lap bundle differs from its tracked source sheet');
  if(read(lapAffectionTarget).toString()!==lapAffection)throw Error('Lap affection complete sheet differs from tracked source');
  if(read(exteriorEntryTarget).toString()!==exteriorEntry)throw Error('Exterior entry differs from tracked full actor keys');
+ if(read(roomEntryCloseTarget).toString()!==roomEntryClose)throw Error('Room entry close differs from tracked whole actress cels');
  if(read(roomExitReachTarget).toString()!==roomExitReach)throw Error('Room exit reach differs from the tracked complete actor keys');
  if(read(catBenchCoilTarget).toString()!==catBenchCoil)throw Error('Cat bench coil bundle differs from its tracked source sheet');
   if(read(eastChairTarget).toString()!==eastChair)throw Error('Hero east chair bundle differs from its tracked source sheet');
   if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(roomExitReachTarget,roomExitReach);fs.writeFileSync(exteriorEntryTarget,exteriorEntry);fs.writeFileSync(lapAffectionTarget,lapAffection);fs.writeFileSync(catWholeLapTarget,catWholeLap);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(catWestGreetTarget,catWestGreet);fs.writeFileSync(heroRoomCelloTiptoeTarget,heroRoomCelloTiptoe);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
- console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+14)+' actor source atlases and their frame bounds.');
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(roomExitReachTarget,roomExitReach);fs.writeFileSync(roomEntryCloseTarget,roomEntryClose);fs.writeFileSync(exteriorEntryTarget,exteriorEntry);fs.writeFileSync(lapAffectionTarget,lapAffection);fs.writeFileSync(catWholeLapTarget,catWholeLap);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(catWestGreetTarget,catWestGreet);fs.writeFileSync(heroRoomCelloTiptoeTarget,heroRoomCelloTiptoe);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
+ console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+15)+' actor source atlases and their frame bounds.');
 }
