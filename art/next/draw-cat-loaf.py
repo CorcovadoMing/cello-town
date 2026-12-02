@@ -43,6 +43,82 @@ def groom_cel(i):
  for j in range(h):cel.buf[j*w*4:(j+1)*w*4]=rgba[((y+j)*sw+x)*4:((y+j)*sw+x+w)*4]
  return cel
 
+# Key landmarks measured in the original camera's front three-quarter pose.
+# Cuff-like ellipses are deliberately not used as the entire front limb:
+# the near shoulder→elbow→wrist path and the shorter far limb carry
+# weight separately. The last arc places two small toes against the chest.
+FOREPAWS={
+ 'fold-near-wrist':(((27.8,36.0),(27.2,41.4),(29.3,43.9),(30.6,46.45)),((35.0,37.4),(35.6,42.0),(36.9,44.0),(39.3,45.7)),.52),
+ 'settle-on-chest':(((28.0,38.0),(25.8,42.1),(30.2,44.4),(31.8,46.6)),((34.7,39.0),(34.3,42.8),(37.3,44.1),(40.2,45.6)),.85),
+ 'tucked':(((28.4,39.0),(25.7,42.8),(30.2,44.3),(31.9,46.85)),((35.0,39.4),(35.1,43.3),(37.6,44.3),(40.4,45.8)),1),
+ 'head-up':(((28.1,37.5),(25.7,42.1),(30.0,44.5),(31.8,46.9)),((35.5,37.5),(35.0,42.8),(37.6,44.6),(40.4,45.9)),.93),
+ 'front-paws-plant':(((28.1,34.6),(28.1,39.8),(28.7,45.6),(30.0,47.65)),((35.4,35.1),(35.4,41.9),(36.4,46.3),(37.8,47.45)),.40),
+ 'far-foot-under':(((27.9,36.6),(26.8,41.4),(29.7,44.1),(31.4,46.7)),((34.9,37.7),(35.5,41.9),(36.4,44.4),(38.4,46.5)),.62)
+}
+def paint_forepaws(cel,label,breath):
+ near,far,settle=FOREPAWS.get(label,FOREPAWS['tucked'])
+ def mix(a,b,t):return tuple(x+(y-x)*t for x,y in zip(a,b))
+ def ellipse(x,y,cx,cy,w,h):
+  return (hypot((x-cx)/w,(y-cy)/h)-1)*min(w,h)
+ def tube(x,y,a,b,ra,rb):
+  x0,y0=a;dx,dy=b[0]-x0,b[1]-y0;n=dx*dx+dy*dy
+  k=max(0,min(1,((x-x0)*dx+(y-y0)*dy)/n))
+  return hypot(x-x0-dx*k,y-y0-dy*k)-((1-k)*ra+k*rb)
+ def over(i,weight,rgb):
+  weight=max(0,min(1,weight))
+  if weight<=.002:return
+  aa=cel.buf[i+3]*(1-weight)/255
+  ap=weight+aa
+  cel.buf[i:i+4]=bytes([round((x*weight+cel.buf[i+k]*aa)/ap) for k,x in enumerate(rgb)]+[round(ap*255)])
+ def shaped(x,y,limb,radii):
+  shoulder,elbow,wrist,toes=limb
+  a,b,c,d=radii
+  return min(tube(x,y,shoulder,elbow,a,b),tube(x,y,elbow,wrist,b,c),
+             tube(x,y,wrist,toes,c,d),ellipse(x,y,*toes,d+1.10,d-.54))
+ seam=(83,61,49)
+ for y in range(34,51):
+  for x in range(16,49):
+   pos=(y*W+x)*4
+   # Never erase the cat's original neck glaze or rear haunch. The fold
+   # is reconstructed only where old wrists used to cut through it.
+   mask=smooth(17,24,x)*smooth(36.3+smooth(35,45,x)*1.05,41,y)*(1-smooth(43,49,x))
+   a=cel.buf[pos+3]
+   cel.buf[pos+3]=round(a*(1-mask))
+   contact=min(ellipse(x,y,21.5,43.9-.20*breath,8.4,6.35),
+      ellipse(x,y,30.9,42.1-.15*breath,10.2,5.1+settle*1.15),
+      ellipse(x,y,34.0,39.1,7.0,5.2))
+   oc=1-smooth(-.45,.60,contact)
+   # Local fur shading, original body color, a darker underside rather
+   # than the old uniform beige "foam" hiding both wrists.
+   belly=smooth(0,1,max(0,min(1,(47-y)*.14+(x-24)*.021)))
+   tint=mix((92,66,51),(161,121,93),belly)
+   edge=smooth(-1.5,.1,contact)*smooth(43,50,y)*.62
+   over(pos,oc*mask,mix(tint,seam,edge))
+   ix=34.6+.85*settle
+   if cel.buf[pos+3]>120:
+    divide=(1-smooth(.2,1.7,abs(x-ix)))*smooth(42.0,44.7,y)*(1-smooth(46.5,49.0,y))
+    over(pos,.27*divide,(87,59,51))
+   for limb,r,bright,dark,seamWeight in (
+     (far,(3.15,2.55,1.9,2.3),(211,179,151),(122,85,68),.71),
+     (near,(3.45,2.8,2.15,2.85),(247,224,196),(144,103,81),.79)):
+    dist=shaped(x,y,limb,r)
+    aa=(1-smooth(-.5,.61,dist))*smooth(35.3,38.6,y)
+    if aa<.006:continue
+    # A soft dark contact edge only under each actual paw, not a rim
+    # or black kink along the softened joint into the shoulder.
+    toeX,toeY=limb[-1]
+    light=max(0,min(1,(toeY-y)*.23+(toeX-x)*.038+.30))
+    edge=smooth(-1.15,.32,dist)*smooth(40,46,y)*seamWeight
+    c=mix(mix(dark,bright,light),seam,edge*max(0,min(1,(y-40)*.26)))
+    # Two faint convex toe divisions on the near ivory paw. Their depth
+    # is measured in subpixels; no colored line cuts through the forearm.
+    if limb is near:
+     dots=max(0,1-abs(x-toeX+.8)*1.8)+max(0,1-abs(x-toeX-1.1)*1.8)
+     detail=min(1,dots)*smooth(toeY+.5,toeY+2.4,y)*.15
+     c=mix(c,seam,detail)
+    over(pos,aa,c)
+ return cel
+
 def paint(base,key,rise,standing,extra=None):
  _,drop,fold,breath,roll,eyes=key
  out=Cel(W,H)
@@ -70,32 +146,8 @@ def paint(base,key,rise,standing,extra=None):
   py+=eyes*(y-23)*(1-smooth(3,7,hypot(x-29,y-23)))
   return px,py
  cel=raster_mesh(base,out,joint)
- # Hand shape the belly contact/coat bridge when both forepaws disappear.
- # Pigment comes from the released inner chest/legs and is fully opaque within
- # the outline so grass cannot leak through the resting body.
- if fold>.60:
-  for y in range(39,51):
-   for x in range(12,39):
-    rx=(x-24.7)/13.2
-    ry=(y-43.65)/6.4
-    d=hypot(rx,ry)
-    if d>1.02:continue
-    q=(y*W+x)*4
-    interior=cel.buf[q+3]>235 and y<46
-    if interior:
-     # Carry the chest tone across the *internal* edge of the
-     # disappearing wrist, not over the visible lower outline.
-     edge=(1-smooth(.47,.98,d))*smooth(39.0,44.5,y)*.78
-     a=edge*smooth(.66,1,fold)*255
-    else:a=(1-smooth(.91,1.02,d))*smooth(.60,1,fold)*255
-    if a<2:continue
-    rem=(1-a/255)*cel.buf[q+3]
-    source=[(104,78,63),(174,138,106),(226,187,155)]
-    light=1-smooth(.40,.98,d)
-    v=min(1,max(0,light+(23-x)*.013+(46-y)*.034))
-    j=min(1,int(v*2));f=v*2-j
-    c=[round((source[j][k]*(1-f)+source[j+1][k]*f)*a/(a+rem)+cel.buf[q+k]*rem/(a+rem)) for k in range(3)]
-    cel.buf[q:q+4]=bytes(c+[round(a+rem)])
+ if key[0] in FOREPAWS or key[0].startswith('rest-'):
+  return paint_forepaws(cel,key[0],breath)
  return cel
 
 def register_rise(seat,brace,t):

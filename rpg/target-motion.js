@@ -261,7 +261,7 @@ if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  import('./target-authored-cat-alert.js').then(async ({catAlert})=>{
   standingAlert={poses:await prepareAtlas(catAlert),timing:catStretchTiming(catAlert.frames)};
  }).catch(()=>{/* Existing standing actions remain available. */});
- import('./target-authored-cat-loaf.js?v=299-head-doze').then(async ({catLoafAsset})=>{
+ import('./target-authored-cat-loaf.js?v=304-rounded-forepaws').then(async ({catLoafAsset})=>{
   loafArt=await prepareAtlas(catLoafAsset);
  }).catch(()=>{/* The scene can still play every other idle without it. */});
 },450));
