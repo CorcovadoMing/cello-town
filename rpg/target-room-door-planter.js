@@ -21,15 +21,4 @@ const contains=(p,x,y)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++
  const a=p[i],b=p[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;
  }return hit;};
 export const roomDoorPlanterAt=(x,y)=>roomDoorPlanterParts.some(p=>contains(p.outline,x,y));
-export function makeRoomDoorPlanter(plate,buffer,cleared=plate){
- const sprouts=makeProjectedRoomParts(roomDoorPlanterParts.slice(0,-1),plate,buffer);
- const vessel=roomDoorPlanterParts.slice(-1);
- const opening=makeProjectedRoomParts(vessel,plate,buffer);
- // The starting cat's foreground ear touches this ceramic corner on the
- // original plate. Reusing that patch after the cat walks would repaint it.
- const occupied=cleared===plate?opening:makeProjectedRoomParts(vessel,cleared,buffer);
- return {paintOver(ctx,actor,catAwake=false){
-  sprouts.paintOver(ctx,actor);
-  (catAwake?occupied:opening).paintOver(ctx,actor);
- }};
-}
+export const makeRoomDoorPlanter=(plate,buffer)=>makeProjectedRoomParts(roomDoorPlanterParts,plate,buffer);
