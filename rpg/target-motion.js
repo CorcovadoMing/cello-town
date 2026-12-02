@@ -805,17 +805,33 @@ function loop(t){
  heroPet.takeReady()?.();
  requestAnimationFrame(loop);
 }
-let lapHitContext=null;
-function hitsRestingLapCat(point){
- if(bench?.state!=='seated'||catLap.view()?.phase!=='lap')return false;
- const root=lastCat,pose=loafArt?.[root.loafCel];
- const sample=benchLapCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
+let catHitContext=null;
+function visibleCatPixel(point,root,pose,zoom){
+ const sample=benchLapCatPixel(point,root,pose,zoom);
  if(!sample)return false;
- lapHitContext??=buffer(1,1).getContext('2d',{willReadFrequently:true});
- const g=lapHitContext;
+ catHitContext??=buffer(1,1).getContext('2d',{willReadFrequently:true});
+ const g=catHitContext;
  g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
  g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
  return g.getImageData(0,0,1,1).data[3]>=112;
+}
+function hitsRestingLapCat(point){
+ if(bench?.state!=='seated'||catLap.view()?.phase!=='lap')return false;
+ const root=lastCat,pose=loafArt?.[root.loafCel];
+ return visibleCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
+}
+function hitsGroundCat(point){
+ const root=lastCat;
+ if(Math.abs(point.x-root.x)>=25||point.y>root.y+7||point.y<root.y-48)return false;
+ // For a planted neutral cat, only the painted animal (with a small touch
+ // margin) owns the tap. Transparent atlas corners are ordinary ground.
+ // Moving and articulated cels retain their established generous affordance.
+ if(root.walking||root.placeAboveBench||stretch||[root.standingStretchCel,root.alertCel,root.groomCel,root.loafCel].some(i=>i>=0)||
+    (root.body?.key&&root.body.key!=='0')||Math.abs(catDrawSupport?.offset??0)>.12)return true;
+ const pose=pet.authored?.[frameFromStride(root.heading??catHeading,null,false)];
+ if(!pose)return true;
+ const zoom=outdoorActorScale(root.y);
+ return [[0,0],[-3,0],[3,0],[0,-3],[0,3]].some(([dx,dy])=>visibleCatPixel({x:point.x+dx,y:point.y+dy},root,pose,zoom));
 }
 function routeOutdoor(e,touch,queuedMode=null){
  if(room.active()||!ready)return;
@@ -827,7 +843,7 @@ function routeOutdoor(e,touch,queuedMode=null){
   // A tap on the cat itself is not a second tap on the seat underneath.
   touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';return;
  }
- const cat=lastCat,onCat=Math.abs(p.x-cat.x)<25&&p.y<=cat.y+7&&p.y>=cat.y-48;
+ const onCat=hitsGroundCat(p);
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
  const benchHit=benchTapHit(p)||object?.id===townBench.id;
