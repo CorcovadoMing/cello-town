@@ -135,3 +135,13 @@ test('natural landing displays real contact and weight transfer only on the exis
  assert.deepEqual([...new Set(shapes)],[2,1,null]);
  assert.equal(catLapGroundContact('hop-down',25),null);
 });
+
+test('the native west lick turns the muzzle down toward the chest without displacing paws or tail',()=>{
+ const lick={...neutralIdle,key:'lick',action:'lick',groom:1};
+ const dip=(x,y)=>idleDisplacement('cat',6,x,y,57,49,lick,true);
+ const chin=dip(8,23),neck=dip(23,25);
+ assert.ok(chin[0]>0&&chin[1]>6,'muzzle moves down and in');
+ assert.ok(chin[1]>neck[1],'angle changes about neck, not a bob of the whole cat');
+ assert.deepEqual(dip(49,18),[0,0],'tail remains still');
+ for(let x=0;x<57;x++)for(let y=35;y<49;y++)assert.deepEqual(dip(x,y),[0,0]);
+});

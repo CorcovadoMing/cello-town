@@ -117,6 +117,16 @@ export function idleDisplacement(kind,heading,x,y,w,h,idle,authoredCat=false){
   const q=1-smooth(.10,.80,y/h), pivot=.86+.14*smooth(.08,.40,x/w);
   return [idle.x*q*pivot,idle.y*q];
  }
+ if(authoredCat&&heading===6&&idle.action==='lick'&&idle.groom){
+  // The native west muzzle points left of its neck. Tilt it down and
+  // back toward the chest around its measured neck socket, without
+  // bending the eye/ear region or pulling the tail/lower body.
+  if(y>=35||x>=31)return [0,0];
+  const bend=idle.groom,a=-.32*bend,c=Math.cos(a),s=sin(a);
+  const u=x-23,v=y-25;
+  const head=(1-smooth(28,35,y))*(1-smooth(23,31,x));
+  return [head*(2.0*bend+(c-1)*u-s*v),head*(2.1*bend+s*u+(c-1)*v)];
+ }
  if(authoredCat&&!idle.loaf&&!idle.groom){
   const mapped=authoredCatAppendages[heading]??authoredCatAppendages[1];
   if(idle.petTrack&&heading===1&&w===45&&h===51){
