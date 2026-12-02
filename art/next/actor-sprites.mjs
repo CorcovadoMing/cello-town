@@ -17,6 +17,7 @@ const strapTarget=new URL('../../rpg/target-authored-hero-strap.js',import.meta.
 const carryTarget=new URL('../../rpg/target-hero-carry-preview-art.js',import.meta.url);
 const petTarget=new URL('../../rpg/target-authored-hero-pet.js',import.meta.url);
 const heroNoticeETarget=new URL('../../rpg/target-authored-hero-notice-e.js',import.meta.url);
+const heroRoomCelloTiptoeTarget=new URL('../../rpg/target-room-cello-tiptoe-art.js',import.meta.url);
 const heroRoomCelloReachTarget=new URL('../../rpg/target-room-cello-reach-art.js',import.meta.url);
 const catWestGreetTarget=new URL('../../rpg/target-cat-west-greet-art.js',import.meta.url);
 const catEastLickTarget=new URL('../../rpg/target-cat-east-chest-lick-art.js',import.meta.url);
@@ -105,6 +106,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const carry=previews.join('')+'export const heroCleanBodyByFacing={'+previewMap.join(',')+'};\n'+fromPng('heroCaseDetachedSE','hero-cello-case-detached-se',1);
  const pet=fromPng('heroPetAuthored','hero-pet-contact',6);
  const heroNoticeE=fromPng('heroNoticeE','hero-notice-e',11);
+ const heroRoomCelloTiptoe=fromPng('heroRoomCelloTiptoe','hero-room-cello-tiptoe',6);
  const heroRoomCelloReach=fromPng('heroRoomCelloReach','hero-room-cello-reach',5);
  const catWestGreet=fromPng('catWestGreet','cat-west-greet',5);
  const catEastLick=fromPng('catEastLick','cat-east-chest-lick',6);
@@ -121,6 +123,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(read(carryTarget).toString()!==carry)throw Error('Independent carry preview bundle differs from its tracked sources');
   if(read(strokeTarget).toString()!==stroke)throw Error('Hero stroke bundle differs from its tracked source sheet');
   if(read(heroNoticeETarget).toString()!==heroNoticeE)throw Error('East cat gaze bundle differs from its tracked source sheet');
+  if(read(heroRoomCelloTiptoeTarget).toString()!==heroRoomCelloTiptoe)throw Error('Rear cello tiptoe bundle differs from its tracked source sheet');
   if(read(heroRoomCelloReachTarget).toString()!==heroRoomCelloReach)throw Error('Cello reach bundle differs from its tracked source sheet');
   if(read(catWestGreetTarget).toString()!==catWestGreet)throw Error('Cat west greet differs from its tracked source');
   if(read(catEastLickTarget).toString()!==catEastLick)throw Error('Cat east grooming differs from its tracked source');
@@ -130,6 +133,6 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  if(read(catBenchCoilTarget).toString()!==catBenchCoil)throw Error('Cat bench coil bundle differs from its tracked source sheet');
   if(read(eastChairTarget).toString()!==eastChair)throw Error('Hero east chair bundle differs from its tracked source sheet');
   if(read(petTarget).toString()!==pet)throw Error('Hero pet bundle differs from its tracked source sheet');
- }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(catWholeLapTarget,catWholeLap);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(catWestGreetTarget,catWestGreet);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
- console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+11)+' actor source atlases and their frame bounds.');
+ }else if(!init){fs.writeFileSync(authoredTarget,fresh);fs.writeFileSync(runTarget,run);fs.writeFileSync(strapTarget,strap);fs.writeFileSync(carryTarget,carry);fs.writeFileSync(petTarget,pet);fs.writeFileSync(strokeTarget,stroke);fs.writeFileSync(eastChairTarget,eastChair);fs.writeFileSync(catBenchCoilTarget,catBenchCoil);fs.writeFileSync(catWholeLapTarget,catWholeLap);fs.writeFileSync(catBenchDismountTarget,catBenchDismount);fs.writeFileSync(heroScoreLeanTarget,heroScoreLean);fs.writeFileSync(catEastLickTarget,catEastLick);fs.writeFileSync(catWestGreetTarget,catWestGreet);fs.writeFileSync(heroRoomCelloTiptoeTarget,heroRoomCelloTiptoe);fs.writeFileSync(heroRoomCelloReachTarget,heroRoomCelloReach);fs.writeFileSync(heroNoticeETarget,heroNoticeE);}
+ console.log('Checked '+(Object.keys(entries).length+Object.keys(authored).length+12)+' actor source atlases and their frame bounds.');
 }

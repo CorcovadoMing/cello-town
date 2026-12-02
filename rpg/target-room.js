@@ -1,3 +1,4 @@
+import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeMs,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
 import {celloReachCel,celloReachMs} from './target-room-cello-action.js?v=307-full-body';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
@@ -217,7 +218,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
- let scoreRaised=false,scoreCel=-1,scoreLeanFrames=null,celloCel=-1,celloFrames=null;
+ let scoreRaised=false,scoreCel=-1,scoreLeanFrames=null,celloCel=-1;
+ const celloAtlases={};
  let heroStride=null,heroLanding=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
  const strapIdle=createHeroStrapIdle({supportsHeading:heading=>!!strapAtlas?.[heading]});
  const ctx=canvas.getContext('2d',{alpha:false}),media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -330,11 +332,20 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(original.naturalWidth!==1672||original.naturalHeight!==941)throw Error('房間參考圖尺寸不同');
   return original;
  }).catch(error=>{imageJob=null;throw error;});
+ function loadCello(kind){
+  if(celloAtlases[kind])return celloAtlases[kind];
+  const state=celloAtlases[kind]={frames:null,failed:false};
+  (kind==='rear'?import('./target-room-cello-tiptoe-art.js?v=308-approach').then(m=>m.heroRoomCelloTiptoe):
+   import('./target-room-cello-reach-art.js?v=306-full-body').then(m=>m.heroRoomCelloReach))
+   .then(async atlas=>{
+    const sheet=await image(atlas.source);state.frames=atlas.frames.map(frame=>({...frame,sheet}));
+   }).catch(()=>{state.failed=true;});
+  return state;
+ }
+ const routeHeading=(item,root)=>item.celloKind==='rear'?celloTiptoeHeading:roomInspectionHeading(item.id,root);
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
-  if(authoredHero)import('./target-room-cello-reach-art.js?v=306-full-body').then(async ({heroRoomCelloReach})=>{
-   const sheet=await image(heroRoomCelloReach.source);celloFrames=heroRoomCelloReach.frames.map(frame=>({...frame,sheet}));
-  }).catch(()=>{});
+  if(authoredHero)loadCello('side');
   const clean=cleanCat(original);
   if(authoredHero)import('./target-room-score-lean-art.js?v=294-native-north').then(async ({heroScoreLean})=>{
    const sheet=await image(heroScoreLean.source);scoreLeanFrames=heroScoreLean.frames.map(frame=>({...frame,sheet}));
@@ -348,7 +359,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // the door for every later entry attempt in this page.
   promise=null;imageJob=null;throw error;
  });
- function view(){return {active:inside,doorProgress,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,doorProgress,player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloGesture:pending?.celloKind??null,catRest:catRest?.key??null,catHeadingPivot,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(){
   actor={...roomSpawn,heading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
@@ -395,14 +406,20 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   cancelPet();
   const item=roomObjects.find(o=>o.id===id);
   if(!item)return false;
-  const next=navigation.findPath(actor,item.approach);
+  const kind=item.id==='cello'?(pending?.celloKind??celloGestureFor(actor)):null;
+  let celloKind=kind;
+  let next=navigation.findPath(actor,kind==='rear'?celloTiptoeApproach:item.approach);
+  if(!next&&kind==='rear'){
+   celloKind='side';next=navigation.findPath(actor,item.approach);
+  }
   if(!next){setStatus('這裡被擋住了，請換個方向。');return false;}
-  exitQueued=false;doorReadyAt=null;route=next;pending=item;inspectionTurn=null;keys.clear();actor.locomotionMode=chooseMode(item.id);setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
+  exitQueued=false;doorReadyAt=null;route=next;pending=celloKind?{...item,celloKind}:item;inspectionTurn=null;
+  if(celloKind&&authoredHero&&!media.matches)loadCello(celloKind);keys.clear();actor.locomotionMode=chooseMode(item.id);setStatus(id==='exit'?'你朝門口走去。':'你走向'+item.label+'。');return true;
  }
  function interact(o){
   lastTarget=o.id;
   if(o.id==='exit'){if(media.matches){exit();return;}exitQueued=true;return;}
-  const heading=roomInspectionHeading(o.id,actor);if(heading!==null)actor.heading=heading;
+  const heading=routeHeading(o,actor);if(heading!==null)actor.heading=heading;
   setStatus(o.label+'。');
   root.show(o.dialog,o.id==='manuscript');
  }
@@ -424,8 +441,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const stroke=petStrokeFrames()?.[petPose.stroke?.frame];
    return stroke?{pose:stroke,registered:{x:0,y:stroke.yRise,lower:0},gait:null}:{pose:petAtlas[petPose.frame],registered:null,gait:null};
   }
-  if(!moving&&layer===hero&&heading===2&&celloFrames?.[celloCel])
-   return {pose:celloFrames[celloCel],registered:null,gait:null,standingBasis:hero.authored[heading]};
+  const celloKind=pending?.celloKind;
+  const celloPose=celloKind&&heading===(celloKind==='rear'?celloTiptoeHeading:2)?celloAtlases[celloKind]?.frames?.[celloCel]:null;
+  if(!moving&&layer===hero&&celloPose)
+   return {pose:celloPose,registered:null,gait:null,standingBasis:hero.authored[heading]};
   if(!moving&&layer===hero&&heading===4&&scoreLeanFrames?.[scoreCel])
    return {pose:scoreLeanFrames[scoreCel],registered:null,gait:null,standingBasis:hero.authored[heading]};
   if(!moving&&layer===hero&&heroLanding&&!media.matches){
@@ -542,7 +561,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     const d=Math.hypot(x,y);if(d)motion({x:actor.x+20*x/d,y:actor.y+20*y/d},roomLocomotionSpeed('walk')*dt);
    }else if(consumeWalkRoute(route,roomLocomotionSpeed(actor.locomotionMode)*dt,motion)&&pending){
     const o=pending;actor.walking=false;
-    const heading=roomInspectionHeading(o.id,actor);
+    const heading=routeHeading(o,actor);
     if(heading!==null&&authoredHero&&!media.matches){
      inspectionTurn??={at:t,headings:benchTurnHeadings(actor.heading,heading)};
      const step=Math.floor((t-inspectionTurn.at)/benchTurnStepMs);
@@ -552,11 +571,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
       const elapsed=t-inspectionTurn.readAt;
       if(elapsed<scoreInspectionMs)scoreCel=scoreInspectionCel(elapsed);
       else{scoreCel=3;pending=inspectionTurn=null;interact(o);}
-     }else if(o.id==='cello'&&heading===2&&celloFrames&&!carryPreview.body[2]){
-      actor.heading=heading;inspectionTurn.reachAt??=t;
-      const elapsed=t-inspectionTurn.reachAt;
-      if(elapsed<celloReachMs)celloCel=celloReachCel(elapsed);
-      else{pending=inspectionTurn=null;interact(o);}
+     }else if(o.celloKind&&!carryPreview.body[heading]){
+      const atlas=loadCello(o.celloKind);
+      if(atlas.frames){
+       actor.heading=heading;inspectionTurn.reachAt??=t;
+       const elapsed=t-inspectionTurn.reachAt,rear=o.celloKind==='rear';
+       if(elapsed<(rear?celloTiptoeMs:celloReachMs))celloCel=(rear?celloTiptoeCel:celloReachCel)(elapsed);
+       else{pending=inspectionTurn=null;interact(o);}
+      }else if(atlas.failed||t-inspectionTurn.at>1250){pending=inspectionTurn=null;interact(o);}
      }else{pending=inspectionTurn=null;interact(o);}
     }else{pending=inspectionTurn=null;interact(o);}
    }
