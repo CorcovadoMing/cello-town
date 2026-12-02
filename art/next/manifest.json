@@ -4713,6 +4713,36 @@
       }
     },
     {
+      "id": "hosta-eastern-blades-recess-native",
+      "group": "vegetation",
+      "title": "玉簪東側兩片藍葉之間的暗土",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/hosta-eastern-blades-recess-native.png",
+      "qa": "還原玉簪東端兩片藍葉下原參考圖的暗土背襯，不把活葉、投影或外側草地畫入底層。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 62,
+          "height": 43
+        },
+        "pivotInBoxPx": {
+          "x": 34,
+          "y": 19
+        },
+        "topLeftInScenePx": {
+          "x": 1540,
+          "y": 599
+        }
+      },
+      "targetPng": {
+        "width": 62,
+        "height": 43,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-root-lawn-fringe-native",
       "group": "vegetation",
       "title": "右樹腳前景灌木後的短草過渡",
