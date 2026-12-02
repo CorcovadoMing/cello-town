@@ -1,3 +1,4 @@
+import {makeInnerJamb} from './target-room-inner-jamb.js?v=289-stone-jamb';
 import {makeRoomDoorLeaf} from './target-room-door-leaf.js?v=288-angled-oak-door';
 import {makeWardrobe,wardrobeAt,wardrobeParts} from './target-room-wardrobe-model.js?v=287-wardrobe-bays';
 import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
@@ -58,7 +59,7 @@ const doorwaySolids=[
  doorwayPiece([[0,126],[24,136],[39,177],[40,240],[42,279],[37,321],[37,404],[43,445],[42,475],[47,515],[44,559],[47,585],[36,608],[0,608]],
   [[0,414],[38,413],[43,445],[42,482],[47,515],[44,552],[48,587],[35,608],[0,608]],608),
  doorwayPiece([[145,159],[179,156],[183,206],[185,305],[180,379],[177,447],[172,483],[164,498],[135,500],[135,233],[132,184]],
-  [[133,414],[174,404],[177,443],[172,476],[165,494],[145,502],[132,497]],500),
+  [[133,414],[174,404],[177,443],[172,476],[165,494],[145,502],[132,497]],500,'inner-jamb'),
  doorwayPiece([[74,291],[77,252],[91,225],[106,211],[122,210],[132,224],[134,459],[130,499],[114,536],[98,558],[79,561],[75,552]],
   [[74,443],[130,427],[134,470],[127,506],[111,539],[98,558],[78,561],[75,525]],560,'door-leaf'),
 ];
@@ -315,7 +316,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }).catch(error=>{imageJob=null;throw error;});
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
-  scene={original,doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean:cleanCat(original),optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  const clean=cleanCat(original);
+  scene={original,innerJamb:makeInnerJamb(clean,buffer),doorLeaf:makeRoomDoorLeaf(original,buffer),wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -454,6 +456,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    painter(l,a,now);
    for(const o of roomOccluders){
     if(o.id==='desk-chair'){scene.deskChair.paintOver(ctx,a);continue;}
+    if(o.id==='inner-jamb'){scene.innerJamb.paintOver(ctx,a);continue;}
     if(o.id==='door-leaf'){scene.doorLeaf.paintOver(ctx,a);continue;}
     if(o.id==='wardrobe'){scene.wardrobe.paintOver(ctx,a);continue;}
     if(o.id==='chest'){scene.windowChest.paintOver(ctx,a);continue;}
