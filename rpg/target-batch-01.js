@@ -11,7 +11,7 @@ import {makeBatchOak} from './target-batch-oak.js?v=254-oak-bounds';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=276-shadow-cache';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
-export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady){
+export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,onBaseReady,{sun=true}={}){
  const decode=async promise=>image((await promise).source);
  const decodeFar=async promise=>{const m=await promise;return {image:await image(m.source),bounds:m.alphaBox};};
  // The independent image groups start together; the scene is still committed
@@ -143,10 +143,10 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const hydrangeaBedFootJob=decode(import('./target-batch-01-cottage-hydrangea-flowerbed-foot-native.js'));
  const hydrangeaStoneJob=decode(import('./target-batch-01-cottage-hydrangea-foot-stone-native.js'));
  const cottageStoneJob=decode(import('./target-batch-01-cottage-white-west-stone-native.js'));
- const exactReflectionSkyJob=decode(import('./target-batch-01-pond-oak-reflection-sky-native.js'));
- const exactReflectionShadowJob=decode(import('./target-batch-01-pond-oak-reflection-shadow-native.js'));
- const exactReflectionJob=decode(import('./target-batch-01-pond-oak-reflection-glints-native.js'));
- const exactGroundJob=decode(import('./target-batch-01-oak-west-ground.js'));
+ const exactReflectionSkyJob=sun?decode(import('./target-batch-01-pond-oak-reflection-sky-native.js')):null;
+ const exactReflectionShadowJob=sun?decode(import('./target-batch-01-pond-oak-reflection-shadow-native.js')):null;
+ const exactReflectionJob=sun?decode(import('./target-batch-01-pond-oak-reflection-glints-native.js')):null;
+ const exactGroundJob=sun?decode(import('./target-batch-01-oak-west-ground.js')):null;
  const goldGrassJob=decode(import('./target-batch-01-garden-gold-grass-fringe-native.js'));
  const gardenOuterGrassJob=decode(import('./target-batch-01-garden-outer-grass-native.js'));
  const approachEmbeddedStoneJob=decode(import('./target-batch-01-cottage-approach-embedded-stone-contact-native.js'));
