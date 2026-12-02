@@ -32,16 +32,22 @@ export function createRoomCatRest({cooldown=71000}={}){
     const current=loaf.sample(now,{eligible,departing});
     return current??finish(now);
    }
-   if(!alertRelease&&departing&&standingActive==='alert'&&standingCel>=7&&standingCel<=10)
-    alertRelease={cel:10,at:now};
+   if(!alertRelease&&departing&&standingActive==='alert'){
+    // The first near-side glance has its own authored neck line. Return
+    // through the keys already shown, never jump across to the other look.
+    const cels=standingCel>=4&&standingCel<=5?
+     Array.from({length:standingCel+1},(_,i)=>[standingCel-i,i===0?28:i===standingCel?28:37]):
+     standingCel>=7&&standingCel<=10?[[10,55],[11,50],[12,36]]:null;
+    if(cels)alertRelease={cels,index:0,at:now};
+   }
    if(alertRelease){
-    const {cel,at}=alertRelease;
-    if(now-at>=(cel===10?55:cel===11?50:36)){
-     if(cel===12){stopStanding();return null;}
-     alertRelease={cel:cel+1,at:now};
+    const r=alertRelease;
+    if(now-r.at>=r.cels[r.index][1]){
+     if(++r.index===r.cels.length){stopStanding();return null;}
+     r.at=now;
     }
     // This affects the companion only; the heroine route already started.
-    const frame=alertRelease.cel;
+    const frame=r.cels[r.index][0];
     return {atlas:'alert',cel:frame,phase:'release',key:'alert:'+frame};
    }
    const stretchCel=stretchReturn.sample(now,{

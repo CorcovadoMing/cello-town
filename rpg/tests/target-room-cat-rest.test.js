@@ -103,3 +103,17 @@ test('a departure during strong looking-across preserves the native planted rece
  r.reset();r.sample(0,opts);r.sample(620,opts);r.sample(950,opts);
  assert.equal(r.sample(966,{...opts,departing:true,hardReset:true}),null);
 });
+
+test('interrupt the first attentive turn without ever using the opposite alert side',()=>{
+ const r=createRoomCatRest(),opts={...options,alertTiming:{frame:()=>4}};
+ r.sample(0,opts);assert.equal(r.sample(620,opts)?.key,'alert:4');
+ const drawn=[];
+ for(let ms=661;ms<970;ms+=8){
+  const pose=r.sample(ms,{...opts,eligible:false,departing:true});
+  if(pose&&pose.cel!==drawn.at(-1)){assert.equal(pose.phase,'release');drawn.push(pose.cel);}
+ }
+ assert.deepEqual(drawn,[4,3,2,1,0]);
+ r.reset();r.sample(0,opts);r.sample(620,opts);
+ assert.equal(r.sample(661,{...opts,departing:true})?.cel,4);
+ assert.equal(r.sample(669,{...opts,departing:true,hardReset:true}),null);
+});
