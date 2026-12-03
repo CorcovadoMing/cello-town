@@ -411,16 +411,53 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return state;
  }
  const routeHeading=(item,root)=>item.celloKind==='rear'?celloTiptoeHeading:roomInspectionHeading(item.id,root);
+ let preloadDemanded=false;
  const preload=()=>promise??=(async()=>{
   const original=await warmImage();
+  let since=performance.now();
+  // Optional background room preparation must yield to outdoor touch and
+  // painting between expensive synchronous groups. Real door entry asks
+  // the same shared build to complete without further optional pauses.
+  const needsTurn=()=>!preloadDemanded&&performance.now()-since>=4;
+  const giveTurn=()=>new Promise(resolve=>setTimeout(()=>{since=performance.now();resolve();},0));
   if(authoredHero)loadCello('side');
   const clean=cleanCat(original);
+  if(needsTurn())await giveTurn();
   if(authoredHero)import('./target-room-score-lean-art.js?v=294-native-north').then(async ({heroScoreLean})=>{
    const sheet=await image(heroScoreLean.source);scoreLeanFrames=heroScoreLean.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{});
   const doorClosed=makeRoomClosedDoor(buffer),doorMotion=makeRoomDoorMotionArt(buffer,doorClosed,original);
+  if(needsTurn())await giveTurn();
   const jambSource=buffer(291,757),jambContext=jambSource.getContext('2d');jambContext.drawImage(clean,0,0);doorMotion.paintOpen(jambContext);doorMotion.paintStoneJoin(jambContext);
-  scene={original,scoreBlank:makeScoreBlank(original,buffer),musicStand:makeRoomMusicStand(original,buffer),bookshelf:makeRoomBookshelf(original,buffer),manuscriptDesk:makeManuscriptDesk(original,buffer),innerJamb:makeInnerJamb(jambSource,buffer),doorClosed,doorMotion,wardrobe:makeWardrobe(original,buffer),windowChest:makeWindowChest(original,buffer),doorPlanter:makeRoomDoorPlanter(original,buffer),mirrorModel:makeRoomMirrorModel(original,buffer),deskChair:makeDeskChair(original,buffer),celloModel:makeRoomCello(original,buffer),musicChair:makeMusicChair(original,buffer),clean,optics:makeRoomOptics(buffer,roomObjects),curtains:makeRoomCurtains(original,buffer)};
+  const model={original,doorClosed,doorMotion,clean};
+  model.scoreBlank=makeScoreBlank(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.musicStand=makeRoomMusicStand(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.bookshelf=makeRoomBookshelf(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.manuscriptDesk=makeManuscriptDesk(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.innerJamb=makeInnerJamb(jambSource,buffer);
+  if(needsTurn())await giveTurn();
+  model.wardrobe=makeWardrobe(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.windowChest=makeWindowChest(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.doorPlanter=makeRoomDoorPlanter(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.mirrorModel=makeRoomMirrorModel(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.deskChair=makeDeskChair(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.celloModel=makeRoomCello(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.musicChair=makeMusicChair(original,buffer);
+  if(needsTurn())await giveTurn();
+  model.optics=makeRoomOptics(buffer,roomObjects);
+  if(needsTurn())await giveTurn();
+  model.curtains=makeRoomCurtains(original,buffer);
+  scene=model;
   return scene;
  })().catch(error=>{
   // Preloading is opportunistic. A dropped first response must not poison
@@ -449,7 +486,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null}={}){
   if(inside)return;
-  warmArrivalClose();await preload();if(inside||!valid())return;
+  preloadDemanded=true;warmArrivalClose();await preload();if(inside||!valid())return;
   if(!root)root=overlay(canvas,v=>{scoreRaised=v;});
   init(arrivalHeading,exteriorOpening);inside=true;warmExitReach();
   setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
