@@ -120,13 +120,21 @@ function makeDoorStoneJoin(buffer,plate){
   // the new straps still move with the oak face on the left.
   const upper=Math.max(0,Math.min(1,(y-403)/8,(454-y)/8));
   const lower=Math.max(0,Math.min(1,(y-654)/8,(706-y)/8));
-  const right=lerp(2)+Math.max(upper,lower)*17;
+  // At the vertical courses the previous plate also carries a dark,
+  // narrow line immediately beside the earlier restoration. Sample the
+  // same stone course farther right than both old hinge marks; leave
+  // the real rounded reveal on the left, and the bright stones on the right.
+  const vertical=Math.max(0,Math.min(1,(y-312)/24,(751-y)/19));
+  const right=lerp(2)+vertical*7+Math.max(upper,lower)*12;
   for(let col=0;col<w;col++){
    const x=col+x0;if(x<left-1||x>right+1)continue;
-   const alpha=Math.min(1,x-left+1,(right+1-x)/3,(y-y0)/4,(751-y)/4);
+   const alpha=Math.min(1,(x-left+1)/2,(right+1-x)/3,(y-y0)/4,(751-y)/4);
    if(alpha<=0)continue;
-   const shade=.70+.19*Math.min(1,(x-left)/Math.max(1,right-left));
-   const xx=Math.min(249,Math.round(x+lerp(3))),yy=Math.max(0,Math.round(y+lerp(4)));
+   const reveal=Math.max(0,Math.min(1,(x-left)/Math.max(1,right-left)));
+   const shade=.70+.29*reveal;
+   // Do not clone the old dark hinge vertically, or pull a mortar
+   // rail onto the face of the adjoining stone at a different height.
+   const xx=Math.min(249,Math.round(x+lerp(3)+vertical*(4+3*Math.max(upper,lower)))),yy=Math.max(0,Math.round(y+lerp(4)));
    const i=(row*w+col)*4,j=(yy*251+xx)*4;
    for(let c=0;c<3;c++)px.data[i+c]=src[j+c]*shade;
    px.data[i+3]=alpha*255;
@@ -187,7 +195,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  l.globalCompositeOperation='source-over';l.restore();
  // Coordinates describe one rigid arched oak slab rotating about its
  // right jamb. Width and depth use the same perspective, not an alpha fade.
- const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,pieces=48,thickness=30;
+ const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,thickness=30;
  const profile=[368,305,276,258,249,248,253,262,276,294,313];
  const topAt=u=>{const f=u*(profile.length-1),i=Math.min(profile.length-2,Math.floor(f));return profile[i]+(profile[i+1]-profile[i])*(f-i);};
  const edgeWood=buffer(24,512),e=edgeWood.getContext('2d'),edgePixels=e.createImageData(24,512);
@@ -212,13 +220,20 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
   paintStoneJoin,
   paintLeaf(ctx,opening){
    if(opening<=0||opening>=1)return;
-   const slices=w/pieces;
-   // The stationary jamb hides the portion crossing the hinge instead
-   // of making the slab translucent. The fully-open endpoint is clear.
+   // Keep the fixed right hinge behind the wall. Raster the projected
+   // face by native pixel columns, without antialiased seams between
+   // strips. The inverse is the same perspective as the palm projection.
    ctx.save();ctx.beginPath();ctx.rect(0,0,hingeX+1,950);ctx.clip();
-   for(let i=0;i<pieces;i++){
-    const a=project(i/pieces,opening),b=project((i+1)/pieces,opening);
-    if(b.x>a.x)ctx.drawImage(leaf,i*slices,0,slices,h,a.x,a.y,Math.max(.06,b.x-a.x)+.19,h*a.scale);
+   const angle=opening*Math.PI*.57,cos=Math.cos(angle),sin=Math.sin(angle);
+   const left=project(0,opening).x,right=hingeX;
+   if(right>left&&cos>0){
+    const inverse=x=>{const dx=hingeX-x;return 1-dx/(closedRun*cos+.11*sin*dx);};
+    for(let x=Math.floor(left);x<right;x++){
+     const from=Math.max(left,x),to=Math.min(right,x+1),u=inverse(from),v=inverse(to);
+     if(to<=from||v<=u)continue;
+     const p=project(inverse((from+to)*.5),opening);
+     ctx.drawImage(leaf,u*w,0,(v-u)*w,h,from,p.y,to-from,h*p.scale);
+    }
    }
    // Solid end grain across the curved upper profile. Only upper
    // facing segments receive the warm room light; those underneath
@@ -258,7 +273,6 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
     if(q.y>b.y)polygon(ctx,[b,q,project(1,opening,thickness,755),project(1,opening,0,755)],'#633819');
    }
    ctx.restore();
-   paintStoneJoin(ctx);
    // The source lantern remains in front of the door in every phase.
    if(roomPlate){
     ctx.save();ctx.clip(nearFixture);ctx.drawImage(roomPlate,0,0);ctx.restore();
