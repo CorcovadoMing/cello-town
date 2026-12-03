@@ -4669,6 +4669,44 @@
       }
     },
     {
+      "id": "shore-lower-fan-seed-stem-native",
+      "group": "vegetation",
+      "title": "前景蘆葉伸向池面的小穗與葉梗",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/shore-lower-fan-seed-stem-native.png",
+      "qa": "分離原畫穗頭與可見細梗；末梗沿水側餘量接入前景蘆葉深處。不覆乾石、無水底色。跟隨原根點受風。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 42,
+          "height": 31
+        },
+        "pivotInBoxPx": {
+          "x": 37,
+          "y": 26
+        },
+        "topLeftInScenePx": {
+          "x": 360,
+          "y": 827
+        }
+      },
+      "windRootInScenePx": {
+        "x": 419,
+        "y": 914
+      },
+      "targetPng": {
+        "width": 42,
+        "height": 31,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 42,
+        "height": 31
+      }
+    },
+    {
       "id": "shore-front-fan-broad-blade-native",
       "group": "outdoors",
       "title": "前景岸石間的主蘆葉與小莎草",

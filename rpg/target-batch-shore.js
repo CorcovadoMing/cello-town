@@ -120,7 +120,7 @@ export function rootedShoreFanInFront(actorY,box,fan){
  return Number.isFinite(actorY)&&actorY<fan.depth&&box.x<fan.x+fan.w&&box.x+box.w>fan.x&&
   box.y<fan.y+fan.h&&box.y+box.h>fan.y;
 }
-export function makeBatchShore({reed,flowers,westUpperPathArch,westFanArchBlade,westWhiteTwinStems,westTrailFanLeaves,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
+export function makeBatchShore({reed,flowers,westUpperPathArch,westFanArchBlade,westWhiteTwinStems,westTrailFanLeaves,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,lowerFanSeed,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
  const patches=legacyShorePatches(registered,includeLegacy),sprites={reed,flowers},sources={};
  for(const {kind} of patches)sources[kind]??=crop(sprites[kind],buffer);
  const layers=patches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
@@ -164,6 +164,12 @@ export function makeBatchShore({reed,flowers,westUpperPathArch,westFanArchBlade,
   if(upperDaisyKeystone)ctx.drawImage(upperDaisyKeystone,179,572);
   if(daisyUpperStone)ctx.drawImage(daisyUpperStone,322,657);
   if(daisyLowerStone)ctx.drawImage(daisyLowerStone,365,697);
+  if(lowerFan&&lowerFanSeed){
+   // This stalk uses the lower fan root. Its connection passes behind
+   // the foreground stone, not across the rock's nearer face.
+   ctx.save();ctx.translate(419,914);ctx.transform(1,0,.009*Math.sin(ms/1280),1,0,0);
+   ctx.drawImage(lowerFanSeed,-59,-87);ctx.restore();
+  }
   if(foregroundMainBoulder)ctx.drawImage(foregroundMainBoulder,270,818);
   if(upperSedgeWedge)ctx.drawImage(upperSedgeWedge,248,603);
   if(westFanArchBlade){
