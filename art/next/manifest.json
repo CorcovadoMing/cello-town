@@ -3279,6 +3279,36 @@
       }
     },
     {
+      "id": "right-oak-window-side-whole-hooked-leaf-native",
+      "group": "vegetation",
+      "title": "右橡樹靠窗中層完整金黃彎葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-window-side-whole-hooked-leaf-native.png",
+      "qa": "只重建同一片彎葉的完整葉尖、葉面和枝接，防止靠窗牆色透出；鄰接淺葉及天然葉縫保留，同原右樹冠風場，不變更現有投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 16,
+          "height": 23
+        },
+        "pivotInBoxPx": {
+          "x": 5,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 1593,
+          "y": 317
+        }
+      },
+      "targetPng": {
+        "width": 16,
+        "height": 23,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-foremost-whole-sunlit-leaf-native",
       "group": "vegetation",
       "title": "右側橡樹受光的完整掛葉",

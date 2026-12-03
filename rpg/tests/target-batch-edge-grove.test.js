@@ -91,3 +91,26 @@ test('upper east sunlit oak blades retain solid interiors and the adjacent true 
  for(const p of [[1647,178],[1653,181],[1665,187]])assert.ok(opacity(...p)>=222);
  for(const p of [[1642,174],[1651,173],[1640,177],[1660,170]])assert.equal(opacity(...p),0);
 });
+
+test('the separate window-side leaf uses the current crown wind without entering its caster',async()=>{
+ const {nativeRightOakBox,nativeRightOakCanopy,nativeLeftGroundBox,nativeRightGroundBox}=await import('../target-batch-edge-grove.js');
+ const all=[];
+ const buffer=(w,h)=>{
+  const log=[];
+  const context={drawImage:(...v)=>log.push(v),save(){},restore(){},translate(){},clearRect(){},putImageData(){},setTransform(){},
+   getImageData:()=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),createImageData:()=>({data:new Uint8ClampedArray(w*h*4)})};
+  const canvas={width:w,height:h,log,getContext:()=>context};
+  all.push(canvas);return canvas;
+ };
+ const native=b=>({naturalWidth:b.w,naturalHeight:b.h});
+ const hooked={naturalWidth:16,naturalHeight:23},prior={naturalWidth:33,naturalHeight:32};
+ const grove=makeEdgeGrove({buffer,nativeTrunk:true,rightTrunk:native(nativeRightOakBox),nativeCanopy:native(nativeRightOakCanopy),
+  nativeLeftGround:true,oakUnderstory:native(nativeLeftGroundBox),nativeGround:true,cornerGroundcover:native(nativeRightGroundBox),
+  rightWholeHookedLeaf:hooked,rightWholeSunlitLeaf:prior});
+ const scene=buffer(1672,941),moving=buffer(1672,941);
+ grove.paintCanopy(scene.getContext(),0);grove.paintCanopy(moving.getContext(),4400);
+ assert.deepEqual(scene.log.filter(x=>x[0]===hooked||x[0]===prior),[[hooked,1593,317],[prior,1612,249]]);
+ assert.notDeepEqual(moving.log.find(x=>x[0]===hooked).slice(1),[1593,317]);
+ grove.casters[0].raster(4400);
+ assert.equal(all.filter(v=>v!==scene&&v!==moving).flatMap(v=>v.log).some(x=>x[0]===hooked||x[0]===prior),false);
+});

@@ -257,7 +257,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEdge,nativeCanopy,rightWholeSunlitLeaf,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEdge,nativeCanopy,rightWholeSunlitLeaf,rightWholeHookedLeaf,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const forked=!nativeTrunk&&redrawnTrunk==='forked';
  const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
@@ -317,6 +317,11 @@ export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEd
     ctx.drawImage(benchSidePendant,-41,-19);ctx.restore();
    }
    draw(ctx,canopy,ms,bough);
+   if(rightWholeHookedLeaf){
+    const step=Math.round(Math.max(ms,0)*30/1000)*1000/30;
+    const root=canopyWindPose(step,'right',1598,337),tip=canopyWindPose(step,'right',1604,321);
+    ctx.drawImage(rightWholeHookedLeaf,1593+(root[0]+tip[0])*.5,317+(root[1]+tip[1])*.5);
+   }
    if(rightWholeSunlitLeaf){
     // One complete leaf, coupled to two joints of the original raster.
     // The painter's caster still takes only the unmodified original crown.
