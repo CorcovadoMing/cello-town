@@ -325,7 +325,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     navigation.lineClear(c,{x:c.x+dx,y:c.y+dy}));
  }
  function acknowledgeCat(point,z,now){
-  if(actor.walking||cat.walking||catRest||cat.heading===1||route.length||pending||!pet.authored||
+  // Petting is tried first, but even a southeast cat may have no clear
+  // contact lane. A touch on its visible fur is still an acknowledgment.
+  if(actor.walking||cat.walking||catRest||route.length||pending||!pet.authored||
      Math.abs(catSupport?.offset??0)>.12||!catRestUnoccluded(cat))return false;
   const pose=pet.authored[cat.heading];
   if(!pose)return false;
