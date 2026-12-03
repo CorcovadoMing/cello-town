@@ -136,9 +136,18 @@ export function createRoomNavigation(radius=10,{ignoreOldDoorLeaf=false}={}){
  const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
  const dots=[[0,0],[radius,0],[0,radius],[-radius,0],[0,-radius],[radius*.71,radius*.71],[-radius*.71,radius*.71],[radius*.71,-radius*.71],[-radius*.71,-radius*.71]];
  const solid=new Uint8Array(cols*rows);
+ // Outside an inclusive footprint box the original polygon ray can never
+ // hit. Inside it, retain the exact winding predicate and sample order.
+ const compile=polygon=>{
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(const p of polygon){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+  return (x,y)=>x>=minX&&x<=maxX&&y>=minY&&y<=maxY&&contains(polygon,x,y);
+ };
+ const roomFloor=compile(floor),deskFoot=compile(rightDesk),apronFoot=compile(deskApron);
+ const blockedFeet=roomOccluders.filter(o=>!ignoreOldDoorLeaf||o.id!=='door-leaf').map(o=>compile(o.foot));
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=(i+.5)*stride,y=(j+.5)*stride;
-  if(dots.some(([a,b])=>!contains(floor,x+a,y+b)||(contains(rightDesk,x+a,y+b)||contains(deskApron,x+a,y+b))||roomOccluders.some(o=>(!ignoreOldDoorLeaf||o.id!=='door-leaf')&&contains(o.foot,x+a,y+b))))solid[j*cols+i]=1;
+  if(dots.some(([a,b])=>!roomFloor(x+a,y+b)||deskFoot(x+a,y+b)||apronFoot(x+a,y+b)||blockedFeet.some(block=>block(x+a,y+b))))solid[j*cols+i]=1;
  }
  return createNavigation({width,height,tileSize:30,blockedCellSize:stride,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
