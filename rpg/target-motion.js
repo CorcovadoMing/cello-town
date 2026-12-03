@@ -58,7 +58,8 @@ const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.query
 const fps=makeTownFps({onSample(value){
  if(!fpsStatus)return;
  const rounded=n=>Math.round(n);
- fpsStatus.textContent='FPS '+rounded(value.fps)+' · 畫布 '+rounded(value.canvas)+'/秒 · 步伐 '+(value.steps===null?'—':rounded(value.steps)+' 格/秒')+' · 慢幀 '+rounded(value.slowMs)+' ms';
+ fpsStatus.textContent='畫布 '+rounded(value.canvas)+' FPS · 迴圈 '+rounded(value.fps)+'/秒 · P95 '+rounded(value.slowMs)+' ms';
+ fpsStatus.title='畫布：實際重繪頻率；迴圈：遊戲收到的動畫回呼；P95：95% 回呼間隔不超過此值。不是螢幕呈現 FPS。行走姿勢：'+(value.steps===null?'未量測':rounded(value.steps)+' 格/秒');
 }});
 function sampleFps(t,drew,pose,where){if(fpsStatus&&!document.hidden)fps.mark(t,drew,pose,where);}
 if(fpsStatus)document.addEventListener('visibilitychange',()=>{
