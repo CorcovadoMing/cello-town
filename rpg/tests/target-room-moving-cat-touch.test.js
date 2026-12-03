@@ -26,3 +26,11 @@ test('only an opaque displayed extension outside the old standing bounds adds a 
  assert.equal(visiblyPaintedCatColor([97,51,35,0],[96,51,35,255]),false);
  assert.equal(visiblyPaintedCatColor([97,51,35,249],[55,33,26,255]),false);
 });
+
+test('the displayed opaque stretch extension is outside the compact body, not a floor margin',()=>{
+ const z=1.398,root={x:517.3,y:835.6},x=root.x+27*z,y=root.y-21*z;
+ assert.equal(roomCatOutsideStandingTouch({x,y},root,z),true);
+ assert.equal(roomCatOutsideStandingTouch({x:x-5*z,y},root,z),false);
+ assert.equal(visiblyPaintedCatColor([63,35,21,253],[64,36,21,255]),true);
+ assert.equal(visiblyPaintedCatColor([63,35,21,1],[64,36,21,255]),false);
+});

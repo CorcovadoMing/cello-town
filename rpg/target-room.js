@@ -853,7 +853,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(layer===hero&&solidScaleY!==null?solidScaleY:a.y),[,,w,h]=p.rect;
   if(layer===pet&&!gait&&!registered){
    if(a.walking)paintedWalkingCat={root:{x:a.x+support,y:a.y},pose:p,z};
-   else if(!catReaction&&catRest?.atlas==='alert'&&p===catRestAtlas?.[catRest.atlas]?.[catRest.cel])
+   else if(!catReaction&&(catRest?.atlas==='alert'||catRest?.atlas==='stretch')&&p===catRestAtlas?.[catRest.atlas]?.[catRest.cel])
     paintedCatExtension={root:{x:a.x+support,y:a.y},pose:p,z,action:catRest.atlas};
   }
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
@@ -1239,6 +1239,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   if(touchedPaintedCat){
    touchRoute.interrupt();e.preventDefault();
    if(touchedPaintedCat==='alert')setStatus('橘白貓正豎起耳朵。');
+   if(touchedPaintedCat==='stretch')setStatus('橘白貓正伸展前掌。');
    return;
   }
   // The original opening plate has a visibly seated cat before the
