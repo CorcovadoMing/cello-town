@@ -52,10 +52,10 @@ test('shared alert plays once per visit and does not displace a seated action',(
  assert.equal(firstWash.key,'wash:action:0');
  assert.deepEqual(seen,[]);
 });
-test('movement or reduced motion clears alert immediately and preserves idle choice',()=>{
+test('early interrupted alert recovers; reduced motion clears it and preserves idle choice',()=>{
  const r=createRoomCatRest(),opts={...options,alertTiming:{frame:()=>3}};
  r.sample(0,opts);assert.equal(r.sample(620,opts)?.key,'alert:3');
- assert.equal(r.sample(630,{...opts,departing:true}),null);
+ assert.equal(r.sample(630,{...opts,departing:true})?.phase,'release');
  assert.equal(r.sample(640,{...opts,hardReset:true}),null);
  for(let t=650;t<6000;t+=10){
   const p=r.sample(t,opts);if(p){assert.equal(p.key,'wash:action:0');return;}
@@ -147,4 +147,16 @@ test('the first cross-turn finishes the small committed rotation, not the far he
  assert.equal(r.sample(904,{...opts,departing:true}),null);
  r.reset();r.sample(0,opts);r.sample(620,opts);
  assert.equal(r.sample(641,{...opts,departing:true,hardReset:true}),null);
+});
+
+test('early head-turn restores the original planted pose instead of replacing it with gait',()=>{
+ const r=createRoomCatRest(),opts={...options,alertTiming:{frame:()=>3}};
+ r.sample(0,opts);assert.equal(r.sample(620,opts)?.key,'alert:3');
+ const drawn=[];
+ for(let t=630;t<800;t+=8){
+  const pose=r.sample(t,{...opts,eligible:false,departing:true});
+  if(pose&&pose.cel!==drawn.at(-1)){assert.equal(pose.phase,'release');drawn.push(pose.cel);}
+ }
+ assert.deepEqual(drawn,[3,2,1,0]);
+ assert.equal(r.sample(808,{...opts,departing:true}),null);
 });
