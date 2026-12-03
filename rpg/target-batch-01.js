@@ -1,4 +1,4 @@
-import {loadPackedTownArt} from './target-outdoor-pack.js?v=0eb5dd8acad438c1';
+import {loadPackedTownArt} from './target-outdoor-pack.js?v=746c7644e87897e6';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=413-upper-pink-trio';
@@ -232,7 +232,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const pinkBorderRoundCapJob=packedDecode('target-batch-01-cottage-pink-border-round-cap-native.js',()=>import('./target-batch-01-cottage-pink-border-round-cap-native.js'));
  const pinkBorderRockGrassJob=packedDecode('target-batch-01-cottage-pink-border-rock-overlap-grass-native.js',()=>import('./target-batch-01-cottage-pink-border-rock-overlap-grass-native.js'));
  const benchLandingEdgeGrassJob=packedDecode('target-batch-01-east-bench-landing-edge-grass-native.js',()=>import('./target-batch-01-east-bench-landing-edge-grass-native.js'));
- const benchLandingTurfJob=packedDecode('target-batch-01-east-bench-walkway-fine-turf-native.js?v=374-bench-se-gaze',()=>import('./target-batch-01-east-bench-walkway-fine-turf-native.js?v=374-bench-se-gaze'));
+ const benchLandingTurfJob=packedDecode('target-batch-01-east-bench-walkway-fine-turf-native.js?v=grounded-step-stones',()=>import('./target-batch-01-east-bench-walkway-fine-turf-native.js?v=grounded-step-stones'));
  const westMeadowContactJob=packedDecode('target-batch-01-garden-west-arc-meadow-contact-native.js?v=352-west-fine-turf',()=>import('./target-batch-01-garden-west-arc-meadow-contact-native.js?v=352-west-fine-turf'));
  const sunnyPathJob=packedDecode('target-batch-01-sunny-path-fringe-native.js',()=>import('./target-batch-01-sunny-path-fringe-native.js'));
  const fenceVinesJob=import('./target-batch-01-fence-registered.js?v=271-distal-white-botany').then(async({artwork,placements})=>Promise.all(placements.map(async p=>({...p,image:await image(artwork[p.name])}))));
