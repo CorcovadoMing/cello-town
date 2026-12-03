@@ -8,6 +8,11 @@ export function scoreInspectionCel(elapsed){
  if(!Number.isFinite(elapsed)||elapsed<0)return -1;
  return elapsed<65?0:elapsed<135?1:elapsed<220?2:3;
 }
+// Release reuses the registered whole-body lean; cel zero meets standing.
+export function scoreReleaseCel(elapsed){
+ if(!Number.isFinite(elapsed)||elapsed<0)return -1;
+ return elapsed<45?3:elapsed<116?2:elapsed<188?1:elapsed<231?0:-1;
+}
 export function scoreFlightTransform(source,paper){
  return `translate(${source.x-paper.left-paper.width/2}px,${source.y-paper.top-paper.height/2}px) scale(${source.width/paper.width},${source.height/paper.height}) rotate(-5deg)`;
 }

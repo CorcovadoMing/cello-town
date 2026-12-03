@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {roomScoreCenter,scoreScreenPoint,scoreFlightTransform,scoreInspectionCel,scoreInspectionMs} from '../target-room-manuscript.js';
+import {roomScoreCenter,scoreScreenPoint,scoreFlightTransform,scoreInspectionCel,scoreInspectionMs,scoreReleaseCel} from '../target-room-manuscript.js';
 import {manuscriptSvg} from '../target-room-manuscript-art.js';
 import {decodePng} from '../../art/next/scene-png.mjs';
 test('the paper lift begins exactly at the projected painted sheet size and position',()=>{
@@ -23,4 +23,7 @@ test('the old ink artwork is reproduced exactly and the inspection leaves heel r
   const row=y*atlas.width*4,shift=row+i*152*4;
   assert.deepEqual(atlas.pixels.subarray(shift,shift+152*4),atlas.pixels.subarray(row,row+152*4));
  }
+});
+test('closing holds and reverses complete score poses toward standing',()=>{
+ assert.deepEqual([-1,0,44,45,115,116,187,188,230,231,NaN].map(scoreReleaseCel),[-1,3,3,2,2,1,1,0,0,-1,-1]);
 });

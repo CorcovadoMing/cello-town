@@ -7,7 +7,7 @@ import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=371-grounded-prism';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
 import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=379-stone-cello';
-import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
+import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs,scoreReleaseCel} from './target-room-manuscript.js?v=383-score-return';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
 import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-room-manuscript-desk.js?v=290-manuscript-desk-members";
@@ -239,7 +239,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
- let scoreRaised=false,scoreCel=-1,scoreLeanFrames=null,celloCel=-1,celloMoment=null;
+ let scoreRaised=false,scoreCel=-1,scoreLeanFrames=null,scoreRelease=null,celloCel=-1,celloMoment=null;
  const celloAtlases={};
  let seStrapBlink=-1;
  let heroStride=null,heroLanding=null,catStride=null,catSupport=null,strapBody=null,strapAtlas=null;
@@ -520,12 +520,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    doorProgress=opening;doorSwing.closeFrom(0,now);
   }else{arrivalClose=null;doorSwing.enter(now,media.matches);doorProgress=media.matches?0:1;}
   exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=exitCatWait=null;
-  roomRecallPivot.reset();openingCatLook.reset();openingCatStep=null;catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  roomRecallPivot.reset();openingCatLook.reset();openingCatStep=null;catHeadingPivot=null;scoreRaised=false;scoreRelease=null;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null}={}){
   if(inside)return;
   preloadDemanded=true;warmArrivalClose();await preload();if(inside||!valid())return;
-  if(!root)root=overlay(canvas,v=>{scoreRaised=v;});
+  if(!root)root=overlay(canvas,v=>{
+   if(!v&&inside&&scoreRaised&&scoreCel===3&&scoreLeanFrames&&actor.heading===4&&!media.matches&&!document.hidden)
+    scoreRelease={at:null};
+   scoreRaised=v;
+  });
   init(arrivalHeading,exteriorOpening);inside=true;warmExitReach();
   setStatus('你走進琴房。點地板或用方向鍵走動；點物件會走近查看。按 E 可查看附近物件。');
   canvas.focus({preventScroll:true});render();raf=requestAnimationFrame(loop);
@@ -891,6 +895,15 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }
   }
   if(!inside)return;
+  if(scoreRelease!==null){
+   // An accepted target wins without waiting for the cosmetic return.
+   if(media.matches||document.hidden||actor.heading!==4||actor.walking||route.length||keys.size||pending||
+      inputLocked()||root?.d.open||touchPet.active()||catReaction)scoreRelease=null;
+   else{
+    scoreRelease.at??=t;scoreCel=scoreReleaseCel(t-scoreRelease.at);
+    if(scoreCel<0)scoreRelease=null;
+   }
+  }
   if(actor.walking){
    const dx=actor.x-prev.x,dy=actor.y-prev.y,d=Math.hypot(dx,dy);
    if(d>1e-5){
@@ -1038,7 +1051,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    doorReadyAt=t;
   }else doorReadyAt=null;
   const canGreet=catAwake&&authoredHero&&pet.authored&&!actor.walking&&!keys.size&&!route.length&&!pending&&
-   !strapBody&&!catRest&&!catReaction&&!celloMoment&&!petPose&&!petApproach&&!inputLocked()&&!root?.d.open&&
+   !strapBody&&scoreCel<0&&!catRest&&!catReaction&&!celloMoment&&!petPose&&!petApproach&&!inputLocked()&&!root?.d.open&&
    !media.matches&&!document.hidden&&!carryPreview.parked&&!carryPreview.body?.[actor.heading]&&
    companion.behavior().mode==='follow'&&(roomGreet.active()||t-lastGreetAt>=30*60*1000);
   const greetSight=(a,b)=>navigation.lineClear(a,b);
