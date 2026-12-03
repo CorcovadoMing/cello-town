@@ -312,6 +312,7 @@ let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,b
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null,catBrake=null;
 const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
 let lastPaintedGroundStretch=null,lastPaintedWalkingCat=null,paintedCatTouch=null;
+let quietHeroStamp=null,quietCatStamp=null;
 let stretchReadKey='',stretchReadValue=true;
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
@@ -508,6 +509,8 @@ reset(!(canonicalStartup&&batch));
 function marker(x,y,scale,g=cx){g.fillStyle='rgba(74,50,30,.24)';g.beginPath();g.ellipse(x,y+1,18*scale,5*scale,0,0,Math.PI*2);g.fill();}
 function paint(layer,actor,now,g=cx){
  const stride=layer.stride,span=actor.heading??1,isPet=layer===pet;
+ const quietStamp=isPet?quietCatStamp:quietHeroStamp;
+ if(isPet)quietCatStamp=null;else quietHeroStamp=null;
  if(!isPet&&actor.entryArtPose){
   const z=actor.entryScale??outdoorActorScale(actor.y),p=actor.entryArtPose,[,,w,h]=p.rect;
   marker(actor.x,actor.y,z,g);
@@ -566,6 +569,12 @@ function paint(layer,actor,now,g=cx){
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
  if(!pose)return;
+ if(!actor.walking&&!gait&&seat==null&&!actor.placeAboveBench&&!actor.body?.action&&
+    (actor.body?.key??'0')==='0'&&pose===direct&&!support&&!pose.yRise){
+  const stamp=quietStamp?.pose===pose&&quietStamp.x===actor.x&&quietStamp.y===actor.y?quietStamp:
+   {x:actor.x,y:actor.y,pose,zoom};
+  if(isPet)quietCatStamp=stamp;else quietHeroStamp=stamp;
+ }
  if(isPet){
   lastPaintedGroundStretch=paintedStandingStretch(actor,pose,standingStretch?.poses,support,zoom);
   lastPaintedWalkingCat=actor.walking&&!actor.placeAboveBench&&gait&&pose===direct?
@@ -964,7 +973,9 @@ function loop(t){
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||pondLift||eastLickBody||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
-   companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView});
+   companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView,
+    standingFaceHidden:roamAllowed&&!catDeparting&&companion.behavior().mode==='follow'&&
+     carryMode==='attached'&&fullyCoveredSideFace(lastCat,player)});
  }
  if(c.walking){
   const dx=c.x-lastCat.x,dy=c.y-lastCat.y,heading=headingFor(dx,dy,catHeading);
@@ -1247,6 +1258,27 @@ function visibleCatPixel(point,root,pose,zoom){
  g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
  g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
  return g.getImageData(0,0,1,1).data[3]>=112;
+}
+let standingFaceMemo=null;
+function fullyCoveredSideFace(cat,player){
+ // This side profile has a known head silhouette. Only act on a quiet
+ // rear-left companion that the ordinary spacing had already accepted.
+ if(cat.walking||player.walking||cat.heading!==2||cat.y>player.y-9||
+    player.x-cat.x<54||Math.hypot(cat.x-player.x,cat.y-player.y)>100)return false;
+ const kit=quietCatStamp,body=quietHeroStamp;
+ if(!body||!kit||body.x!==player.x||body.y!==player.y||kit.x!==cat.x||kit.y!==cat.y)return false;
+ // Offer at most one route for this settled bearing. A blocked foreground
+ // or a blink must not run the alpha and navigation probes again.
+ const key=[cat.x,cat.y,player.x,player.y,player.heading].join(':');
+ if(standingFaceMemo===key)return false;
+ standingFaceMemo=key;
+ let face=0,covered=0;
+ for(const x of [16,22,27])for(const y of [-39,-33,-27]){
+  const point={x:kit.x+x*kit.zoom,y:kit.y+y*kit.zoom};
+  if(!visibleCatPixel(point,kit,kit.pose,kit.zoom))continue;
+  face++;if(visibleCatPixel(point,body,body.pose,body.zoom))covered++;
+ }
+ return face>=4&&covered>=face*.75;
 }
 let patioCatOcclusionMemo=null;
 function seatedPatioHidesCat(seat,cat){

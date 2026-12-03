@@ -45,10 +45,10 @@ export function aroundCompanionLeader(nav,a,b,leader,radius,{preferBehind=false}
  return null;
 }
 
-export function visibleCompanionSide(nav,cat,leader,{separation=62,radius=24}={}){
+export function visibleCompanionSide(nav,cat,leader,{separation=62,radius=24,foregroundOnly=false}={}){
  const preferred=cat.x<leader.x-4?-1:1;
  for(const sign of [preferred,-preferred]){
-  for(const dy of [18,32,0,-18]){
+  for(const dy of foregroundOnly?[18,32]:[18,32,0,-18]){
    const p={x:leader.x+sign*separation,y:leader.y+dy};
    if(!nav.isWalkable(p.x,p.y)||!nav.lineClear(leader,p))continue;
    const path=nav.findPath(cat,p);

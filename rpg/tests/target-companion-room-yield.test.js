@@ -49,3 +49,28 @@ test('real raised garden edge admits the narrow foreground pocket without changi
  assert.ok(floor.isWalkable(p.x,p.y)&&floor.lineClear(c,p));
  assert.ok(!floor.isWalkable(784.2,672.5),'normal foreground pocket remains blocked');
 });
+
+test('a covered resting face can use the existing safe foreground while the normal separated cat stays put',()=>{
+ const base={x:740,y:622},player={x:800,y:645,walking:false};
+ const setup={navigation:nav,initial:base,gap:72,temperament:true,idleClearance:true};
+ const quiet=createCompanion(setup);
+ for(let i=0;i<50;i++)assert.equal(quiet.follow(player,.016).travel,0);
+ const hidden=createCompanion(setup);let prior=hidden.view();
+ for(let i=0;i<50;i++){
+  const cur=hidden.follow(player,.016,{standingFaceHidden:i===0});
+  assert.ok(Math.hypot(cur.x-prior.x,cur.y-prior.y)<3);
+  assert.ok(Math.hypot(cur.x-player.x,cur.y-player.y)>=24);
+  prior=cur;
+ }
+ assert.deepEqual([prior.x,prior.y,prior.walking],[738,663,false]);
+});
+
+test('covered face will try another clear side, but never the old rear lanes when all foreground is blocked',async()=>{
+ const {visibleCompanionSide}=await import('../target-companion-clearance.js');
+ const player={x:800,y:645},cat={x:740,y:622};
+ const alternate={...nav,isWalkable:(x,y)=>y<=645||x>800};
+ assert.deepEqual(visibleCompanionSide(alternate,cat,player,{foregroundOnly:true})?.p,{x:862,y:663});
+ const noForeground={...nav,isWalkable:(x,y)=>y<=645};
+ assert.ok(visibleCompanionSide(noForeground,cat,player));
+ assert.equal(visibleCompanionSide(noForeground,cat,player,{foregroundOnly:true}),null);
+});

@@ -76,7 +76,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return tip;
  }
- function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn,seatedView=null}={}){
+ function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn,seatedView=null,standingFaceHidden=false}={}){
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
@@ -132,8 +132,8 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
    }
    if(clearance&&!moving&&(called||roamAllowed)){
     const separated=Math.abs(cat.x-player.x)>=(clearance.visibleX??54);
-    if(!side&&(called||(!separated&&distance<=radius))){
-     const chosen=visibleCompanionSide(navigation,cat,player,{...clearance,radius:r});
+    if(!side&&(called||((!separated||standingFaceHidden)&&distance<=radius))){
+     const chosen=visibleCompanionSide(navigation,cat,player,{...clearance,radius:r,foregroundOnly:!called&&standingFaceHidden});
      if(chosen){side={...chosen,leader:point(player),arrived:false};route=chosen.path.slice();}
     }
     if(side&&d(side.leader,player)<4){
