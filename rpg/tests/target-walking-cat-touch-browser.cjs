@@ -20,7 +20,10 @@ const url=process.env.TOWN_URL || 'http://127.0.0.1:8080/rpg/visual-walk.html';
     },null,{timeout:5000});
     const [x,y]=await page.evaluate(onFur=>{
      const c=__townMotion().cat;
-     return [c.x+(onFur?3:11),c.y-(onFur?17:40)];
+     // The old (+11,-40) probe may actually land on an ear or
+     // head as the cat turns. The west-side control stays beyond
+     // every native moving cel and still on navigable dirt.
+     return onFur?[c.x+3,c.y-17]:[c.x-46,c.y-6];
     },onFur);
     await tap(x,y);
     await page.waitForFunction(()=>{const s=__townMotion();return !s.player.walking&&!s.path;},null,{timeout:4500});
