@@ -141,7 +141,7 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
  const paintFrontFanBlade=(ctx,ms)=>{
   if(!frontFanBroadBlade)return;
   ctx.save();ctx.translate(419,914);ctx.transform(1,0,.009*Math.sin(ms/1280),1,0,0);
-  ctx.drawImage(frontFanBroadBlade,-7,-68);ctx.restore();
+  ctx.drawImage(frontFanBroadBlade,0,0,82,69,-7,-68,82,69);ctx.restore();
  };
  // Reuse the same wind raster. The caller clips it to real actor pixels.
  const foregroundFan=lowerFan?{...lowerFan,w:Math.max(lowerFan.w,frontFanBroadBlade?412+frontFanBroadBlade.width-lowerFan.x:0),paint(ctx,ms){
@@ -173,6 +173,13 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,registered=[],bank
   for(const c of casters)c.paint(ctx,ms);
   // The new visible lamina shares the rooted bank pose without adding a second shadow.
   paintFrontFanBlade(ctx,ms);
+  // Separate small sedge root behind the foreground companion stone.
+  // Its lamina occupies a second atlas slice; the main actor occluder
+  // and the broad blade above keep their original first sprite rectangle.
+  if(frontFanBroadBlade?.height>=116){
+   ctx.save();ctx.translate(468,928);ctx.transform(1,0,.007*Math.sin(ms/1350+.54)-.007*Math.sin(.54),1,0,0);
+   ctx.drawImage(frontFanBroadBlade,0,69,82,47,-35,-39,82,47);ctx.restore();
+  }
   if(foregroundCompanionStone)ctx.drawImage(foregroundCompanionStone,367,899);
   if(bankRock)ctx.drawImage(bankRock.image,bankRock.x,bankRock.y);
   if(middleRock)ctx.drawImage(middleRock,192,572);

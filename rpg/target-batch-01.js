@@ -7,7 +7,7 @@ import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
 import {makeBatchSun} from './target-batch-sun.js?v=349-oak-caster-pose';
 import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
-import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=299-reed-arc';
+import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=secondary-fan';
 import {makeBatchOak} from './target-batch-oak.js?v=349-oak-caster-pose';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=294-table-members';
 // This experiment uses two independent source images. It never snips the
@@ -48,7 +48,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const pond=Promise.all([
   decode(import('./target-batch-01-shore-middle-rock-native.js')),
   decode(import('./target-batch-01-shore-upper-sedge-wedge-native.js')),
-  decode(import('./target-batch-01-shore-front-fan-broad-blade-native.js?v=299-reed-arc')),
+  decode(import('./target-batch-01-shore-front-fan-broad-blade-native.js?v=secondary-fan')),
   decode(import('./target-batch-01-shore-daisy-shoulder-stone-native.js')),
   decode(import('./target-batch-01-shore-upper-daisy-shadowed-keystone-native.js')),
   decode(import('./target-batch-01-shore-daisy-upper-stone-face-native.js')),

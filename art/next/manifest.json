@@ -4111,11 +4111,11 @@
     {
       "id": "shore-front-fan-broad-blade-native",
       "group": "outdoors",
-      "title": "前景岸石間右伸的寬蘆葉",
+      "title": "前景岸石間的主蘆葉與小莎草",
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/shore-front-fan-broad-blade-native.png",
-      "qa": "僅寬葉前景；原蘆葉與岸影、水面及倒影保持不動。",
+      "qa": "主寬葉使用第一切片，小莎草使用獨立第二切片與根部，保留原岸影、水面、倒影與原蘆葉位置。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
@@ -4132,9 +4132,15 @@
           "y": 846
         }
       },
+      "primaryRectInAtlasPx": [0, 0, 82, 69],
+      "secondaryPlacement": {
+        "rectInAtlasPx": [0, 69, 82, 47],
+        "topLeftInScenePx": { "x": 433, "y": 889 },
+        "pivotInBoxPx": { "x": 35, "y": 39 }
+      },
       "targetPng": {
         "width": 82,
-        "height": 69,
+        "height": 116,
         "basis": "per-image"
       }
     },
