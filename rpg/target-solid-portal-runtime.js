@@ -80,17 +80,18 @@ export function paintSealedSolidGarden(ctx){
 export function warmSolidPortal(){
  loading??=Promise.all([
   import('./target-solid-portal-garden-assets.js?v=420-left-jamb'),
-  import('./target-solid-portal-room-assets.js?v=solid-74-weathered-402')
- ]).then(m=>Promise.all(m.map(record=>group(record.default)))).then(([garden,room])=>{
+  import('./target-solid-portal-room-assets.js?v=solid-74-weathered-402'),
+  import('./target-solid-piano-room-fixed-intrados-sandstone.js?v=434-intrados-stone').then(m=>image(m.default)).catch(()=>null)
+ ]).then(([garden,room,stone])=>Promise.all([group(garden.default),group(room.default),stone])).then(([garden,room,stone])=>{
   if(room.overlay.length!==37)throw Error('Incomplete room occlusion');
-  state={garden,room};return state;
+  state={garden,room,stone};return state;
  }).catch(()=>null);
  return loading;
 }
 export const solidPortalReady=()=>!!state;
 export function paintSolidPortal(ctx,lane,opening){
  const art=state?.[lane];if(!art)return false;
- draw(ctx,art.base);draw(ctx,art.moving[slot(opening,lane==='room'?.725:.695,art.moving.length)]);return true;
+ draw(ctx,art.base);if(lane==='room')draw(ctx,state.stone);draw(ctx,art.moving[slot(opening,lane==='room'?.725:.695,art.moving.length)]);return true;
 }
 export function paintSolidRoomLeaf(ctx,opening){
  const art=state?.room;if(art)draw(ctx,art.overlay[slot(opening,.725,art.overlay.length)]);
