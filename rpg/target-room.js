@@ -293,7 +293,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  }
  let pressureDoor=null,pressurePrepared=null,pressureReady=false,pressureFrame=null,pressureLoad=null,pressureDirection=null;
  function preparePressureDoor(){
-  if(!pressureLoad)pressureLoad=import('./target-coherent-portal-room-art.js?v=431-portal-published-art').then(m=>m.prepareCoherentRoomDoor()).then(result=>{pressureReady=!!result;pressurePrepared=result;return result;}).catch(()=>null);
+  if(!pressureLoad)pressureLoad=import('./target-coherent-portal-room-art.js?v=431-solid-room-egress').then(m=>m.prepareCoherentRoomDoor()).then(result=>{pressureReady=!!result;pressurePrepared=result;return result;}).catch(()=>null);
   return pressureLoad;
  }
  const canUsePressureDoor=()=>!!pressureDoor&&!carryPreview.parked;

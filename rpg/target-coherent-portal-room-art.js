@@ -1,4 +1,4 @@
-import {createPortalPressure} from './target-coherent-portal-pressure.js';
+import {createPortalPressure} from './target-coherent-portal-pressure.js?v=431-solid-room-egress';
 import {coherentRoomPlan} from './target-coherent-portal-room-plan.js';
 const image=async url=>{const i=new Image();i.src=url;i.decoding='async';await i.decode();return i;};
 let preparation;
