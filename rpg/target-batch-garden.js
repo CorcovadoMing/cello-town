@@ -165,11 +165,25 @@ function paintEastCosmosCrowns(ctx,ms,art){
   ctx.drawImage(art,sx,0,w,19,1427+sx+dx*weight,708+dy*weight,w,19);
  }
 }
+function paintPinkPetalContinuity(ctx,ms,art){
+ const pose=gardenPoseIndex(ms,pinkFront),entry=gardenWindEntry(ms);
+ // Four narrow rows share the existing host wind field. Keep the original
+ // plant's raster (including its ground shadow), rather than a second projection.
+ for(let sy=0;sy<83;sy+=21){
+  const h=Math.min(21,83-sy),v=(pinkFront.y-712-sy-h/2)/pinkFront.h;
+  const weight=entry*smooth((v-.25)/.18);
+  for(let sx=0;sx<106;sx+=36){
+   const w=Math.min(36,106-sx),u=(1106+sx+w/2-1078)/pinkFront.w;
+   const [dx,dy]=gardenBend(pinkFront.kind,pose,u,v);
+   ctx.drawImage(art,sx,sy,w,h,1106+sx+dx*weight,712+sy+dy*weight,w,h);
+  }
+ }
+}
 export function meadowLeavesInFront(layer,depth,box){
  return !!layer&&depth<layer.depth&&box.x<layer.x+layer.w&&box.x+box.w>layer.x&&
   box.y<layer.y+layer.h&&box.y+box.h>layer.y;
 }
-export function makeBatchGarden({goldMoundBase,goldMoundApron,fenceCenterFern,rightVergeSedge,gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedEastCosmosCrowns,bedSoilExact,bedStonesExact,buffer,omit=new Set(),registeredCrop={}}){
+export function makeBatchGarden({goldMoundBase,goldMoundApron,fenceCenterFern,rightVergeSedge,gardenPink,gardenPinkTail,gardenPinkBank,gardenCosmos,fenceIvy,singleCosmos,oakUnderstory,cornerGroundcover,gardenGold,gardenGoldWest,gardenGoldRim,gardenDaisy,gardenDaisyFront,gardenDaisyMiddle,gardenLeaf,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,bedEastCosmosCrowns,bedFrontPinkPetals,bedSoilExact,bedStonesExact,buffer,omit=new Set(),registeredCrop={}}){
  const img={fenceCenterFern,rightVergeSedge,bedPinkExact,bedLeafExact,bedDaisyExact,bedGoldExact,bedFrontPinkExact,woodland:oakUnderstory,hedge:cornerGroundcover,pink:gardenPink,pinkTail:gardenPinkTail,pinkBank:gardenPinkBank,cosmos:gardenCosmos,cosmosStem:singleCosmos,ivy:fenceIvy,gold:gardenGold,goldWest:gardenGoldWest,goldRim:gardenGoldRim,daisy:gardenDaisy,daisyFront:gardenDaisyFront,daisyMiddle:gardenDaisyMiddle,leaf:gardenLeaf};
  const peripheral=peripheralFlowerPatches.map(p=>rightVergeSedge&&p.id==='right-verge-white'?rightVergeSedgePin:fenceCenterFern&&p.id==='fence-shade-open-center'?fenceCenterFernPin:p);
  const patchSet=[...gardenPatches,...peripheral].filter(p=>!omit.has(p.id));
@@ -190,6 +204,7 @@ export function makeBatchGarden({goldMoundBase,goldMoundApron,fenceCenterFern,ri
   paintFront(ctx,ms,depth){
    for(const c of layers)if(c.depth>=depth){
     c.paint(ctx,ms);
+    if(c.id==='pink-front-aligned'&&bedFrontPinkPetals)paintPinkPetalContinuity(ctx,ms,bedFrontPinkPetals);
     if(c.id==='pink-front-aligned'&&bedEastCosmosCrowns)paintEastCosmosCrowns(ctx,ms,bedEastCosmosCrowns);
    }
    if(goldMoundBase)ctx.drawImage(goldMoundBase,922,790);

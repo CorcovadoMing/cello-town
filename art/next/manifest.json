@@ -1145,6 +1145,36 @@
       }
     },
     {
+      "id": "garden-front-pink-petal-continuity-native",
+      "group": "vegetation",
+      "title": "前排粉花花瓣的局部透明補片",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-front-pink-petal-continuity-native.png",
+      "qa": "同株局部隨風；填補花瓣內部的透明破洞，原始投影和地面不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 106,
+          "height": 83
+        },
+        "pivotInBoxPx": {
+          "x": 53,
+          "y": 83
+        },
+        "topLeftInScenePx": {
+          "x": 1106,
+          "y": 712
+        }
+      },
+      "targetPng": {
+        "width": 106,
+        "height": 83,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-pink-front-aligned",
       "group": "vegetation",
       "title": "花圃前排粉花弧帶｜原圖透明圖層",
