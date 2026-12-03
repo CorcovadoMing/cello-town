@@ -1,3 +1,4 @@
+import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
 import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
 import {catBrakePose,catBrakeMs} from './target-cat-brake.js?v=303-side-contact';
@@ -24,7 +25,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=422-indoor-oak-crown";
+import {createTargetRoom} from "./target-room.js?v=431-coherent-room-door";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -47,7 +48,7 @@ import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=385-constant-oak-depth';
 import {exteriorEntryCel,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=353-nw-two-palms';
 import {behindOutdoorSilhouette,outdoorActorOutsidePath,outsideWithDoorway} from './target-outdoor-actor-occlusion.js';
-import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=385-constant-oak-depth';
+import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottagePassOpen,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=385-constant-oak-depth';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.querySelector('#town-cat-call');
@@ -337,8 +338,11 @@ let roomEpoch=0,roomIntent=null,doorFacing=null;
 const usePresentedCottageEntry=!!batch;
 const arrivalClosePreview=true;
 let exitSettledUntil=0,exitSettlementDrawn=true;
+let exteriorCoherent=false;
+const coherentPorch={point:coherentExteriorOakPoint,column:coherentExteriorOakColumn};
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
+ room.preparePressureDoor();
  if(!usePresentedCottageEntry||!heroAuthored||entryArt||entryArtJob)return;
  entryArtJob=import('./target-exterior-entry-art.js?v=357-nw-soft-press').then(async ({heroExteriorEntry})=>{
   entryArt=await prepareAtlas(heroExteriorEntry);
@@ -409,8 +413,9 @@ function warmBenchBlink(){
 const room=createTargetRoom({canvas,status,hero,blinkClock,blinkBanks,petStrokeBlinkBank,seStrapBlinkBank,greetFrames:()=>{
  if(!heroNoticeEJob)warmHeroNoticeE();if(!westCatGreetJob)warmWestCatGreet();warmEastGazeBlink();
  return {hero:heroNoticeEAtlas,cat:westCatGreetPoses,blink:eastGazeBlinkAtlas};
-},heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({eastWash:eastCatLickPoses,loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit(){
+},heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({eastWash:eastCatLickPoses,loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},onExit({coherent=false}={}){
  last=undefined;lastDraw='';path=[];if(arrivalClosePreview){exitSettledUntil=performance.now()+140;exitSettlementDrawn=false;touchRoute.reset();}else touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
+ exteriorCoherent=coherent;if(coherent)door.closeFrom(cottagePassOpen,performance.now());
  Object.assign(player,cottageStep,{walking:false,heading:0});
  status.textContent='你回到石屋門外。';
 }});
@@ -458,8 +463,10 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batch.paintCottageStone(ground);
  batch.paintCottagePorch(ground);
  batch.paintChimneyMasonry(ground);
- batch.paintWindowMortar(ground);batch.paintEaveRim(ground);batch.paintCottageDoorRecess(ground,doorFrame);batch.paintCottageLantern(ground);
- doorArt.paint(ground,doorFrame,false);
+ batch.paintWindowMortar(ground);batch.paintEaveRim(ground);batch.paintCottageDoorRecess(ground,doorFrame);
+ if(exteriorCoherent)room.paintCoherentGardenFrame(ground);
+ batch.paintCottageLantern(ground);
+ doorArt.paint(ground,doorFrame,false,exteriorCoherent?coherentPorch:null);
  batchFurniture?.paint(ground);
  batchPlant.paint(ground,ms,!batchSun);
  batchOutdoors.garden.paintBehind(ground,ms,batchOak.root.y);
@@ -774,7 +781,8 @@ function arriveCottage(now){
  if(usePresentedCottageEntry&&door.state()==='approach'){
   warmCottageEntry();
   door.leave(now,true);if(arrivalClosePreview)touchRoute.reset();player.walking=false;player.heading=cottageEntryHeading;
-  entryAction={elapsed:0,ticket:++roomEpoch};entryView=sampleCottageEntry(0,still.matches);
+  exteriorCoherent=room.pressureReady()&&!!entryArt?.[21]?.span&&!carryPreview.parked&&!Object.keys(carryPreview.body).length;
+  entryAction={elapsed:0,ticket:++roomEpoch,coherent:exteriorCoherent};entryView=sampleCottageEntry(0,still.matches);
   entryRewind=entryReturn=null;entryCamera=entryView.camera;
   status.textContent='你在石屋門前伸手。';return;
  }
@@ -841,18 +849,24 @@ function loop(t){
    entryAction.wide=!entryArt?.[21]?.span||Object.keys(carryPreview.body).length>0;
    if(entryAction.wide)point=sampleCottageEntry(entryAction.elapsed,still.matches,true);
   }
+  if(entryAction.coherent){
+   const from=cottagePass.x,offset=coherentExteriorCaseCenter-from;
+   if(point.phase==='align'){
+    const f=point.fraction;point={...point,x:point.x+offset*f*f*(3-2*f)};
+   }else if(['twist','cross','arrived'].includes(point.phase))point={...point,x:coherentExteriorCaseCenter};
+  }
   const sideKey=exteriorEntryCel('sidestep',point.fraction,point.door);
   const extent=entryArt?.[sideKey]?.span,z=point.camera.heroScale;
   const sideFootprint=!entryAction.wide&&extent?{left:extent[0]*z,right:extent[1]*z}:{left:-34,right:34};
   const old=prevPlayer;
-  if((point.phase!=='cross'&&point.phase!=='arrived')||cottageEntryCrossClear(point,point.door,sideFootprint)){
+  if((point.phase!=='cross'&&point.phase!=='arrived')||(entryAction.coherent?coherentExteriorCrossClear:cottageEntryCrossClear)(point,point.door,sideFootprint)){
    const dx=point.x-old.x,dy=point.y-old.y,d=Math.hypot(dx,dy);
    Object.assign(player,{x:point.x,y:point.y,walking:d>1e-6,heading:cottageEntryHeadingFor(point.phase,entryAction.wide)});
    if(d>1e-6){player.travel+=d;player.walkDirection={x:dx/d,y:dy/d};}
    entryView=point;entryCamera=point.camera;
    if(point.phase==='arrived'&&!entryAction.entering){
     const ticket=entryAction.ticket;entryAction.entering=true;
-    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:arrivalClosePreview?cottageDoorWatchHeading:entryAction.wide?1:cottageDoorWatchHeading,exteriorOpening:point.door}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
+    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:arrivalClosePreview?cottageDoorWatchHeading:entryAction.wide?1:cottageDoorWatchHeading,exteriorOpening:point.door,useCoherentDoor:entryAction.coherent}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
    }
   }
  }else if(!strapRelease&&!noticeRelease&&keys.size){
@@ -1152,7 +1166,8 @@ function loop(t){
    paintRunningBatchGround(at,doorFrame,dt);
    if(entryArtPose?.palm&&(entryView?.phase==='contact'||entryView?.phase==='push')){
     const pressure=entryView.phase==='contact'?Math.min(1,entryView.fraction*5):1;
-    doorArt.paintPalmContact(cx,doorFrame,entryArtPose,exteriorEntryGrip(doorFrame),entryCamera.heroScale,pressure);
+    const contact=exteriorCoherent?exteriorPressureContacts(doorFrame)[0].screen:exteriorEntryGrip(doorFrame);
+    doorArt.paintPalmContact(cx,doorFrame,entryArtPose,contact,entryCamera.heroScale,pressure,exteriorCoherent?coherentExteriorOakColumn:undefined);
    }
    // Keep the same 980 ms fish pose for fresh and toggled reduced motion.
    fish.advance(at);

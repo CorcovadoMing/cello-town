@@ -61,8 +61,8 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
   g.save();traceSurface(g,q);g.clip();g.transform((b.x-a.x)/sw,(b.y-a.y)/sw,0,((c.y-b.y)+(d.y-a.y))/(sH*2),a.x,a.y);
   g.drawImage(image,sx,sTop,sw,sH,0,0,sw,sH);g.restore();
  }
- function prism(g,p){
-  const [nearEnd,farEnd]=[0,exteriorLeafDepth].map(z=>[projectExteriorOakPoint(1,upper[archSteps],p,z),projectExteriorOakPoint(1,1,p,z)]);
+ function prism(g,p,projectPoint=projectExteriorOakPoint,projectColumn=projectExteriorOakColumn){
+  const [nearEnd,farEnd]=[0,exteriorLeafDepth].map(z=>[projectPoint(1,upper[archSteps],p,z),projectPoint(1,1,p,z)]);
   if(farEnd[0].x>nearEnd[0].x+.025){
    // Opaque core behind textured strips avoids antialiasing gaps, and
    // only the camera-facing solid end is drawn (not its hidden underface).
@@ -71,16 +71,16 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
    for(let i=0;i<12;i++){
     const a=exteriorLeafDepth*i/12,b=exteriorLeafDepth*(i+1)/12;
     const t=upper[archSteps],z=oakDepth.height;
-    tile(g,oakDepth,i*2,2,t*z,(1-t)*z,[projectExteriorOakPoint(1,t,p,a),projectExteriorOakPoint(1,t,p,b),
-      projectExteriorOakPoint(1,1,p,b),projectExteriorOakPoint(1,1,p,a)]);
+    tile(g,oakDepth,i*2,2,t*z,(1-t)*z,[projectPoint(1,t,p,a),projectPoint(1,t,p,b),
+      projectPoint(1,1,p,b),projectPoint(1,1,p,a)]);
    }
   }
   // Wood at the arch is the same leaf, backlit only across true top
   // segments that face the outdoor camera. No extra sill/card polygon.
   for(let i=0;i<archSteps;i++){
    const a=i/archSteps,b=(i+1)/archSteps,fa=upper[i],fb=upper[i+1];
-   const A=projectExteriorOakPoint(a,fa,p),B=projectExteriorOakPoint(b,fb,p);
-   const C=projectExteriorOakPoint(b,fb,p,exteriorLeafDepth),D=projectExteriorOakPoint(a,fa,p,exteriorLeafDepth);
+   const A=projectPoint(a,fa,p),B=projectPoint(b,fb,p);
+   const C=projectPoint(b,fb,p,exteriorLeafDepth),D=projectPoint(a,fa,p,exteriorLeafDepth);
    if((B.x-A.x)*(D.y-A.y)-(B.y-A.y)*(D.x-A.x)<=0)continue;
    traceSurface(g,[A,B,C,D]);g.fillStyle='#70472c';g.fill();
   }
@@ -90,14 +90,14 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
   const w=movingOak.width/pieces,h=movingOak.height;
   for(let i=0;i<pieces;i++){
    const u=i/pieces,v=(i+1)/pieces;
-   const a=projectExteriorOakColumn(u,p),b=projectExteriorOakColumn(v,p);
+   const a=projectColumn(u,p),b=projectColumn(v,p);
    if(b.x<=a.x+.001)continue;
    g.drawImage(movingOak,w*i,0,w,h,a.x,a.top,b.x-a.x+.26,a.bottom-a.top);
   }
  }
 
  let palmShadow=null,palmShadowKey=null;
- function paintPalmContact(cx,opening,pose,point,scale,opacity){
+ function paintPalmContact(cx,opening,pose,point,scale,opacity,projection=projectDoorEdge){
   if(!nativeClosed||!pose?.palm||!point||opacity<=0)return false;
   const [sx,sy,,sh]=pose.rect,[px,py]=pose.palm,[rx,ry]=[Math.round(sx+pose.foot+px)-6,Math.round(sy+sh+py)-12];
   if(!palmShadow)palmShadow=buffer(16,28);
@@ -107,7 +107,7 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
    mark.globalCompositeOperation='source-in';mark.fillStyle='#352213';mark.fillRect(0,0,16,28);
    mark.globalCompositeOperation='source-over';palmShadowKey=pose;
   }
-  const hinge=projectDoorEdge(0,opening),latch=projectDoorEdge(1,opening);
+  const hinge=projection(0,opening),latch=projection(1,opening);
   cx.save();cx.clip(aperture);
   // Limit hand-shaped contact darkening to the same rotating front
   // face. It accompanies the palm across real wood grain and never
@@ -120,7 +120,7 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
   cx.drawImage(palmShadow,point.x-8*scale+1.5,point.y-14*scale+1.1,16*scale,28*scale);
   cx.restore();return true;
  }
- return {paintPalmContact,paint(cx,progress,surround=true){
+ return {paintPalmContact,paint(cx,progress,surround=true,projection=null){
   if(approvedAjar&&!surround){
    if(progress>=1)return;
    // The recess and frame are structural plates. The upright wood face
@@ -128,7 +128,7 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
    const {left,top,right,bottom}=doorSection;
    cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);
    if(progress===0)cx.drawImage(nativeClosed,left,top,right-left,bottom-top);
-   else prism(cx,progress);
+   else prism(cx,progress,projection?.point,projection?.column);
    cx.restore();return;
   }
   if(surround)paintCottageRetouch(cx,retouch);

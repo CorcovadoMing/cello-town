@@ -195,7 +195,7 @@ export function roomOakCrownHeight(x){
  }
  return 755;
 }
-export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
+export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate,{currentView=()=>null}={}){
  const open={x:99,y:314,w:120,h:568};
  const clean=buffer(open.w,open.h),c=clean.getContext('2d');
  const cleanArt=drawIndexedDoorArt(roomDoorOpenArt,buffer,108,468);
@@ -253,7 +253,8 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
   edgePixels.data[i]=121+n;edgePixels.data[i+1]=71+n*.67;edgePixels.data[i+2]=33+n*.39;edgePixels.data[i+3]=255;
  }
  e.putImageData(edgePixels,0,0);
- const project=(u,opening,z=0,sourceY=null)=>projectOak(u,sourceY,opening,z);
+ const project=(u,opening,z=0,sourceY=null)=>(currentView()?.project??projectOak)(u,sourceY,opening,z);
+ const floorAt=opening=>currentView()?.floor(opening)??roomDoorGroundCorners(opening);
  const polygon=(ctx,points,paint)=>{
   ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=paint;ctx.fill();
  };
@@ -267,7 +268,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
   paintStoneJoin,paintSillShadow,
   paintDoorFootprint(ctx,opening){
    if(opening<=0||opening>=1)return;
-   const [,front,back]=roomDoorGroundCorners(opening);
+   const [,front,back]=floorAt(opening);
    const amount=1-roomDoorSillShade(opening);
    if(!amount)return;
    ctx.save();ctx.lineCap='round';
@@ -286,7 +287,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
    const angle=opening*Math.PI*.57,cos=Math.cos(angle),sin=Math.sin(angle);
    const left=project(0,opening).x,right=hingeX;
    if(right>left&&cos>0){
-    const inverse=x=>{const dx=hingeX-x;return 1-dx/(closedRun*cos+.11*sin*dx);};
+    const inverse=currentView()?x=>(x-left)/(right-left):x=>{const dx=hingeX-x;return 1-dx/(closedRun*cos+.11*sin*dx);};
     for(let x=Math.floor(left);x<right;x++){
      const from=Math.max(left,x),to=Math.min(right,x+1),u=inverse(from),v=inverse(to);
      if(to<=from||v<=u)continue;
@@ -348,7 +349,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
    // Only the section behind the depth of the recessed stone can be
    // occluded by that stone. Outside that physical bevel, the oak has
    // rotated in front of the arch and its near grain stays untouched.
-   const bevelX=roomDoorJambForegroundX(opening);
+   const bevelX=currentView()?.hingeBevel(opening)??roomDoorJambForegroundX(opening);
    ctx.save();ctx.beginPath();ctx.rect(bevelX,0,223-bevelX,950);ctx.clip();paintStoneJoin(ctx);ctx.restore();
    // The source lantern remains in front of the door in every phase.
    if(roomPlate){
@@ -357,7 +358,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
   },
   blocks(actor,opening){
    if(opening<=0||opening>=1)return false;
-   const floor=roomDoorGroundCorners(opening);
+   const floor=floorAt(opening);
    const xmin=Math.min(...floor.map(p=>p.x)),xmax=Math.max(...floor.map(p=>p.x));
    if(actor.x+54<xmin||actor.x-54>=xmax+4)return false;
    const x=Math.max(xmin,Math.min(xmax-.00001,actor.x));
