@@ -13,7 +13,7 @@ function get(sheet,f,x,y,k){
 }
 for(let i=0;i<=13;i++){
  const f=m[i],[ox,oy,w,h]=f.rect,ang=exteriorEntryPushKeys[i-3],aim=ang===undefined?null:target(ang);
- const id=i===0?-1:aim?(ang<.16?1:2):i===12?2:i===13?3:0;
+ const id=i===0?-1:aim?(ang<.16?1:ang<.26?5:2):i===2||i===12?4:i===13?3:0;
  const source=id===-1?hh:a,pose=id===-1?h5:n[id]; if(id===-1)f.phase='plant';
  if(aim)f.palms=aim.map(s=>s.map(x=>+x.toFixed(3)));if(aim)f.palm=f.palms[0];
  const pair=aim?f.palms:pose.palms,vectors=aim?pair.map((s,j)=>s.map((x,k)=>x-pose.palms[j][k])):[[0,0],[0,0]];

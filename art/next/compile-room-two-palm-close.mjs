@@ -10,29 +10,67 @@ const use=decodePng(fs.readFileSync(new URL('./source/actors/hero-room-two-palm-
 const W=182,H=182,grounded=75,scale=1.3422,root=[220,790];
 const toLocal=p=>[(p.x-root[0])/scale,(p.y-root[1])/scale];
 const pair=p=>[toLocal(projectRoomOakPoint(148,671,p)),toLocal(projectRoomOakPoint(161,695,p))];
-const pick=p=>p>.155?3:5;
+const masterPress=5;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function view(a,f,x,y,k){const [sx,sy,w,h]=f.rect;
  return x<0||y<0||x>=w||y>=h?0:a.pixels[((sy+y)*a.width+sx+x)*4+k];
 }
-for(let i=0;i<meta.length;i++){
- const m=meta[i],[ox,oy]=m.rect;
- const swap=m.phase==='press'?pick(m.opening):i===1?1:i===2?2:i===3?3:i===25?5:i===26?6:i===27?1:null;
- if(swap==null)continue;
- const src=r[swap],p=m.phase==='press'?pair(m.opening):null;
- const vectors=p?.map(([x,y],j)=>[x-src.palms[j][0],y-src.palms[j][1]])??[[0,0],[0,0]];
- if(p){m.palms=p.map(q=>q.map(v=>+v.toFixed(2)));m.palm=m.palms[0];}
- const [a,b]=p??src.palms;
+// Complete rigid-head west pose. The full assembled body is one image and
+// one continuous coordinate map: no head/cheek paste, no runtime face layer.
+// Restore a natural arm/torso bend while keeping the head and case interior
+// free of the old unconstrained inverse palm transforms.
+function pressureFrame(src,source,world,opening){
+ const targets=world.map(([x,y])=>[x+grounded,y+H]);
+ const hands=src.palms.map(([x,y])=>[x+grounded,y+H]);
+ // Stay planted as the oak gets close. Toward the final shallow angle
+ // the torso stops following the palms, straightening the actual elbow
+ // along its contact line instead of bringing the face to the door.
+ const flex=2.7*smooth(.08,.6,opening);
+ const leanX=Math.round(targets[0][0]-hands[0][0]-flex);
+ const leanY=Math.round((targets[0][1]-hands[0][1])*.25);
+ const global=(x,y)=>{
+  const rigidity=1-smooth(107,164,y);
+  return [leanX*rigidity,leanY*rigidity];
+ };
+ const deltas=targets.map(([x,y],n)=>{
+  const [u,v]=hands[n],d=global(u,v);
+  return [x-u-d[0],y-v-d[1]];
+ });
+ const deformation=(x,y)=>{
+  const d=global(x,y),[first,second]=hands;
+  // Upper eye and chin remain in the rigid material region. The raised
+  // forearm is the narrow diagonal to their left; the lower sleeve flares
+  // outward below the neck, tapering smoothly back into the posed shoulder.
+  const maxX=first[0]+3.5+(second[0]+15-first[0]-3.5)*smooth(first[1]+4,second[1]-2,y);
+  const allowed=1-smooth(maxX-1.7,maxX+3.2,x);
+  const which=smooth(.17,.83,(y-first[1])/(second[1]-first[1]));
+  const contact=hands.map(([px,py])=>Math.max(0,1-Math.hypot((x-px)/24,(y-py)/25)));
+  const w=Math.min(1,2.2*Math.max(...contact))*allowed;
+  return [d[0]+w*(deltas[0][0]*(1-which)+deltas[1][0]*which),
+          d[1]+w*(deltas[0][1]*(1-which)+deltas[1][1]*which)];
+ };
+ const cell=Buffer.alloc(W*H*4);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const xRel=x-grounded,yRel=y-H;
-  const a0=Math.max(0,1-Math.hypot((xRel-a[0])/27,(yRel-a[1])/27));
-  const b0=Math.max(0,1-Math.hypot((xRel-b[0])/27,(yRel-b[1])/27));
-  let which=(yRel-a[1])/(b[1]-a[1]);which=smooth(.22,.78,which);
-  const w=Math.min(1,2.5*Math.max(a0,b0)), dx=((1-which)*vectors[0][0]+which*vectors[1][0])*w, dy=((1-which)*vectors[0][1]+which*vectors[1][1])*w;
-  const ix=Math.round(x-dx),iy=Math.round(y-dy),dest=((oy+y)*pub.width+ox+x)*4;
-  for(let k=0;k<4;k++)pub.pixels[dest+k]=view(use,src,ix,iy,k);
+  let xx=x-leanX,yy=y-leanY;
+  for(let n=0;n<18;n++){const [dx,dy]=deformation(xx,yy);xx=x-dx;yy=y-dy;}
+  // Preserve native pixel art. The rigid head maps to integer source texels.
+  const ix=Math.round(xx),iy=Math.round(yy),o=(y*W+x)*4;
+  for(let k=0;k<4;k++)cell[o+k]=view(source,src,ix,iy,k);
  }
- if(p)console.log(i,m.opening,swap,p.map(([x,y])=>view(pub,m,Math.round(x)+m.foot,Math.round(y)+H,3)));
+ return cell;
+}
+for(const m of meta){
+ if(m.phase!=='press')continue;
+ const [ox,oy]=m.rect,p=pair(m.opening);
+ const cel=pressureFrame(r[masterPress],use,p,m.opening);
+ for(let y=0;y<H;y++)cel.copy(pub.pixels,((oy+y)*pub.width+ox)*4,y*W*4,(y+1)*W*4);
+ // The contact and phase machine continue to read their approved original
+ // target positions, route, timing and two-palm spacing byte-for-byte.
+ const samples=m.palms.map(([x,y])=>{
+  const n=((oy+H+Math.round(y))*pub.width+ox+grounded+Math.round(x))*4;
+  return Array.from(pub.pixels.subarray(n,n+4));
+ });
+ console.log(m.opening,samples);
 }
 const output=encodePng(pub,raw,{adaptive:true});
 fs.writeFileSync(base+'.png',output);

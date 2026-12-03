@@ -47,8 +47,10 @@ test('real pressure keys paint skin on each calibrated plank point without movin
   // The registered root is between two boots, not a pixel in either sole.
   // Track opaque floor contact near the same planted toe and heel.
   const boot=(from,to,row)=>Array.from({length:to-from+1},(_,j)=>sheet.pixels[(sheet.width*(sy+h+row)+sx+f.foot+from+j)*4+3]).filter(a=>a>244).length;
-  assert.ok(boot(-46,-24,-4)>=19 && boot(-45,-25,-3)>=6);
-  assert.ok(boot(12,36,-6)>=9 && boot(-15,10,-5)===0);
+  assert.equal(boot(-24,-10,-4),15);
+  assert.ok(boot(-24,-10,-3)>=13);
+  assert.equal(boot(11,20,-5),10);
+  assert.equal(boot(-4,0,-5),0);
  });
  const standing=JSON.parse(fs.readFileSync(new URL('../../art/next/source/actors/hero-walk-remade.json',import.meta.url)))[5],original=decodePng(read('hero-walk-remade'));
  const [ox,oy,w,h]=standing.rect,[sx,sy,,sh]=heroExteriorEntry.frames[0].rect,dx=heroExteriorEntry.frames[0].foot-standing.foot;
@@ -84,4 +86,23 @@ test('the planted turn moves through four whole shapes instead of snapping to th
  const widths=trace.map(i=>heroExteriorEntry.frames[i].span).map(([l,r])=>r-l);
  assert.ok(widths[0]>85&&widths[1]>85&&widths[2]>70&&widths[3]>60);
  assert.ok(Math.max(...widths.slice(1).map((w,i)=>Math.abs(w-widths[i])))<=17);
+});
+
+test('the softer push uses distinct whole-body brace, mid-load and pressure cels without moving the plant root',()=>{
+ const poses=heroExteriorEntry.frames,sheet=decodePng(Buffer.from(heroExteriorEntry.source.split(',')[1],'base64'));
+ function opaqueRun(i,y){
+  const [sx,sy,w,h]=poses[i].rect,foot=poses[i].foot;
+  return Array.from({length:w},(_,x)=>x-foot).filter(x=>x<0&&sheet.pixels[((sy+h+y)*sheet.width+sx+x+foot)*4+3]>244);
+ }
+ const fronts=[3,7,9].map(i=>opaqueRun(i,-4));
+ assert.ok(fronts.every(xs=>xs.includes(-24)&&xs.includes(-10)));
+ const midpoint=xs=>(xs[0]+xs.at(-1))/2;
+ for(let i=1;i<fronts.length;i++)
+  assert.ok(Math.abs(midpoint(fronts[i])-midpoint(fronts[i-1]))<5);
+ const region=i=>{
+  const [x,y,w,h]=poses[i].rect;
+  return Buffer.concat(Array.from({length:42},(_,k)=>sheet.pixels.subarray(((y+78+k)*sheet.width+x)*4,((y+78+k)*sheet.width+x+105)*4)));
+ };
+ assert.ok(!region(1).equals(region(2))&&!region(2).equals(region(3)));
+ assert.ok(!region(3).equals(region(7))&&!region(7).equals(region(9)));
 });
