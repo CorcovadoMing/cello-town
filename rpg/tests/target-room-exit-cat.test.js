@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {catSpawn,createRoomNavigation} from '../target-room.js';
+import {advanceRoomExitCat,planRoomExitCat} from '../target-room-exit-cat.js';
+import {exitReachRoot,exitCrossAt,exitDetour,exitDoorClearance} from '../target-room-exit-action.js';
+
+test('both the real opening cat and a distant follower can take ordinary floor routes to wait right of the swinging oak',()=>{
+ const nav=createRoomNavigation();
+ for(const origin of [catSpawn,{x:765,y:685}]){
+  const plan=planRoomExitCat(nav,origin);
+  assert.deepEqual(plan.goal,{x:312,y:861});
+  assert.ok(nav.isWalkable(plan.goal.x,plan.goal.y));
+  let current=origin,travel=0,steps=0,paths=plan.route.slice();
+  while(paths.length&&steps<500){
+   const opening=exitCrossAt*Math.min(1,steps/30);
+   const motion=advanceRoomExitCat({current,goal:paths[0],hero:exitReachRoot,opening,navigation:nav,dt:1/60,run:true});
+   assert.ok(motion&&motion.step<=335/60+1e-8);
+   assert.ok(exitDoorClearance(motion.to,opening)>=30);
+   assert.ok(Math.hypot(motion.to.x-exitReachRoot.x,motion.to.y-exitReachRoot.y)>=57);
+   assert.ok(nav.lineClear(current,motion.to));
+   current=motion.to;
+   travel+=motion.step;steps++;
+   if(motion.arrived)paths.shift();
+  }
+  assert.ok(steps>5&&steps<500);
+  assert.ok(travel>75);
+  assert.ok(Math.hypot(current.x-plan.goal.x,current.y-plan.goal.y)<1e-6);
+  assert.ok(exitDetour.every(p=>Math.hypot(current.x-p.x,current.y-p.y)>115));
+ }
+});
+test('the exit wait cannot step into the heroine, oak, or a solid, and does not teleport to its goal',()=>{
+ const nav={lineClear:()=>true},base={current:{x:285,y:823},goal:{x:320,y:823},hero:{x:340,y:823},opening:exitCrossAt,navigation:nav,dt:.04};
+ assert.equal(advanceRoomExitCat(base),null);
+ assert.equal(advanceRoomExitCat({...base,hero:exitReachRoot,navigation:{lineClear:()=>false}}),null);
+ assert.equal(advanceRoomExitCat({...base,current:{x:230,y:757},goal:{x:170,y:757},hero:{x:118,y:900}}),null);
+ const escaping=advanceRoomExitCat({...base,goal:{x:285,y:900}});
+ assert.ok(escaping&&escaping.to.y<831);
+ assert.equal(planRoomExitCat({isWalkable:()=>false},catSpawn),null);
+});

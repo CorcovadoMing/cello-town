@@ -1,6 +1,7 @@
 import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
+import {advanceRoomExitCat,planRoomExitCat} from './target-room-exit-cat.js';
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=356-settled-before-crossing';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
@@ -529,6 +530,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    cancelCelloInspection();pending=inspectionTurn=null;route=[];keys.clear();exitSafetyOpening=null;
    actor.locomotionMode=chooseMode('exit');
    exitDoorAction={phase:'approach',at:null,fraction:0,path};
+   // Accepting the door destination is an actual walk command. The cat
+   // gets the ordinary seated-to-stand wake, without delaying the heroine.
+   if(!catAwake&&!media.matches&&!document.hidden){
+    if(pet.authored)catWakeAt=performance.now();
+    catAwake=true;
+   }
    setStatus('你走向門環。');return true;
   }
   const kind=item.id==='cello'?(pending?.celloKind??celloGestureFor(actor)):null;
@@ -550,28 +557,23 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    else doorSwing.closeFrom(doorProgress,performance.now());
   }
  }
- function waitByExit(cat,dt){
+ function waitByExit(dt,t){
   if(!exitDoorAction||media.matches||document.hidden){exitCatWait=null;return null;}
-  if(!exitCatWait){
-   const nearby=cat.x<254&&cat.y<835;
-   let goal=null;
-   // Do not send her through the player or through the latch-side sill.
-   // Let a waking cat choose a short ordinary line away from the swing.
-   if(nearby)for(const [x,y] of [[285,810],[292,849],[205,869]]){
-    const candidate={x,y},d=Math.hypot(x-cat.x,y-cat.y);
-    if(d<15||d>165||!navigation.lineClear(cat,candidate))continue;
-    const rightward=x>=cat.x-1,southward=y>=cat.y+15;
-    if(rightward||southward){goal=candidate;break;}
+  const current=companion.view();
+  exitCatWait??={plan:planRoomExitCat(navigation,current)};
+  const points=exitCatWait.plan?.route;
+  if(!points?.length){
+   if(exitCatWait.plan?.goal&&pet.authored){
+    const target=headingFor(actor.x-current.x,actor.y-current.y,oldCat.heading);
+    exitCatWait.face??={at:t,headings:benchTurnHeadings(oldCat.heading,target)};
+    const {headings,at}=exitCatWait.face;
+    if(headings.length)catHeadingPivot=headings[Math.min(headings.length-1,Math.floor((t-at)/53))];
    }
-   exitCatWait={goal};
+   return current;
   }
-  const goal=exitCatWait.goal,current=companion.view();
-  if(!goal)return current;
-  const dx=goal.x-current.x,dy=goal.y-current.y,d=Math.hypot(dx,dy);
-  if(d<.2){exitCatWait.goal=null;return current;}
-  const step=Math.min(d,165*dt);
-  const to={x:current.x+dx*step/d,y:current.y+dy*step/d};
-  if(step<.01||!navigation.lineClear(current,to)||!companion.rebase(to,current.travel+step))return current;
+  const step=advanceRoomExitCat({current,goal:points[0],hero:actor,opening:doorProgress,navigation,dt,run:actor.locomotionMode==='run'});
+  if(!step||!companion.rebase(step.to,current.travel+step.step))return current;
+  if(step.arrived)points.shift();
   return {...companion.view(),walking:true};
  }
  function advanceExitAction(t,dt){
@@ -910,7 +912,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    catRest=waking??east??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
-   else if(exitDoorAction&&!media.matches)cat=waitByExit(cat,dt)??companion.view();
+   else if(exitDoorAction&&!media.matches)cat=waitByExit(dt,t)??companion.view();
    else if(!root?.d.open&&!document.hidden){
     exitCatWait=null;
     const sidestep=companion.yieldTo(actor,dt);
