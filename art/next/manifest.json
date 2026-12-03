@@ -8291,6 +8291,36 @@
       }
     },
     {
+      "id": "fence-west-post-upper-vine-spray-native",
+      "group": "vegetation",
+      "title": "西側木柱左方跨欄的上段藤葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-west-post-upper-vine-spray-native.png",
+      "qa": "原位補回四片不同形的藤葉與接合莖。木欄和遠處層分開；沿下方接點微動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 63,
+          "height": 42
+        },
+        "pivotInBoxPx": {
+          "x": 32,
+          "y": 38
+        },
+        "topLeftInScenePx": {
+          "x": 399,
+          "y": 179
+        }
+      },
+      "targetPng": {
+        "width": 63,
+        "height": 42,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-front-rail-sprig-native",
       "group": "outdoors",
       "title": "柵欄前層的淺綠藤芽",
