@@ -6223,6 +6223,40 @@
       }
     },
     {
+      "id": "hosta-east-underfold-basal-leaf-native",
+      "group": "vegetation",
+      "title": "東側玉簪下方伏地的暗葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/hosta-east-underfold-basal-leaf-native.png",
+      "qa": "只分出玉簪下遭裸土取代的伏地葉；參考入射光暗，不包含泥土、上葉或前方粉花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 31,
+          "height": 23
+        },
+        "pivotInBoxPx": {
+          "x": 4,
+          "y": 4
+        },
+        "topLeftInScenePx": {
+          "x": 1534,
+          "y": 642
+        }
+      },
+      "targetPng": {
+        "width": 31,
+        "height": 23,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 31,
+        "height": 23
+      }
+    },
+    {
       "id": "hosta-eastern-blades-recess-native",
       "group": "vegetation",
       "title": "玉簪東側兩片藍葉之間的暗土",
