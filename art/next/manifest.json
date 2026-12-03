@@ -3521,7 +3521,7 @@
         "status": "fixed",
         "boxPx": {
           "width": 128,
-          "height": 21
+          "height": 32
         },
         "pivotInBoxPx": {
           "x": 0,
@@ -3534,7 +3534,7 @@
       },
       "targetPng": {
         "width": 128,
-        "height": 21,
+        "height": 32,
         "basis": "per-image"
       }
     },

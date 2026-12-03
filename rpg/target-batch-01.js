@@ -1,4 +1,4 @@
-import {loadPackedTownArt} from './target-outdoor-pack.js?v=923ebb25da4f9dc7';
+import {loadPackedTownArt} from './target-outdoor-pack.js?v=92bbff7e5c34de90';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=298-garden-edge-depth';
