@@ -120,7 +120,7 @@ export function rootedShoreFanInFront(actorY,box,fan){
  return Number.isFinite(actorY)&&actorY<fan.depth&&box.x<fan.x+fan.w&&box.x+box.w>fan.x&&
   box.y<fan.y+fan.h&&box.y+box.h>fan.y;
 }
-export function makeBatchShore({reed,flowers,westFanArchBlade,westWhiteTwinStems,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
+export function makeBatchShore({reed,flowers,westFanArchBlade,westWhiteTwinStems,westTrailFanLeaves,registered=[],bankRock,middleRock,bendStone,upperSedgeWedge,frontFanBroadBlade,daisyShoulderStone,upperDaisyKeystone,daisyUpperStone,daisyLowerStone,foregroundCompanionStone,foregroundMainBoulder,fanFootRock,buffer,includeLegacy=true}){
  const patches=legacyShorePatches(registered,includeLegacy),sprites={reed,flowers},sources={};
  for(const {kind} of patches)sources[kind]??=crop(sprites[kind],buffer);
  const layers=patches.map(p=>prep(p,sprites[p.kind],sources[p.kind],buffer));
@@ -174,6 +174,11 @@ export function makeBatchShore({reed,flowers,westFanArchBlade,westWhiteTwinStems
    ctx.save();ctx.translate(156,477);
    ctx.transform(1,0,.016*Math.sin(ms/1370),1,0,0);
    ctx.drawImage(westWhiteTwinStems,-13,-48);ctx.restore();
+  }
+  if(westTrailFanLeaves){
+   ctx.save();ctx.translate(230,578);
+   ctx.transform(1,0,.011*Math.sin(ms/1270),1,0,0);
+   ctx.drawImage(westTrailFanLeaves,-29,-46);ctx.restore();
   }
   for(const c of casters)c.paint(ctx,ms);
   // The new visible lamina shares the rooted bank pose without adding a second shadow.

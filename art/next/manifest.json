@@ -6099,6 +6099,36 @@
       }
     },
     {
+      "id": "shore-west-trail-fan-leaves-native",
+      "group": "vegetation",
+      "title": "西岸步道下方的五片扇葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-west-trail-fan-leaves-native.png",
+      "qa": "由原參考恢復形狀分離的葉片、尖端及根叢，保留後方草地、前方岸石和水。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 55,
+          "height": 52
+        },
+        "pivotInBoxPx": {
+          "x": 29,
+          "y": 46
+        },
+        "topLeftInScenePx": {
+          "x": 201,
+          "y": 532
+        }
+      },
+      "targetPng": {
+        "width": 55,
+        "height": 52,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-west-white-twin-stems-native",
       "group": "vegetation",
       "title": "西岸兩支白色野花與分枝",
