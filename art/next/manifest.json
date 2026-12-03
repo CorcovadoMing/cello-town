@@ -3809,6 +3809,36 @@
       }
     },
     {
+      "id": "left-oak-east-crown-whole-pale-lower-leaf-native",
+      "group": "vegetation",
+      "title": "左橡樹東冠下層完整的淺綠葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-east-crown-whole-pale-lower-leaf-native.png",
+      "qa": "同一片下層葉的亮面被錯設半透明。完整重建枝接、葉尖及正反脈紋，不把高光當作孔；保留側葉、上方葉和原太陽投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 29,
+          "height": 34
+        },
+        "pivotInBoxPx": {
+          "x": 23,
+          "y": 2
+        },
+        "topLeftInScenePx": {
+          "x": 449,
+          "y": 29
+        }
+      },
+      "targetPng": {
+        "width": 29,
+        "height": 34,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "left-oak-east-crown-whole-drooping-leaf-native",
       "group": "vegetation",
       "title": "左橡樹東冠完整的黃綠垂葉",

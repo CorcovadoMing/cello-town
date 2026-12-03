@@ -9,14 +9,14 @@ const recorder=id=>{
  const context=new Proxy(methods,{get:(target,k)=>target[k]??((...args)=>log.push([k,...args])),set:(target,k,v)=>{log.push([k,v]);return true}});
  return {id,log,context};
 };
-function setup(leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf){
+function setup(leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,leftWholePaleLowerLeaf){
  const channels=[];
  function buffer(width,height){
   const src=recorder(channels.length);channels.push({...src,width,height});
   return {width,height,id:src.id,getContext:()=>src.context};
  }
  const sprite=id=>({id,width:16,height:12}),trunk=sprite('trunk');
- const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,buffer});
+ const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,leftWholePaleLowerLeaf,buffer});
  return {oak,channels};
 }
 test('woody base stays anchored while branch and leaf samples vary independently',()=>{
@@ -71,6 +71,17 @@ test('separate drooping leaf keeps its native wind and stays below the folded le
  assert.deepEqual(positions(wind).map(x=>x[1]),[drooping,folded]);
  assert.notDeepEqual(positions(wind)[0].slice(2),[472,1]);
  assert.equal(positions(shadow).length,0);
+});
+test('complete lower pale leaf preserves upper draw order and the preexisting caster',()=>{
+ const folded={id:'folded',width:31,height:25},drooping={id:'drooping',width:24,height:24},lower={id:'lower',width:29,height:34};
+ const {oak}=setup(undefined,folded,drooping,lower);
+ const still=recorder('still'),animated=recorder('animated'),shadow=recorder('shadow');
+ oak.paintCanopy(still.context,0);oak.paintCanopy(animated.context,4400);oak.paintCaster(shadow.context,4400);
+ const subset=s=>s.log.filter(x=>x[0]==='drawImage'&&[lower,drooping,folded].includes(x[1]));
+ assert.deepEqual(subset(still),[['drawImage',lower,449,29],['drawImage',drooping,472,1],['drawImage',folded,453,0]]);
+ assert.deepEqual(subset(animated).map(x=>x[1]),[lower,drooping,folded]);
+ assert.notDeepEqual(subset(animated)[0].slice(2),[449,29]);
+ assert.equal(subset(shadow).length,0);
 });
 test('shadow and visible canopy use one shared pose sample per time',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');
