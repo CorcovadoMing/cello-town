@@ -1,3 +1,4 @@
+import {solidPortalReady,paintSolidPortal,solidLeafIsInFront,paintSolidRoomLeaf,solidRoomOffset} from './target-solid-portal-runtime.js?v=solid-74-weathered-402';
 import {coherentRoomDoorView} from './target-coherent-room-door-view.js';
 import {roomNavigationMasks,unpackRoomNavigationMask} from "./target-room-navigation-mask.js";
 import {catBrakeMs,catBrakePose} from './target-cat-brake.js';
@@ -262,6 +263,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   pending=null,inspectionTurn=null,route=[],last=0,raf=0,lastKey='',lastTarget=null,root=null,lightStart=0,reflectionVisible=false;
  const doorSwing=createRoomDoorSwing();let doorProgress=0,exitQueued=false,doorReadyAt=null,arrivalClose=null;
  const arrivalPreview=true;
+ let solidRoom=false,solidScaleY=null;
  let pressureDoor=null,pressurePrepared=null,pressureReady=false,pressureFrame=null,pressureLoad=null,pressureDirection=null;
  function preparePressureDoor(){
   if(!pressureLoad)pressureLoad=import('./target-coherent-portal-room-art.js?v=431-portal-published-art').then(m=>m.prepareCoherentRoomDoor()).then(result=>{pressureReady=!!result;pressurePrepared=result;return result;}).catch(()=>null);
@@ -276,8 +278,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const stage=pressureDoor?.sample(now);
   pressureFrame=stage;
   if(!stage)return false;
-  const dx=stage.root.x-actor.x,dy=stage.root.y-actor.y;
-  actor.x=stage.root.x;actor.y=stage.root.y;actor.travel+=Math.hypot(dx,dy);
+  const [ox,oy]=solidRoom&&!stage.finished?solidRoomOffset(pressureDirection,stage.phase,stage.open*.725,stage.f):[0,0];
+  const x=stage.root.x+ox,y=stage.root.y+oy,dx=x-actor.x,dy=y-actor.y;
+  actor.x=x;actor.y=y;solidScaleY=solidRoom&&!stage.finished?stage.root.y:null;actor.travel+=Math.hypot(dx,dy);
   doorProgress=stage.open*.725;
   actor.walking=!stage.finished&&(stage.phase==='cross'||stage.phase==='approach'||stage.phase==='withdraw');
   if(actor.walking&&Math.hypot(dx,dy)>.0001)actor.heading=headingFor(dx,dy,actor.heading);
@@ -552,7 +555,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(pressureDirection==='out'&&pressureFrame&&!pressureFrame.finished)return {phase:pressureFrame.phase,fraction:pressureFrame.f,path:0};
   return exitDoorAction&&{phase:exitDoorAction.phase,fraction:exitDoorAction.fraction,path:exitDoorAction.path.length};
  }
- function view(){return {active:inside,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitView(),player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloBlink:inside?sideCelloBlink:-1,eastBlink:inside&&actor?.heading===2?ordinaryBlink:-1,eastBlinkReady:!!blinkBanks[2]?.ready,southBlink:inside&&actor?.heading===0?ordinaryBlink:-1,southBlinkReady:!!blinkBanks[0]?.ready,seBlink:inside&&actor?.heading===1?ordinaryBlink:-1,seBlinkReady:!!blinkBanks[1]?.ready,westBlink:inside&&actor?.heading===6?ordinaryBlink:-1,westBlinkReady:!!blinkBanks[6]?.ready,swBlink:inside&&actor?.heading===7?ordinaryBlink:-1,swBlinkReady:!!blinkBanks[7]?.ready,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,greet:{hero:greet?.key??null,cat:greetCat?.cel??null,blink:greetBlink},catHeadingPivot,catBrake:catBrake?.frame??null,catStride:catStride?.frame??null,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,seStrapBlink:inside?seStrapBlink:-1,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{blink:petStrokeBlink,blinkReady:!!petStrokeBlinkBank?.ready,approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
+ function view(){return {active:inside,solidDoor:solidRoom,doorProgress,arrivalClose:arrivalView(),doorInputLocked:inputLocked(),exitDoorCel:exitCel(),exitDoorAction:exitView(),player:actor&&{...actor},cat:cat&&{...cat},catAwake,reflectionVisible,scoreRaised,scoreCel,celloCel,celloBlink:inside?sideCelloBlink:-1,eastBlink:inside&&actor?.heading===2?ordinaryBlink:-1,eastBlinkReady:!!blinkBanks[2]?.ready,southBlink:inside&&actor?.heading===0?ordinaryBlink:-1,southBlinkReady:!!blinkBanks[0]?.ready,seBlink:inside&&actor?.heading===1?ordinaryBlink:-1,seBlinkReady:!!blinkBanks[1]?.ready,westBlink:inside&&actor?.heading===6?ordinaryBlink:-1,westBlinkReady:!!blinkBanks[6]?.ready,swBlink:inside&&actor?.heading===7?ordinaryBlink:-1,swBlinkReady:!!blinkBanks[7]?.ready,celloGesture:celloMoment?.kind??pending?.celloKind??null,celloMoment:celloMoment?.phase??null,catRest:catRest?.key??null,greet:{hero:greet?.key??null,cat:greetCat?.cel??null,blink:greetBlink},catHeadingPivot,catBrake:catBrake?.frame??null,catStride:catStride?.frame??null,catReaction:catReaction?.key??null,pending:pending?.id??null,route:route.length,lastTarget,dialog:root?.d.open??false,catBehavior:companion?.behavior()??null,seStrapBlink:inside?seStrapBlink:-1,heroStrapFrame:strapBody?.frame??null,heroStrapRecovery:!!strapBody?.releasing,heroPose:actor?frameFromStride(actor.heading,!actor.walking&&heroLanding?heroLanding:heroStride,(actor.walking||!!heroLanding)&&!media.matches):null,heroLanding:heroLanding?.frame??null,heroRunFrames:canRun?heroRun.length-8:0,petContact:{blink:petStrokeBlink,blinkReady:!!petStrokeBlinkBank?.ready,approaching:petApproach,stroke:petPose?.stroke??null,phase:petPose?.frame??null,error:petPose?.contact?.error??null}};}
  function init(arrivalHeading,exteriorOpening){
   const staged=arrivalPreview&&Number.isFinite(exteriorOpening)&&exteriorOpening>0;
   actor={...(staged?arrivalRoomStance:roomSpawn),heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
@@ -573,11 +576,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=exitCatWait=null;
   roomRecallPivot.reset();openingCatLook.reset();openingCatStep=null;catHeadingPivot=null;scoreRaised=false;scoreRelease=null;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
- async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null,useCoherentDoor=false}={}){
+ async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null,useCoherentDoor=false,useSolidDoor=false}={}){
   if(inside)return;
   preloadDemanded=true;warmArrivalClose();
   const [,prepared]=await Promise.all([preload(),preparePressureDoor()]);if(inside||!valid())return;
   pressureDoor=useCoherentDoor?prepared:null;
+  solidRoom=!!pressureDoor&&useSolidDoor&&solidPortalReady();solidScaleY=null;
   pressureDoor?.sampleShutSill(g=>{g.drawImage(scene.clean,0,0);scene.doorClosed(g);});
   if(!root)root=overlay(canvas,v=>{
    if(!v&&inside&&scoreRaised&&scoreCel===3&&scoreLeanFrames&&actor.heading===4&&!media.matches&&!document.hidden)
@@ -592,7 +596,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(!inside)return false;
   inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=arrivalClose=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();eastWashTap=false;clearGreet();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
   if(root?.d.open)root.d.close();
-  onExit({coherent});canvas.focus({preventScroll:true});return true;
+  onExit({coherent,solid:coherent&&solidRoom});solidRoom=false;solidScaleY=null;canvas.focus({preventScroll:true});return true;
  }
  function canCallCat(){return inside&&!inputLocked()&&!root?.d.open&&!!companion;}
  function callCat(){
@@ -805,7 +809,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function painter(layer,a,now){
   const {pose:p,registered,gait,standingBasis}=sprite(layer,a,layer===hero?greet?.heading??a.heading:a.heading);
   if(!p)return;
-  const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(a.y),[,,w,h]=p.rect;
+  const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(layer===hero&&solidScaleY!==null?solidScaleY:a.y),[,,w,h]=p.rect;
   if(layer===pet&&a.walking&&!gait&&!registered)paintedWalkingCat={root:{x:a.x+support,y:a.y},pose:p,z};
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
   const shadowWidth=standingBasis?.rect[2]??(layer===hero&&petPose?(hero.authored?.[a.heading]?.rect[2]??w):w);
@@ -833,7 +837,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   if(p<=0)scene.doorClosed(ctx);
   else {scene.doorMotion.paintOpen(ctx);if(!pressureDoor){scene.doorMotion.paintSillShadow(ctx,p);scene.doorMotion.paintDoorFootprint(ctx,p);}}
   scene.doorMotion.paintStoneJoin(ctx);
-  if(pressureDoor){
+  if(solidRoom)paintSolidPortal(ctx,'room',p);
+  else if(pressureDoor){
    pressureDoor.paintRoomFrame(ctx,p);
    scene.doorMotion.paintDoorFootprint(ctx,p);
   }
@@ -853,8 +858,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   let caseDrawn=!casePose;
   const movingDoor=p>0&&p<1;
   let drawDoorAfter=-1;
-  if(movingDoor)for(let i=0;i<actors.length;i++)if(scene.doorMotion.blocks(actors[i].a,p))drawDoorAfter=i;
-  if(movingDoor&&drawDoorAfter<0)scene.doorMotion.paintLeaf(ctx,p);
+  if(movingDoor)for(let i=0;i<actors.length;i++){
+   const a=actors[i].a;if(solidRoom?solidLeafIsInFront(a.x,a.y,p):scene.doorMotion.blocks(a,p))drawDoorAfter=i;
+  }
+  if(movingDoor&&drawDoorAfter<0&&!solidRoom)scene.doorMotion.paintLeaf(ctx,p);
   for(let i=0;i<actors.length;i++){
    const {a,l}=actors[i];
    if(!caseDrawn&&a.y>=parked.y){paintParkedCase(ctx,casePose,parked);caseDrawn=true;}
@@ -883,7 +890,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     ctx.save();ctx.beginPath();for(const poly of polygons)traceSubpath(ctx,poly);ctx.clip();ctx.drawImage(bg,0,0);
     ctx.restore();
    }
-   if(movingDoor&&i===drawDoorAfter)scene.doorMotion.paintLeaf(ctx,p);
+   if(movingDoor&&i===drawDoorAfter){if(solidRoom)paintSolidRoomLeaf(ctx,p);else scene.doorMotion.paintLeaf(ctx,p);}
   }
   if(!caseDrawn)paintParkedCase(ctx,casePose,parked);
   if(petPose?.stroke){const cel=petPose.stroke.frame;

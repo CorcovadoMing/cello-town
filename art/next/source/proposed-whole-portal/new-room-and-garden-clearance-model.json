@@ -1,0 +1,240 @@
+{
+  "exterior": {
+    "deg": 74,
+    "left": 1248.0478842968646,
+    "right": 1323,
+    "rootMin": 1281.3978842968645,
+    "rootMax": 1285.48125,
+    "margin": 2.0416828515677707
+  },
+  "results": [
+    {
+      "cx": 0.22822081939769126,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.014131547654510385,
+      "frameMin": 0.08014916091726931,
+      "collision": 0
+    },
+    {
+      "cx": 0.22822081939769126,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.014131547654510357,
+      "frameMin": 0.08014916091726931,
+      "collision": 0
+    },
+    {
+      "cx": 0.22822081939769126,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.014131547654510329,
+      "frameMin": 0.0801491609172692,
+      "collision": 0
+    },
+    {
+      "cx": 0.23422081939769124,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.020131547654510362,
+      "frameMin": 0.07414916091726942,
+      "collision": 0
+    },
+    {
+      "cx": 0.23422081939769124,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.020131547654510334,
+      "frameMin": 0.07414916091726942,
+      "collision": 0
+    },
+    {
+      "cx": 0.23422081939769124,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.020131547654510307,
+      "frameMin": 0.07414916091726931,
+      "collision": 0
+    },
+    {
+      "cx": 0.24022081939769124,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.026131547654510368,
+      "frameMin": 0.06814916091726941,
+      "collision": 0
+    },
+    {
+      "cx": 0.24022081939769124,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.02613154765451034,
+      "frameMin": 0.06814916091726941,
+      "collision": 0
+    },
+    {
+      "cx": 0.24022081939769124,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.02613154765451034,
+      "frameMin": 0.06814916091726941,
+      "collision": 0
+    },
+    {
+      "cx": 0.24622081939769125,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.03213154765451037,
+      "frameMin": 0.06214916091726941,
+      "collision": 0
+    },
+    {
+      "cx": 0.24622081939769125,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.032131547654510345,
+      "frameMin": 0.06214916091726941,
+      "collision": 0
+    },
+    {
+      "cx": 0.24622081939769125,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.03213154765451032,
+      "frameMin": 0.06214916091726941,
+      "collision": 0
+    },
+    {
+      "cx": 0.25222081939769125,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.03813154765451038,
+      "frameMin": 0.0561491609172694,
+      "collision": 0
+    },
+    {
+      "cx": 0.25222081939769125,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.03813154765451035,
+      "frameMin": 0.0561491609172694,
+      "collision": 0
+    },
+    {
+      "cx": 0.25222081939769125,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.03813154765451032,
+      "frameMin": 0.0561491609172694,
+      "collision": 0
+    },
+    {
+      "cx": 0.25822081939769126,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.044131547654510384,
+      "frameMin": 0.0501491609172694,
+      "collision": 0
+    },
+    {
+      "cx": 0.25822081939769126,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.044131547654510356,
+      "frameMin": 0.0501491609172694,
+      "collision": 0
+    },
+    {
+      "cx": 0.25822081939769126,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.044131547654510356,
+      "frameMin": 0.050149160917269286,
+      "collision": 0
+    },
+    {
+      "cx": 0.26422081939769126,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.05013154765451042,
+      "frameMin": 0.04414916091726939,
+      "collision": 0
+    },
+    {
+      "cx": 0.26422081939769126,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.05013154765451036,
+      "frameMin": 0.04414916091726939,
+      "collision": 0
+    },
+    {
+      "cx": 0.26422081939769126,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.05013154765451033,
+      "frameMin": 0.04414916091726928,
+      "collision": 0
+    },
+    {
+      "cx": 0.27022081939769127,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.056131547654510394,
+      "frameMin": 0.03814916091726939,
+      "collision": 0
+    },
+    {
+      "cx": 0.27022081939769127,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.056131547654510366,
+      "frameMin": 0.03814916091726939,
+      "collision": 0
+    },
+    {
+      "cx": 0.27022081939769127,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.056131547654510366,
+      "frameMin": 0.03814916091726939,
+      "collision": 0
+    },
+    {
+      "cx": 0.2762208193976913,
+      "halfDepth": 0.22,
+      "samples": 964,
+      "doorMin": 0.0621315476545104,
+      "frameMin": 0.03214916091726938,
+      "collision": 0
+    },
+    {
+      "cx": 0.2762208193976913,
+      "halfDepth": 0.3,
+      "samples": 964,
+      "doorMin": 0.06213154765451037,
+      "frameMin": 0.03214916091726938,
+      "collision": 0
+    },
+    {
+      "cx": 0.2762208193976913,
+      "halfDepth": 0.38,
+      "samples": 964,
+      "doorMin": 0.06213154765451037,
+      "frameMin": 0.03214916091726927,
+      "collision": 0
+    }
+  ],
+  "best": {
+    "cx": 0.26422081939769126,
+    "halfDepth": 0.38,
+    "samples": 964,
+    "doorMin": 0.05013154765451033,
+    "frameMin": 0.04414916091726928,
+    "collision": 0
+  },
+  "assumptions": {
+    "depth": "Conservatively bounded box; exact posed room sprite remains unverified.",
+    "x": "Each accepted unscaled whole character and case width from production exterior at the actual crossing scale"
+  }
+}

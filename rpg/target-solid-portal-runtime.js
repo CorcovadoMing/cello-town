@@ -1,0 +1,97 @@
+import fit from './target-solid-portal-registration.js';
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{const n=clamp(x);return n*n*(3-2*n);};
+const sample=(key,p)=>{
+ const rows=fit[key];const j=rows.findIndex(v=>v[0]>=p);
+ if(j<=0)return rows[j===0?0:rows.length-1].slice(1);
+ const [x,a,b]=rows[j-1],[y,c,d]=rows[j],f=(p-x)/(y-x);
+ return [a+(c-a)*f,b+(d-b)*f];
+};
+export function solidGardenOffset(phase,p,t){
+ if(phase==='push')return sample('garden',p);
+ const n=phase==='contact'?smooth(t*3):phase==='align'?1-smooth(t*3):0;
+ return n?sample('garden',phase==='align'?.35:p).map(v=>v*n):[0,0];
+}
+export function solidRoomOffset(mode,phase,opening,t){
+ const k=mode==='in'?'press':'pull';
+ const action=mode==='in'?'close':'pull';
+ if(phase===action)return sample(k,opening);
+ if(mode==='in'&&(phase==='approach'||phase==='reach'))return sample(k,.725).map(v=>v*(phase==='reach'?1:smooth(t)));
+ if(phase==='release'||phase==='withdraw')return sample(k,mode==='in'?0:.5).map(v=>v*(1-smooth(t)));
+ return [0,0];
+}
+export function invertSolidRoomGround(x,y){
+ const {origin,modelX:a,modelZ:b}=fit.roomView;
+ const dx=x-origin[0],dy=y-origin[1],det=a[0]*b[1]-a[1]*b[0];
+ return {x:(dx*b[1]-dy*b[0])/det,z:(a[0]*dy-a[1]*dx)/det};
+}
+export function solidLeafIsInFront(x,y,open){
+ const root=invertSolidRoomGround(x,y),angle=74*Math.PI/180*clamp(open/.725);
+ const normal={x:Math.sin(angle),z:Math.cos(angle)};
+ const side=root.x*normal.x+root.z*normal.z;
+ // Camera is on the piano-room side. At this yaw its projected signed
+ // distance comes from the actual garden↔room axes, not actor screen Y.
+ const cameraFacing=2.85*normal.x-8.05*normal.z;
+ return cameraFacing<0?side>.145:side<-.145;
+}
+const slot=(opening,max,count)=>Math.round(clamp(opening/max)*(count-1));
+const draw=(ctx,frame)=>{if(frame)ctx.drawImage(frame.img,frame.x,frame.y);};
+async function image(f){
+ if(!f)return null;
+ const img=new Image();img.decoding='async';img.src=f.source;
+ await img.decode();return {img,x:f.x,y:f.y};
+}
+const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+async function overlayFrame(f,subject){
+ if(!('mask' in f))return image(f);
+ const [stencil,extra]=await Promise.all([image(f.mask),image(f.extra)]);
+ const present=[stencil,extra].filter(Boolean);
+ if(!present.length)return null;
+ const x=Math.min(...present.map(p=>p.x)),y=Math.min(...present.map(p=>p.y));
+ const width=Math.max(...present.map(p=>p.x+p.img.width))-x;
+ const height=Math.max(...present.map(p=>p.y+p.img.height))-y;
+ const color=surface(width,height),mask=surface(width,height);
+ const g=color.getContext('2d');
+ if(subject)g.drawImage(subject.img,subject.x-x,subject.y-y);
+ if(stencil)mask.getContext('2d').drawImage(stencil.img,stencil.x-x,stencil.y-y);
+ g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);
+ g.globalCompositeOperation='source-over';
+ if(extra)g.drawImage(extra.img,extra.x-x,extra.y-y);
+ return {img:color,x,y};
+}
+async function group(raw){
+ if(!raw.base||raw.moving.length!==37)throw Error('Incomplete solid portal');
+ const [base,moving]=await Promise.all([image(raw.base),Promise.all(raw.moving.map(image))]);
+ const overlay=await Promise.all(raw.overlay.map((f,i)=>overlayFrame(f,moving[i])));
+ return {base,moving,overlay};
+}
+let state,loading,sealed,sealedLoading;
+export function warmSolidSealedPortal(){
+ sealedLoading??=import('./target-solid-portal-sealed-assets.js?v=solid-74-weathered-402')
+   .then(m=>Promise.all([image(m.default.garden.base),image(m.default.garden.closed)]))
+   .then(([base,closed])=>{sealed={base,closed};return sealed;})
+   .catch(()=>null);
+ return sealedLoading;
+}
+export function paintSealedSolidGarden(ctx){
+ if(!sealed)return false;
+ draw(ctx,sealed.base);draw(ctx,sealed.closed);return true;
+}
+export function warmSolidPortal(){
+ loading??=Promise.all([
+  import('./target-solid-portal-garden-assets.js?v=solid-74-weathered-402'),
+  import('./target-solid-portal-room-assets.js?v=solid-74-weathered-402')
+ ]).then(m=>Promise.all(m.map(record=>group(record.default)))).then(([garden,room])=>{
+  if(room.overlay.length!==37)throw Error('Incomplete room occlusion');
+  state={garden,room};return state;
+ }).catch(()=>null);
+ return loading;
+}
+export const solidPortalReady=()=>!!state;
+export function paintSolidPortal(ctx,lane,opening){
+ const art=state?.[lane];if(!art)return false;
+ draw(ctx,art.base);draw(ctx,art.moving[slot(opening,lane==='room'?.725:.695,art.moving.length)]);return true;
+}
+export function paintSolidRoomLeaf(ctx,opening){
+ const art=state?.room;if(art)draw(ctx,art.overlay[slot(opening,.725,art.overlay.length)]);
+}
