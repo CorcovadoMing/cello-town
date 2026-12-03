@@ -8565,6 +8565,40 @@
       }
     },
     {
+      "id": "cottage-chimney-foot-stone-seat-native",
+      "group": "outdoors",
+      "title": "煙囪下口灰石座｜瓦上接合與分石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-chimney-foot-stone-seat-native.png",
+      "qa": "復原煙囪下口灰石材與分縫，保留既有煙囪、陶瓦釉面與屋頂其餘高光。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 74,
+          "height": 19
+        },
+        "pivotInBoxPx": {
+          "x": 37,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 1448,
+          "y": 93
+        }
+      },
+      "targetPng": {
+        "width": 74,
+        "height": 19,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 74,
+        "height": 19
+      }
+    },
+    {
       "id": "cottage-chimney-masonry-native",
       "group": "outdoors",
       "title": "石屋煙囪的砌石與灰縫",
