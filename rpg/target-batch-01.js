@@ -64,7 +64,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   decode(import('./target-batch-01-shore-foreground-companion-stone-native.js')),
   decode(import('./target-batch-01-shore-foreground-main-boulder-native.js')),
   import('./target-batch-01-pond-lilies-native.js?v=277-petal-matte').then(async({source,parts})=>({image:await image(source),parts})),
-  import('./target-batch-01-shore-registered.js?v=294-daisy-rear').then(async({artwork,placements,bankRock,bankRockSource})=>{
+  import('./target-batch-01-shore-registered.js?v=425-west-pond-sedge').then(async({artwork,placements,bankRock,bankRockSource})=>{
    const legacy=new Set(legacyShorePatches(placements).map(p=>p.kind));
    const [plants,bankImage,reed,flowers]=await Promise.all([
     Promise.all(placements.map(async placement=>({...placement,image:await image(artwork[placement.name])}))),
