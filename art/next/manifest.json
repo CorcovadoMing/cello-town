@@ -1295,6 +1295,40 @@
       }
     },
     {
+      "id": "garden-upper-pink-rooted-pair-native",
+      "group": "vegetation",
+      "title": "粉花帶後排｜兩株不同高度的完整粉花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-upper-pink-rooted-pair-native.png",
+      "qa": "由兩株原位缺失花冠、橙紅花心及可見細莖組成的獨立雙切片；原土、真缺縫、前花與投影保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 73,
+          "height": 48
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 46
+        },
+        "topLeftInScenePx": {
+          "x": 1317,
+          "y": 653
+        }
+      },
+      "targetPng": {
+        "width": 73,
+        "height": 48,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 73,
+        "height": 48
+      }
+    },
+    {
       "id": "garden-upper-pink-whole-flower-native",
       "group": "vegetation",
       "title": "粉花帶上緣｜單株有花蕊與可見莖的粉花",
