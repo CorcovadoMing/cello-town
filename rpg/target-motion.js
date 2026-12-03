@@ -13,7 +13,7 @@ import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-e
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
 import {paintedStandingStretch} from './target-cat-stretch-hit.js?v=1';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
-import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
+import {createCatGroomIdle,createCatFaceWashCadence} from './target-cat-groom-idle.js?v=424-face-cadence';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-early-release';
@@ -27,7 +27,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=421-cat-recovery";
+import {createTargetRoom} from "./target-room.js?v=424-face-cadence";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -264,7 +264,8 @@ const paintHumanStride=makeHumanWalkPainter(buffer);
 const hero={idle:heroPoses,steps:heroMotion,stride:23,authored:heroAuthored};
 const canRun=heroAuthored?.length===72&&heroRunAuthored?.length===72;
 const pet={idle:petPoses,steps:petMotion,stride:15,authored:catAuthored};
-const catGroomIdle=createCatGroomIdle();
+const faceWashCadence=createCatFaceWashCadence();
+const catGroomIdle=createCatGroomIdle(undefined,faceWashCadence);
 const catStretchReturn=createCatStretchReturn();
 const catStretchIdle=createCatStretchIdle();
 const catAlertIdle=createCatStretchIdle(1280,24000),catAlertReturn=createCatAlertReturn();
@@ -433,7 +434,7 @@ function warmBenchBlink(){
  return benchBlinkJob??=import('./target-hero-bench-blink-art.js').then(m=>prepareAtlas(m.heroBenchBlink))
   .then(frames=>benchBlinkFrames=frames).catch(()=>null);
 }
-const room=createTargetRoom({canvas,status,hero,blinkClock,blinkBanks,petStrokeBlinkBank,seStrapBlinkBank,greetFrames:()=>{
+const room=createTargetRoom({canvas,status,hero,faceWashCadence,blinkClock,blinkBanks,petStrokeBlinkBank,seStrapBlinkBank,greetFrames:()=>{
  if(!heroNoticeEJob)warmHeroNoticeE();if(!westCatGreetJob)warmWestCatGreet();warmEastGazeBlink();
  return {hero:heroNoticeEAtlas,cat:westCatGreetPoses,blink:eastGazeBlinkAtlas};
 },heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({eastWash:eastCatLickPoses,loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!!exitClose||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},canTrailExit:()=>!!exteriorExitArt&&nav.isWalkable(exteriorExitFoot.settled,exteriorExitFoot.y)&&nav.lineClear({x:exteriorExitFoot.settled,y:exteriorExitFoot.y},{x:1240,y:451}),onExit({coherent=false,solid=false,trailing=false,settledTrail=false}={}){

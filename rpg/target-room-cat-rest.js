@@ -1,15 +1,15 @@
 import {createCatStretchIdle,createCatStretchReturn} from './target-cat-stretch-idle.js';
 
-import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
+import {createCatGroomIdle} from './target-cat-groom-idle.js?v=424-face-cadence';
 import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=299-head-doze';
 
 // Room idle choice uses the exact outdoor wash and resting assets. All
 // navigation/foreground/mirror eligibility stays with the room renderer.
-export function createRoomCatRest({cooldown=71000}={}){
+export function createRoomCatRest({cooldown=71000,faceWashCadence}={}){
  const gesture=createCatStretchIdle(620),stretchReturn=createCatStretchReturn();
  let standingDone=false,standingActive=null,standingChoice='alert',standingCel=-1,alertRelease=null;
  const stopStanding=()=>{gesture.reset();stretchReturn.reset();standingActive=alertRelease=null;standingCel=-1;};
- const wash=createCatGroomIdle(),loaf=createRoomCatLoaf({cooldown});
+ const wash=createCatGroomIdle(undefined,faceWashCadence),loaf=createRoomCatLoaf({cooldown});
  let nextKind='wash',phase=null,leaving=false,next=0;
  const clear=()=>{wash.reset();loaf.reset();phase=null;leaving=false;};
  const finish=now=>{clear();next=now+cooldown;return null;};
@@ -83,7 +83,7 @@ export function createRoomCatRest({cooldown=71000}={}){
     if(standingActive)stopStanding();
     else if(!standingDone&&ready&&timing)return null;
    }
-   if(nextKind==='wash'&&typeof groomFrame==='function'){
+   if(nextKind==='wash'&&typeof groomFrame==='function'&&wash.canStart(now)){
     const i=wash.sample(now,{eligible:ready,heading:1},groomFrame);
     if(i<0)return null;
     phase='wash';nextKind='loaf';return wrap(i,'action');

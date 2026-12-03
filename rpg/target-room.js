@@ -29,7 +29,7 @@ import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse,roomCatTapFocus,roomCatTapSample,createRoomCatWakeLook,roomCatWakeStep} from './target-room-cat-response.js?v=368-cold-look';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=299-head-doze';
-import {createRoomCatRest} from './target-room-cat-rest.js?v=386-near-listen-return';
+import {createRoomCatRest} from './target-room-cat-rest.js?v=424-face-cadence';
 import {roomGreetTarget} from './target-room-greet.js';
 import {createHeroNotice} from './target-hero-notice.js';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
@@ -250,7 +250,7 @@ function overlay(canvas,setScoreRaised){
 }
 // Keep the original room walking pace and use the outdoors walk/run ratio.
 export const roomLocomotionSpeed=mode=>touchLocomotionSpeed(mode)*219/touchLocomotionSpeed('walk');
-export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},blinkClock=createHeroBlink(),blinkBanks={},petStrokeBlinkBank=null,seStrapBlinkBank=null,greetFrames=()=>null,onExit=()=>{},onFrame=()=>{},transitionLocked=()=>false,canTrailExit=()=>false,art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
+export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCadence,strapFrames=()=>null,petFrames=()=>null,petStrokeFrames=()=>null,catRestFrames=()=>null,carryPreview={},blinkClock=createHeroBlink(),blinkBanks={},petStrokeBlinkBank=null,seStrapBlinkBank=null,greetFrames=()=>null,onExit=()=>{},onFrame=()=>{},transitionLocked=()=>false,canTrailExit=()=>false,art=new URL('./target-room-art.png?v=252-lossless',import.meta.url)}){
  const paintHumanStride=makeHumanWalkPainter(buffer),paintIdle=makeActorIdlePainter(buffer),touchRoute=createTouchRoute();
  const authoredHero=hero.authored?.length===72,canRun=authoredHero&&heroRun?.length===72;
  let catHeadingPivot=null;const roomRecallPivot=createCatRecallPivot();
@@ -366,7 +366,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const roomGreet=createHeroNotice({quiet:1950});
  let greet=null,greetCat=null,greetArt=null,greetBlink=-1,lastGreetAt=-Infinity;
  const clearGreet=()=>{roomGreet.reset();greet=greetCat=null;greetBlink=-1;};
- const catLoaf=createRoomCatRest(),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,eastWashTap=false,catWakeAt=null,catYieldUntil=0,catYieldSide=null;
+ const catLoaf=createRoomCatRest({faceWashCadence}),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,eastWashTap=false,catWakeAt=null,catYieldUntil=0,catYieldSide=null;
  function catRestSafe(root,heading=1){
   if(!root||root.heading!==heading)return false;
   if(heading===1?!roomLoafVisible(root,cameraScale(root.y)):mirrorProjection(root,68,51,cameraScale(root.y)))return false;

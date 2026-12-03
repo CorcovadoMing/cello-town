@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRoomCatRest} from '../target-room-cat-rest.js';
-import {catFaceGroomFrame,catFaceGroomActiveMs} from '../target-authored-cat-groom.js';
+import {catFaceGroomFrame,catFaceGroomActiveMs,catFaceGroomTimeline} from '../target-authored-cat-groom.js';
 const frame=catFaceGroomFrame;
 const options={eligible:true,groomFrame:frame};
 test('the piano room keeps the exact continuous wash timeline, then transfers already seated',()=>{
@@ -159,4 +159,35 @@ test('early head-turn restores the original planted pose instead of replacing it
  }
  assert.deepEqual(drawn,[3,2,1,0]);
  assert.equal(r.sample(808,{...opts,departing:true}),null);
+});
+
+test('a face wash already seen outdoors leaves indoor sitting and resting available',async()=>{
+ const {createCatFaceWashCadence}=await import('../target-cat-groom-idle.js');
+ const clock=createCatFaceWashCadence();clock.sawContact(20);
+ const room=createRoomCatRest({faceWashCadence:clock}),seen=[];
+ for(let t=100;t<=10000;t+=20){
+  const p=room.sample(t,options);
+  if(p&&seen.at(-1)!==p.key)seen.push(p.key);
+ }
+ assert.ok(seen.includes('seated:sit:0'));
+ assert.ok(seen.some(k=>k.startsWith('loaf:')));
+ assert.ok(seen.every(k=>!k.startsWith('wash:')));
+});
+
+test('room first observed suspended paw and immediate departure leave same-cat face-wash eligible',async()=>{
+ const {createCatFaceWashCadence}=await import('../target-cat-groom-idle.js');
+ const cadence=createCatFaceWashCadence(),room=createRoomCatRest({faceWashCadence:cadence});
+ let first;
+ for(let at=0;at<3500;at+=10)if(room.sample(at,options)?.key==='wash:action:0'){first=at;break;}
+ assert.ok(Number.isFinite(first));
+ const age=catFaceGroomTimeline.slice(0,catFaceGroomTimeline.findIndex(([cel])=>cel===35)).reduce((t,[,hold])=>t+hold,0);
+ const at=first+age+5;
+ assert.equal(room.sample(at,options)?.key,'wash:action:35');
+ assert.equal(room.sample(at+8,{...options,departing:true})?.key,'wash:release:35');
+ assert.equal(room.sample(at+1100,{...options,departing:true}),null);
+ assert.equal(cadence.ready(at+1101),true);
+ const newVenue=createRoomCatRest({faceWashCadence:cadence});
+ let next;
+ for(let dt=0;dt<3500;dt+=10)if((next=newVenue.sample(at+12_000+dt,options)))break;
+ assert.equal(next?.key,'wash:action:0');
 });

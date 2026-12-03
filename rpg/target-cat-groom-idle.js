@@ -1,14 +1,25 @@
 // Seated action scheduler. A request to leave stops the grooming and plays
 // a planted recovery before normal navigation is allowed to advance.
 const waitForRepeat=8400;
+// The authored wet, cheek and over-ear contact poses. Approach, suspended
+// breathing, lowering and grounded release cels never spend the cadence,
+// even when a slow frame skipped all earlier contact on the same timeline.
+const washContacts=new Set([7,9,10,21,22,28,29]);
 const recovery=[[15,90],[16,95],[17,75],[18,115],[19,95],[20,70]];
-export function createCatGroomIdle(seed=0xb87c28){
- let idleSince=null,next=0,started=null,state=seed>>>0,phase='idle',at=0,sequence=recovery,cel=-1;
+// One cat carries visible face-wash history across indoor/outdoor venue changes.
+export const catFaceWashCadenceMs=30*60*1000;
+export function createCatFaceWashCadence(){
+ let last=-Infinity;
+ return {ready:now=>Number.isFinite(now)&&now-last>=catFaceWashCadenceMs,
+  sawContact(now){if(Number.isFinite(now))last=Math.max(now,last);}};
+}
+export function createCatGroomIdle(seed=0xb87c28,cadence=createCatFaceWashCadence()){
+ let idleSince=null,next=0,started=null,state=seed>>>0,phase='idle',at=0,sequence=recovery,cel=-1,sawWash=false;
  const vary=(base,range)=>{
   state=(Math.imul(state,1664525)+1013904223)>>>0;
   return base+state/4294967296*range;
  };
- const reset=()=>{idleSince=started=null;next=0;phase='idle';cel=-1;};
+ const reset=()=>{idleSince=started=null;next=0;phase='idle';cel=-1;sawWash=false;};
  function leave(now){
   const latest=cel;
   if(latest<=0){reset();return;}
@@ -22,7 +33,7 @@ export function createCatGroomIdle(seed=0xb87c28){
   at=now;phase='recover';
  }
  return {
-  reset,active:()=>phase!=='idle',seated:()=>phase==='seated',
+  reset,canStart:cadence.ready,active:()=>phase!=='idle',seated:()=>phase==='seated',
   handOffSeated(now){
    if(phase!=='seated')return false;
    reset();next=now+waitForRepeat;return true;
@@ -38,10 +49,11 @@ export function createCatGroomIdle(seed=0xb87c28){
    if(phase==='seated'){cel=14;return cel;}
    if(phase==='action'){
     cel=frame(now-started);
+    if(!sawWash&&washContacts.has(cel)){sawWash=true;cadence.sawContact(now);}
     if(cel<0){phase='seated';cel=14;}
     return cel;
    }
-   if(!eligible||departure||heading!==1){idleSince=null;return -1;}
+   if(!eligible||departure||heading!==1||!cadence.ready(now)){idleSince=null;return -1;}
    if(idleSince===null||now<idleSince){idleSince=now;next=Math.max(next,now+vary(2360,575));}
    if(now<next)return -1;
    started=now;phase='action';cel=0;return 0;
