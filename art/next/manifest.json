@@ -391,6 +391,36 @@
       }
     },
     {
+      "id": "courtyard-west-step-slate-toe-native",
+      "group": "terrain",
+      "title": "石屋西側花台前的半埋灰石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/courtyard-west-step-slate-toe-native.png",
+      "qa": "獨立復原圓石左下半埋小石；花叢、上方圓石、通行與原陰影不動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 34,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 14,
+          "y": 14
+        },
+        "topLeftInScenePx": {
+          "x": 1097,
+          "y": 467
+        }
+      },
+      "targetPng": {
+        "width": 34,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-pink-border-round-cap-native",
       "group": "outdoors",
       "title": "粉花前方嵌草的圓石帽",
