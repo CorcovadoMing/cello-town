@@ -5379,6 +5379,36 @@
       }
     },
     {
+      "id": "clearing-coral-behind-broadleaf-native",
+      "group": "vegetation",
+      "title": "柵欄珊瑚花後的深處寬葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/clearing-coral-behind-broadleaf-native.png",
+      "qa": "恢復分開的橢圓葉與其暗莖，保留前景珊瑚花、柵欄，以及原有樹冠和冷色空隙。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 57,
+          "height": 40
+        },
+        "pivotInBoxPx": {
+          "x": 33,
+          "y": 4
+        },
+        "topLeftInScenePx": {
+          "x": 795,
+          "y": 105
+        }
+      },
+      "targetPng": {
+        "width": 57,
+        "height": 40,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-grove-pendants-underleaf-native",
       "group": "vegetation",
       "title": "屋背西側樹冠的垂葉暗面",
