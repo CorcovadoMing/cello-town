@@ -24,7 +24,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
 import {createTargetRoom} from "./target-room.js?v=382-fork-pet-caster";
-import {createCatPondWatch,inPondWatchArea} from './target-cat-pond-watch.js?v=296-pond-lift';
+import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=350-pond-cat-touch';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=250-geometry-cache';
@@ -1247,8 +1247,28 @@ function hitsRestingLapCat(point){
  const root=lastCat,pose=wholeLapArt?.[root.wholeLapCel]??loafArt?.[root.loafCel];
  return visibleCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
 }
+let pondCatHitContext=null;
+function hitsPondCat(point,actor){
+ const heading=actor.heading??catHeading,support=catDrawSupport?.offset??0;
+ const pose=pet.authored?.[frameFromStride(heading,null,false)];
+ if(!pose)return false;
+ const zoom=outdoorActorScale(actor.groundY??actor.y),n=pondCatHitDiameter;
+ // Use the same native warped sprite the scene paints. Do not sample
+ // foliage, water or the cat's separately painted floor shadow.
+ const [,,w,h]=pose.rect,margin=14*zoom+4;
+ const x=actor.x+support-point.x,y=actor.y-point.y;
+ if(x-pose.foot*zoom>margin||x+(w-pose.foot)*zoom< -margin||y-h*zoom>margin||y< -margin)return false;
+ pondCatHitContext??=buffer(n,n).getContext('2d',{willReadFrequently:true});
+ const g=pondCatHitContext;
+ g.clearRect(0,0,n,n);
+ g.save();g.translate(x+n/2,y+n/2);g.scale(zoom,zoom);g.imageSmoothingEnabled=false;
+ paintIdle(g,pose,'cat',heading,actor.body,true);g.restore();
+ return pondCatOpaqueTouch(g.getImageData(0,0,n,n).data);
+}
 function hitsGroundCat(point){
  const root=lastCat;
+ if(!root.walking&&!root.brake&&!stretch&&(root.body?.action==='pond-watch'||root.body?.action==='pond-lift'))
+  return hitsPondCat(point,root);
  if(Math.abs(point.x-root.x)>=25||point.y>root.y+7||point.y<root.y-48)return false;
  // For a planted neutral cat, only the painted animal (with a small touch
  // margin) owns the tap. Transparent atlas corners are ordinary ground.

@@ -7,6 +7,14 @@ const ramp=(a,b,v)=>{const r=Math.max(0,Math.min(1,(v-a)/(b-a)));return r*r*(3-2
 // The dry southeast shoreline has an open sightline across the water.
 // Granite is solid; this is a glance across it, not a reaching/touch pose.
 export const inPondWatchArea=cat=>cat.x>=438&&cat.x<=518&&cat.y>=785&&cat.y<=925;
+// A seven-pixel local stencil keeps the small neutral touch margin without
+// giving the transparent corners of the whole animated silhouette ownership.
+export const pondCatHitDiameter=7;
+export function pondCatOpaqueTouch(rgba){
+ const center=3;
+ return [[0,0],[-3,0],[3,0],[0,-3],[0,3]].some(([x,y])=>
+  rgba[((center+y)*pondCatHitDiameter+center+x)*4+3]>=112);
+}
 export function pondWatchTarget(cat,fish){
  if(!inPondWatchArea(cat))return null;
  return fish.map((f,index)=>({...f,index,d:Math.hypot(f.x-cat.x,f.y-cat.y)}))

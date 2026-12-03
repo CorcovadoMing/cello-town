@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {idleDisplacement} from '../target-actor-idle.js';
-import {createCatPondWatch,pondWatchTarget} from '../target-cat-pond-watch.js';
+import {createCatPondWatch,pondWatchTarget,pondCatHitDiameter,pondCatOpaqueTouch} from '../target-cat-pond-watch.js';
 const cat={x:477,y:873,heading:5}, fish=[{x:213,y:788},{x:252,y:859}];
 test('pond watch chooses a visible nearby fish from the dry southeast approach',()=>{
  assert.equal(pondWatchTarget(cat,fish)?.index,1);
@@ -49,4 +49,16 @@ test('an unextended glance and close or reduced input never hold follow',()=>{
  b.sample(1000,input);assert.ok(b.recover(1010,{requested:true}));
  assert.equal(b.recover(1011,{requested:true,snap:true}),null);
  assert.equal(b.recover(1035,{requested:true,snap:true}),null);
+});
+
+test('a shoreline glance owns the painted cat plus a small touch margin, not its transparent box',()=>{
+ const n=pondCatHitDiameter,data=new Uint8ClampedArray(n*n*4);
+ const set=(x,y,a)=>{data[(y*n+x)*4+3]=a;};
+ set(0,0,255);set(3,3,111);
+ assert.equal(pondCatOpaqueTouch(data),false);
+ set(3,3,255);
+ assert.equal(pondCatOpaqueTouch(data),true);
+ set(3,3,0);set(0,3,255);
+ assert.equal(pondCatOpaqueTouch(data),true);
+ assert.equal(pondCatOpaqueTouch(new Uint8ClampedArray(n*n*4)),false);
 });
