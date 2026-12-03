@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {decodePng} from '../../art/next/scene-png.mjs';
-import {paintedStandingStretch} from '../target-cat-stretch-hit.js';
+import {paintedStandingAlert,paintedStandingStretch,outdoorAlertOutsideStandingTouch} from '../target-cat-stretch-hit.js';
 import {benchLapCatPixel} from '../target-bench.js';
 
 const actor={x:738,y:638,standingStretchCel:5};
@@ -33,4 +33,16 @@ test('authored extension puts visible snout, back and paw on their actual pixels
   for(const [x,y] of [[55,31],[29,28],[47,44]])assert.ok(check(x,y)>=112);
   assert.equal(check(46,12),0,'transparent panel is a valid floor tap');
  }
+});
+
+test('outdoor alert stamps only the actual native standing pose and claims only beyond the existing box',()=>{
+ const alert={rect:[0,0,59,55],foot:28},root={x:705,y:587,alertCel:3};
+ const poses=[null,null,null,alert];
+ assert.deepEqual(paintedStandingAlert(root,alert,poses,0,1.01),{root:{x:705,y:587},pose:alert,zoom:1.01});
+ assert.equal(paintedStandingAlert({...root,walking:true},alert,poses,0,1),null);
+ assert.equal(paintedStandingAlert({...root,placeAboveBench:true},alert,poses,0,1),null);
+ assert.equal(paintedStandingAlert(root,{...alert},poses,0,1),null);
+ assert.equal(outdoorAlertOutsideStandingTouch({x:707.53,y:537.93},root),true);
+ assert.equal(outdoorAlertOutsideStandingTouch({x:707.53,y:539},root),false);
+ assert.equal(outdoorAlertOutsideStandingTouch({x:730,y:562},root),true);
 });

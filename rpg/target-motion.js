@@ -11,7 +11,8 @@ import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-east-cat-gaze';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
-import {paintedStandingStretch} from './target-cat-stretch-hit.js?v=1';
+import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js?v=438-visible-indoor-ear';
+import {paintedStandingAlert,paintedStandingStretch,outdoorAlertOutsideStandingTouch} from './target-cat-stretch-hit.js?v=1';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle,createCatFaceWashCadence} from './target-cat-groom-idle.js?v=436-wash-paw-release';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
@@ -333,7 +334,7 @@ let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null,catBrake=null;
 const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
-let lastPaintedGroundStretch=null,lastPaintedWalkingCat=null,paintedCatTouch=null;
+let lastPaintedGroundStretch=null,lastPaintedGroundAlert=null,lastPaintedWalkingCat=null,paintedCatTouch=null;
 let quietHeroStamp=null,quietCatStamp=null;
 let stretchReadKey='',stretchReadValue=true;
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
@@ -560,7 +561,7 @@ function reset(paint=true){
  if(room.active())room.exit();
  catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;lapPairedFace=null;
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
- eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;lastPaintedGroundStretch=lastPaintedWalkingCat=paintedCatTouch=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
+ eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;lastPaintedGroundStretch=lastPaintedGroundAlert=lastPaintedWalkingCat=paintedCatTouch=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
  if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;if(paint){paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}}
  status.textContent=canRun?'點一下走，同地連點維持跑。途中點新位置即可改路。':'草地和小徑都可以走，點地面讓橘白貓跟上。';
@@ -637,6 +638,7 @@ function paint(layer,actor,now,g=cx){
  }
  if(isPet){
   lastPaintedGroundStretch=paintedStandingStretch(actor,pose,standingStretch?.poses,support,zoom);
+  lastPaintedGroundAlert=paintedStandingAlert(actor,pose,standingAlert?.poses,support,zoom);
   lastPaintedWalkingCat=actor.walking&&!actor.placeAboveBench&&gait&&pose===direct?
    {root:{x:actor.x+support,y:actor.y},pose,zoom}:null;
  }
@@ -1468,6 +1470,21 @@ function hitsPaintedWalkingCat(point){
  return !!stamp&&lastCat.walking&&!lastCat.placeAboveBench&&!catLap.view()&&
   visibleCatPixel(point,stamp.root,stamp.pose,stamp.zoom);
 }
+function hitsPaintedGroundAlert(point){
+ const stamp=lastPaintedGroundAlert;
+ if(!stamp||lastCat.walking||catLap.view()||entryCamera&&entryCamera.zoom!==1||
+    !outdoorAlertOutsideStandingTouch(point,lastCat))return false;
+ const x=Math.floor(point.x),y=Math.floor(point.y);
+ const sample=benchLapCatPixel({x:x+.5,y:y+.5},stamp.root,stamp.pose,stamp.zoom);
+ if(!sample)return false;
+ // The outline must actually be visible: garden and furniture are
+ // composed after this sprite and may cover its source alpha.
+ catHitContext??=buffer(1,1).getContext('2d',{willReadFrequently:true});
+ const g=catHitContext;
+ g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
+ g.drawImage(stamp.pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
+ return visiblyPaintedCatColor(g.getImageData(0,0,1,1).data,cx.getImageData(x,y,1,1).data);
+}
 function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorldPoint=null){
  if(room.active()||!ready||room.inputLocked())return;
  const p=queuedWorldPoint??outdoorTouchPoint(e);
@@ -1484,9 +1501,9 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  const benchHit=benchTapHit(p)||object?.id===townBench.id;
  const doorHit=cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
- // A contact that began on the painted walking or stretching cat cannot
+ // A contact that began on the painted walking, stretching or alert cat cannot
  // turn into a ground destination just because the pose changed before up.
- if(!goal&&!object&&(paintedCatAtDown||!touch&&hitsPaintedWalkingCat(p))){
+ if(!goal&&!object&&(paintedCatAtDown||!touch&&(hitsPaintedWalkingCat(p)||hitsPaintedGroundAlert(p)))){
   touchRoute.interrupt();e.preventDefault();return;
  }
  if(heroPet.active()){
@@ -1559,7 +1576,7 @@ window.addEventListener('pointerdown',e=>{
  paintedCatTouch=null;
  if(eligible&&e.isPrimary!==false&&!room.active()){
   const point=outdoorTouchPoint(e),stretch=lastPaintedGroundStretch;
-  if(stretch?hitsGroundCat(point,stretch):hitsPaintedWalkingCat(point))
+  if(stretch?hitsGroundCat(point,stretch):hitsPaintedWalkingCat(point)||hitsPaintedGroundAlert(point))
    paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
  }
 },true);
