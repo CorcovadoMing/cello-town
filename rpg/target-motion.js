@@ -8,6 +8,7 @@ import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-east-cat-gaze';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
+import {paintedStandingStretch} from './target-cat-stretch-hit.js?v=1';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transfer';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
@@ -310,6 +311,7 @@ let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null,catBrake=null;
 const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
+let lastPaintedGroundStretch=null;
 let stretchReadKey='',stretchReadValue=true;
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
@@ -497,7 +499,7 @@ function reset(paint=true){
  if(room.active())room.exit();
  catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;lapPairedFace=null;
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
- eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
+ eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;lastPaintedGroundStretch=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
  if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;if(paint){paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}}
  status.textContent=canRun?'點一下走，同地連點維持跑。途中點新位置即可改路。':'草地和小徑都可以走，點地面讓橘白貓跟上。';
@@ -564,6 +566,7 @@ function paint(layer,actor,now,g=cx){
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
  if(!pose)return;
+ if(isPet)lastPaintedGroundStretch=paintedStandingStretch(actor,pose,standingStretch?.poses,support,zoom);
  const lift=isPet&&actor.placeAboveBench;
  const bootContact=!isPet&&seat===2&&!chairAnticipation?(actor.bootContact??0):0;
  if(!lift)marker(actor.x+support,actor.y+bootContact,zoom*(isPet?.48:1),g);
@@ -1292,7 +1295,10 @@ function hitsPondCat(point,actor){
  paintIdle(g,pose,'cat',heading,actor.body,true);g.restore();
  return pondCatOpaqueTouch(g.getImageData(0,0,n,n).data);
 }
-function hitsGroundCat(point){
+function hitsGroundCat(point,authoredStretch){
+ // A visible authored stretch can project past the old standing box.
+ // A transparent hole inside that box is still ordinary ground.
+ if(authoredStretch){const {root,pose,zoom}=authoredStretch;return visibleCatPixel(point,root,pose,zoom);}
  const root=lastCat;
  if(!root.walking&&!root.brake&&!stretch&&(root.body?.action==='pond-watch'||root.body?.action==='pond-lift'))
   return hitsPondCat(point,root);
@@ -1317,7 +1323,7 @@ function routeOutdoor(e,touch,queuedMode=null){
   // A tap on the cat itself is not a second tap on the seat underneath.
   touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';return;
  }
- const onCat=hitsGroundCat(p);
+ const authoredStretch=lastPaintedGroundStretch,onCat=hitsGroundCat(p,authoredStretch);
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
  const benchHit=benchTapHit(p)||object?.id===townBench.id;
@@ -1353,6 +1359,11 @@ function routeOutdoor(e,touch,queuedMode=null){
  }
  if(doorHit&&useCottage(performance.now(),()=>chooseMode('cottage')))return;
  if(onCat){
+  if(authoredStretch){
+   // Already stretching: consume a touch on the visible cat without
+   // starting over, petting mid-pose, or queuing a walk through it.
+   interrupt();e.preventDefault();return;
+  }
   const now=performance.now();
   if(cancelledPet||tryHeroPet(now)||tryStretch(now)){cancelRoom();interrupt();return;}
  }
