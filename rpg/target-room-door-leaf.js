@@ -177,6 +177,24 @@ export function roomDoorJambForegroundX(opening){
  return projectOak(1-behind,null,opening).x;
 }
 export const projectRoomOakPoint=(sourceX,sourceY,opening,z=0)=>projectOak((sourceX-60)/146,sourceY,opening,z);
+// The top and face aperture share the upper contour of the same cut
+// board. Sampling the authored curves at startup avoids a second
+// approximated crown with visible facets during the swing.
+const oakCrownCurves=[
+ [[62,368],[62,309],[84,263],[111,250]],
+ [[111,250],[148,238],[185,277],[195,314]],
+ [[195,314],[209,366],[208,607],[207,755]],
+];
+export function roomOakCrownHeight(x){
+ for(const curve of oakCrownCurves){
+  if(x>curve[3][0])continue;
+  const b=(t,k)=>{const q=1-t;return q*q*q*curve[0][k]+3*q*q*t*curve[1][k]+3*q*t*t*curve[2][k]+t*t*t*curve[3][k];};
+  let lo=0,hi=1;
+  for(let n=0;n<18;n++){const t=(lo+hi)/2;if(b(t,0)<x)lo=t;else hi=t;}
+  return b((lo+hi)/2,1);
+ }
+ return 755;
+}
 export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const open={x:99,y:314,w:120,h:568};
  const clean=buffer(open.w,open.h),c=clean.getContext('2d');
@@ -207,8 +225,8 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  l.translate(-x,-y);
  const edge=new Path2D();
  edge.moveTo(63,850);edge.bezierCurveTo(65,739,61,512,62,368);
- edge.bezierCurveTo(62,309,84,263,111,250);edge.bezierCurveTo(148,238,185,277,195,314);
- edge.bezierCurveTo(209,366,208,607,207,755);edge.lineTo(63,850);edge.closePath();
+ for(const [,a,b,c] of oakCrownCurves)edge.bezierCurveTo(...a,...b,...c);
+ edge.lineTo(63,850);edge.closePath();
  l.save();l.clip(edge);paintClosed(l);
  // The lamp obscures part of the square texture at rest, but it isn't
  // a hole in the leaf. Extend that same wood upward behind the fixture
@@ -221,13 +239,16 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  // Coordinates describe one rigid arched oak slab rotating about its
  // right jamb. Width and depth use the same perspective, not an alpha fade.
  const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,thickness=roomOakDepth;
- const profile=[368,305,276,258,249,248,253,262,276,294,313];
- const topAt=u=>{const f=u*(profile.length-1),i=Math.min(profile.length-2,Math.floor(f));return profile[i]+(profile[i+1]-profile[i])*(f-i);};
+ const endU=3/closedRun, crown=Array.from({length:101},(_,i)=>{
+  const u=endU+(1-endU)*i/100;
+  return {u,y:roomOakCrownHeight(x+u*w)};
+ });
  const edgeWood=buffer(24,512),e=edgeWood.getContext('2d'),edgePixels=e.createImageData(24,512);
  for(let j=0;j<512;j++)for(let k=0;k<24;k++){
-  const wave=Math.sin(k*2.06+Math.sin(j*.048)*.44+Math.sin(j*.013+k*.21)*.59);
-  const pores=(Math.sin(j*.71+k*8.9)>.94?-13:0);
-  const n=wave*6+pores+j*.013;
+  const wave=Math.sin(k*1.28+Math.sin(j*.029)*.50+Math.sin(j*.011+k*.21)*.67);
+  const pores=(Math.sin(j*.71+k*8.9)>.94?-6:0);
+  const join=12*Math.max(0,1-j/74)**2;
+  const n=wave*4+pores+join+j*.013;
   const i=(j*24+k)*4;
   edgePixels.data[i]=121+n;edgePixels.data[i+1]=71+n*.67;edgePixels.data[i+2]=33+n*.39;edgePixels.data[i+3]=255;
  }
@@ -238,7 +259,6 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  };
  const nearFixture=new Path2D();
  addPolygon(nearFixture,[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334]]);
- const endU=3/closedRun;
  const paintOriginalJoin=makeDoorStoneJoin(buffer,roomPlate),paintSoffit=makeRoomStoneSoffit(buffer,roomPlate);
  const paintStoneJoin=ctx=>{paintOriginalJoin(ctx);paintSoffit(ctx);};
  const paintSillShadow=makeRoomDoorSillShadow(buffer);
@@ -274,20 +294,26 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
      ctx.drawImage(leaf,u*w,0,(v-u)*w,h,from,p.y,to-from,h*p.scale);
     }
    }
-   // Solid end grain across the curved upper profile. Only upper
-   // facing segments receive the warm room light; those underneath
-   // the arch are occluded by the original jamb during room paint.
-   const turn=opening*Math.PI*.57;
-   for(let i=0;i<18;i++){
-    const u=endU+(1-endU)*i/18,v=endU+(1-endU)*(i+1)/18;
-    const a=project(u,opening,0,topAt(u)),b=project(v,opening,0,topAt(v));
-    const d=project(u,opening,thickness,topAt(u)),q=project(v,opening,thickness,topAt(v));
+   // Trace each contiguous front-facing piece as one topology. No
+   // separately colored triangles, cracks or invented upper profile.
+   const edges=crown.map(({u,y})=>[project(u,opening,0,y),project(u,opening,thickness,y)]);
+   const crownLight=ctx.createLinearGradient(edges[0][1].x,edges[0][1].y,edges[40][0].x,edges[40][0].y);
+   crownLight.addColorStop(0,'#87522b');crownLight.addColorStop(.45,'#9c6338');
+   crownLight.addColorStop(.82,'#ab7041');crownLight.addColorStop(1,'#8e542e');
+   let run=0;
+   const cap=end=>{
+    if(end<=run)return;
+    const piece=edges.slice(run,end+1);
+    polygon(ctx,[...piece.map(([a])=>a),...piece.reverse().map(([,d])=>d)],crownLight);
+   };
+   for(let i=0;i<edges.length-1;i++){
+    const [a,d]=edges[i],[b]=edges[i+1];
     const facing=(b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x);
-    if(facing>=0)continue;
-    const n=Math.round(10*Math.sin(i*1.7)+Math.cos(turn)*13);
-    polygon(ctx,[a,b,q,d],'rgb('+(109+n)+','+(64+Math.round(n*.59))+','+(31+Math.round(n*.32))+')');
+    if(facing<0)continue;
+    cap(i);run=i+1;
    }
-   const top=topAt(endU),bottom=755+(1-endU)*96;
+   cap(edges.length-1);
+   const top=crown[0].y,bottom=755+(1-endU)*96;
    const a=project(endU,opening,0,top),b=project(endU,opening,0,bottom);
    const d=project(endU,opening,thickness,top),q=project(endU,opening,thickness,bottom);
    // This side is a separate solid section with its own longitudinal
@@ -297,13 +323,19 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
    if(a.x>d.x+.024)polygon(ctx,[a,d,q,b],'#79461f');
    const light=ctx.createLinearGradient(d.x,d.y,d.x,d.y+18);
    light.addColorStop(0,'#bf8d56');light.addColorStop(1,'#8b542a');
-   for(let i=0;i<8;i++){
-    const f=project(endU,opening,thickness*i/8,top),g=project(endU,opening,thickness*(i+1)/8,top);
-    const bf=project(endU,opening,thickness*i/8,bottom),bg=project(endU,opening,thickness*(i+1)/8,bottom);
-    if(f.x-g.x<.045)continue;
-    ctx.save();ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(g.x,g.y);ctx.lineTo(bg.x,bg.y);ctx.lineTo(bf.x,bf.y);ctx.closePath();ctx.clip();
-    ctx.transform((f.x-g.x)/3,(f.y-g.y)/3,0,(bg.y-g.y)/512,g.x,g.y);
-    ctx.drawImage(edgeWood,(7-i)*3,0,3,512,0,0,3,512);ctx.restore();
+   if(a.x>d.x+.024){
+    ctx.save();ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(d.x,d.y);ctx.lineTo(q.x,q.y);ctx.lineTo(b.x,b.y);ctx.closePath();ctx.clip();
+    // Exact camera x is monotonic over this section. Sample each
+    // output column at its physical depth and scale it from its own
+    // two vertical endpoints, rather than stretching a band at one side.
+    for(let nx=Math.floor(d.x);nx<a.x;nx++){
+     const mid=Math.max(d.x,Math.min(a.x,nx+.5)),delta=hingeX-mid,d0=closedRun*(1-endU);
+     const z=(delta*(1-.11*d0*sin/closedRun)-d0*cos)/(sin-.11*delta*cos/closedRun);
+     const f=project(endU,opening,z,top),floor=project(endU,opening,z,bottom);
+     const tx=Math.max(0,Math.min(23,Math.floor((1-z/thickness)*24)));
+     ctx.drawImage(edgeWood,tx,0,1,512,nx,f.y-1,1,floor.y-f.y+2);
+    }
+    ctx.restore();
    }
    if(a.x-d.x>.4){
     ctx.lineWidth=.72;ctx.strokeStyle=light;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();

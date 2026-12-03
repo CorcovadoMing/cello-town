@@ -42,3 +42,11 @@ test('sill daylight releases continuously without flattening open door thickness
  assert.ok(shade.slice(1).every((v,i)=>v<=shade[i]));
  assert.ok(Math.max(...shade.slice(1).map((v,i)=>Math.abs(v-shade[i])))<.01);
 });
+
+test('moving crown is the same continuous cut as the oak face',async()=>{
+ const {roomOakCrownHeight:x}=await import('../target-room-door-leaf.js');
+ for(const [u,v] of [[62,368],[111,250],[195,314]])assert.ok(Math.abs(x(u)-v)<.006);
+ assert.ok(x(63)<354&&x(63)>320);
+ for(const u of [111,195])assert.ok(Math.abs(x(u-.001)-x(u+.001))<.025);
+ assert.ok(x(130)<x(160));assert.ok(x(203)>x(201));
+});
