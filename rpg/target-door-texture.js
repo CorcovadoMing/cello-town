@@ -93,24 +93,28 @@ export function paintNewOakDoor(ctx,w,h,{interior=false}={}){
  }
  ctx.putImageData(image,0,0);
 }
-export function paintDoorIron(ctx,{x,y,scale=1,hingeX,hinges=[]}){
+export function paintDoorIron(ctx,{x,y,scale=1,hingeX,hinges=[],hingeScale=scale}){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- const glint=ctx.createLinearGradient(-8,-10,9,11);
- ironTone.forEach((c,i)=>glint.addColorStop(i/3,c));
- ctx.fillStyle=glint;ctx.strokeStyle='#211914';ctx.lineWidth=1.15;
- ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-13,5,-9);ctx.lineTo(6,8);ctx.quadraticCurveTo(0,13,-5,9);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#8a6b50';ctx.beginPath();ctx.arc(0,-7,.9,0,6.283);ctx.fill();
- ctx.beginPath();ctx.arc(0,8,.85,0,6.283);ctx.fill();
- ctx.fillStyle='#302822';ctx.beginPath();ctx.ellipse(.5,-1,4,3.4,0,0,6.283);ctx.fill();
- ctx.beginPath();ctx.ellipse(1.1,6.2,5.4,6.6,-.12,0,6.283);
- ctx.strokeStyle='#1c1918';ctx.lineWidth=2.5;ctx.stroke();
- ctx.beginPath();ctx.ellipse(.5,5.7,5,6.1,-.15,3.05,5.7);
- ctx.strokeStyle='#827060';ctx.lineWidth=.85;ctx.stroke();
+ // A little forged escutcheon anchors the pin. Keep its lower edge
+ // above the inner opening so the oak is visible *through* the pull.
+ const pin=ctx.createLinearGradient(-8,-12,8,-1);
+ ironTone.forEach((c,i)=>pin.addColorStop(i/3,c));
+ ctx.beginPath();ctx.ellipse(.9,6,7.7,9.8,-.11,0,Math.PI*2);ctx.lineWidth=3.1;ctx.strokeStyle='#2b1d16a0';ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-6,-11);ctx.quadraticCurveTo(-3,-12,0,-14);ctx.quadraticCurveTo(3,-12,6,-11);ctx.lineTo(6.9,-5);ctx.quadraticCurveTo(3.2,-2,0,-1);ctx.quadraticCurveTo(-3,-2,-6.7,-4.4);ctx.closePath();
+ ctx.fillStyle=pin;ctx.fill();ctx.strokeStyle='#241d18';ctx.lineWidth=.9;ctx.stroke();
+ ctx.fillStyle='#a18a68';for(const x of [-3.65,3.55]){ctx.beginPath();ctx.arc(x,-8,.8,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#2d261f';ctx.beginPath();ctx.ellipse(0,-3.9,3.4,3.3,0,0,Math.PI*2);ctx.fill();
+ // Worn left/top glint and a darker dragged lower edge. This is one
+ // unfilled, lightly irregular iron ring, not a disk or second keyhole.
+ ctx.beginPath();ctx.moveTo(-.4,-3.8);ctx.bezierCurveTo(-6.2,-4,-8.1,.8,-7.1,7);ctx.bezierCurveTo(-6.6,11.1,-3.5,14.3,.1,14);ctx.bezierCurveTo(5.6,13.8,7.6,9.5,7.7,5.4);ctx.bezierCurveTo(7.7,.6,5.5,-3.8,-.4,-3.8);ctx.closePath();
+ ctx.lineJoin='round';ctx.strokeStyle='#241d18';ctx.lineWidth=3.5;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-5.3,8.9);ctx.bezierCurveTo(-9,-.2,-4.6,-5.1,1.2,-2.9);ctx.strokeStyle='#a08a6e';ctx.lineWidth=1.15;ctx.lineCap='round';ctx.stroke();
+ ctx.beginPath();ctx.moveTo(6.2,4.6);ctx.quadraticCurveTo(6.6,9.9,1.8,12.4);ctx.strokeStyle='#625246';ctx.lineWidth=.95;ctx.stroke();
  ctx.restore();
  for(const y of hinges){
   const hinge=ctx.createLinearGradient(0,y-2,0,y+3.3);hinge.addColorStop(0,'#8a6e54');hinge.addColorStop(.36,'#45362e');hinge.addColorStop(1,'#211c19');
-  ctx.fillStyle=hinge;ctx.beginPath();ctx.moveTo(hingeX,y-2.5);ctx.lineTo(hingeX+11*scale,y-1.6);ctx.lineTo(hingeX+17*scale,y+.6);ctx.lineTo(hingeX+10*scale,y+3.2);ctx.lineTo(hingeX,y+2.9);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#9a7b63';ctx.fillRect(hingeX+4*scale,y,.85*scale,1*scale);
+  ctx.fillStyle=hinge;ctx.beginPath();ctx.moveTo(hingeX,y-2.5);ctx.lineTo(hingeX+11*hingeScale,y-1.6);ctx.lineTo(hingeX+17*hingeScale,y+.6);ctx.lineTo(hingeX+10*hingeScale,y+3.2);ctx.lineTo(hingeX,y+2.9);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#9a7b63';ctx.fillRect(hingeX+4*hingeScale,y,.85*hingeScale,1*hingeScale);
  }
 }
 export function drawExteriorClosedOak(buffer){
@@ -120,6 +124,6 @@ export function drawExteriorClosedOak(buffer){
  ctx.fillStyle=jamb;ctx.fillRect(0,0,14,panel.height);
  const upper=ctx.createLinearGradient(0,12,0,75);upper.addColorStop(0,'rgba(40,22,14,.49)');upper.addColorStop(1,'rgba(40,22,14,0)');ctx.fillStyle=upper;ctx.fillRect(0,0,128,75);
  const sill=ctx.createLinearGradient(0,168,0,178);sill.addColorStop(0,'rgba(30,18,10,0)');sill.addColorStop(1,'rgba(29,15,9,.64)');ctx.fillStyle=sill;ctx.fillRect(0,168,128,10);
- paintDoorIron(ctx,{x:102,y:104,scale:.77,hingeX:2,hinges:[57,146]});
+ paintDoorIron(ctx,{x:102,y:104,scale:.98,hingeScale:.77,hingeX:2,hinges:[57,146]});
  return panel;
 }

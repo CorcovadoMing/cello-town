@@ -1,6 +1,6 @@
 import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
 import {doorSection,projectDoorEdge,projectExteriorLeafEnd,doorLeafOpacity} from './target-door-projection.js?v=352-solid-oak-end';
-import {recoverCottageLeaf,drawExteriorClosedOak} from './target-door-texture.js?v=306-redrawn-oak';
+import {recoverCottageLeaf,drawExteriorClosedOak} from './target-door-texture.js?v=370-forged-exterior-pull';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
 // opening and walkable doorstep are separate: never route into the collider.
 export const cottageStep=Object.freeze({x:1262,y:438});
