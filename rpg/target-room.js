@@ -19,7 +19,7 @@ import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair
 import {makeRoomCello,roomCelloAt,roomCelloParts,physicalCelloFoot} from './target-room-cello.js?v=302-physical-cradle';
 import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=283-contact-silhouette';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
-import {roomCatTapResponse} from './target-room-cat-response.js?v=272-tilt';
+import {roomCatTapResponse,roomCatTapFocus,roomCatTapSample} from './target-room-cat-response.js?v=348-listener';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=299-head-doze';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=375-bench-cat';
@@ -269,7 +269,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null;
- let catReactionAt=null,catReaction=null,catHitContext=null;
+ let catReactionAt=null,catReaction=null,catReactionTurn=[],catHitContext=null;
  const roomGreet=createHeroNotice({quiet:1950});
  let greet=null,greetCat=null,greetArt=null,greetBlink=-1,lastGreetAt=-Infinity;
  const clearGreet=()=>{roomGreet.reset();greet=greetCat=null;greetBlink=-1;};
@@ -310,7 +310,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const pose=pet.authored[cat.heading];
   if(!pose)return false;
   if(!catPosePixel(point,cat,pose,z))return false;
-  if(!media.matches&&!document.hidden)catReactionAt??=now;
+  if(!media.matches&&!document.hidden&&catReactionAt===null){
+   catReactionAt=now;
+   const margin=11*z;
+   catReactionTurn=roomCatTapFocus(cat,actor,(c,h)=>navigation.lineClear(c,h)&&
+    [[margin,0],[-margin,0],[0,margin],[0,-margin]].every(([dx,dy])=>
+      navigation.lineClear(c,{x:c.x+dx,y:c.y+dy})));
+  }
   setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
   return true;
  }
@@ -649,8 +655,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    actor:a,layer:l,sprite:heading=>sprite(l,a,heading),
    // The pane sees the other side. Use that native atlas heading and
    // the same listening clock, rather than reflecting the displayed face.
-   paintPose:l===pet&&catReactionAt!==null&&catReaction&&!media.matches?
-    (g,pose,heading)=>paintIdle(g,pose,'cat',heading,roomCatTapResponse(heading,now-catReactionAt)??catReaction,true):null}));
+   paintPose:l===pet&&catReaction?.cueTime!=null&&!media.matches?
+    (g,pose,heading)=>paintIdle(g,pose,'cat',heading,roomCatTapResponse(heading,catReaction.cueTime)??catReaction,true):null}));
   reflectionVisible=scene.optics.drawMirror(ctx,scene.original,reflected,cameraScale);
   scene.optics.drawLight(ctx,Math.max(0,now-lightStart),media.matches);
   const {parked:casePose}=carryPreview,parked={x:roomSpawn.x+92,y:roomSpawn.y-21,scale:cameraScale(roomSpawn.y-21)};
@@ -813,9 +819,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }
    const departing=actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
     companion.behavior().mode==='called'||!!root?.d.open;
-   if(departing||media.matches||document.hidden)catReactionAt=null;
-   catReaction=catReactionAt===null?null:roomCatTapResponse(cat.heading,Math.max(0,t-catReactionAt));
-   if(!catReaction)catReactionAt=null;
+   if(departing||media.matches||document.hidden||inputLocked())catReactionAt=null;
+   catReaction=catReactionAt===null?null:roomCatTapSample(cat.heading,Math.max(0,t-catReactionAt),catReactionTurn);
+   if(!catReaction){catReactionAt=null;catReactionTurn=[];}
    const safe=!!catRestAtlas&&catRestSafe(cat);
    const waking=catWakeAt!==null&&catRestAtlas?.seated&&!media.matches&&!document.hidden&&
     roomLoafVisible(cat,cameraScale(cat.y))?roomOpeningCatRise(t-catWakeAt):null;
@@ -845,7 +851,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }
    else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
-   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):(catHeadingPivot??oldCat.heading);
+   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):(catReaction?.heading??catHeadingPivot??oldCat.heading);
    if(pet.authored)catStride=advanceAuthoredStride(catStride,cat.travel,cat.heading,'cat',cameraScale(cat.y));
    const moving=!!(pet.authored&&cat.walking&&!media.matches);
    catSupport=settleAuthoredSupport(catSupport,{now:t,desired:moving?catSupportOffset(catStride,cat.heading)*cameraScale(cat.y):0,moving,heading:cat.heading,snap:media.matches||!!catRest});

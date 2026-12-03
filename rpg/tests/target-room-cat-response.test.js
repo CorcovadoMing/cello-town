@@ -58,3 +58,17 @@ test('the mirror paints the listening gesture from its own native atlas heading 
  assert.ok(log.some(([m,img])=>m==='drawImage'&&img===layer.idle[projected.heading].sheet));
  assert.ok(!log.some(([m])=>m==='planted listen'));
 });
+
+test('a stationary off-axis close listener receives a full native direction change, not an away-facing tilt',async()=>{
+ const {roomCatTapFocus,roomCatTapSample}=await import('../target-room-cat-response.js');
+ const c={x:503,y:903,heading:2},h={x:519,y:846};
+ const plan=roomCatTapFocus(c,h);
+ assert.deepEqual(plan,[2,3,4]);
+ assert.deepEqual([0,72,130,131,300,510].map(t=>roomCatTapSample(2,t,plan)?.heading),[2,3,3,4,4,4]);
+ assert.equal(roomCatTapSample(2,72,plan)?.cueTime,null);
+ assert.equal(roomCatTapSample(2,525,plan),null);
+ assert.deepEqual(roomCatTapFocus(c,h,()=>false),[]);
+ assert.deepEqual(roomCatTapFocus(c,{x:511,y:900}),[]);
+ assert.deepEqual(roomCatTapFocus(c,{x:519,y:620}),[]);
+ assert.equal(roomCatTapSample(2,260,[]).key,roomCatTapResponse(2,260).key);
+});

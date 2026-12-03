@@ -1,4 +1,6 @@
 import {neutralIdle} from './target-actor-idle.js?v=272-emphatic-room-cat';
+import {headingFor} from './target-directions.js';
+import {benchTurnHeadings} from './target-bench.js';
 
 export const catRoomTapDuration=525;
 export function roomCatTapResponse(heading,elapsed){
@@ -13,4 +15,35 @@ export function roomCatTapResponse(heading,elapsed){
  const nod=quant(.8*pulse(.09,.48)-.4*pulse(.56,.87));
  const tail=quant(-side*1.55*pulse(.26,.83));
  return {...neutralIdle,key:['room-ear',heading,ear,look,nod,tail].join(':'),ear,look,lookCos:Math.cos(look),lookSin:Math.sin(look),nod,tail,action:'ear'};
+}
+
+// This is a stationary acknowledgment, not a call or a new route.
+// Plan only when the nearby listener and the cat share a safe sightline.
+export function roomCatTapFocus(cat,listener,clear=()=>true){
+ if(!cat||!listener||!Number.isInteger(cat.heading)||cat.heading<0||cat.heading>7)return [];
+ const dx=listener.x-cat.x,dy=listener.y-cat.y,d=Math.hypot(dx,dy);
+ if(!Number.isFinite(d)||d<31||d>128||!clear(cat,listener))return [];
+ const to=headingFor(dx,dy,cat.heading);
+ return to===cat.heading?[]:benchTurnHeadings(cat.heading,to);
+}
+const earLead=72,wholeTurnHold=59;
+export function roomCatTapSample(heading,elapsed,turn=[]){
+ if(!(elapsed>=0)||elapsed>=catRoomTapDuration)return null;
+ let cueTime=elapsed;
+ if(turn.length>1){
+  heading=turn[0];
+  if(elapsed<earLead)cueTime=elapsed*.8;
+  else{
+   const finish=earLead+(turn.length-2)*wholeTurnHold;
+   if(elapsed<finish){
+    heading=turn[1+Math.floor((elapsed-earLead)/wholeTurnHold)];
+    // Use the existing complete compass pose with no eye/limb additions.
+    return {...neutralIdle,key:'room-ear-turn:'+heading,heading,turning:true,cueTime:null};
+   }
+   heading=turn.at(-1);
+   cueTime=(elapsed-finish)*catRoomTapDuration/(catRoomTapDuration-finish);
+  }
+ }
+ const motion=roomCatTapResponse(heading,cueTime);
+ return motion?{...motion,heading,cueTime}:null;
 }
