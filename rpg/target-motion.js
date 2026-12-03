@@ -14,7 +14,7 @@ import {createCatGroomIdle} from './target-cat-groom-idle.js?v=216-seated-transf
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-early-release';
-import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=347-early-release';
+import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=370-complete-contact';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=183';

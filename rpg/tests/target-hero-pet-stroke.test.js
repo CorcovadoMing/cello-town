@@ -82,3 +82,25 @@ test('an early interrupted forehead stroke keeps the actual pressure socket and 
  assert.equal(act.sample(682,hero,cat,opts).frame,5);
  assert.equal(act.sample(724,hero,cat,opts),null);
 });
+
+test('a natural floor pet budgets actual contact separately and ends after complete strokes',async()=>{
+ const {minimumFloorPetContactMs,wholePetStrokeCount,wholePetStrokeMs}=await import('../target-hero-pet-contact.js');
+ const {petFullStrokeContactMs,petFullStrokePeriod}=await import('../target-hero-pet-stroke.js');
+ assert.ok(wholePetStrokeCount*petFullStrokeContactMs>=minimumFloorPetContactMs);
+ assert.ok((wholePetStrokeCount-1)*petFullStrokeContactMs<minimumFloorPetContactMs);
+ assert.equal(wholePetStrokeMs,petFullStrokePeriod*wholePetStrokeCount);
+ const scaleAt=()=>1,nav={isWalkable:()=>true,lineClear:()=>true},cat={x:300,y:400,heading:1};
+ const hero=heroPetApproach(cat,nav,scaleAt),pet=createHeroPetContact({scaleAt}),opts={clear:true,wholeStroke:true};
+ assert.equal(pet.begin(0,hero,cat,opts),true);
+ const intro=contactHold[0]+contactHold[1]; let ms=0,previous=null,strokes=0;
+ for(let t=intro;t<intro+wholePetStrokeMs;t++){
+  const pose=pet.sample(t,hero,cat,opts);
+  if(pose?.stroke?.mark?.contact)ms++;
+  if(pose?.stroke?.frame===0&&previous!==0)strokes++;
+  previous=pose?.stroke?.frame;
+ }
+ assert.equal(ms,wholePetStrokeCount*petFullStrokeContactMs);
+ assert.equal(strokes,wholePetStrokeCount);
+ assert.equal(previous,9);
+ assert.equal(pet.sample(intro+wholePetStrokeMs,hero,cat,opts).frame,4);
+});

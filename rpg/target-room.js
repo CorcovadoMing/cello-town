@@ -32,7 +32,7 @@ import {createRoomCatEastWash} from './target-room-cat-east-wash.js';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {catBackPetPose,paintStrokeHand,heroPetStrokePlan} from './target-hero-pet-stroke.js?v=347-early-release';
 import {roomPetEastPreparation,roomPetPivotMs} from './target-room-pet-side.js';
-import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=347-early-release';
+import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=370-complete-contact';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';

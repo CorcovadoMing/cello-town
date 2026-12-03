@@ -5,6 +5,8 @@ const clamp=x=>Math.min(1,Math.max(0,x));
 export const petStrokeSockets=Object.freeze([[6,-42],[2,-40],[-3,-36],[-6,-33],[-10,-30],[-13,-29],[-14,-27],[-14,-34],[-10,-42],[-4,-46]].map(Object.freeze));
 const strokeClock=[0,100,205,310,420,525,640,765,900,1040];
 export const petFullStrokePeriod=1190;
+// Forehead through tail-root contact ends when the hand first lifts.
+export const petFullStrokeContactMs=strokeClock[7];
 const palm=([x,y])=>[60+(x-6)*1.02,-12+(y+42)*1.02];
 const project=({x,y},[dx,dy],z)=>({x:x+dx*z,y:y+dy*z});
 export function heroPetStrokePlan(hero,cat,scaleAt){

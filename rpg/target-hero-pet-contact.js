@@ -1,13 +1,18 @@
 // South-east first-contact lane. Coordinates are measured on the registered
 // canvas sprites (not on the larger generation strip). Do not borrow these
 // sockets for other headings or for cels with a different head silhouette.
-import {heroPetStrokeAt,heroPetStrokePlan,heroPetStrokeWithdrawal} from './target-hero-pet-stroke.js?v=347-early-release';
+import {heroPetStrokeAt,heroPetStrokePlan,heroPetStrokeWithdrawal,petFullStrokePeriod,petFullStrokeContactMs} from './target-hero-pet-stroke.js?v=370-complete-contact';
 import {outdoorActorScale} from './target-authored-walk.js';
 import {aroundCompanionLeader,companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 export const heroPetPalm=Object.freeze([null,null,Object.freeze({x:60,y:-12}),Object.freeze({x:63,y:-12}),null,null]);
 export const catPetForehead=Object.freeze({x:6,y:-42});
 export const contactHold=Object.freeze([105,185,440,540,225,155]);
+// Fallback forehead poses touch throughout their existing hold. The fully
+// authored strokes include lift/return intervals which are not petting.
 export const petStrokeMs=10400;
+export const minimumFloorPetContactMs=10000;
+export const wholePetStrokeCount=Math.ceil(minimumFloorPetContactMs/petFullStrokeContactMs);
+export const wholePetStrokeMs=wholePetStrokeCount*petFullStrokePeriod;
 export const petWalkStandHold=42;
 export const petPrepareHold=78;
 const intro=contactHold[0]+contactHold[1],maxError=3;
@@ -67,7 +72,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
    let stroke=null;
    const earlyStrokeExit=action.exitAt!==null&&(action.lastStroke?.frame??9)<4;
-   const exitAt=action.exitAt??((action.strokeAt??Infinity)+petStrokeMs);
+   const exitAt=action.exitAt??((action.strokeAt??Infinity)+(action.plan?wholePetStrokeMs:petStrokeMs));
    if(time>=exitAt){
     // Cel zero is the exact neutral standing pose. If no reaching cel
     // has been displayed, going directly to withdraw would invent a
