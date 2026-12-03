@@ -3,7 +3,7 @@ import {solidPortalReady,paintSolidPortal,solidLeafIsInFront,paintSolidRoomLeaf,
 import {coherentRoomDoorView} from './target-coherent-room-door-view.js';
 import {roomNavigationMasks,unpackRoomNavigationMask} from "./target-room-navigation-mask.js";
 import {catBrakeMs,catBrakePose} from './target-cat-brake.js';
-import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js';
+import {visiblyPaintedCatColor,roomCatOutsideStandingTouch} from './target-room-moving-cat-touch.js?v=438-visible-indoor-ear';
 import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
@@ -421,7 +421,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
   return true;
  }
- let paintedWalkingCat=null,walkingCatTouch=null;
+ let paintedWalkingCat=null,paintedCatExtension=null,walkingCatTouch=null;
  function roomTouchPoint(e){
   const r=canvas.getBoundingClientRect();
   return {x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
@@ -429,6 +429,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  function hitsPaintedWalkingCat(point){
   const stamp=paintedWalkingCat;
   return cat.walking&&paintedCatAt(point,stamp);
+ }
+ function visibleCatTouch(point){
+  if(hitsPaintedWalkingCat(point))return 'walk';
+  const stamp=paintedCatExtension;
+  return stamp&&roomCatOutsideStandingTouch(point,stamp.root,stamp.z)&&paintedCatAt(point,stamp)?stamp.action:null;
  }
  function paintedCatAt(point,stamp){
   if(!stamp)return false;
@@ -451,7 +456,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   return g.getImageData(0,0,1,1).data[3]>=112;
  }
  function hitsLiveCat(point,z){
-  if(!catAwake||Math.abs(point.x-cat.x)>=25*z||point.y>cat.y+7*z||point.y<cat.y-48*z)return false;
+  if(!catAwake||roomCatOutsideStandingTouch(point,cat,z))return false;
   // Keep the generous moving/warped affordance. A planted pose can use
   // the actually rendered opaque fur and a small local finger margin.
   if(cat.walking||catReaction||catBackPetPose(petPose?.stroke))return true;
@@ -846,7 +851,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   const {pose:p,registered,gait,standingBasis}=sprite(layer,a,layer===hero?greet?.heading??a.heading:a.heading);
   if(!p)return;
   const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(layer===hero&&solidScaleY!==null?solidScaleY:a.y),[,,w,h]=p.rect;
-  if(layer===pet&&a.walking&&!gait&&!registered)paintedWalkingCat={root:{x:a.x+support,y:a.y},pose:p,z};
+  if(layer===pet&&!gait&&!registered){
+   if(a.walking)paintedWalkingCat={root:{x:a.x+support,y:a.y},pose:p,z};
+   else if(!catReaction&&catRest?.atlas==='alert'&&p===catRestAtlas?.[catRest.atlas]?.[catRest.cel])
+    paintedCatExtension={root:{x:a.x+support,y:a.y},pose:p,z,action:catRest.atlas};
+  }
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
   const shadowWidth=standingBasis?.rect[2]??(layer===hero&&petPose?(hero.authored?.[a.heading]?.rect[2]??w):w);
   ctx.ellipse(a.x+support,a.y,Math.max(8,shadowWidth*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
@@ -867,7 +876,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   return exitQueued||pending?.id==='exit'&&Math.hypot(actor.x-pending.approach.x,actor.y-pending.approach.y)<121;
  }
  function render(now=performance.now()){
-  paintedWalkingCat=null;
+  paintedWalkingCat=paintedCatExtension=null;
   const bg=catAwake?scene.clean:scene.original,p=doorProgress;
   ctx.drawImage(bg,0,0);
   if(p<=0)scene.doorClosed(ctx);
@@ -1226,7 +1235,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   if(!inside||root?.d.open||inputLocked())return;
   const p=queuedWorldPoint??roomTouchPoint(e);
   const hit=roomAt(p.x,p.y),z=cameraScale(cat.y);
-  if(!hit&&(catAtDown||!touch&&hitsPaintedWalkingCat(p))){touchRoute.interrupt();e.preventDefault();return;}
+  const touchedPaintedCat=!hit&&(catAtDown||!touch&&visibleCatTouch(p));
+  if(touchedPaintedCat){
+   touchRoute.interrupt();e.preventDefault();
+   if(touchedPaintedCat==='alert')setStatus('橘白貓正豎起耳朵。');
+   return;
+  }
   // The original opening plate has a visibly seated cat before the
   // companion starts moving. Its exact silhouette is not a floor target.
   if(!catAwake&&roomOpeningCatOwnsTouch(p.x,p.y,hit?.id)){
@@ -1305,8 +1319,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   const eligible=!inputLocked()&&(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0;
   touchRoute.begin(e,eligible);
   if(!inside)return;
-  walkingCatTouch=eligible&&e.isPrimary!==false&&hitsPaintedWalkingCat(roomTouchPoint(e))?
-   {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  const catAction=eligible&&e.isPrimary!==false&&visibleCatTouch(roomTouchPoint(e));
+  walkingCatTouch=catAction?{id:e.pointerId,x:e.clientX,y:e.clientY,catAction}:null;
  });
  bind(window,'pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);});
  bind(window,'pointercancel',e=>{if(e.pointerType==='touch'){walkingCatTouch=null;touchRoute.cancel(e);}});
@@ -1315,7 +1329,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   const r=canvas.getBoundingClientRect(),within=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
   const catAtDown=walkingCatTouch;walkingCatTouch=null;
   if(touchRoute.end(e,inside&&within&&!root?.d.open&&!inputLocked()&&e.isPrimary!==false))
-   destination(e,true,null,catAtDown?.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3);
+   destination(e,true,null,catAtDown?.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3?catAtDown.catAction:false);
  });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
  // Like the outdoor route, browser focus loss may skip the matching keyup.
