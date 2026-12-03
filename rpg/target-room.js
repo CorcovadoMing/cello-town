@@ -7,7 +7,7 @@ import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js';
 import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
-import {advanceRoomExitCat,planRoomExitCat} from './target-room-exit-cat.js';
+import {advanceRoomExitCat,planRoomExitCat,roomExitCatOwnsRoute} from './target-room-exit-cat.js?v=426-cat-door-pocket';
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=371-grounded-prism';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
@@ -692,12 +692,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   }
  }
  function waitByExit(dt,t){
-  if(!exitDoorAction||media.matches||document.hidden){exitCatWait=null;return null;}
+  if(document.hidden){exitCatWait=null;return null;}
   const current=companion.view();
   exitCatWait??={plan:planRoomExitCat(navigation,current)};
   const points=exitCatWait.plan?.route;
   if(!points?.length){
-   if(exitCatWait.plan?.goal&&pet.authored){
+   if(exitCatWait.plan?.goal&&pet.authored&&!media.matches){
     const target=headingFor(actor.x-current.x,actor.y-current.y,oldCat.heading);
     exitCatWait.face??={at:t,headings:benchTurnHeadings(oldCat.heading,target)};
     const {headings,at}=exitCatWait.face;
@@ -1070,7 +1070,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
     const loaded=catRestFrames();
     if(loaded?.loaf?.length>=21&&loaded?.seated?.length>20)catRestAtlas=loaded;
    }
-   const departing=!!exitDoorAction||actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
+   const catExit=roomExitCatOwnsRoute({approach:exitDoorAction,pressure:pressureFrame,pressureDirection,trailing:trailingRoom});
+   const departing=catExit||actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
     companion.behavior().mode==='called'||!!root?.d.open;
    if(departing||media.matches||document.hidden||inputLocked())catReactionAt=null;
    catReaction=catReactionAt===null?null:roomCatTapSample(cat.heading,Math.max(0,t-catReactionAt),catReactionTurn);
@@ -1113,7 +1114,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
     departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(openingWalk)cat=openingWalk;
    else if(catRest||catReaction||openingLook!==null||petApproach||touchPet.active())cat=companion.view();
-   else if(exitDoorAction&&!media.matches)cat=waitByExit(dt,t)??companion.view();
+   else if(catExit)cat=waitByExit(dt,t)??companion.view();
    else if(!root?.d.open&&!document.hidden){
     exitCatWait=null;
     const d=actor.walkDirection,n=Math.hypot(d?.x,d?.y);

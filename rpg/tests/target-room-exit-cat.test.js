@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catSpawn,createRoomNavigation} from '../target-room.js';
-import {advanceRoomExitCat,planRoomExitCat} from '../target-room-exit-cat.js';
+import {advanceRoomExitCat,planRoomExitCat,roomExitCatOwnsRoute} from '../target-room-exit-cat.js';
 import {exitReachRoot,exitCrossAt,exitDetour,exitDoorClearance} from '../target-room-exit-action.js';
 
 test('both the real opening cat and a distant follower can take ordinary floor routes to wait right of the swinging oak',()=>{
@@ -36,4 +36,17 @@ test('the exit wait cannot step into the heroine, oak, or a solid, and does not 
  const escaping=advanceRoomExitCat({...base,goal:{x:285,y:900}});
  assert.ok(escaping&&escaping.to.y<831);
  assert.equal(planRoomExitCat({isWalkable:()=>false},catSpawn),null);
+});
+
+test('the companion keeps its safe room-side route across pressure and final trailing handoff',()=>{
+ assert.equal(roomExitCatOwnsRoute(),false);
+ assert.equal(roomExitCatOwnsRoute({approach:{phase:'approach'}}),true);
+ for(const phase of ['reach','pull','withdraw','cross'])
+  assert.equal(roomExitCatOwnsRoute({pressureDirection:'out',pressure:{phase,finished:false}}),true);
+ assert.equal(roomExitCatOwnsRoute({pressureDirection:'out',pressure:{finished:true},trailing:{at:1120}}),true);
+ assert.equal(roomExitCatOwnsRoute({pressureDirection:'out',pressure:{finished:true}}),false);
+ assert.equal(roomExitCatOwnsRoute({pressureDirection:'in',pressure:{phase:'cross',finished:false}}),false);
+ // A canceled approach clears the reservation immediately. No motion or
+ // heroine-route mutation belongs to this selector.
+ assert.equal(roomExitCatOwnsRoute({approach:null,pressure:null,trailing:null}),false);
 });

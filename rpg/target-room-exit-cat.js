@@ -6,6 +6,10 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // crossing heroine occupy the other side of this line.
 const roomSide=225,doorMargin=30,personMargin=57;
 
+// One room-side destination owns the cat through all outward handoffs.
+export const roomExitCatOwnsRoute=({approach=false,pressure=null,pressureDirection=null,trailing=false}={})=>
+ !!approach||!!trailing||pressureDirection==='out'&&!!pressure&&!pressure.finished;
+
 export function planRoomExitCat(navigation,origin){
  for(const goal of waits){
   if(!navigation.isWalkable(goal.x,goal.y))continue;
