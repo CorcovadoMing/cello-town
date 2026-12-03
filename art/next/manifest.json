@@ -3809,6 +3809,36 @@
       }
     },
     {
+      "id": "left-oak-east-crown-whole-drooping-leaf-native",
+      "group": "vegetation",
+      "title": "左橡樹東冠完整的黃綠垂葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-east-crown-whole-drooping-leaf-native.png",
+      "qa": "重建同一片黃綠垂葉的完整葉身、枝接和葉尖。與左側淺黃翻葉分層，保留兩側天然暗縫與既有投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 24,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 9,
+          "y": 2
+        },
+        "topLeftInScenePx": {
+          "x": 472,
+          "y": 1
+        }
+      },
+      "targetPng": {
+        "width": 24,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "left-oak-east-crown-whole-folded-leaf-native",
       "group": "vegetation",
       "title": "左橡樹東冠完整的淺黃翻葉",

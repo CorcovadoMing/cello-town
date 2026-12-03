@@ -9,14 +9,14 @@ const recorder=id=>{
  const context=new Proxy(methods,{get:(target,k)=>target[k]??((...args)=>log.push([k,...args])),set:(target,k,v)=>{log.push([k,v]);return true}});
  return {id,log,context};
 };
-function setup(leftDiagonalBranch,leftWholeFoldedLeaf){
+function setup(leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf){
  const channels=[];
  function buffer(width,height){
   const src=recorder(channels.length);channels.push({...src,width,height});
   return {width,height,id:src.id,getContext:()=>src.context};
  }
  const sprite=id=>({id,width:16,height:12}),trunk=sprite('trunk');
- const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,leftWholeFoldedLeaf,buffer});
+ const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,buffer});
  return {oak,channels};
 }
 test('woody base stays anchored while branch and leaf samples vary independently',()=>{
@@ -60,6 +60,17 @@ test('complete folded leaf follows native wind without entering the old caster',
  assert.deepEqual(photo(still).slice(2),[453,0]);
  assert.notDeepEqual(photo(wind).slice(2),[453,0]);
  assert.equal(photo(shadow),undefined);
+});
+test('separate drooping leaf keeps its native wind and stays below the folded leaf without casting',()=>{
+ const folded={id:'folded-amber-leaf',width:31,height:25},drooping={id:'drooping-olive-leaf',width:24,height:24};
+ const {oak}=setup(undefined,folded,drooping);
+ const still=recorder('still'),wind=recorder('wind'),shadow=recorder('shadow');
+ oak.paintCanopy(still.context,0);oak.paintCanopy(wind.context,4400);oak.paintCaster(shadow.context,4400);
+ const positions=s=>s.log.filter(x=>x[0]==='drawImage'&&(x[1]===drooping||x[1]===folded));
+ assert.deepEqual(positions(still),[['drawImage',drooping,472,1],['drawImage',folded,453,0]]);
+ assert.deepEqual(positions(wind).map(x=>x[1]),[drooping,folded]);
+ assert.notDeepEqual(positions(wind)[0].slice(2),[472,1]);
+ assert.equal(positions(shadow).length,0);
 });
 test('shadow and visible canopy use one shared pose sample per time',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');
