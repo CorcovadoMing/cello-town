@@ -13,7 +13,7 @@ import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-e
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
 import {paintedStandingStretch} from './target-cat-stretch-hit.js?v=1';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
-import {createCatGroomIdle,createCatFaceWashCadence} from './target-cat-groom-idle.js?v=424-face-cadence';
+import {createCatGroomIdle,createCatFaceWashCadence} from './target-cat-groom-idle.js?v=436-wash-paw-release';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-early-release';
@@ -27,7 +27,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=434-intrados-stone";
+import {createTargetRoom} from "./target-room.js?v=436-wash-paw-release";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';

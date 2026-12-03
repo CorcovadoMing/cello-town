@@ -1,6 +1,6 @@
 import {createCatStretchIdle,createCatStretchReturn} from './target-cat-stretch-idle.js';
 
-import {createCatGroomIdle} from './target-cat-groom-idle.js?v=424-face-cadence';
+import {createCatGroomIdle} from './target-cat-groom-idle.js?v=436-wash-paw-release';
 import {createRoomCatLoaf} from './target-room-cat-loaf.js?v=299-head-doze';
 
 // Room idle choice uses the exact outdoor wash and resting assets. All

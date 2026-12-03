@@ -29,7 +29,7 @@ import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {roomCatTapResponse,roomCatTapFocus,roomCatTapSample,createRoomCatWakeLook,roomCatWakeStep} from './target-room-cat-response.js?v=368-cold-look';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=299-head-doze';
-import {createRoomCatRest} from './target-room-cat-rest.js?v=424-face-cadence';
+import {createRoomCatRest} from './target-room-cat-rest.js?v=436-wash-paw-release';
 import {roomGreetTarget} from './target-room-greet.js';
 import {createHeroNotice} from './target-hero-notice.js';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
