@@ -511,6 +511,40 @@
       }
     },
     {
+      "id": "cottage-east-approach-turf-transition-native",
+      "group": "terrain",
+      "title": "石屋東側小徑｜碎土接短草的原生地緣",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/cottage-east-approach-turf-transition-native.png",
+      "qa": "保留原畫參差草梢、土面與兩側接觸；不含踏石、花盆、前景花和門檻，繪在原動態光影之下。無碰撞變更。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 187,
+          "height": 116
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 1139,
+          "y": 443
+        }
+      },
+      "targetPng": {
+        "width": 187,
+        "height": 116,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 187,
+        "height": 116
+      }
+    },
+    {
       "id": "cottage-approach-earth-native",
       "group": "outdoors",
       "title": "石屋入口小徑｜原圖可見的土面與碎石",
