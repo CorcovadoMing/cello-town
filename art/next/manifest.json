@@ -5019,6 +5019,40 @@
       }
     },
     {
+      "id": "cottage-east-attic-crossbeam-weathered-span-native",
+      "group": "architecture",
+      "title": "東山牆窗旁水平橫樑｜頂面與風化木紋",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-attic-crossbeam-weathered-span-native.png",
+      "qa": "原圖橫樑本身的連續跨度及端部接合；不含窗框、牆石、瓦片、正交榫柱或活藤。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 74,
+          "height": 23
+        },
+        "pivotInBoxPx": {
+          "x": 72,
+          "y": 19
+        },
+        "topLeftInScenePx": {
+          "x": 1296,
+          "y": 169
+        }
+      },
+      "targetPng": {
+        "width": 74,
+        "height": 23,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 74,
+        "height": 23
+      }
+    },
+    {
       "id": "cottage-east-gable-mortised-support-native",
       "group": "architecture",
       "title": "屋頂東側榫接短柱",
