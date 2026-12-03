@@ -1,3 +1,4 @@
+import {makeRoomStoneSoffit} from './target-room-soffit.js?v=371-native-stone';
 import {roomDoorOpenArt} from './target-room-door-open-art.js?v=309-empty-aperture';
 import {roomDoorAssemblyArt} from './target-room-door-assembly-art.js?v=308-one-ring';
 // Open oak leaf, independently projected from the fixed room plate.
@@ -143,6 +144,37 @@ function makeDoorStoneJoin(buffer,plate){
  g.putImageData(px,0,0);
  return ctx=>ctx.drawImage(stone,x0,y0);
 }
+// Projected occlusion from the shut leaf on the stone sill. The silhouette is
+// a screen-space floor contact band; it never draws wood or changes collisions.
+// As the leaf exposes the garden, daylight gradually reaches that same sill.
+export function roomDoorSillShade(opening){
+ const t=Math.max(0,Math.min(1,(opening-.002)/.175));
+ return 1-t*t*(3-2*t);
+}
+function makeRoomDoorSillShadow(buffer){
+ const x=59,y=746,w=156,h=156,shadow=buffer(w,h),g=shadow.getContext('2d'),data=g.createImageData(w,h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const X=i+x,Y=j+y,front=851-(X-62)*96/144,depth=Y-front;
+  if(X<61||X>213||depth< -4||depth>49)continue;
+  const cap=Math.min(1,(X-60)/4,(214-X)/6),edge=Math.min(1,(depth+4)/8);
+  const fade=1-Math.max(0,(depth-19)/30);
+  const k=(j*w+i)*4;
+  data.data[k]=78;data.data[k+1]=52;data.data[k+2]=34;
+  data.data[k+3]=Math.round(131*cap*edge*fade);
+ }
+ g.putImageData(data,0,0);
+ return (ctx,opening)=>{const shade=roomDoorSillShade(opening);if(!shade)return;
+  ctx.save();ctx.globalAlpha*=shade;ctx.drawImage(shadow,x,y);ctx.restore();
+ };
+}
+// The near face emerges past the back wall once the orbit has carried the
+// leaf more than 8 native pixels toward the room. The hinge point itself
+// remains pinned, so the foreground seam contracts with a continuous angle.
+export function roomDoorJambForegroundX(opening){
+ const radians=opening*Math.PI*.57;
+ const behind=Math.min(1,8/(146*Math.max(.00001,Math.sin(radians))));
+ return projectOak(1-behind,null,opening).x;
+}
 export const projectRoomOakPoint=(sourceX,sourceY,opening,z=0)=>projectOak((sourceX-60)/146,sourceY,opening,z);
 function projectOak(u,sourceY,opening,z=0){
  const y=242,hingeX=206,hingeY=755,closedRun=146,closedDrop=96,d=1-u;
@@ -214,10 +246,12 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const nearFixture=new Path2D();
  addPolygon(nearFixture,[[19,257],[42,251],[56,238],[67,224],[84,222],[98,225],[102,240],[113,252],[106,263],[101,307],[95,321],[91,329],[80,331],[74,339],[62,337],[54,333],[49,341],[41,342],[29,335],[19,334]]);
  const endU=3/closedRun;
- const paintStoneJoin=makeDoorStoneJoin(buffer,roomPlate);
+ const paintOriginalJoin=makeDoorStoneJoin(buffer,roomPlate),paintSoffit=makeRoomStoneSoffit(buffer,roomPlate);
+ const paintStoneJoin=ctx=>{paintOriginalJoin(ctx);paintSoffit(ctx);};
+ const paintSillShadow=makeRoomDoorSillShadow(buffer);
  return {
   paintOpen(ctx){ctx.drawImage(clean,open.x,open.y);},
-  paintStoneJoin,
+  paintStoneJoin,paintSillShadow,
   paintLeaf(ctx,opening){
    if(opening<=0||opening>=1)return;
    // Keep the fixed right hinge behind the wall. Raster the projected
@@ -270,9 +304,21 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
     ctx.lineWidth=.72;ctx.strokeStyle=light;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     // Far lower edge also meets the thickness, rather than ending on
     // a single image pixel when viewed at a near edge-on angle.
-    if(q.y>b.y)polygon(ctx,[b,q,project(1,opening,thickness,755),project(1,opening,0,755)],'#633819');
+    // The fixed sill hides the lower end-grain when the oak
+    // is snug. Reveal just the exposed end as its underside sweeps
+    // away from the sill; the leading side remains fully thick.
+    const below=thickness*(1-roomDoorSillShade(opening));
+    if(q.y>b.y&&below>.01)polygon(ctx,[b,project(endU,opening,below,bottom),
+      project(1,opening,below,755),project(1,opening,0,755)],'#633819');
    }
    ctx.restore();
+   // The stone owns the same final depth at rest and throughout the
+   // sweep; the moving oak may not repaint beyond the fixed jamb.
+   // Only the section behind the depth of the recessed stone can be
+   // occluded by that stone. Outside that physical bevel, the oak has
+   // rotated in front of the arch and its near grain stays untouched.
+   const bevelX=roomDoorJambForegroundX(opening);
+   ctx.save();ctx.beginPath();ctx.rect(bevelX,0,223-bevelX,950);ctx.clip();paintStoneJoin(ctx);ctx.restore();
    // The source lantern remains in front of the door in every phase.
    if(roomPlate){
     ctx.save();ctx.clip(nearFixture);ctx.drawImage(roomPlate,0,0);ctx.restore();

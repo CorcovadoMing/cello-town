@@ -24,3 +24,21 @@ test('cached wood depth shrinks continuously in front of the recessed ironwork',
  assert.ok(first.w>draws[0].w+10);
  draws.length=0;door.paintOver(g,{x:172,y:876});assert.equal(draws.length,0);
 });
+
+test('fixed masonry foreground follows physical hinge depth, not the moving face',async()=>{
+ const {roomDoorJambForegroundX,projectRoomOakPoint}=await import('../target-room-door-leaf.js');
+ const samples=Array.from({length:726},(_,i)=>i/1000);
+ const x=samples.map(roomDoorJambForegroundX);
+ assert.ok(x[0]<65 && x.at(-1)>203 && x.at(-1)<206);
+ assert.ok(Math.max(...x.slice(1).map((v,i)=>Math.abs(v-x[i])))<5);
+ for(const p of samples)assert.deepEqual(projectRoomOakPoint(206,430,p),{x:206,foot:755,scale:1,base:-513,y:430});
+});
+test('sill daylight releases continuously without flattening open door thickness',async()=>{
+ const {roomDoorSillShade}=await import('../target-room-door-leaf.js');
+ const shade=Array.from({length:726},(_,i)=>roomDoorSillShade(i/1000));
+ assert.equal(shade[0],1);
+ assert.equal(shade[1],1);
+ assert.equal(shade.at(-1),0);
+ assert.ok(shade.slice(1).every((v,i)=>v<=shade[i]));
+ assert.ok(Math.max(...shade.slice(1).map((v,i)=>Math.abs(v-shade[i])))<.01);
+});
