@@ -45,6 +45,7 @@ import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=355-door-contact-woodland';
 import {exteriorEntryCel,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=355-door-contact-woodland';
+import {behindOutdoorSilhouette,outdoorActorOutsidePath,outsideWithDoorway} from './target-outdoor-actor-occlusion.js';
 import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=355-door-contact-woodland';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
@@ -340,12 +341,24 @@ function composeEntryCamera(camera){
 function entryNavigationRoot(){
  return entryReturn||entryAction&&player.y<cottagePass.stepY-.01?{x:entryReturn?.x??entryView?.x??cottagePass.x,y:cottagePass.stepY}:player;
 }
-function cutCottageAperture(ctx,opening){
+function cottageAperturePath(opening){
  const {left,right}=cottageEntryGap(opening);
- const holes=new Path2D();holes.rect(0,0,W,H);
- holes.moveTo(left,394);holes.lineTo(left,235);
- holes.quadraticCurveTo(1278,219,right,271);
- holes.lineTo(right,394);holes.closePath();ctx.clip(holes,'evenodd');
+ const aperture=new Path2D();
+ aperture.moveTo(left,394);aperture.lineTo(left,235);
+ aperture.quadraticCurveTo(1278,219,right,271);
+ aperture.lineTo(right,394);aperture.closePath();
+ return aperture;
+}
+function paintOutdoorDepthActor(layer,actor,t,at,doorFrame){
+ let clipped=false;
+ for(const o of batchActorSilhouettes)if(behindOutdoorSilhouette(actor,o)){
+  if(!clipped){cx.save();clipped=true;}
+  const visible=o.id==='cottage'&&actor.entryCross
+   ? outsideWithDoorway(o.actorOutside,cottageAperturePath(doorFrame)):o.actorOutside;
+  cx.clip(visible,'evenodd');
+ }
+ paintLocalDepthActor(layer,actor,t,at);
+ if(clipped)cx.restore();
 }
 const blinkClock=createHeroBlink();
 const eastBlinkBank=createEastBlinkBank(()=>import('./target-room-east-blink-art.js').then(m=>prepareAtlas(m.heroRoomEastBlink)));
@@ -400,7 +413,8 @@ const fishSurfaceWake=batch&&useSun&&wakeMode!=='0'&&wakeMode!=='legacy'?makeFis
 const batchSun=batch&&useSun?batch.makeSun(buffer,waterClip,batchOak,batchPlant,batchPondPlants.shore,batchPlate,batchOutdoors,pondShore):null;
 const silhouettes=targetObjects.filter(o=>o.silhouette).map(o=>({id:o.id,depth:o.depth,clip:clipPoints(o.silhouette),minX:Math.min(...o.silhouette.map(p=>p[0])),maxX:Math.max(...o.silhouette.map(p=>p[0]))}));
 // The native batch occludes actors with only these two authored silhouettes.
-const batchActorSilhouettes=silhouettes.filter(o=>o.id==='cottage'||o.id==='planter');
+const batchActorSilhouettes=silhouettes.filter(o=>o.id==='cottage'||o.id==='planter')
+ .map(o=>({...o,actorOutside:outdoorActorOutsidePath(o.clip,W,H)}));
 const cottageSilhouette=silhouettes.find(o=>o.id==='cottage').clip;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
@@ -1116,12 +1130,9 @@ function loop(t){
      paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;
     }
     if(drawsCat&&affectionPose)continue;
-    paintLocalDepthActor(layer,actor,t,at);batchFurniture?.occlude(cx,actor);
+    paintOutdoorDepthActor(layer,actor,t,at,doorFrame);batchFurniture?.occlude(cx,actor);
     if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(actor.x>1550&&actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
-    for(const o of batchActorSilhouettes)if(actor.y<o.depth&&actor.x+65>=o.minX&&actor.x-65<=o.maxX){
-     cx.save();cx.clip(o.clip);if(actor.entryCross&&o.id==='cottage')cutCottageAperture(cx,doorFrame);batchPlate.paint(cx,at);if(o.id==='cottage'){batch.paintWindowMortar(cx);batch.paintEaveRim(cx);batch.paintCottageDoorRecess(cx,doorFrame);batch.paintCottageLantern(cx);doorArt.paint(cx,doorFrame,false);}cx.restore();
-    }
     batch.occludeCottageBench(cx,actor);
    }
    if(!caseDrawn)paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);
