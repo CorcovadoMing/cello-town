@@ -1,3 +1,4 @@
+import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js';
 import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
@@ -330,6 +331,23 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   setStatus(media.matches?'橘白貓待在原地。':'橘白貓聽見你，歪頭聽了一下。');
   return true;
+ }
+ let paintedWalkingCat=null,walkingCatTouch=null;
+ function roomTouchPoint(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
+ }
+ function hitsPaintedWalkingCat(point){
+  const stamp=paintedWalkingCat;
+  if(!stamp||!cat.walking)return false;
+  const x=Math.floor(point.x),y=Math.floor(point.y);
+  const sample=benchLapCatPixel({x:x+.5,y:y+.5},stamp.root,stamp.pose,stamp.z);
+  if(!sample)return false;
+  catHitContext??=buffer(1,1).getContext('2d',{willReadFrequently:true});
+  const g=catHitContext;g.clearRect(0,0,1,1);g.imageSmoothingEnabled=false;
+  g.drawImage(stamp.pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
+  const source=g.getImageData(0,0,1,1).data;
+  return source[3]>=224&&visiblyPaintedCatColor(source,ctx.getImageData(x,y,1,1).data);
  }
  function catPosePixel(point,root,pose,z){
   const sample=benchLapCatPixel(point,root,pose,z);
@@ -709,6 +727,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const {pose:p,registered,gait,standingBasis}=sprite(layer,a,layer===hero?greet?.heading??a.heading:a.heading);
   if(!p)return;
   const support=layer===pet?(catSupport?.offset??0):0,z=cameraScale(a.y),[,,w,h]=p.rect;
+  if(layer===pet&&a.walking&&!gait&&!registered)paintedWalkingCat={root:{x:a.x+support,y:a.y},pose:p,z};
   ctx.fillStyle='rgba(45,26,13,.19)';ctx.beginPath();
   const shadowWidth=standingBasis?.rect[2]??(layer===hero&&petPose?(hero.authored?.[a.heading]?.rect[2]??w):w);
   ctx.ellipse(a.x+support,a.y,Math.max(8,shadowWidth*.27)*z,4*z,0,0,2*Math.PI);ctx.fill();
@@ -729,6 +748,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   return exitQueued||pending?.id==='exit'&&Math.hypot(actor.x-pending.approach.x,actor.y-pending.approach.y)<121;
  }
  function render(now=performance.now()){
+  paintedWalkingCat=null;
   const bg=catAwake?scene.clean:scene.original,p=doorProgress;
   ctx.drawImage(bg,0,0);
   if(p<=0)scene.doorClosed(ctx);else scene.doorMotion.paintOpen(ctx);
@@ -1000,10 +1020,11 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   touchPet.takeReady()?.();
   if(inside)raf=requestAnimationFrame(loop);
  }
- function destination(e,touch,queuedMode=null){
+ function destination(e,touch,queuedMode=null,catAtDown=false){
   if(!inside||root?.d.open||inputLocked())return;
-  const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)*roomSize.width/r.width,y:(e.clientY-r.top)*roomSize.height/r.height};
+  const p=roomTouchPoint(e);
   const hit=roomAt(p.x,p.y),z=cameraScale(cat.y);
+  if(!hit&&(catAtDown||!touch&&hitsPaintedWalkingCat(p))){touchRoute.interrupt();e.preventDefault();return;}
   // The original opening plate has a visibly seated cat before the
   // companion starts moving. Its exact silhouette is not a floor target.
   if(!catAwake&&roomOpeningCatOwnsTouch(p.x,p.y,hit?.id)){
@@ -1067,18 +1088,25 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);held.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
  bind(window,'pointerdown',e=>{
-  if(e.pointerType==='touch')touchRoute.begin(e,!inputLocked()&&(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0);
+  if(e.pointerType!=='touch')return;
+  const eligible=!inputLocked()&&(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0;
+  touchRoute.begin(e,eligible);
+  if(!inside)return;
+  walkingCatTouch=eligible&&e.isPrimary!==false&&hitsPaintedWalkingCat(roomTouchPoint(e))?
+   {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
  });
  bind(window,'pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);});
- bind(window,'pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);});
+ bind(window,'pointercancel',e=>{if(e.pointerType==='touch'){walkingCatTouch=null;touchRoute.cancel(e);}});
  bind(window,'pointerup',e=>{
   if(e.pointerType!=='touch')return;
   const r=canvas.getBoundingClientRect(),within=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
-  if(touchRoute.end(e,inside&&within&&!root?.d.open&&!inputLocked()&&e.isPrimary!==false))destination(e,true);
+  const catAtDown=walkingCatTouch;walkingCatTouch=null;
+  if(touchRoute.end(e,inside&&within&&!root?.d.open&&!inputLocked()&&e.isPrimary!==false))
+   destination(e,true,null,catAtDown?.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3);
  });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
  // Like the outdoor route, browser focus loss may skip the matching keyup.
- const clearInput=()=>{keys.clear();held.clear();touchRoute.reset();};
+ const clearInput=()=>{keys.clear();held.clear();walkingCatTouch=null;touchRoute.reset();};
  const releaseMoveKeys=()=>{clearInput();cancelPet();};
  bind(canvas,'blur',clearInput);bind(window,'blur',e=>{if(e.target===window)releaseMoveKeys();});
  bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
