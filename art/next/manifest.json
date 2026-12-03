@@ -3473,7 +3473,7 @@
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/right-oak-native-canopy.png",
-      "qa": "原圖分離的葉團，保留葉間空隙，以原座標及既有枝節風場擺動，不含前景木幹和屋瓦。",
+      "qa": "原圖分離的葉團；窗板前的完整末枝手工描邊，保留葉心不透明及葉間空隙。沿同一枝節風場擺動，不含木牆及窗板。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
