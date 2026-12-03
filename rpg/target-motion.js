@@ -972,13 +972,13 @@ function loop(t){
  }
  if(manual)catHeading=manual.heading;
  if(catAuthored)authoredCatStride=advanceAuthoredStride(authoredCatStride,c.travel,catHeading,'cat',outdoorActorScale(c.y));
- // Keep the final settled cat root. A lifted passing paw should show
- // its authored contact before standing, but only after a real run and
- // only while the newer player input is absent.
+ // Keep the final settled cat root. A lifted side-profile passing paw
+ // should show its next authored contact after a walk as well as a run.
+ // Any newer input wins before this purely visual settling pose.
  const clearingBrake=c.walking||player.walking||path.length||keys.size||pettingCat||lap||bench||
   patioSeat.phase()||roomIntent!==null||still.matches||document.hidden||companion.behavior().mode!=='follow';
  if(clearingBrake||catBrake&&t-catBrake.at>=catBrakeMs)catBrake=null;
- if(!clearingBrake&&catAuthored&&lastCat.walking&&lastCat.followedRun){
+ if(!clearingBrake&&catAuthored&&lastCat.walking){
   const contact=catBrakePose(authoredCatStride,catHeading);
   if(contact)catBrake={...contact,at:t};
  }
