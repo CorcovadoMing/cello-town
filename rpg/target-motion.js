@@ -1275,8 +1275,10 @@ function hitsRestingLapCat(point){
   const reg=pose.benchRegistration;
   const px=sample&&sample.x-pose.rect[0],py=sample&&sample.y-pose.rect[1];
   const hx=reg?(px-reg.foot)/reg.ax+reg.foot:px,hy=reg?(py-reg.height-reg.by)/reg.ay+reg.height:py;
-  if(sample&&wholePairCatFacePixel(hx,hy,style)&&
-    visibleCatPixel(point,root,pose,zoom))return true;
+  // The lap pair replaced the separate cat in this rendered frame.
+  // A miss belongs to the bench/ground, never to an invisible old cel.
+  return !!(sample&&wholePairCatFacePixel(hx,hy,style)&&
+    visibleCatPixel(point,root,pose,zoom));
  }
  const root=lastCat,pose=wholeLapArt?.[root.wholeLapCel]??loafArt?.[root.loafCel];
  return visibleCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
