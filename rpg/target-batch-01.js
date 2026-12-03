@@ -121,7 +121,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const bronzePadLipJob=decode(import('./target-batch-01-pond-bronze-pad-underlip-contact-native.js'));
  const midEastBroadLaminaJob=decode(import('./target-batch-01-pond-mid-east-lily-broad-lamina-native.js'));
  const upperLilyDepthJob=decode(import('./target-batch-01-pond-upper-two-lily-depth-native.js'));
- const roofWoodlandDepthJob=decode(import('./target-batch-01-cottage-roof-rear-woodland-depth-native.js?v=363-chimney-depth-west-blink'));
+ const roofWoodlandDepthJob=decode(import('./target-batch-01-cottage-roof-rear-woodland-depth-native.js?v=380-ridge-petting'));
  const roofWoodlandMidJob=decode(import('./target-batch-01-cottage-roof-rear-mid-canopy-native.js'));
  const westWingDarkGroveJob=decode(import('./target-batch-01-cottage-west-wing-dark-grove-base-native.js'));
  const westWingOlivePlaneJob=decode(import('./target-batch-01-cottage-west-wing-olive-branch-plane-native.js'));
@@ -157,7 +157,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const gableCapWearJob=decode(import('./target-batch-01-cottage-gable-cap-wear-native.js'));
  const eastRoofWearJob=decode(import('./target-batch-01-cottage-east-roof-wear-native.js?v=364-weathered-roof-sw-blink'));
  const roofWestEdgeFlecksJob=decode(import('./target-batch-01-cottage-west-tile-exterior-flecks-native.js'));
- const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=254-eave-tip'));
+ const northRoofMatteJob=decode(import('./target-batch-01-cottage-north-roof-matte-native.js?v=380-ridge-petting'));
  const westEaveSeamJob=decode(import('./target-batch-01-cottage-west-eave-seam-native.js'));
  const chimneyLowerOchreTileJob=decode(import('./target-batch-01-cottage-chimney-lower-ochre-tile-native.js'));
  const westSecondBarrelTileJob=decode(import('./target-batch-01-cottage-west-second-barrel-tile-face-native.js'));
