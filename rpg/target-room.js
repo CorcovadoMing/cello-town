@@ -318,6 +318,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // choose to settle behind her case merely because the floor is walkable.
   return root.x+10*catZ<left||root.x-10*catZ>right;
  }
+ function roomWakeClearance(z){
+  const margin=11*z;
+  return (c,h)=>navigation.lineClear(c,h)&&
+   [[margin,0],[-margin,0],[0,margin],[0,-margin]].every(([dx,dy])=>
+    navigation.lineClear(c,{x:c.x+dx,y:c.y+dy}));
+ }
  function acknowledgeCat(point,z,now){
   if(actor.walking||cat.walking||catRest||cat.heading===1||route.length||pending||!pet.authored||
      Math.abs(catSupport?.offset??0)>.12||!catRestUnoccluded(cat))return false;
@@ -920,7 +926,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
   if(!catAwake&&!exitDoorAction&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open){
    catAwake=true;
-   if(!actor.walking&&!route.length&&!pending&&pet.authored)catWakeAt=t;
+   if(!actor.walking&&!route.length&&!pending&&pet.authored){
+    catWakeAt=t;
+    // The old seated plate is visible at the door, but the standing
+    // footprint can sit behind her boots. Make one natural step after
+    // rising, without auto-triggering the input-only greeting.
+    if(!inputLocked()&&!catRestUnoccluded(cat)){
+     const goal=roomCatWakeStep(cat,actor,roomWakeClearance(cameraScale(cat.y)));
+     if(goal)openingCatStep={goal,sawRise:false};
+    }
+   }
   }
   catHeadingPivot=null;
   if(catAwake){
@@ -1064,10 +1079,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    touchRoute.interrupt();cancelCelloInspection();cancelExitAction();
    if(!media.matches&&!document.hidden){
     catAwake=true;catWakeAt=performance.now();
-    const margin=11*z;
-    const clear=(c,h)=>navigation.lineClear(c,h)&&
-     [[margin,0],[-margin,0],[0,margin],[0,-margin]].every(([dx,dy])=>
-      navigation.lineClear(c,{x:c.x+dx,y:c.y+dy}));
+    const clear=roomWakeClearance(z);
     const alreadyVisible=catRestUnoccluded(cat);
     const goal=alreadyVisible?null:roomCatWakeStep(cat,actor,clear);
     if(goal)openingCatStep={goal,sawRise:false};
