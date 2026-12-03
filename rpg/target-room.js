@@ -28,7 +28,8 @@ import {createHeroNotice} from './target-hero-notice.js';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
 import {createRoomCatEastWash} from './target-room-cat-east-wash.js';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
-import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-early-release';
+import {catBackPetPose,paintStrokeHand,heroPetStrokePlan} from './target-hero-pet-stroke.js?v=347-early-release';
+import {roomPetEastPreparation,roomPetPivotMs} from './target-room-pet-side.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=347-early-release';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
@@ -268,7 +269,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  let pointerEvents=[];
  const cameraScale=y=>Math.max(.9,Math.min(1.63,1.17+(y-650)*.00123));
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
- let petApproach=false,petPose=null,petAtlas=null;
+ let petApproach=false,petPose=null,petAtlas=null,petApproachTurn=null;
  let catReactionAt=null,catReaction=null,catReactionTurn=[],catHitContext=null;
  const roomGreet=createHeroNotice({quiet:1950});
  let greet=null,greetCat=null,greetArt=null,greetBlink=-1,lastGreetAt=-Infinity;
@@ -343,7 +344,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  function cancelPet(){
   const wasActive=petApproach||touchPet.active();
   if(petApproach)route=[];
-  petApproach=false;touchPet.cancel();petPose=null;
+  petApproach=false;petApproachTurn=null;touchPet.cancel();petPose=null;
   return wasActive;
  }
  function visiblePetContact(heroRoot,catRoot,plan=null){
@@ -365,10 +366,21 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
      Math.abs(catSupport?.offset??0)>.12||companion.behavior().mode!=='follow')return false;
   petAtlas??=petFrames();
   if(!petAtlas)return false;
-  const plan=heroPetRoute(actor,cat,navigation,{scaleAt:cameraScale,maxRange:175,catClearance:30*cameraScale(cat.y)});
-  if(!plan||!visiblePetContact(plan.goal,cat))return false;
-  if(plan.route.length||catRest){
-   route=plan.route;petApproach=true;actor.locomotionMode='walk';
+  const catZ=cameraScale(cat.y),margin=12*catZ;
+  const turning=!catRest&&!catReaction&&petStrokeFrames()&&catRestUnoccluded(cat)?
+   roomPetEastPreparation(cat,root=>[[margin,0],[-margin,0],[0,margin],[0,-margin]].every(([dx,dy])=>
+    navigation.lineClear(root,{x:root.x+dx,y:root.y+dy}))):null;
+  const target=turning??cat;
+  const plan=heroPetRoute(actor,target,navigation,{scaleAt:cameraScale,maxRange:175,catClearance:30*catZ});
+  if(!plan||!visiblePetContact(plan.goal,target))return false;
+  if(turning){
+   // Do not ask an East-facing cat to turn merely to perform the old
+   // blocked-geometry fallback. Approve the entire genuine back stroke.
+   const stroke=heroPetStrokePlan(plan.goal,target,cameraScale);
+   if(!stroke||!visiblePetContact(plan.goal,target,stroke))return false;
+  }
+  if(plan.route.length||catRest||turning){
+   route=plan.route;petApproach=true;petApproachTurn=turning?{at:now}:null;actor.locomotionMode='walk';
    setStatus('你走到橘白貓旁邊。');
   }else{
    if(!touchPet.begin(now,actor,cat,{clear:visiblePetContact(actor,cat),wholeStroke:!!petStrokeFrames(),strokeVisible:points=>visiblePetContact(actor,cat,points)}))return false;
@@ -851,15 +863,17 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }
    else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
-   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):(catReaction?.heading??catHeadingPivot??oldCat.heading);
+   const petHeading=petApproachTurn&&!media.matches&&t-petApproachTurn.at>=roomPetPivotMs?1:null;
+   cat.heading=cat.walking?(pet.authored&&oldCat.walking?stableWalkHeading(heading,dx,dy,oldCat.heading):heading):
+    (petHeading??catReaction?.heading??catHeadingPivot??oldCat.heading);
    if(pet.authored)catStride=advanceAuthoredStride(catStride,cat.travel,cat.heading,'cat',cameraScale(cat.y));
    const moving=!!(pet.authored&&cat.walking&&!media.matches);
    catSupport=settleAuthoredSupport(catSupport,{now:t,desired:moving?catSupportOffset(catStride,cat.heading)*cameraScale(cat.y):0,moving,heading:cat.heading,snap:media.matches||!!catRest});
    oldCat=cat;
   }
   const petClear=(petApproach||touchPet.active())&&!actor.walking&&!route.length&&!keys.size&&!root?.d.open&&!document.hidden&&visiblePetContact(actor,cat);
-  if(petApproach&&!route.length&&!actor.walking&&!catRest){
-   petApproach=false;
+  if(petApproach&&!route.length&&!actor.walking&&!catRest&&(!petApproachTurn||cat.heading===1||media.matches)){
+   petApproach=false;petApproachTurn=null;
    if(touchPet.begin(t,actor,cat,{clear:petClear,reduced:media.matches,wholeStroke:!!petStrokeFrames(),strokeVisible:points=>visiblePetContact(actor,cat,points)}))setStatus('你輕輕摸了摸橘白貓。');
   }
   petPose=touchPet.sample(t,actor,cat,{clear:petClear,reduced:media.matches});
