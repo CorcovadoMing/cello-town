@@ -41,7 +41,7 @@ import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-her
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
-import {createCompanion} from './target-companion.js?v=361-room-passing-side2';
+import {createCompanion} from './target-companion.js?v=415-foreground-rest-option';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
