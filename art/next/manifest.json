@@ -4339,6 +4339,40 @@
       }
     },
     {
+      "id": "garden-south-lawn-taper-native",
+      "group": "terrain",
+      "title": "南側花圃前的原生短草地氈",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/garden-south-lawn-taper-native.png",
+      "qa": "原畫南花圃土沿以下的多層短草，依不規則邊界註冊。只畫草面，不改動花、泥地、石頭或人物行走。保留風動日光。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 410,
+          "height": 120
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 729,
+          "y": 821
+        }
+      },
+      "targetPng": {
+        "width": 410,
+        "height": 120,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 410,
+        "height": 120
+      }
+    },
+    {
       "id": "garden-outer-grass-native",
       "group": "vegetation",
       "title": "右下花圃外緣的原圖草地",
