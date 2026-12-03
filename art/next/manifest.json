@@ -1295,6 +1295,40 @@
       }
     },
     {
+      "id": "garden-upper-pink-whole-flower-native",
+      "group": "vegetation",
+      "title": "粉花帶上緣｜單株有花蕊與可見莖的粉花",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-upper-pink-whole-flower-native.png",
+      "qa": "重建原位完整花冠、花心、可見莖；自然土縫、鄰花、原影和原風向保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 29,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 18,
+          "y": 22
+        },
+        "topLeftInScenePx": {
+          "x": 1287,
+          "y": 673
+        }
+      },
+      "targetPng": {
+        "width": 29,
+        "height": 24,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 29,
+        "height": 24
+      }
+    },
+    {
       "id": "garden-pink-front-aligned",
       "group": "vegetation",
       "title": "花圃前排粉花弧帶｜原圖透明圖層",
