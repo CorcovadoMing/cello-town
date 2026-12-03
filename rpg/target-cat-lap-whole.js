@@ -1,6 +1,6 @@
 // Each lap draws a separately painted full feline, never a cropped/warped
 // head or replacement paw. Existing world roots own jumps and collisions.
-export function fullLapCel(phase,elapsed,style){
+export function fullLapCel(phase,elapsed,style,continuousLanding=false){
  if(!Number.isFinite(elapsed)||elapsed<0||!['palms','folded'].includes(style))return -1;
  const row=style==='folded'?6:0;
  if(phase==='anticipate'&&elapsed>=320)return row;
@@ -17,7 +17,10 @@ export function fullLapCel(phase,elapsed,style){
   if(elapsed<155)return 14;
   return 15;
  }
- if(phase==='hop-down')return elapsed<370?16:15;
- if(phase==='land'&&elapsed<125)return 15;
+ if(phase==='hop-down')return elapsed<370?16:continuousLanding?17:15;
+ if(phase==='land'){
+  if(continuousLanding)return elapsed<82?18:elapsed<177?19:-1;
+  if(elapsed<125)return 15;
+ }
  return -1;
 }

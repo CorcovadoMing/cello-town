@@ -142,7 +142,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const catEastLick=fromPng('catEastLick','cat-east-chest-lick',6);
  const heroScoreLean=fromPng('heroScoreLean','hero-score-lean-n',4);
  const catBenchDismount=fromPng('catBenchDismountWest','cat-bench-dismount-west',5);
- const catWholeLap=fromPng('catWholeLap','cat-lap-whole',17);
+ const catWholeLap=fromPng('catWholeLap','cat-lap-whole',20);
  const lapAffection=fromPng('lapAffectionAsset','lap-affection-complete',16);
  const wholeLapRedraw=fromPng('wholeLapRedrawAsset','lap-affection-whole-redraw',16);
  const exteriorEntry=fromPng('heroExteriorEntry','hero-exterior-entry',26);

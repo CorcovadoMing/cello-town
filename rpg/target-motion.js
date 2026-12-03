@@ -22,7 +22,7 @@ import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,out
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
-import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
+import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
 import {createTargetRoom} from "./target-room.js?v=390-doors-together";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=350-pond-cat-touch';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
@@ -266,7 +266,7 @@ if(batch&&catAuthored)import('./target-lap-affection-whole-redraw-art.js?v=384-d
 }).catch(()=>import('./target-lap-affection-art.js?v=311-complete-acting').then(async ({lapAffectionAsset})=>{
  lapAffectionArt=await prepareAtlas(lapAffectionAsset);
 }).catch(()=>{}));
-if(batch&&catAuthored&&!matchMedia("(prefers-reduced-motion: reduce)").matches)import('./target-cat-lap-whole-art.js?v=309-southeast-whole-action').then(async ({catWholeLap})=>{
+if(batch&&catAuthored&&!matchMedia("(prefers-reduced-motion: reduce)").matches)import('./target-cat-lap-whole-art.js?v=357-lap-west-touch').then(async ({catWholeLap})=>{
  wholeLapArt=await prepareAtlas(catWholeLap);
 }).catch(()=>{});
 let benchDismountWest=null;
@@ -873,7 +873,7 @@ function loop(t){
  const seatReady=bench?.state==='seated'&&t-bench.at>=benchSitDuration;
  const fullLapReady=!!wholeLapArt&&!still.matches;
  const lap=catLap.sample(t,{cat:lastCat,benchSeated:seatReady&&!catGroomIdle.active()&&!catLoafIdle.active(),exitRequested:bench?.exit,
-  reduced:still.matches,launch:lapLaunch,nativeEastLaunch:!!benchCoilEast,nativeWestDismount:!!benchDismountWest,fullArt:fullLapReady,lap:benchLapSupport(player.x,fullLapReady)});
+  reduced:still.matches,launch:lapLaunch,nativeEastLaunch:!!benchCoilEast,nativeWestDismount:!!benchDismountWest,fullArt:fullLapReady,wholeLandingReady:wholeLapArt?.length>=20,lap:benchLapSupport(player.x,fullLapReady)});
  let c;
  const seatedView=!path.length&&!keys.size&&!player.walking&&!roomIntent&&patioSeat.settledView(t);
  // The actual chair art is drawn at this seated root, not at the wider

@@ -1,4 +1,4 @@
-import {fullLapCel} from './target-cat-lap-whole.js';
+import {fullLapCel} from './target-cat-lap-whole.js?v=357-lap-west-touch';
 import {benchTurnHeadings} from './target-bench.js';
 // Original eight-heading atlas, rendered in place. Both rigs have fixed
 // ground contacts; idle affects drawn pixels, not position or navigation.
@@ -299,11 +299,11 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
   placeAboveBench:['hop-up','settle','lap','prep-down','hop-down'].includes(state.name),
   canStand:false,travel:state.travel,walking:state.name==='approach',
   body:state.body??neutralIdle,landingStride:catLapGroundContact(state.name,Math.max(0,prev-state.at)),takeoff:catLapTakeoff(state.name,Math.max(0,prev-state.at),state.turn),
-  wholeLapCel:state.wholeStyle?fullLapCel(state.name,Math.max(0,prev-state.at),state.wholeStyle):-1,
+  wholeLapCel:state.wholeStyle?fullLapCel(state.name,Math.max(0,prev-state.at),state.wholeStyle,state.continuousLanding):-1,
   wholeLapStyle:state.wholeStyle??null,
   dismount:state.hasDismount?catLapDismount(state.name,Math.max(0,prev-state.at)):null,loafCel:catLapLoafCel(state.name,Math.max(0,prev-state.at))}:null;
  function startPhase(name,now){state.name=name;state.at=now;}
- function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap,nativeEastLaunch=false,nativeWestDismount=false,fullArt=false}){
+ function sample(now,{cat,benchSeated,exitRequested=false,reduced=false,launch,lap,nativeEastLaunch=false,nativeWestDismount=false,fullArt=false,wholeLandingReady=false}){
   const dt=prev===null?0:clamp((now-prev)*.001,0,.08);prev=now;
   const cancel=exitRequested||!benchSeated||reduced;
   if(!benchSeated&&!state){readyAt=null;attempted=false;}
@@ -315,7 +315,7 @@ export function createCatLap({navigation,seed=0x6b312d,pace=112}){
    const route=navigation.findPath(cat,launch);
    if(!route||!navigation.isWalkable(launch.x,launch.y))return null;
    state={name:'approach',at:now,draw:point(cat),launch:point(launch),lap:point(lap),
-    groundY:cat.y,route:route.map(point),travel:cat.travel??0,exit:false,hasDismount:nativeWestDismount,hasWholeArt:fullArt};
+    groundY:cat.y,route:route.map(point),travel:cat.travel??0,exit:false,hasDismount:nativeWestDismount,hasWholeArt:fullArt,continuousLanding:wholeLandingReady&&nativeWestDismount};
    if(!state.route.length&&dist(cat,launch)>.01){state=null;return null;}
   }
   const s=state;
