@@ -5319,6 +5319,36 @@
       }
     },
     {
+      "id": "cottage-west-woodland-middle-droop-native",
+      "group": "vegetation",
+      "title": "石屋西側林間垂下的中層橄欖葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-woodland-middle-droop-native.png",
+      "qa": "以一束不重複的枝葉補回中層形體，保留後方冷色空隙及前方亮葉和白花。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 49,
+          "height": 46
+        },
+        "pivotInBoxPx": {
+          "x": 42,
+          "y": 10
+        },
+        "topLeftInScenePx": {
+          "x": 1004,
+          "y": 79
+        }
+      },
+      "targetPng": {
+        "width": 49,
+        "height": 46,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-grove-pendants-underleaf-native",
       "group": "vegetation",
       "title": "屋背西側樹冠的垂葉暗面",
