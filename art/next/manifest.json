@@ -5619,6 +5619,36 @@
       }
     },
     {
+      "id": "cottage-masonry-vine-lower-stem-native",
+      "group": "vegetation",
+      "title": "石屋左門柱旁的攀藤下段木梗",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-masonry-vine-lower-stem-native.png",
+      "qa": "補回左門柱旁真正接到葉簇的下段木梗，不取灰縫、白花、門或牆。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 31,
+          "height": 62
+        },
+        "pivotInBoxPx": {
+          "x": 6,
+          "y": 56
+        },
+        "topLeftInScenePx": {
+          "x": 1142,
+          "y": 318
+        }
+      },
+      "targetPng": {
+        "width": 31,
+        "height": 62,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-lower-vine-stone-recess-native",
       "group": "architecture",
       "title": "石屋燈下藤葉後的石縫",
