@@ -42,7 +42,11 @@ export function createRoomCatRest({cooldown=71000}={}){
      [[6,27],[5,29],[4,27],[3,30],[2,33],[1,27],[0,26]]:
      standingCel>=4&&standingCel<=5?
      Array.from({length:standingCel+1},(_,i)=>[standingCel-i,i===0?28:i===standingCel?28:37]):
-     standingCel>=7&&standingCel<=10?[[10,55],[11,50],[12,36]]:null;
+     // The early cross-turn already has momentum, but has not
+     // reached the far hold. Finish that small rotation with its
+     // next full-body key before recentering; don't add the held look.
+     standingCel===7?[[7,28],[8,46],[10,55],[11,50],[12,36]]:
+     standingCel>=8&&standingCel<=10?[[10,55],[11,50],[12,36]]:null;
     if(cels)alertRelease={cels,index:0,at:now};
    }
    if(alertRelease){

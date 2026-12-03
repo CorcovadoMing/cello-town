@@ -131,3 +131,20 @@ test('the second-sound lean has its own planted release into the already-seen ne
  r.reset();r.sample(0,opts);r.sample(620,opts);
  assert.equal(r.sample(638,{...opts,departing:true,hardReset:true}),null);
 });
+
+test('the first cross-turn finishes the small committed rotation, not the far held look',()=>{
+ const r=createRoomCatRest(),opts={...options,alertTiming:{frame:()=>7}};
+ r.sample(0,opts);assert.equal(r.sample(620,opts)?.key,'alert:7');
+ const drawn=[];
+ for(let ms=641;ms<900;ms+=8){
+  const pose=r.sample(ms,{...opts,eligible:false,departing:true});
+  if(pose&&pose.cel!==drawn.at(-1)){
+   assert.equal(pose.phase,'release');
+   drawn.push(pose.cel);
+  }
+ }
+ assert.deepEqual(drawn,[7,8,10,11,12]);
+ assert.equal(r.sample(904,{...opts,departing:true}),null);
+ r.reset();r.sample(0,opts);r.sample(620,opts);
+ assert.equal(r.sample(641,{...opts,departing:true,hardReset:true}),null);
+});
