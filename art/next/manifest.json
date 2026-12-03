@@ -1141,6 +1141,36 @@
       }
     },
     {
+      "id": "garden-gold-east-whole-rooted-cosmos-native",
+      "group": "vegetation",
+      "title": "金色前景花帶完整的東側花株",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-gold-east-whole-rooted-cosmos-native.png",
+      "qa": "重建被土色截斷的一株：花冠、花心、接地細莖皆同位置完整，保留相鄰花與真實泥土間隙，原投影不改。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 32,
+          "height": 43
+        },
+        "pivotInBoxPx": {
+          "x": 12,
+          "y": 41
+        },
+        "topLeftInScenePx": {
+          "x": 1042,
+          "y": 745
+        }
+      },
+      "targetPng": {
+        "width": 32,
+        "height": 43,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-gold-front-aligned",
       "group": "vegetation",
       "title": "花圃前排金黃花簇｜原圖透明圖層",

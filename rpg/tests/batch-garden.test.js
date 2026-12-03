@@ -90,3 +90,15 @@ test('garden motion blends from the planted still pose and keeps authored steady
  const values=Array.from({length:80},(_,i)=>gardenWindEntry(i*10));
  assert.ok(values.every((v,i)=>i===0||v>=values[i-1]));
 });
+
+test('complete gold shoot restores the interrupted stalk but leaves the adjacent soil gap transparent',async()=>{
+ const {source}=await import('../target-batch-01-garden-gold-east-whole-rooted-cosmos-native.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const png=decodePng(Buffer.from(source.split(',')[1],'base64'));
+ assert.deepEqual([png.width,png.height,png.bpp],[32,43,4]);
+ const alpha=(x,y)=>png.pixels[((y-745)*32+x-1042)*4+3];
+ assert.ok(alpha(1058,754)>200);
+ for(let y=762;y<=780;y++)assert.ok(alpha(1056,y)>90);
+ assert.equal(alpha(1062,770),0);
+ assert.equal(gardenPatches.filter(x=>x.id==='gold-front-aligned').length,1);
+});
