@@ -34,8 +34,8 @@ test('every whole grip cel places opaque painted fingers at the projected black 
   // World actor foot is fixed by the controller. The painted support point
   // transfers to the rear boot when the lead foot actually lifts.
   assert.equal(key.toe[1],-1);
-  if(j<3)assert.equal(key.toe[0],0);
-  else if(j+4===11)assert.ok(key.toe[0]>=15&&key.toe[0]<=28);
+  if(j<=3)assert.ok(key.toe[0]>=-10&&key.toe[0]<=-3);
+  else if(j+4===11||j+4===12)assert.ok(key.toe[0]>=7&&key.toe[0]<=25);
   else assert.ok(key.toe[0]>=-6&&key.toe[0]<=-2);
   assert.equal(key.foot,70);
   const toe=( (y+h-2)*art.width+x+key.foot+key.toe[0])*4;
@@ -50,10 +50,21 @@ test('complete regenerated pull shows rear landing and a planted-foot transfer r
   const [sx,sy]=heroRoomExitReach.frames[i].rect;
   return art.pixels[((sy+y)*art.width+sx+x)*4+3]>150;
  };
+ // The real early planted toe has a narrow silhouette, not an upward
+ // translation of an entire flat-soled sprite.
+ const row=(i,y)=>Array.from({length:148},(_,x)=>x).filter(x=>opaque(i,x,y));
+ for(const i of [4,5,6,7]){
+  const toe=row(i,180),raised=row(i,176);
+  assert.ok(toe.length>=4&&toe.length<=9,'narrow toe contact');
+  assert.ok(raised.some(x=>x>toe.at(-1)+5&&!opaque(i,x,180)),'heel visibly elevated behind the toe');
+ }
+ assert.ok(row(8,180).length>=15,'lead heel is lowered during swing');
+ assert.ok(row(14,180).length>=24,'both heels settle after transfer');
  // Before the rear landing, the right boot is lifted above the ground row.
  assert.ok(!Array.from({length:34},(_,k)=>k+84).some(x=>opaque(9,x,178)));
- assert.ok(Array.from({length:20},(_,k)=>k+95).some(x=>opaque(10,x,178)));
+ assert.ok(Array.from({length:20},(_,k)=>k+90).some(x=>opaque(10,x,178)));
  // The opposite boot now lifts, then returns to carrying support.
  assert.ok(!opaque(11,66,180)&&opaque(11,88,180));
- assert.ok(opaque(12,67,180)&&opaque(14,65,180));
+ assert.ok(!opaque(12,66,180)&&opaque(12,78,180));
+ assert.ok(opaque(13,66,180)&&opaque(14,66,180));
 });

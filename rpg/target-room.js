@@ -261,7 +261,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   roomExitReachCel(exitDoorAction.phase,exitDoorAction.fraction,doorProgress):-1;
  function warmExitReach(){
   if(!authoredHero||media.matches||exitReachFrames||exitReachJob)return;
-  exitReachJob=import('./target-room-exit-reach-art.js?v=whole-profile-backstep').then(async ({heroRoomExitReach})=>{
+  exitReachJob=import('./target-room-exit-reach-art.js?v=compact-pull-toe-roll').then(async ({heroRoomExitReach})=>{
    const sheet=await image(heroRoomExitReach.source);
    exitReachFrames=heroRoomExitReach.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{}).finally(()=>{exitReachJob=null;});
