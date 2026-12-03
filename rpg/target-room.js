@@ -287,7 +287,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const roomGreet=createHeroNotice({quiet:1950});
  let greet=null,greetCat=null,greetArt=null,greetBlink=-1,lastGreetAt=-Infinity;
  const clearGreet=()=>{roomGreet.reset();greet=greetCat=null;greetBlink=-1;};
- const catLoaf=createRoomCatRest(),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0,catYieldSide=null;
+ const catLoaf=createRoomCatRest(),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,eastWashTap=false,catWakeAt=null,catYieldUntil=0,catYieldSide=null;
  function catRestSafe(root,heading=1){
   if(!root||root.heading!==heading)return false;
   if(heading===1?!roomLoafVisible(root,cameraScale(root.y)):mirrorProjection(root,68,51,cameraScale(root.y)))return false;
@@ -349,7 +349,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function hitsPaintedWalkingCat(point){
   const stamp=paintedWalkingCat;
-  if(!stamp||!cat.walking)return false;
+  return cat.walking&&paintedCatAt(point,stamp);
+ }
+ function paintedCatAt(point,stamp){
+  if(!stamp)return false;
   const x=Math.floor(point.x),y=Math.floor(point.y);
   const sample=benchLapCatPixel({x:x+.5,y:y+.5},stamp.root,stamp.pose,stamp.z);
   if(!sample)return false;
@@ -507,7 +510,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const staged=arrivalPreview&&Number.isFinite(exteriorOpening)&&exteriorOpening>0;
   actor={...(staged?arrivalRoomStance:roomSpawn),heading:Number.isInteger(arrivalHeading)&&arrivalHeading>=0&&arrivalHeading<8?arrivalHeading:1,walking:false,travel:0,locomotionMode:'walk'};
   // Reset old double-tap pairing, not an in-flight canvas contact.
-  if(arrivalPreview)touchRoute.reset();else touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();clearGreet();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
+  if(arrivalPreview)touchRoute.reset();else touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();eastWashTap=false;clearGreet();catRest=null;cancelPet();heroStride=heroLanding=catStride=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
   companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
   const now=performance.now();
@@ -536,7 +539,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function exit(){
   if(!inside)return false;
-  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=arrivalClose=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();clearGreet();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
+  inside=false;exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=arrivalClose=null;cancelPet();cancelAnimationFrame(raf);keys.clear();touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();eastWashTap=false;clearGreet();catRest=null;strapBody=null;pending=inspectionTurn=celloMoment=null;
   if(root?.d.open)root.d.close();
   onExit();canvas.focus({preventScroll:true});return true;
  }
@@ -988,7 +991,15 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const eastSafe=catRestAtlas?.eastWash?.length===6&&catRestSafe(cat,2);
    const east=eastWash.sample(t,{eligible:eastSafe&&!catReaction&&!openingWalk&&openingLook===null&&catRestUnoccluded(cat)&&
     !cat.walking&&!inputLocked()&&Math.abs(catSupport?.offset??0)<.12&&companion.behavior().mode==='follow',
-    departing,hardReset:!eastSafe||media.matches||document.hidden||inputLocked()});
+    departing:departing||eastWashTap,hardReset:!eastSafe||media.matches||document.hidden||inputLocked()});
+   if(eastWashTap&&(departing||!eastSafe||media.matches||document.hidden||inputLocked()))eastWashTap=false;
+   if(eastWashTap&&!east){
+    eastWashTap=false;
+    if(catRestUnoccluded(cat)){
+     catReactionAt=t;catReactionTurn=roomCatTapFocus(cat,actor,roomWakeClearance(cameraScale(cat.y)));
+     catReaction=roomCatTapSample(cat.heading,0,catReactionTurn);
+    }
+   }
    catRest=waking??east??catLoaf.sample(t,{eligible:safe&&!catReaction&&!openingWalk&&openingLook===null&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(openingWalk)cat=openingWalk;
@@ -1122,6 +1133,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   canvas.focus({preventScroll:true});
   if(hit){catReactionAt=catReaction=null;if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
   if(onCat&&(cancelledPet||tryPet(performance.now())||acknowledgeCat(p,z,performance.now()))){touchRoute.interrupt();cancelCelloInspection();cancelExitAction();return;}
+  if(!hit&&catRest?.atlas==='eastWash'&&!actor.walking&&!route.length&&!pending&&catRestUnoccluded(cat)&&
+     paintedCatAt(p,{root:cat,pose:catRestAtlas.eastWash[catRest.cel],z})){
+   eastWashTap=true;touchRoute.interrupt();setStatus('橘白貓整理好毛，抬頭看你。');return;
+  }
   catReactionAt=catReaction=null;
   const next=(exitDoorAction||exitSafetyOpening!==null?exitNavigation:navigation).findPath(actor,p);
   if(next){
