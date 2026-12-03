@@ -1,3 +1,4 @@
+import {roomNavigationMasks,unpackRoomNavigationMask} from "./target-room-navigation-mask.js";
 import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js';
 import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
@@ -133,8 +134,12 @@ export function roomPetPointCovered(root,point){
  return roomObjects.some(o=>o.id==='music-chair'?
   musicChairFrontAt(point.x,point.y,root.y):root.y<o.depth&&contains(o.hit,point.x,point.y));
 }
-export function createRoomNavigation(radius=10,{ignoreOldDoorLeaf=false}={}){
- const {width,height}=roomSize,stride=5,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
+const roomNavCell=5;
+export function roomNavGeometryKey(){
+ return JSON.stringify([roomSize.width,roomSize.height,roomNavCell,floor,rightDesk,deskApron,roomOccluders.map(({id,foot})=>[id,foot])]);
+}
+export function buildRoomNavigationMask(radius=10,{ignoreOldDoorLeaf=false}={}){
+ const {width,height}=roomSize,stride=roomNavCell,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
  const dots=[[0,0],[radius,0],[0,radius],[-radius,0],[0,-radius],[radius*.71,radius*.71],[-radius*.71,radius*.71],[radius*.71,-radius*.71],[-radius*.71,-radius*.71]];
  const solid=new Uint8Array(cols*rows);
  // Outside an inclusive footprint box the original polygon ray can never
@@ -150,7 +155,13 @@ export function createRoomNavigation(radius=10,{ignoreOldDoorLeaf=false}={}){
   const x=(i+.5)*stride,y=(j+.5)*stride;
   if(dots.some(([a,b])=>!roomFloor(x+a,y+b)||deskFoot(x+a,y+b)||apronFoot(x+a,y+b)||blockedFeet.some(block=>block(x+a,y+b))))solid[j*cols+i]=1;
  }
- return createNavigation({width,height,tileSize:30,blockedCellSize:stride,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
+ return solid;
+}
+export function createRoomNavigation(radius=10,{ignoreOldDoorLeaf=false,forceLive=false}={}){
+ const {width,height}=roomSize,stride=roomNavCell,cols=Math.ceil(width/stride),rows=Math.ceil(height/stride);
+ const solid=(!forceLive&&radius===10&&roomNavGeometryKey()===roomNavigationMasks.key)?unpackRoomNavigationMask(roomNavigationMasks[ignoreOldDoorLeaf?'withoutLeaf':'standard'],cols*rows):null;
+ const cells=solid??buildRoomNavigationMask(radius,{ignoreOldDoorLeaf});
+ return createNavigation({width,height,tileSize:30,blockedCellSize:stride,blocked:(x,y)=>cells[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }
 const traceSubpath=(g,list)=>{list.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();};
 const trace=(g,list)=>{g.beginPath();traceSubpath(g,list);};
