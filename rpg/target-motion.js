@@ -44,7 +44,7 @@ import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
 import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=355-door-contact-woodland';
-import {exteriorEntryCel,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=355-door-contact-woodland';
+import {exteriorEntryCel,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=352-two-plank-contacts';
 import {behindOutdoorSilhouette,outdoorActorOutsidePath,outsideWithDoorway} from './target-outdoor-actor-occlusion.js';
 import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=355-door-contact-woodland';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
@@ -322,7 +322,7 @@ let exitSettledUntil=0,exitSettlementDrawn=true;
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
  if(!usePresentedCottageEntry||!heroAuthored||entryArt||entryArtJob)return;
- entryArtJob=import('./target-exterior-entry-art.js?v=355-door-contact-woodland').then(async ({heroExteriorEntry})=>{
+ entryArtJob=import('./target-exterior-entry-art.js?v=352-two-plank-contacts').then(async ({heroExteriorEntry})=>{
   entryArt=await prepareAtlas(heroExteriorEntry);
  }).catch(()=>{}).finally(()=>{entryArtJob=null;});
 }

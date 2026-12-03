@@ -1,9 +1,9 @@
 import {projectExteriorLeafEnd} from './target-door-projection.js?v=352-solid-oak-end';
-import {exteriorEntryRoot,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=355-door-contact-woodland';
+import {exteriorEntryRoot,exteriorEntryGrip,exteriorEntryGripWorld} from './target-exterior-entry-reach.js?v=352-two-plank-contacts';
 import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stride';
 
 export const cottageEntryStance=exteriorEntryRoot;
-export const cottageEntryPushPoint=Object.freeze({x:1300,y:356});
+export const cottageEntryPushPoint=exteriorEntryGripWorld;
 export const cottageEntryHeading=3;
 // She looks back toward the oak, independent of her northward travel.
 export const cottageDoorWatchHeading=5;
@@ -17,7 +17,7 @@ export const cottagePushEnd=.36;
 export const cottagePassOpen=.568;
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p;
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
-const prepare=760,contact=145,push=790,align=340,turn=315,cross=820;
+const prepare=760,contact=145,push=1010,align=340,turn=315,cross=820;
 export const cottageEntryDuration=prepare+contact+push+align+turn+cross;
 
 export const projectCottagePushPoint=exteriorEntryGrip;
