@@ -1403,7 +1403,7 @@
       "pngMode": "alpha",
       "status": "ready",
       "path": "art/next/source/reference-match-01/garden-pink-front-aligned.png",
-      "qa": "沿原圖保留花瓣、花蕊、葉及莖，原尺寸、原位置；與草地和覆蓋層分離。",
+      "qa": "沿原圖保留花瓣、花蕊、葉及莖，原尺寸、原位置；與草地和覆蓋層分離。 東側同株四朵花與莖葉整形維持原座標、同一風場。",
       "sceneId": "outdoor-play",
       "placement": {
         "status": "fixed",
