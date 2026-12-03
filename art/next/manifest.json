@@ -6527,6 +6527,40 @@
       }
     },
     {
+      "id": "shore-west-upper-whole-path-arch-native",
+      "group": "vegetation",
+      "title": "上西池岸伸入步道的完整弧葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-west-upper-whole-path-arch-native.png",
+      "qa": "逐像重建前層成片弧葉的基部至葉尖；保留後面步道及分離白花、岩石、既有投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 68,
+          "height": 44
+        },
+        "pivotInBoxPx": {
+          "x": 8,
+          "y": 40
+        },
+        "topLeftInScenePx": {
+          "x": 127,
+          "y": 491
+        }
+      },
+      "targetPng": {
+        "width": 68,
+        "height": 44,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 68,
+        "height": 44
+      }
+    },
+    {
       "id": "shore-west-fan-arching-blade-native",
       "group": "vegetation",
       "title": "西岸蘆葉向左彎出的長葉",
