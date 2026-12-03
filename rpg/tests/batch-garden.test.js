@@ -102,3 +102,13 @@ test('complete gold shoot restores the interrupted stalk but leaves the adjacent
  assert.equal(alpha(1062,770),0);
  assert.equal(gardenPatches.filter(x=>x.id==='gold-front-aligned').length,1);
 });
+
+test('complete lower blade cuts out only its own material and retains the surrounding soil void',async()=>{
+ const {source}=await import('../target-batch-01-garden-gold-east-whole-lower-blade-native.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const png=decodePng(Buffer.from(source.split(',')[1],'base64'));
+ assert.deepEqual([png.width,png.height,png.bpp],[15,16,4]);
+ const alpha=(x,y)=>png.pixels[((y-784)*15+x-1061)*4+3];
+ for(const [x,y] of [[1065,787],[1067,789],[1067,791]])assert.ok(alpha(x,y)>145);
+ for(const [x,y] of [[1062,786],[1074,789],[1062,795],[1074,795]])assert.equal(alpha(x,y),0);
+});

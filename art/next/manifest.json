@@ -1141,6 +1141,36 @@
       }
     },
     {
+      "id": "garden-gold-east-whole-lower-blade-native",
+      "group": "vegetation",
+      "title": "金花前帶下方完整的左斜嫩葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-gold-east-whole-lower-blade-native.png",
+      "qa": "重建下方被整塊土色穿透的左斜葉：葉尖、完整葉面、葉脈和短葉柄同物件重建。保留原相鄰花莖／土隙與投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 15,
+          "height": 16
+        },
+        "pivotInBoxPx": {
+          "x": 10,
+          "y": 13
+        },
+        "topLeftInScenePx": {
+          "x": 1061,
+          "y": 784
+        }
+      },
+      "targetPng": {
+        "width": 15,
+        "height": 16,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-gold-east-whole-rooted-cosmos-native",
       "group": "vegetation",
       "title": "金色前景花帶完整的東側花株",
