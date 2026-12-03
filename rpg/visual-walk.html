@@ -24,12 +24,23 @@ canvas[inert]{visibility:hidden}
 #town-startup-progress{width:100%;height:6px;display:block;accent-color:#d3c482}
 #town-startup-retry{background:#393f32;border:1px solid #9c9d82;border-radius:8px;color:#f4eedf;padding:0 12px;min-height:44px;font:inherit}
 #town-startup-retry:focus-visible{outline:2px solid #f2cf8b;outline-offset:3px}
-.town-hud{height:44px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch}
-#town-cat-call{font:inherit;font-size:12px;padding-inline:11px;min-width:44px;border:0;background:transparent;color:#ddd8c8;cursor:pointer}
+.town-hud{height:44px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:20px 24px;align-items:stretch}
+.town-hud > div{display:contents}
+#town-cat-call{grid-area:1/1/3/2;font:inherit;font-size:12px;padding-inline:11px;min-width:44px;border:0;background:transparent;color:#ddd8c8;cursor:pointer}
 #town-cat-call:focus-visible{outline:2px solid #f2cf8b;outline-offset:-3px}
 #town-cat-call:disabled{opacity:.6;cursor:default}
-#town-fps{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:20px;line-height:20px;padding-inline:8px;text-align:right;color:#dedccb;font:11px/20px system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#version{display:block;text-align:right;font-size:10px;line-height:24px;color:#c4c3ad;padding-inline:8px;font-variant-numeric:tabular-nums}
+#town-fps{grid-area:1/2/2/4;z-index:1;pointer-events:none;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:20px;line-height:20px;padding-inline:8px;text-align:right;color:#dedccb;font:11px/20px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#version{grid-area:2/2/3/3;display:block;text-align:right;font-size:10px;line-height:24px;color:#c4c3ad;padding-inline:8px;font-variant-numeric:tabular-nums}
+#town-load-info{position:relative;grid-area:1/3/3/4;display:grid;align-content:end;min-width:44px;padding:0 7px;border:0;background:transparent;color:#e5e0cd;font:12px/24px system-ui,sans-serif;cursor:pointer}
+#town-load-info[hidden]{display:none}
+#town-load-info::before{content:"";position:absolute;inset:20px auto 0 0;border-inline-start:1px solid #484d3e}
+#town-load-info:focus-visible,#town-load-dialog button:focus-visible{outline:2px solid #f2cf8b;outline-offset:-2px}
+#town-load-dialog{width:min(360px,calc(100vw - 24px));max-height:calc(100svh - 24px);margin:auto;border:1px solid #676c57;border-radius:12px;background:#292e25;color:#f4eedf;padding:16px;overflow:auto}
+#town-load-dialog::backdrop{background:#151713a6}
+#town-load-dialog h2{margin:0 0 12px;font-size:1rem}
+#town-load-dialog p{margin:0 0 9px;font-size:.82rem;line-height:1.5}
+#town-load-result{font-variant-numeric:tabular-nums}
+#town-load-dialog button{min-height:44px;padding-inline:16px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 dialog button{border:1px solid #969984;background:transparent;border-radius:10px;color:#f4eedf;font:inherit}
 </style>
@@ -54,7 +65,16 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div class="town-hud">
 <button id="town-cat-call" type="button" disabled>呼喚貓咪</button>
 <div><small id="town-fps" title="FPS 是遊戲迴圈頻率；畫布是實際重繪；步伐是走動時主角每秒換格；慢幀為第 95 百分位">FPS 量測中…</small>
-<small id="version" aria-label="Next 版號 413">Next 413</small></div></div>
+<small id="version" aria-label="Next 版號 414">Next 414</small></div>
+<button id="town-load-info" type="button" aria-label="載入資訊" aria-haspopup="dialog" hidden>載入</button></div>
+<dialog id="town-load-dialog" aria-labelledby="town-load-title">
+ <h2 id="town-load-title">本次載入</h2>
+ <p id="town-load-ready"></p>
+ <p id="town-load-result"></p>
+ <p>小鎮沒有自管的素材快取，也不會清除瀏覽器快取、存檔或其他網站資料。</p>
+ <p>想量冷啟動？關閉所有無痕／私密瀏覽視窗，再用全新的無痕／私密視窗打開小鎮。這不會清除一般視窗的進度；私密視窗不會帶入原本的進度。</p>
+ <form method="dialog"><button type="submit">關閉</button></form>
+</dialog>
 <p id="status" class="sr-only" role="status"></p>
 </main>
 <script>
@@ -87,5 +107,5 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
   },true);
  }
 </script>
-<script id="town-startup-module" type="module" src="target-startup.js?v=413-upper-pink-trio"></script></body>
+<script id="town-startup-module" type="module" src="target-startup.js?v=414-load-info"></script></body>
 </html>

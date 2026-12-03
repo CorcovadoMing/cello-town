@@ -20,6 +20,18 @@ export function startupTransferSummary(entries,baseUrl, cutoff=Infinity){
  }
  return {network,bytes,reused};
 }
+function showLoadDetails(doc,{elapsed,transfer}){
+ const open=doc.querySelector('#town-load-info'),dialog=doc.querySelector('#town-load-dialog'),
+  ready=doc.querySelector('#town-load-ready'),result=doc.querySelector('#town-load-result');
+ if(!open||!dialog?.showModal||!ready||!result)return;
+ ready.textContent='戶外第一個可玩的畫面：'+(elapsed/1000).toFixed(1)+' 秒';
+ const received=transfer.network?'網路傳輸 '+formatTransferred(transfer.bytes)+'（'+transfer.network+' 項回應）':'未觀測到可量測的素材傳輸';
+ const cache=transfer.reused?'；瀏覽器確認重用 '+transfer.reused+' 項':'；瀏覽器未回報可確認的快取重用';
+ result.textContent='就緒前可量測的小鎮程式與素材：'+received+cache+'。';
+ open.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+ dialog.addEventListener('close',()=>open.focus({preventScroll:true}));
+ open.hidden=false;
+}
 export async function startTown({
  doc=globalThis.document,load=()=>import('./target-motion.js?v=413-upper-pink-trio'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
@@ -80,6 +92,8 @@ export async function startTown({
   await load();
   if(done!==sequence.length||!globalThis.__townMotion?.().ready)throw Error('Incomplete town startup');
   canvas.inert=false;canvas.removeAttribute('aria-busy');panel.hidden=true;retry.removeEventListener('click',reload);
+  const readyAt=now();
+  showLoadDetails(doc,{elapsed:readyAt-start,transfer:startupTransferSummary(timing?.getEntriesByType?.('resource')??[],place?.href,readyAt)});
   return true;
  }catch(error){
   console.error('Town startup failed',error);terminal=true;update();
