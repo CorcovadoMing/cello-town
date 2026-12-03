@@ -1,7 +1,7 @@
 // South-east first-contact lane. Coordinates are measured on the registered
 // canvas sprites (not on the larger generation strip). Do not borrow these
 // sockets for other headings or for cels with a different head silhouette.
-import {heroPetStrokeAt,heroPetStrokePlan,heroPetStrokeWithdrawal} from './target-hero-pet-stroke.js?v=280';
+import {heroPetStrokeAt,heroPetStrokePlan,heroPetStrokeWithdrawal} from './target-hero-pet-stroke.js?v=347-early-release';
 import {outdoorActorScale} from './target-authored-walk.js';
 import {aroundCompanionLeader,companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 export const heroPetPalm=Object.freeze([null,null,Object.freeze({x:60,y:-12}),Object.freeze({x:63,y:-12}),null,null]);
@@ -55,7 +55,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
    const plan=wholeStroke?heroPetStrokePlan(hero,cat,scaleAt):null;
    const useStroke=plan&&(!strokeVisible||strokeVisible(plan));
-   action={plan:useStroke?plan:null,started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStrokeFrame:null,preparing:false};
+   action={plan:useStroke?plan:null,started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStroke:null,preparing:false};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){
@@ -66,6 +66,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    let frame,preparing=false;
    if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
    let stroke=null;
+   const earlyStrokeExit=action.exitAt!==null&&(action.lastStroke?.frame??9)<4;
    const exitAt=action.exitAt??((action.strokeAt??Infinity)+petStrokeMs);
    if(time>=exitAt){
     // Cel zero is the exact neutral standing pose. If no reaching cel
@@ -77,8 +78,12 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     // This exact half-bent cel is also the reverse of the last reach.
     // If it was the only pose shown, the hand is already free: stand now.
     action.withdrawAt??=action.preparing?time-contactHold[4]:time;
-    if(time-action.withdrawAt<contactHold[4])frame=4;
-    else{
+    const withdrawn=time-action.withdrawAt;
+    if(withdrawn<contactHold[4]){
+     // This registered whole-body half-rise is the original reach key
+     // backwards. Use the existing return allotment; don't extend input.
+     frame=earlyStrokeExit&&withdrawn>=135&&withdrawn<193?1:4;
+    }else{
      action.standAt??=time;
      // Once she is physically upright, do not hold a real floor touch
      // for the leisurely end of the idle gesture. Still present the
@@ -98,9 +103,9 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    }
    if(action.plan&&(frame===2||frame===3)){
     stroke=heroPetStrokeAt(time-action.strokeAt,action.plan);
-    action.lastStrokeFrame=stroke?.frame??null;
+    action.lastStroke=stroke;
    }else if(frame===4&&action.withdrawAt!==null){
-    stroke=heroPetStrokeWithdrawal(action.plan,action.lastStrokeFrame,time-action.withdrawAt);
+    stroke=heroPetStrokeWithdrawal(action.plan,action.lastStroke?.frame??null,time-action.withdrawAt,earlyStrokeExit?action.lastStroke:null);
    }
    action.lastFrame=frame;action.preparing=preparing;
    if(stroke)return {frame,key:'pet:stroke:'+stroke.frame+':'+Math.round(stroke.track.weight*16),contact:stroke.mark.contact?stroke.mark:null,stroke};

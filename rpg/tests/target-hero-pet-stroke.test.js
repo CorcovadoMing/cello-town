@@ -62,3 +62,23 @@ test('all waypoints can be rejected by the renderer; latest tap leaves a support
  assert.equal(act.sample(936+contactHold[4]+petWalkStandHold,hero,cat,clear),null);
  act.takeReady()?.();assert.deepEqual(seen,['latest']);
 });
+
+test('an early interrupted forehead stroke keeps the actual pressure socket and recovers via the planted half-rise',()=>{
+ const hero=heroPetApproach(cat,nav),act=createHeroPetContact(),opts={clear:true,wholeStroke:true};
+ assert.equal(act.begin(0,hero,cat,opts),true);
+ act.sample(290,hero,cat,opts);
+ const from=act.sample(456,hero,cat,opts).stroke;
+ assert.equal(from.frame,1);
+ act.queue(457,()=>{});
+ const kept=act.sample(457,hero,cat,opts).stroke;
+ assert.deepEqual(kept,from);
+ const lifted=act.sample(517,hero,cat,opts).stroke;
+ assert.equal(lifted.frame,9);
+ assert.equal(lifted.mark.contact,false);
+ assert.ok(lifted.track.weight>0&&lifted.track.weight<from.track.weight);
+ assert.deepEqual([lifted.track.x,lifted.track.y,lifted.track.progress],[from.track.x,from.track.y,from.track.progress]);
+ assert.equal(act.sample(609,hero,cat,opts).frame,1);
+ assert.equal(act.sample(660,hero,cat,opts).frame,4);
+ assert.equal(act.sample(682,hero,cat,opts).frame,5);
+ assert.equal(act.sample(724,hero,cat,opts),null);
+});

@@ -41,8 +41,15 @@ export function paintStrokeHand(ctx,sprite,actor,z,frame){
  ctx.drawImage(sprite.sheet,...sprite.rect,-sprite.foot,-h+sprite.yRise,w,h);ctx.restore();
 }
 
-export function heroPetStrokeWithdrawal(plan,lastFrame,time){
+export function heroPetStrokeWithdrawal(plan,lastFrame,time,lastPose=null){
  if(!plan||lastFrame===null||time<0||time>=135)return null;
+ // An early interruption starts beside the cat's actual head, not at
+ // the imagined last stroke. Ease pressure out at the same body socket.
+ if(lastPose?.frame===lastFrame&&lastFrame<4){
+  const i=time<34?lastFrame:lastFrame>1&&time<86?8:9;
+  const u=clamp((time-34)/101),gain=1-u*u*(3-2*u);
+  return {frame:i,mark:plan[i],track:{...lastPose.track,weight:lastPose.track.weight*gain}};
+ }
  const first=lastFrame>=4&&lastFrame<=7?7:lastFrame===2||lastFrame===3||lastFrame===8?8:9;
  const i=time<70?first:Math.min(9,first+1),[x,y]=petStrokeSockets[i];
  return {frame:i,mark:plan[i],track:{x,y,weight:[.42,.22,0][i-7]*(1-clamp(time/135)),progress:1}};
