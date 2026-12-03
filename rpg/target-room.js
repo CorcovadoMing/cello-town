@@ -1031,9 +1031,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   touchPet.takeReady()?.();
   if(inside)raf=requestAnimationFrame(loop);
  }
- function destination(e,touch,queuedMode=null,catAtDown=false){
+ function destination(e,touch,queuedMode=null,catAtDown=false,queuedWorldPoint=null){
   if(!inside||root?.d.open||inputLocked())return;
-  const p=roomTouchPoint(e);
+  const p=queuedWorldPoint??roomTouchPoint(e);
   const hit=roomAt(p.x,p.y),z=cameraScale(cat.y);
   if(!hit&&(catAtDown||!touch&&hitsPaintedWalkingCat(p))){touchRoute.interrupt();e.preventDefault();return;}
   // The original opening plate has a visibly seated cat before the
@@ -1051,7 +1051,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    if(!hit&&onCat){touchRoute.interrupt();touchPet.queue(performance.now(),null);return;}
    if(!navigation.findPath(actor,hit?.approach??p)){touchRoute.interrupt();return;}
    const intent=touch?touchRoute.destination(e,hit?.id??null):'walk';
-   touchPet.queue(performance.now(),()=>destination(e,touch,intent));return;
+   // Withdrawal can overlap a fold or orientation change. Keep the room
+   // target accepted before reflow, but still recheck navigation and lock.
+   touchPet.queue(performance.now(),()=>destination(e,touch,intent,false,p));return;
   }
   const cancelledPet=cancelPet();
   const chooseMode=target=>canRun&&(queuedMode??(touch?touchRoute.destination(e,target):'walk'))==='run'?'run':'walk';
