@@ -7,7 +7,12 @@ test('full wood swing never passes the fixed authored opening target',()=>{
  const fractions=[0,.25,.5,.75,1].map(t=>roomExitDoorClock('pull',t*exitPullMs));
  assert.deepEqual(fractions.map(q=>q.fraction),[0,.25,.5,.75,1]);
  assert.equal(fractions.at(-1).progress,exitPullTo);
- assert.equal(roomExitDoorClock('lower',100).progress,exitPullTo);
+ assert.equal(roomExitDoorClock('lower',0).progress,exitPullTo);
+ assert.equal(roomExitDoorClock('lower',330).progress,exitCrossAt);
+ for(let t=0;t<=1200;t+=10){
+  assert.equal(roomExitDoorClock('step',t).progress,exitCrossAt);
+  assert.equal(roomExitDoorClock('cross',t).progress,exitCrossAt);
+ }
  assert.equal(roomExitDoorClock('cross',1000).progress,exitCrossAt);
  assert.equal(roomExitDoorClock('reach',0,true).fraction,1);
  assert.ok(exitPullTo<exitCrossAt&&exitCrossAt<1);
@@ -32,7 +37,7 @@ test('the dedicated exit route respects stone and furniture and skirts both the 
  assert.ok(exitDetour.at(-1).y<755);
 });
 
-test('withdrawal and simultaneous leaf settling keep the approach side clear before rounding the slab',()=>{
+test('the settled slab leaves the withdrawal leg clear before crossing',()=>{
  const s=exitReachRoot,r=exitReleaseRoot,d=exitDetour[0];
  let previous=-Infinity;
  for(let f=0;f<=1;f+=.01){
@@ -42,7 +47,7 @@ test('withdrawal and simultaneous leaf settling keep the approach side clear bef
  }
  for(let f=0;f<=1;f+=.01){
   const at={x:r.x+(d.x-r.x)*f,y:r.y+(d.y-r.y)*f};
-  for(let q=0;q<=1;q+=.025)assert.ok(exitClearOfDoor(at,roomExitDoorClock('clear',260*q).progress,18));
+  assert.ok(exitClearOfDoor(at,exitCrossAt,18));
  }
 });
 

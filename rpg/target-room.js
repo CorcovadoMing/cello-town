@@ -2,7 +2,7 @@ import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
-import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=352-native-backward-pull';
+import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=356-settled-before-crossing';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
 import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=379-stone-cello';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
@@ -548,7 +548,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   const step=roomExitDoorClock(a.phase,t-a.at,media.matches);
   a.fraction=step.fraction;doorProgress=step.progress;
-  if(a.phase==='pull'&&!media.matches){
+  if(a.phase==='pull'){
    const root=exitPullFootRoot(step.progress);
    if(exitNavigation.lineClear(actor,root)){
     actor.travel+=Math.hypot(root.x-actor.x,root.y-actor.y);
@@ -559,14 +559,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   else if(a.phase==='pull'&&step.fraction===1)next('lower');
   else if(a.phase==='lower'&&step.fraction===1)next('step',[exitReleaseRoot]);
   else if(a.phase==='step'){
-   const reached=walk(exitPullTo,false);
+   const reached=walk(exitCrossAt);
    actor.heading=exitReachHeading;
-   if(reached)next('clear',[exitDetour[0]]);
-  }else if(a.phase==='clear'){
-   // Withdraw facing the latch, then curve away while the panel settles.
-   // The next leg cannot start until the actual thick edge is clear.
-   walk(doorProgress);
-   if(step.fraction===1)next('cross',[...a.path,...exitDetour.slice(1)]);
+   if(reached)next('cross',exitDetour.slice());
   }
   else if(a.phase==='cross'&&walk(exitCrossAt)){
    lastTarget='exit';exit();return true;

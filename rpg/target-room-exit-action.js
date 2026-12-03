@@ -3,7 +3,9 @@
 export const exitReachRoot=Object.freeze({x:176,y:785});
 export const exitReachHeading=5;
 export const exitPullTo=.50;
-export const exitCrossAt=.80;
+// Hold a narrower angle that still leaves the 18 px
+// crossing envelope clear, including the oak edge and both jambs.
+export const exitCrossAt=.725;
 export const exitReleaseRoot=Object.freeze({x:188,y:815});
 export const exitDetour=Object.freeze([{x:163,y:871},{x:110,y:872},{x:110,y:749}].map(Object.freeze));
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -21,12 +23,14 @@ export function roomExitDoorClock(phase,elapsed,reduced=false){
  const eased=ease(fraction);
  return {
   fraction,
-  progress:phase==='pull'?exitPullTo*eased:phase==='lower'||phase==='step'?exitPullTo:
-   phase==='clear'?exitPullTo+(exitCrossAt-exitPullTo)*eased:phase==='cross'?exitCrossAt:0,
+  // The heavy slab carries its momentum only while she lowers her arm.
+  // Both subsequent walking legs start at and keep the same held angle.
+  progress:phase==='pull'?exitPullTo*eased:phase==='lower'?exitPullTo+(exitCrossAt-exitPullTo)*eased:
+   phase==='step'||phase==='cross'?exitCrossAt:0,
  };
 }
 function durationFraction(phase,elapsed,reduced){
- const duration=durations[phase]??(phase==='clear'?260:0);
+ const duration=durations[phase]??0;
  return reduced?1:duration?clamp(elapsed/duration):0;
 }
 // The projected latch edge on the floor includes the actual 2× oak
