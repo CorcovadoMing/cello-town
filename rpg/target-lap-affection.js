@@ -1,7 +1,20 @@
 // Only selects complete registered dyad slots. No hitbox or actor route.
 const pause=6550;
 // Ordinary open eyes remain the exact existing heroine and cat artwork.
-const strokes=[[12,165],[13,245],[1,390],[2,300],[3,420],[4,515],[5,245]];
+// One settle-in, then four visibly separate forehead → shoulder → tail
+// strokes. The release and short lifted-hand pause keep each one readable.
+const settle=[[12,165],[13,245],[1,390]];
+const rhythms=[
+ [300,420,515,245,145],
+ [325,400,465,255,185],
+ [280,455,495,260,150],
+ [330,460,525,300,0],
+];
+const strokes=rhythms.flatMap(([head,shoulder,tail,release,pause],stroke)=>[
+ [2,head,stroke+1],[3,shoulder,stroke+1],[4,tail,stroke+1],[5,release,stroke+1],
+ ...(pause>0?[[1,pause,0]]:[]),
+]);
+const program=[...settle,...strokes];
 // The interruption is only the existing 83ms hand-off into the cat's
 // established dismount. Leave from the last rendered whole pair, not
 // the end-of-stroke drawing if her hand hasn't reached the tail yet.
@@ -10,8 +23,8 @@ const withdrawal={
  3:[3,5],4:[4,5],5:[5],
 };
 export function createLapAffection(){
- let style=null,at=null,interrupt=null,seen=false,live=-1;
- const reset=()=>{style=at=interrupt=null;seen=false;live=-1;};
+ let style=null,at=null,interrupt=null,seen=false,live=-1,slot=-1,shownAt=null;
+ const reset=()=>{style=at=interrupt=shownAt=null;seen=false;live=slot=-1;};
  const pose=(raw,kind)=>raw>=12?raw+(kind==='folded'?2:0):raw+(kind==='folded'?6:0);
  return {
   reset,
@@ -38,17 +51,17 @@ export function createLapAffection(){
    if(seen)return null;
    style??=poseStyle==='folded'?'folded':'palms';
    at??=now;
-   let elapsed=now-at-pause;
-   if(elapsed<0)return null;
-   for(const [index,hold] of strokes){
-    if(elapsed<hold){
-     live=index;
-     return {index:pose(index,style),action:index===2?'forehead':index===3?'shoulders':index===4?'tail-root':index===5?'release':index===1?'close':index>=12?'closing':'rest-open'};
-    }
-    elapsed-=hold;
+   if(now-at<pause)return null;
+   if(slot<0){slot=0;shownAt=now;}
+   else if(now-shownAt>=program[slot][1]){
+    // Even on a slow paint, do not skip the hand contacting the forehead,
+    // shoulder, or tail. User exit still takes its separate short path.
+    slot++;shownAt=now;
    }
-   seen=true;live=-1;
-   return null;
+   if(slot>=program.length){seen=true;live=-1;return null;}
+   const [index,,stroke=0]=program[slot];live=index;
+   return {index:pose(index,style),stroke,action:index===2?'forehead':index===3?'shoulders':index===4?'tail-root':index===5?'release':index===1?'close':index>=12?'closing':'rest-open'};
+
   },
  };
 }

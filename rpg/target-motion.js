@@ -1,5 +1,5 @@
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
-import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=355-paired-cat-face';
+import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
 import {catBrakePose,catBrakeMs} from './target-cat-brake.js?v=303-side-contact';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
 import {catEastLickCel,createCatEastLickRelease} from './target-cat-east-lick.js?v=301-chest-contact';
@@ -258,7 +258,7 @@ function warmLapActingBlink(){
   .then(frames=>lapActingBlinkAtlas=new Map(frames.map(frame=>[frame.key,frame]))).catch(()=>null);
 }
 const lapAffection=createLapAffection();
-if(batch&&catAuthored)import('./target-lap-affection-whole-redraw-art.js?v=384-door-bench').then(async ({wholeLapRedrawAsset})=>{
+if(batch&&catAuthored)import('./target-lap-affection-whole-redraw-art.js?v=358-registered-pair').then(async ({wholeLapRedrawAsset})=>{
  const frames=await prepareAtlas(wholeLapRedrawAsset);
  if(frames.length!==16)throw Error('Incomplete whole lap redraw');
  lapAffectionArt=frames;
@@ -1265,7 +1265,10 @@ function hitsRestingLapCat(point){
  if(bench?.state!=='seated'||catLap.view()?.phase!=='lap')return false;
  if(lapPairedFace){
   const {pose,root,zoom,style}=lapPairedFace,sample=benchLapCatPixel(point,root,pose,zoom);
-  if(sample&&wholePairCatFacePixel(sample.x-pose.rect[0],sample.y-pose.rect[1],style)&&
+  const reg=pose.benchRegistration;
+  const px=sample&&sample.x-pose.rect[0],py=sample&&sample.y-pose.rect[1];
+  const hx=reg?(px-reg.foot)/reg.ax+reg.foot:px,hy=reg?(py-reg.height-reg.by)/reg.ay+reg.height:py;
+  if(sample&&wholePairCatFacePixel(hx,hy,style)&&
     visibleCatPixel(point,root,pose,zoom))return true;
  }
  const root=lastCat,pose=wholeLapArt?.[root.wholeLapCel]??loafArt?.[root.loafCel];
