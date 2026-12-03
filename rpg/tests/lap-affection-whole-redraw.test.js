@@ -1,0 +1,49 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {wholeLapRedrawAsset} from '../target-lap-affection-whole-redraw-art.js';
+import {lapAffectionAsset} from '../target-lap-affection-art.js';
+import {decodePng} from '../../art/next/scene-png.mjs';
+
+const source=new URL('../../art/next/source/actors/lap-affection-whole-redraw.png',import.meta.url);
+const bytes=asset=>Buffer.from(asset.source.split(',')[1],'base64');
+const raster=decodePng(bytes(wholeLapRedrawAsset));
+const rect=(atlas,frame)=>{
+ const [x,y,w,h]=frame.rect,out=Buffer.alloc(w*h*4);
+ for(let row=0;row<h;row++){
+  const p=((y+row)*atlas.width+x)*4;
+  atlas.pixels.copy(out,row*w*4,p,p+w*4);
+ }
+ return out;
+};
+
+test('full two-style redraw has independent source and unchanged complete-cell registration',()=>{
+ assert.ok(bytes(wholeLapRedrawAsset).equals(readFileSync(source)));
+ assert.ok(!bytes(wholeLapRedrawAsset).equals(bytes(lapAffectionAsset)));
+ assert.deepEqual(wholeLapRedrawAsset.frames,lapAffectionAsset.frames);
+ assert.equal(wholeLapRedrawAsset.frames.length,16);
+ for(const frame of wholeLapRedrawAsset.frames){
+  const src=rect(raster,frame);
+  const alpha=(x,y)=>src[(y*112+x)*4+3];
+  // Same feet anchor, with no trim on the cropped native playing cell.
+  assert.ok([61,65,69,73].some(x=>alpha(x,143)>100));
+  assert.ok([0,111].every(x=>Array.from({length:147},(_,y)=>alpha(x,y)).every(a=>a===0)));
+ }
+});
+
+test('eyes and stroke stages are authored in distinct complete dyads for both sitting styles',()=>{
+ const cels=wholeLapRedrawAsset.frames.map(f=>rect(raster,f));
+ for(const [neutral,close,forehead,shoulder,tail,release] of [[12,1,2,3,4,5],[14,7,8,9,10,11]]){
+  const a=cels[neutral],b=cels[forehead];
+  assert.equal(new Set([close,forehead,shoulder,tail,release].map(i=>cels[i].toString('base64'))).size,5);
+  // Whole-sprite redraw, not a face or hand overlay: head and case regions both differ from rest.
+  for(const [x0,x1,y0,y1] of [[54,80,46,68],[12,39,10,39]]){
+   let diffs=0;
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const k=(y*112+x)*4; if(a[k+3]>170&&b[k+3]>170&&!a.subarray(k,k+3).equals(b.subarray(k,k+3)))diffs++;
+   }
+   assert.ok(diffs>130);
+  }
+ }
+ assert.ok(!cels[2].equals(cels[8])); // Both complete poses, not a mirrored/duplicated style.
+});

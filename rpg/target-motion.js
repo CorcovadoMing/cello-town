@@ -252,15 +252,20 @@ let benchCoilEast=null;
 if(batch&&catAuthored)import('./target-cat-bench-coil-art.js?v=292-native-east').then(async ({catBenchCoilEast})=>{
  benchCoilEast=await prepareAtlas(catBenchCoilEast);
 }).catch(()=>{});
-let wholeLapArt=null,lapAffectionArt=null,lapAffectionFrame=null,lapActingBlink=-1,lapActingBlinkAtlas=null,lapActingBlinkJob=null;
+let wholeLapArt=null,lapAffectionArt=null,lapAffectionFrame=null,lapActingBlink=-1,lapActingBlinkAtlas=null,lapActingBlinkJob=null,lapRedrawIntrinsicEyes=false;
 function warmLapActingBlink(){
  return lapActingBlinkJob??=import('./target-lap-affection-blink-art.js').then(m=>prepareAtlas(m.lapAffectionBlink))
   .then(frames=>lapActingBlinkAtlas=new Map(frames.map(frame=>[frame.key,frame]))).catch(()=>null);
 }
 const lapAffection=createLapAffection();
-if(batch&&catAuthored)import('./target-lap-affection-art.js?v=311-complete-acting').then(async ({lapAffectionAsset})=>{
+if(batch&&catAuthored)import('./target-lap-affection-whole-redraw-art.js').then(async ({wholeLapRedrawAsset})=>{
+ const frames=await prepareAtlas(wholeLapRedrawAsset);
+ if(frames.length!==16)throw Error('Incomplete whole lap redraw');
+ lapAffectionArt=frames;
+ lapRedrawIntrinsicEyes=true;
+}).catch(()=>import('./target-lap-affection-art.js?v=311-complete-acting').then(async ({lapAffectionAsset})=>{
  lapAffectionArt=await prepareAtlas(lapAffectionAsset);
-}).catch(()=>{});
+}).catch(()=>{}));
 if(batch&&catAuthored&&!matchMedia("(prefers-reduced-motion: reduce)").matches)import('./target-cat-lap-whole-art.js?v=309-southeast-whole-action').then(async ({catWholeLap})=>{
  wholeLapArt=await prepareAtlas(catWholeLap);
 }).catch(()=>{});
@@ -1070,8 +1075,9 @@ function loop(t){
  const seGazeBlinkPose=blink>=0&&heroBody?.action==='notice'&&heroBody.heading===1&&
   Number.isInteger(heroBody.frame)&&heroNoticeAtlas&&!figure.walking&&figure.seat==null?seGazeBlinkAtlas?.[heroBody.frame*2+blink]:null;
  seGazeBlink=seGazeBlinkPose?blink:-1;
- if(!still.matches&&lap?.wholeLapStyle&&lap.phase==='lap')warmLapActingBlink();
- const lapActingBlinkPose=blink>=0&&lapAffectionFrame&&lapAffectionFrame.action!=='interrupt'?
+ // The complete new cels include their own lid and gaze phases. Keep legacy blink only with its matching fallback body.
+ if(lapAffectionArt&&!lapRedrawIntrinsicEyes&&!still.matches&&lap?.wholeLapStyle&&lap.phase==='lap')warmLapActingBlink();
+ const lapActingBlinkPose=!lapRedrawIntrinsicEyes&&blink>=0&&lapAffectionFrame&&lapAffectionFrame.action!=='interrupt'?
   lapActingBlinkAtlas?.get(lapAffectionFrame.index*2+blink):null;
  lapActingBlink=lapActingBlinkPose?blink:-1;
  const affectionPose=lapActingBlinkPose??openAffectionPose;
