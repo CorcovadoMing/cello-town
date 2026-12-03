@@ -1,7 +1,7 @@
 // Independent object footprints, not an allow-list of paths. Coordinates share
 // the reference plate's space. In a mesh renderer, these come from each model
 // instance's ground projection; the collision/navigation interface stays the same.
-import {createNavigation} from './navigation.js?v=51';
+import {createNavigation} from './navigation.js?v=283-room-raster';
 import {patioObjects} from './target-patio.js?v=138';
 import {townBench} from './target-bench.js?v=080';
 

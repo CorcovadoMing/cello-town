@@ -12,7 +12,7 @@ export function startupTransferSummary(entries,baseUrl, cutoff=Infinity){
  const base=new URL('.',baseUrl);let network=0,bytes=0,reused=0;
  for(const e of entries){
   if(e.responseEnd>cutoff||!e.name?.startsWith(base.href))continue;
-  if(!/^target-.*\.js$|^visual-target\.html$/.test(new URL(e.name).pathname.slice(base.pathname.length)))continue;
+  if(!/^(?:target-.*\.js|navigation\.js|visual-target\.html)$/.test(new URL(e.name).pathname.slice(base.pathname.length)))continue;
   if(e.transferSize>0){network++;bytes+=e.transferSize;}
   // Zero transfer is observable. Treat it as reuse only when there is a
   // non-empty body and the browser explicitly gives a cache delivery type.
@@ -21,7 +21,7 @@ export function startupTransferSummary(entries,baseUrl, cutoff=Infinity){
  return {network,bytes,reused};
 }
 export async function startTown({
- doc=globalThis.document,load=()=>import('./target-motion.js?v=431-portal-published-art'),
+ doc=globalThis.document,load=()=>import('./target-motion.js?v=432-nav-boot'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
 }={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),
