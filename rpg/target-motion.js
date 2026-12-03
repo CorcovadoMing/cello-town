@@ -27,7 +27,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=426-cat-door-pocket";
+import {createTargetRoom} from "./target-room.js?v=428-cello-visible-contact";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';

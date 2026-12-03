@@ -11,7 +11,7 @@ import {advanceRoomExitCat,planRoomExitCat,roomExitCatOwnsRoute} from './target-
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=371-grounded-prism';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
-import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=379-stone-cello';
+import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloContactPreviewReady,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=428-cello-visible-contact';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs,scoreReleaseCel} from './target-room-manuscript.js?v=383-score-return';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
@@ -749,8 +749,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   // actually reaching, lower on those same planted toes before consuming
   // that route; newer valid touches replace it even during withdrawal.
   const kind=pending?.celloKind;
-  if(kind&&inspectionTurn?.reachAt!=null&&celloAbortCel(celloCel,0)>=0&&!media.matches&&!document.hidden)
-   celloMoment={kind,phase:'abort',from:celloCel,at:null};
+  const previewContact=inspectionTurn?.visibleContactAt!=null;
+  if(kind&&inspectionTurn?.reachAt!=null&&celloAbortCel(celloCel,0,previewContact)>=0&&!media.matches&&!document.hidden)
+   celloMoment={kind,phase:'abort',from:celloCel,previewContact,at:null};
   else if(celloMoment?.phase!=='abort')celloMoment=null;
   celloCel=-1;
   if(kind)pending=inspectionTurn=null;
@@ -958,7 +959,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
    if(media.matches||(celloMoment.phase==='abort'&&(document.hidden||inputLocked())))celloMoment=null;
    else if(celloMoment.phase==='abort'){
     celloMoment.at??=t;
-    celloCel=celloAbortCel(celloMoment.from,t-celloMoment.at);
+    celloCel=celloAbortCel(celloMoment.from,t-celloMoment.at,celloMoment.previewContact);
     if(celloCel<0)celloMoment=null;
    }else if(celloMoment.phase==='hold'&&root?.d.open)celloCel=celloFirstContactCel;
    else{
@@ -998,8 +999,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
        const elapsed=t-inspectionTurn.reachAt,rear=o.celloKind==='rear';
        if(elapsed<celloFirstContactMs[o.celloKind])celloCel=(rear?celloTiptoeCel:celloReachCel)(elapsed);
        else{
-        celloCel=celloFirstContactCel;celloMoment={kind:o.celloKind,phase:'hold'};
-        pending=inspectionTurn=null;interact(o);
+        celloCel=celloFirstContactCel;
+        inspectionTurn.visibleContactAt??=t;
+        if(celloContactPreviewReady(inspectionTurn.visibleContactAt,t)){
+         celloMoment={kind:o.celloKind,phase:'hold'};
+         pending=inspectionTurn=null;interact(o);
+        }
        }
       }else if(atlas.failed||t-inspectionTurn.at>1250){pending=inspectionTurn=null;interact(o);}
      }else{pending=inspectionTurn=null;interact(o);}

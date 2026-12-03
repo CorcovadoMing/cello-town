@@ -73,3 +73,14 @@ test('a pre-contact cello cancellation returns from the exact lifted pose using 
  assert.equal(celloAbortCel(3,10),-1);
  assert.equal(celloAbortCel(2,NaN),-1);
 });
+
+test('the contact preview begins on first rendered contact and can be interrupted without opening information',async()=>{
+ const {celloContactPreviewReady,celloUnobscuredContactMs,celloAbortCel}=await import('../target-room-cello-action.js');
+ assert.equal(celloUnobscuredContactMs,140);
+ assert.equal(celloContactPreviewReady(null,600),false);
+ assert.equal(celloContactPreviewReady(600,600),false);
+ assert.equal(celloContactPreviewReady(600,739),false);
+ assert.equal(celloContactPreviewReady(600,740),true);
+ assert.deepEqual([0,21,22,47,48,90,91,125,126].map(t=>celloAbortCel(3,t,true)),[3,3,2,2,1,1,0,0,-1]);
+ assert.equal(celloAbortCel(3,0,false),-1);
+});
