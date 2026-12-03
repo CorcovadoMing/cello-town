@@ -1047,6 +1047,36 @@
       }
     },
     {
+      "id": "garden-white-arc-east-complete-daisy-native",
+      "group": "vegetation",
+      "title": "白菊弧帶右端的完整原位花株",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-white-arc-east-complete-daisy-native.png",
+      "qa": "重建被切成直條的整朵白菊：花瓣、黃蕊和接地莖。保留瓣縫、鄰株與原來投影，不把後方草色填進花內。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 33,
+          "height": 62
+        },
+        "pivotInBoxPx": {
+          "x": 24,
+          "y": 60
+        },
+        "topLeftInScenePx": {
+          "x": 1265,
+          "y": 559
+        }
+      },
+      "targetPng": {
+        "width": 33,
+        "height": 62,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-daisy-aligned",
       "group": "vegetation",
       "title": "花圃白色雛菊弧帶｜原圖透明圖層",
