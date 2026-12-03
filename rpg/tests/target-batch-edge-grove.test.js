@@ -80,3 +80,14 @@ test('right fork closes gaps with several shaded branches, not one detached leaf
  assert.ok(rightForkBridges.some(p=>p.light>=1&&p.w<65));
  assert.deepEqual(edgeGroveRoots.tree,{x:1662,y:736});
 });
+
+test('upper east sunlit oak blades retain solid interiors and the adjacent true openings',async()=>{
+ const {source}=await import('../target-batch-01-right-oak-native-canopy.js');
+ const {decodePng}=await import('../../art/next/scene-png.mjs');
+ const {nativeRightOakCanopy:{x,y,w,h}}=await import('../target-batch-edge-grove.js');
+ const a=decodePng(Buffer.from(source.split(',')[1],'base64'));
+ assert.deepEqual([a.width,a.height,a.bpp],[w,h,4]);
+ const opacity=(u,v)=>a.pixels[((v-y)*w+u-x)*4+3];
+ for(const p of [[1647,178],[1653,181],[1665,187]])assert.ok(opacity(...p)>=222);
+ for(const p of [[1642,174],[1651,173],[1640,177],[1660,170]])assert.equal(opacity(...p),0);
+});
