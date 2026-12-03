@@ -8,7 +8,14 @@ export const exitReleaseRoot=Object.freeze({x:188,y:815});
 export const exitDetour=Object.freeze([{x:163,y:871},{x:110,y:872},{x:110,y:749}].map(Object.freeze));
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>x*x*(3-2*x);
-const durations={reach:390,pull:680,lower:330};
+export const exitPullMs=980;
+const durations={reach:390,pull:exitPullMs,lower:330};
+// A short backed step happens while the hand carries load and the latch
+// moves. Keep the tail of the existing release route and actual opening.
+export function exitPullFootRoot(progress){
+ const u=ease(clamp((progress-.115)/(.5-.115)));
+ return {x:exitReachRoot.x+13*u,y:exitReachRoot.y+11*u};
+}
 export function roomExitDoorClock(phase,elapsed,reduced=false){
  const fraction=durationFraction(phase,elapsed,reduced);
  const eased=ease(fraction);

@@ -2,7 +2,7 @@ import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
-import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitDoorClearance} from './target-room-exit-action.js?v=314-private-exit';
+import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=352-native-backward-pull';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
 import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=379-stone-cello';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
@@ -256,12 +256,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const palm=projectRoomOakPoint(arrivalWoodPoint.x,arrivalWoodPoint.y,doorProgress);
   return {phase,fraction,root:{...arrivalRoomStance},palm:{x:palm.x,y:palm.y},opening:arrivalClose.opening,cel:arrivalCel(),art:arrivalClose.renderArt};
  }
- let exitNavigation=null,exitDoorAction=null,exitSafetyOpening=null,exitReachFrames=null,exitReachJob=null;
+ let exitNavigation=null,exitDoorAction=null,exitSafetyOpening=null,exitReachFrames=null,exitReachJob=null,exitCatWait=null;
  const exitCel=()=>exitReachFrames&&exitDoorAction&&!media.matches&&!document.hidden?
   roomExitReachCel(exitDoorAction.phase,exitDoorAction.fraction,doorProgress):-1;
  function warmExitReach(){
   if(!authoredHero||media.matches||exitReachFrames||exitReachJob)return;
-  exitReachJob=import('./target-room-exit-reach-art.js?v=314-native-grip').then(async ({heroRoomExitReach})=>{
+  exitReachJob=import('./target-room-exit-reach-art.js?v=352-native-backward-pull').then(async ({heroRoomExitReach})=>{
    const sheet=await image(heroRoomExitReach.source);
    exitReachFrames=heroRoomExitReach.frames.map(frame=>({...frame,sheet}));
   }).catch(()=>{}).finally(()=>{exitReachJob=null;});
@@ -444,7 +444,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    arrivalClose={opening,elapsed:0,from:actor.heading,renderArt,sample:sampleRoomArrivalClose(0,opening,!renderArt)};
    doorProgress=opening;doorSwing.closeFrom(0,now);
   }else{arrivalClose=null;doorSwing.enter(now,media.matches);doorProgress=media.matches?0:1;}
-  exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=null;
+  exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=exitCatWait=null;
   roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null}={}){
@@ -506,12 +506,36 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  }
  function cancelExitAction(){
   if(!exitDoorAction)return;
-  exitDoorAction=null;
+  exitDoorAction=exitCatWait=null;
   if(doorProgress>0){
    // Don't shut the leaf onto an interrupted actor still on the sill.
    if(actor.x<222&&actor.y<870)exitSafetyOpening=doorProgress;
    else doorSwing.closeFrom(doorProgress,performance.now());
   }
+ }
+ function waitByExit(cat,dt){
+  if(!exitDoorAction||media.matches||document.hidden){exitCatWait=null;return null;}
+  if(!exitCatWait){
+   const nearby=cat.x<254&&cat.y<835;
+   let goal=null;
+   // Do not send her through the player or through the latch-side sill.
+   // Let a waking cat choose a short ordinary line away from the swing.
+   if(nearby)for(const [x,y] of [[285,810],[292,849],[205,869]]){
+    const candidate={x,y},d=Math.hypot(x-cat.x,y-cat.y);
+    if(d<15||d>165||!navigation.lineClear(cat,candidate))continue;
+    const rightward=x>=cat.x-1,southward=y>=cat.y+15;
+    if(rightward||southward){goal=candidate;break;}
+   }
+   exitCatWait={goal};
+  }
+  const goal=exitCatWait.goal,current=companion.view();
+  if(!goal)return current;
+  const dx=goal.x-current.x,dy=goal.y-current.y,d=Math.hypot(dx,dy);
+  if(d<.2){exitCatWait.goal=null;return current;}
+  const step=Math.min(d,165*dt);
+  const to={x:current.x+dx*step/d,y:current.y+dy*step/d};
+  if(step<.01||!navigation.lineClear(current,to)||!companion.rebase(to,current.travel+step))return current;
+  return {...companion.view(),walking:true};
  }
  function advanceExitAction(t,dt){
   const a=exitDoorAction;
@@ -524,6 +548,13 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   }
   const step=roomExitDoorClock(a.phase,t-a.at,media.matches);
   a.fraction=step.fraction;doorProgress=step.progress;
+  if(a.phase==='pull'&&!media.matches){
+   const root=exitPullFootRoot(step.progress);
+   if(exitNavigation.lineClear(actor,root)){
+    actor.travel+=Math.hypot(root.x-actor.x,root.y-actor.y);
+    actor.x=root.x;actor.y=root.y;
+   }
+  }
   if(a.phase==='reach'&&step.fraction===1)next('pull');
   else if(a.phase==='pull'&&step.fraction===1)next('lower');
   else if(a.phase==='lower'&&step.fraction===1)next('step',[exitReleaseRoot]);
@@ -797,8 +828,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    }
    // Leave at once, but give the room cat its planted seated rise before
    // it follows. The already moving heroine never waits for this cat pose.
-   if(!catAwake&&!media.matches&&!document.hidden&&pet.authored)catWakeAt=t;
-   catAwake=true;
+   if(!exitDoorAction){
+    if(!catAwake&&!media.matches&&!document.hidden&&pet.authored)catWakeAt=t;
+    catAwake=true;
+   }
   }
   if(authoredHero)heroStride=advanceHeroLocomotion(heroStride,actor.travel,actor.heading,cameraScale(actor.y),actor.locomotionMode);
   // Hold the next authored contact only for unreserved floor arrivals.
@@ -819,7 +852,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
 
   // The approved painted cat stays where it is until an actual walk,
   // explicit recall, or ordinary idle wake. Reduced motion never starts an outing.
-  if(!catAwake&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open){
+  if(!catAwake&&!exitDoorAction&&t-lightStart>6200&&!media.matches&&!document.hidden&&!root?.d.open){
    catAwake=true;
    if(!actor.walking&&!route.length&&!pending&&pet.authored)catWakeAt=t;
   }
@@ -829,7 +862,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
     const loaded=catRestFrames();
     if(loaded?.loaf?.length>=21&&loaded?.seated?.length>20)catRestAtlas=loaded;
    }
-   const departing=actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
+   const departing=!!exitDoorAction||actor.walking||route.length>0||keys.size>0||!!pending||petApproach||touchPet.active()||
     companion.behavior().mode==='called'||!!root?.d.open;
    if(departing||media.matches||document.hidden||inputLocked())catReactionAt=null;
    catReaction=catReactionAt===null?null:roomCatTapSample(cat.heading,Math.max(0,t-catReactionAt),catReactionTurn);
@@ -845,7 +878,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    catRest=waking??east??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
    if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
+   else if(exitDoorAction&&!media.matches)cat=waitByExit(cat,dt)??companion.view();
    else if(!root?.d.open&&!document.hidden){
+    exitCatWait=null;
     const sidestep=companion.yieldTo(actor,dt);
     const pivotClear=!actor.walking&&!route.length&&!pending&&!keys.size&&!media.matches&&
      companion.behavior().mode==='called'&&!sidestep;

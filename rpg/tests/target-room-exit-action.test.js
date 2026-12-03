@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exitReachRoot,exitReleaseRoot,exitPullTo,exitCrossAt,exitDetour,roomExitDoorClock,exitClearOfDoor,exitDoorFloorEdge} from '../target-room-exit-action.js';
+import {exitReachRoot,exitReleaseRoot,exitPullTo,exitCrossAt,exitDetour,roomExitDoorClock,exitPullFootRoot,exitPullMs,exitClearOfDoor,exitDoorFloorEdge} from '../target-room-exit-action.js';
 import {createRoomNavigation,roomSpawn} from '../target-room.js';
 
 test('full wood swing never passes the fixed authored opening target',()=>{
- const fractions=[0,170,340,510,680].map(t=>roomExitDoorClock('pull',t));
+ const fractions=[0,.25,.5,.75,1].map(t=>roomExitDoorClock('pull',t*exitPullMs));
  assert.deepEqual(fractions.map(q=>q.fraction),[0,.25,.5,.75,1]);
  assert.equal(fractions.at(-1).progress,exitPullTo);
  assert.equal(roomExitDoorClock('lower',100).progress,exitPullTo);
@@ -44,4 +44,19 @@ test('withdrawal and simultaneous leaf settling keep the approach side clear bef
   const at={x:r.x+(d.x-r.x)*f,y:r.y+(d.y-r.y)*f};
   for(let q=0;q<=1;q+=.025)assert.ok(exitClearOfDoor(at,roomExitDoorClock('clear',260*q).progress,18));
  }
+});
+
+test('the heroine backs away during loaded contact on a continuous, walkable trajectory',()=>{
+ const nav=createRoomNavigation(10,{ignoreOldDoorLeaf:true});
+ let previous=exitPullFootRoot(0);
+ assert.deepEqual(previous,exitReachRoot);
+ for(let k=1;k<=100;k++){
+  const opening=.5*k/100,next=exitPullFootRoot(opening),step=Math.hypot(next.x-previous.x,next.y-previous.y);
+  assert.ok(step<.34&&nav.lineClear(previous,next));
+  assert.ok(exitClearOfDoor(next,opening,5.18));
+  assert.ok(next.x>=previous.x&&next.y>=previous.y);
+  previous=next;
+ }
+ assert.deepEqual(previous,{x:189,y:796});
+ assert.ok(nav.lineClear(previous,exitReleaseRoot));
 });
