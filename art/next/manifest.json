@@ -199,6 +199,36 @@
       }
     },
     {
+      "id": "left-oak-root-sunlit-knot-native",
+      "group": "terrain",
+      "title": "左橡樹主根右側的短根結",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-root-sunlit-knot-native.png",
+      "qa": "獨立補回日照的曲面根結與接地輪廓；主根、活動地被及小徑不動。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 45,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 334,
+          "y": 411
+        }
+      },
+      "targetPng": {
+        "width": 45,
+        "height": 32,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "left-oak-root-contact-native",
       "group": "outdoors",
       "title": "左橡樹根部｜接地暗面與地表紋理",
