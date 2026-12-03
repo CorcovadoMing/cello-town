@@ -52,3 +52,21 @@ export function createLapAffection(){
   },
  };
 }
+
+// Registered 112×147 whole-pair face regions from the redrawn cels. These
+// intentionally omit the ears near the sleeve and the hand on the shoulder.
+// The caller still tests source alpha at the actual rendered atlas point.
+const pairedCatFaces=Object.freeze({
+ palms:[[77,93],[84,88],[89,90],[93,94],[94,99],[90,104],[80,105],[77,101]],
+ folded:[[77,91],[83,86],[89,87],[94,93],[94,99],[89,103],[79,103],[76,98]],
+});
+export function wholePairCatFacePixel(x,y,style){
+ const outline=pairedCatFaces[style];
+ if(!outline||!Number.isFinite(x)||!Number.isFinite(y))return false;
+ let inside=false;
+ for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+  const [ax,ay]=outline[i],[bx,by]=outline[j];
+  if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+ }
+ return inside;
+}

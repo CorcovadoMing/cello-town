@@ -1,5 +1,5 @@
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
-import {createLapAffection} from './target-lap-affection.js?v=378-oak-lap';
+import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=355-paired-cat-face';
 import {catBrakePose,catBrakeMs} from './target-cat-brake.js?v=303-side-contact';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
 import {catEastLickCel,createCatEastLickRelease} from './target-cat-east-lick.js?v=301-chest-contact';
@@ -252,7 +252,7 @@ let benchCoilEast=null;
 if(batch&&catAuthored)import('./target-cat-bench-coil-art.js?v=292-native-east').then(async ({catBenchCoilEast})=>{
  benchCoilEast=await prepareAtlas(catBenchCoilEast);
 }).catch(()=>{});
-let wholeLapArt=null,lapAffectionArt=null,lapAffectionFrame=null,lapActingBlink=-1,lapActingBlinkAtlas=null,lapActingBlinkJob=null,lapRedrawIntrinsicEyes=false;
+let wholeLapArt=null,lapAffectionArt=null,lapAffectionFrame=null,lapActingBlink=-1,lapActingBlinkAtlas=null,lapActingBlinkJob=null,lapRedrawIntrinsicEyes=false,lapPairedFace=null;
 function warmLapActingBlink(){
  return lapActingBlinkJob??=import('./target-lap-affection-blink-art.js').then(m=>prepareAtlas(m.lapAffectionBlink))
   .then(frames=>lapActingBlinkAtlas=new Map(frames.map(frame=>[frame.key,frame]))).catch(()=>null);
@@ -495,7 +495,7 @@ function reset(paint=true){
  heroPet.cancel();catPetResponse.reset();heroPetRouteActive=false;heroPetPose=null;
  touchRoute.reset();
  if(room.active())room.exit();
- catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;
+ catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;lapPairedFace=null;
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
  eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
@@ -1081,6 +1081,8 @@ function loop(t){
   lapActingBlinkAtlas?.get(lapAffectionFrame.index*2+blink):null;
  lapActingBlink=lapActingBlinkPose?blink:-1;
  const affectionPose=lapActingBlinkPose??openAffectionPose;
+ lapPairedFace=lapRedrawIntrinsicEyes&&affectionPose&&lap?.phase==='lap'?
+  {pose:affectionPose,root:{x:figure.x,y:figure.y},zoom:outdoorActorScale(figure.groundY??figure.y),style:lap.wholeLapStyle}:null;
  if(!still.matches&&(heroPetRouteActive||heroPetPose?.stroke))petStrokeBlinkBank.warm();
  petStrokeBlink=heroPetPose?.stroke&&figure.seat==null&&!figure.walking&&petStrokeBlinkBank.ready?blink:-1;
  const directionBank=blinkBanks[figure.heading];
@@ -1261,6 +1263,11 @@ function seatedPatioHidesCat(seat,cat){
 }
 function hitsRestingLapCat(point){
  if(bench?.state!=='seated'||catLap.view()?.phase!=='lap')return false;
+ if(lapPairedFace){
+  const {pose,root,zoom,style}=lapPairedFace,sample=benchLapCatPixel(point,root,pose,zoom);
+  if(sample&&wholePairCatFacePixel(sample.x-pose.rect[0],sample.y-pose.rect[1],style)&&
+    visibleCatPixel(point,root,pose,zoom))return true;
+ }
  const root=lastCat,pose=wholeLapArt?.[root.wholeLapCel]??loafArt?.[root.loafCel];
  return visibleCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
 }

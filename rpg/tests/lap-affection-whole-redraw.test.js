@@ -47,3 +47,21 @@ test('eyes and stroke stages are authored in distinct complete dyads for both si
  }
  assert.ok(!cels[2].equals(cels[8])); // Both complete poses, not a mirrored/duplicated style.
 });
+
+import {wholePairCatFacePixel} from '../target-lap-affection.js';
+import {benchLapCatPixel,benchTapHit} from '../target-bench.js';
+import {outdoorActorScale} from '../target-authored-walk.js';
+import {catWholeLap} from '../target-cat-lap-whole-art.js';
+test('visible paired cheek owns the touch that the concealed single cat would leak to the bench',()=>{
+ const single=decodePng(bytes(catWholeLap));
+ for(const [style,cel,solo,point] of [['palms',3,3,{x:1491,y:415}],['folded',9,9,{x:1492,y:412}]]){
+  const pose=wholeLapRedrawAsset.frames[cel],p=benchLapCatPixel(point,{x:1476,y:465},pose,outdoorActorScale(490));
+  assert.equal(benchTapHit(point),true);
+  assert.equal(wholePairCatFacePixel(p.x-pose.rect[0],p.y-pose.rect[1],style),true);
+  assert.ok(raster.pixels[(p.y*raster.width+p.x)*4+3]>225);
+  const old=benchLapCatPixel(point,{x:1479,y:441},catWholeLap.frames[solo],outdoorActorScale(491));
+  assert.ok(!old||single.pixels[(old.y*single.width+old.x)*4+3]<112);
+  for(const [x,y] of [[64,94],[65,82],[69,91],[77,110],[105,97],[54,142]])
+   assert.equal(wholePairCatFacePixel(x,y,style),false);
+ }
+});
