@@ -6097,6 +6097,36 @@
       }
     },
     {
+      "id": "cottage-hydrangea-rear-native-shrub",
+      "group": "vegetation",
+      "title": "石屋柵欄交界｜繡球後的原畫橄欖色基底灌木",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-hydrangea-rear-native-shrub.png",
+      "qa": "取核准戶外原畫同座標，獨立保留繡球後方直立的陰葉分枝；近側繡球、金葉、白花、柵欄與牆不入此圖。原葉叢的深度、支點與場景不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 151,
+          "height": 105
+        },
+        "pivotInBoxPx": {
+          "x": 75,
+          "y": 105
+        },
+        "topLeftInScenePx": {
+          "x": 904,
+          "y": 277
+        }
+      },
+      "targetPng": {
+        "width": 151,
+        "height": 105,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottageside-far-gold-shoot-native",
       "group": "vegetation",
       "title": "石屋旁欄後的遠景黃綠新梢",

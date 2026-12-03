@@ -141,14 +141,17 @@ function prepare(image,source,pin,buffer){
 }
 export const cottageHydrangeaPinkPin=piece('native-pink-below-hydrangea','nativeVergePink',1117.5,456,113,58,11,.45,.2,false,false);
 export const cottageWallVinePin=piece('native-wall-vine','wallVine',1176,278,156,157,23,.33,.18,false,false);
-export function makeCottageFlowers({lowerLanternIvy,meadowRearFork,ivoryWallBacking,ivoryWallShoots,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,nativeVergePink,rearShrub,buffer}){
- const art={lowerLanternIvy,blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,...(nativeVergePink?{nativeVergePink}:{}),...(wallVine?{wallVine}:{})};
- const pins=cottageFlowerPins.map(p=>nativeVergePink&&p.id==='pink-blossoms-on-left-path-verge'?cottageHydrangeaPinkPin:p);
+export function makeCottageFlowers({lowerLanternIvy,meadowRearFork,ivoryWallBacking,ivoryWallShoots,blueHydrangea,lupin,windowFlower,wallVine,barrelFlower,white,pink,nativeVergePink,nativeRearShrub,rearShrub,buffer}){
+ const art={lowerLanternIvy,blueHydrangea,lupin,windowFlower,barrelFlower,white,pink,rearShrub,...(nativeRearShrub?{nativeRearShrub}:{}),...(nativeVergePink?{nativeVergePink}:{}),...(wallVine?{wallVine}:{})};
+ const pins=cottageFlowerPins.map(p=>{
+  if(nativeRearShrub&&p.asset==='rearShrub')return {...p,asset:'nativeRearShrub',flip:false};
+  return nativeVergePink&&p.id==='pink-blossoms-on-left-path-verge'?cottageHydrangeaPinkPin:p;
+ });
  if(lowerLanternIvy)pins.push(piece('lower-lantern-ivy','lowerLanternIvy',1154,337,54,75,23,.23,.19,false,false));
  if(wallVine)pins.push(cottageWallVinePin);
  // Select the actual art first; a native replacement needs no scan of its fallback.
  const used=new Set(pins.map(pin=>pin.asset));
- const boxes=Object.fromEntries(Object.entries(art).filter(([asset])=>used.has(asset)).map(([k,img])=>[k,['lowerLanternIvy','blueHydrangea','white','lupin','windowFlower','barrelFlower','wallVine','nativeVergePink'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
+ const boxes=Object.fromEntries(Object.entries(art).filter(([asset])=>used.has(asset)).map(([k,img])=>[k,['nativeRearShrub','lowerLanternIvy','blueHydrangea','white','lupin','windowFlower','barrelFlower','wallVine','nativeVergePink'].includes(k)?[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height]:transparentBounds(img,buffer)]));
  if(nativeVergePink&&(boxes.nativeVergePink[2]!==cottageHydrangeaPinkPin.width||boxes.nativeVergePink[3]!==cottageHydrangeaPinkPin.height))throw Error('Native hydrangea companion dimensions disagree');
  const layers=pins.map(pin=>prepare(art[pin.asset],boxes[pin.asset],pin,buffer));
  const casters=layers.filter((_,i)=>pins[i].shadow);
