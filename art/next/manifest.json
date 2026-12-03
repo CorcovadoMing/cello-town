@@ -3779,6 +3779,40 @@
       }
     },
     {
+      "id": "cottage-east-clay-middle-weathered-edge-native",
+      "group": "architecture",
+      "title": "屋頂東中一枚拱瓦｜風化與圓弧接合",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-clay-middle-weathered-edge-native.png",
+      "qa": "從固定視角核對一枚拱瓦、瓦面風化與檐邊接合；不得改鄰瓦、木材、枝葉或屋身。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 32,
+          "height": 30
+        },
+        "pivotInBoxPx": {
+          "x": 16,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 1468,
+          "y": 116
+        }
+      },
+      "targetPng": {
+        "width": 32,
+        "height": 30,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 32,
+        "height": 30
+      }
+    },
+    {
       "id": "cottage-east-terminal-tile-mouths-native",
       "group": "architecture",
       "title": "石屋東檐末端兩個筒瓦口",
