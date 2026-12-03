@@ -8381,6 +8381,36 @@
       }
     },
     {
+      "id": "fence-center-west-weathered-upright-native",
+      "group": "architecture",
+      "title": "中西段柵欄木柱的圓頂與風化木面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-center-west-weathered-upright-native.png",
+      "qa": "單獨修復中西段木柱的圓頂、倒角與木紋，不移動橫桿、藤蔓、遠景與碰撞。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 33,
+          "height": 77
+        },
+        "pivotInBoxPx": {
+          "x": 17,
+          "y": 74
+        },
+        "topLeftInScenePx": {
+          "x": 470,
+          "y": 180
+        }
+      },
+      "targetPng": {
+        "width": 33,
+        "height": 77,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-west-post-upper-vine-spray-native",
       "group": "vegetation",
       "title": "西側木柱左方跨欄的上段藤葉",
