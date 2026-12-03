@@ -4899,6 +4899,40 @@
       }
     },
     {
+      "id": "foreground-trail-west-embedded-whole-slab-native",
+      "group": "vegetation",
+      "title": "步道左緣下段的半埋卵石與接地斜面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/foreground-trail-west-embedded-whole-slab-native.png",
+      "qa": "復原一整塊已存在石材的冠面、圓側面和接地底緣；不另畫旁邊草葉、裸土或其它卵石。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 52,
+          "height": 25
+        },
+        "pivotInBoxPx": {
+          "x": 25,
+          "y": 21
+        },
+        "topLeftInScenePx": {
+          "x": 543,
+          "y": 907
+        }
+      },
+      "targetPng": {
+        "width": 52,
+        "height": 25,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 52,
+        "height": 25
+      }
+    },
+    {
       "id": "foreground-path-earth-native",
       "group": "outdoors",
       "title": "前景小徑的土面與嵌石",
