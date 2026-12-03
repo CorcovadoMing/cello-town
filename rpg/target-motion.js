@@ -12,7 +12,7 @@ import {createCatRecallPivot} from './target-cat-recall-pivot.js';
 import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=297-east-cat-gaze';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=299-head-doze';
 import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js?v=438-visible-indoor-ear';
-import {paintedStandingAlert,paintedStandingStretch,outdoorAlertOutsideStandingTouch} from './target-cat-stretch-hit.js?v=1';
+import {paintedStandingAlert,paintedStandingStretch,outdoorAlertOutsideStandingTouch} from './target-cat-stretch-hit.js?v=444-outdoor-cat-ear';
 import {catStretchTiming,createCatStretchIdle,createCatStandChoice,createCatStretchReturn,createCatAlertReturn,manualCatStretchPose,readableStandingStretch} from './target-cat-stretch-idle.js?v=265-visible-stretch';
 import {createCatGroomIdle,createCatFaceWashCadence} from './target-cat-groom-idle.js?v=436-wash-paw-release';
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
