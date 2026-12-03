@@ -4205,6 +4205,36 @@
       }
     },
     {
+      "id": "shore-upper-recessed-rock-face-native",
+      "group": "terrain",
+      "title": "池岸上段白花根後的凹岩面",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-upper-recessed-rock-face-native.png",
+      "qa": "只把底圖過亮的隆起石面還原為下凹乾岩及接觸暗面，不含池水或前景花草。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 35,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 14,
+          "y": 23
+        },
+        "topLeftInScenePx": {
+          "x": 137,
+          "y": 563
+        }
+      },
+      "targetPng": {
+        "width": 35,
+        "height": 32,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-shoulder-stone-native",
       "group": "outdoors",
       "title": "池岸白花卵石左側的小肩石",
