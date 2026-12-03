@@ -1,4 +1,4 @@
-import {loadPackedTownArt} from './target-outdoor-pack.js?v=8dce0bb7bc13b5df';
+import {loadPackedTownArt} from './target-outdoor-pack.js?v=0eb5dd8acad438c1';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=413-upper-pink-trio';
@@ -41,7 +41,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const leftWholeDroopingLeafJob=decode(import('./target-batch-01-left-oak-east-crown-whole-drooping-leaf-native.js'));
  const leftWholeFoldedLeafJob=decode(import('./target-batch-01-left-oak-east-crown-whole-folded-leaf-native.js'));
  const nativeEastCrownJob=packedDecode('target-batch-01-oak-east-crown-native.js?v=2',()=>import('./target-batch-01-oak-east-crown-native.js?v=2'));
- const nativeUpperBoughsJob=packedDecode('target-batch-01-oak-upper-boughs-native.js',()=>import('./target-batch-01-oak-upper-boughs-native.js'));
+ const nativeUpperBoughsJob=packedDecode('target-batch-01-oak-upper-boughs-native.js?v=oak-apertures',()=>import('./target-batch-01-oak-upper-boughs-native.js?v=oak-apertures'));
  const forkShadeJob=packedDecode('target-batch-01-oak-fork-shadow-leaves-native.js',()=>import('./target-batch-01-oak-fork-shadow-leaves-native.js'));
  const leftDiagonalBranchJob=decode(import('./target-batch-01-left-oak-diagonal-continuous-wood-member-native.js'));
  const oakWestLipJob=packedDecode('target-batch-01-oak-west-upper-lip-native.js',()=>import('./target-batch-01-oak-west-upper-lip-native.js'));
@@ -158,7 +158,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const recessRugJob=packedDecode('target-batch-01-cottage-recess-rug-native.js',()=>import('./target-batch-01-cottage-recess-rug-native.js'));
  const doorArchRingJob=packedDecode('target-batch-01-cottage-door-arch-ring-native.js',()=>import('./target-batch-01-cottage-door-arch-ring-native.js'));
  const doorRecessJob=packedDecode('target-batch-01-cottage-arch-room-generated.js',()=>import('./target-batch-01-cottage-arch-room-generated.js'));
- const oakForkBackingJob=packedDecode('target-batch-01-oak-fork-backing-native.js?v=356-east-case-woodland',()=>import('./target-batch-01-oak-fork-backing-native.js?v=356-east-case-woodland'));
+ const oakForkBackingJob=packedDecode('target-batch-01-oak-fork-backing-native.js?v=oak-apertures',()=>import('./target-batch-01-oak-fork-backing-native.js?v=oak-apertures'));
  const fanShoreJob=Promise.all([decode(import('./target-batch-01-shore-fan-bank-earth-native.js')),decode(import('./target-batch-01-shore-fan-shallow-water-native.js')),decode(import('./target-batch-01-shore-fan-foot-rock-native.js'))]);
  const roofChimneySprigJob=packedDecode('target-batch-01-cottage-east-chimney-hooked-sprig-native.js',()=>import('./target-batch-01-cottage-east-chimney-hooked-sprig-native.js'));
  const roofEastHangingLeafJob=packedDecode('target-batch-01-cottage-east-hanging-leaf-native.js',()=>import('./target-batch-01-cottage-east-hanging-leaf-native.js'));
@@ -416,7 +416,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    ctx.drawImage(recessRug,1216,337);ctx.drawImage(doorArchRing,1165,185);
   },
   paintCottageStone(ctx){ctx.drawImage(cottageStone,856,395);ctx.drawImage(hydrangeaStone,985,408);},
-  paintFarGap(ctx){if(showWoodland){ctx.drawImage(westCottageCoolOpenings,892,0);ctx.drawImage(westCottageFarTrunk,892,0);ctx.drawImage(westGroveNewDepth,832,95);ctx.drawImage(westGroveDepth,861,141);ctx.drawImage(westRoofGapDeep,1012,96);ctx.drawImage(fenceFirstBayDepth,58,216);ctx.drawImage(farGap,384,110);ctx.drawImage(oakForkBacking,311,53);ctx.drawImage(farUnderleaf,620,118);ctx.drawImage(fenceCenterUnderstory,626,244);ctx.drawImage(farTeal,600,91);ctx.drawImage(farCoral,710,125);ctx.drawImage(farUpper,610,65);}},
+  paintFarGap(ctx){if(showWoodland){ctx.drawImage(westCottageCoolOpenings,892,0);ctx.drawImage(westCottageFarTrunk,892,0);ctx.drawImage(westGroveNewDepth,832,95);ctx.drawImage(westGroveDepth,861,141);ctx.drawImage(westRoofGapDeep,1012,96);ctx.drawImage(fenceFirstBayDepth,58,216);ctx.drawImage(farGap,384,110);ctx.drawImage(oakForkBacking,242,53);ctx.drawImage(farUnderleaf,620,118);ctx.drawImage(fenceCenterUnderstory,626,244);ctx.drawImage(farTeal,600,91);ctx.drawImage(farCoral,710,125);ctx.drawImage(farUpper,610,65);}},
   paintRoofWestFoliage(ctx,ms){
    if(!showWoodland)return;
    ctx.drawImage(clearingFarStructure,674,0);
