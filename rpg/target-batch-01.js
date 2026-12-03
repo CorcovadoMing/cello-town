@@ -1,4 +1,4 @@
-import {loadPackedTownArt} from './target-outdoor-pack.js?v=50e8d7440a93d540';
+import {loadPackedTownArt} from './target-outdoor-pack.js?v=9b0138b5109e16dc';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=gold-east-whole-lower-blade';
@@ -143,7 +143,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const westMiddleFernRecessJob=packedDecode('target-batch-01-fence-west-middle-fern-recess-native.js',()=>import('./target-batch-01-fence-west-middle-fern-recess-native.js'));
  const westMiddleFernFrondsJob=packedDecode('target-batch-01-fence-west-middle-fern-fronds-native.js',()=>import('./target-batch-01-fence-west-middle-fern-fronds-native.js'));
  const fenceCenterFernJob=packedDecode('target-batch-01-fence-mid-fern-native.js',()=>import('./target-batch-01-fence-mid-fern-native.js'));
- const rightVergeSedgeJob=packedDecode('target-batch-01-right-oak-verge-sedge-native.js',()=>import('./target-batch-01-right-oak-verge-sedge-native.js'));
+ const rightVergeSedgeJob=packedDecode('target-batch-01-right-oak-verge-sedge-native.js?v=right-oak-sedge-whole-arching-blade',()=>import('./target-batch-01-right-oak-verge-sedge-native.js?v=right-oak-sedge-whole-arching-blade'));
  const rightRootLeafJob=packedDecode('target-batch-01-right-oak-root-narrowleaf-native.js',()=>import('./target-batch-01-right-oak-root-narrowleaf-native.js'));
  const lanternWallJob=packedDecode('target-batch-01-cottage-lantern-wall-native.js',()=>import('./target-batch-01-cottage-lantern-wall-native.js'));
  const lanternJob=packedDecode('target-batch-01-cottage-lantern-native.js',()=>import('./target-batch-01-cottage-lantern-native.js'));
