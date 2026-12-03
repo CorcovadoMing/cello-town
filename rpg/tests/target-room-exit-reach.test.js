@@ -31,9 +31,29 @@ test('every whole grip cel places opaque painted fingers at the projected black 
   assert.ok(Math.hypot(key.palm[0]-expected.x,key.palm[1]-expected.y)<.015);
   const mx=Math.round(x+key.foot+key.palm[0]),my=Math.round(y+h+key.palm[1]),o=(my*art.width+mx)*4;
   assert.ok(art.pixels[o+3]>=246&&art.pixels[o]>art.pixels[o+1]+50);
-  assert.deepEqual(key.toe,[j<3?0:-4,-1]);
+  // World actor foot is fixed by the controller. The painted support point
+  // transfers to the rear boot when the lead foot actually lifts.
+  assert.equal(key.toe[1],-1);
+  if(j<3)assert.equal(key.toe[0],0);
+  else if(j+4===11)assert.ok(key.toe[0]>=15&&key.toe[0]<=28);
+  else assert.ok(key.toe[0]>=-6&&key.toe[0]<=-2);
+  assert.equal(key.foot,70);
   const toe=( (y+h-2)*art.width+x+key.foot+key.toe[0])*4;
   assert.ok(art.pixels[toe+3]>150,'painted toe on common registered contact');
   for(let dx=0;dx<w;dx++)assert.ok(art.pixels[((y+h-1)*art.width+x+dx)*4+3]<=60,'last row has only the natural antialias fringe');
  }
+});
+
+test('complete regenerated pull shows rear landing and a planted-foot transfer rather than a rigid slide',()=>{
+ const art=decodePng(Buffer.from(heroRoomExitReach.source.split(',')[1],'base64'));
+ const opaque=(i,x,y)=>{
+  const [sx,sy]=heroRoomExitReach.frames[i].rect;
+  return art.pixels[((sy+y)*art.width+sx+x)*4+3]>150;
+ };
+ // Before the rear landing, the right boot is lifted above the ground row.
+ assert.ok(!Array.from({length:34},(_,k)=>k+84).some(x=>opaque(9,x,178)));
+ assert.ok(Array.from({length:20},(_,k)=>k+95).some(x=>opaque(10,x,178)));
+ // The opposite boot now lifts, then returns to carrying support.
+ assert.ok(!opaque(11,66,180)&&opaque(11,88,180));
+ assert.ok(opaque(12,67,180)&&opaque(14,65,180));
 });

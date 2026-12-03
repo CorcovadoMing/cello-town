@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import {decodePng,encodePng} from './scene-png.mjs';
 import {projectExitRing,exitReachScale,gripOpenings} from '../../rpg/target-room-exit-reach.js';
 import {exitPullFootRoot} from '../../rpg/target-room-exit-action.js';
+// Historical 351 source experiment only. The native full redraw PNG is now
+// the live source; regenerating its JS should use actor-sprites.mjs instead.
+if(!process.argv.includes('--legacy-351'))
+ throw Error('Historical warp compiler; run actor-sprites.mjs for the approved whole-pose atlas.');
 const base=new URL('./source/actors/hero-room-exit-reach',import.meta.url).pathname,raw=fs.readFileSync(base+'.png');
 const pub=decodePng(raw),meta=JSON.parse(fs.readFileSync(base+'.json'));
 const use=decodePng(fs.readFileSync(new URL('./source/actors/hero-room-exit-backstep-source.png',import.meta.url))),r=JSON.parse(fs.readFileSync(new URL('./source/actors/hero-room-exit-backstep-source.json',import.meta.url)));
