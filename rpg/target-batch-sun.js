@@ -77,7 +77,7 @@ export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exac
  const onlyAttenuates=images.every(c=>c.shadowAlpha==null||(c.shadowAlpha>=0&&c.shadowAlpha<=1));
  const mode=new URLSearchParams(globalThis.location?.search).get('penumbra');
  let penumbra=null;
- if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=oak-dapple-opt-in-r1').then(({makeOakPenumbra})=>{
+ if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=442-local-canopy-dapple').then(({makeOakPenumbra})=>{
   penumbra=makeOakPenumbra(buffer,localOak,mode);
  }).catch(()=>{}); // Leave the original scene intact if the optional module fails.
  const landClip=new Path2D();landClip.rect(0,0,W,H);landClip.addPath(waterClip);
