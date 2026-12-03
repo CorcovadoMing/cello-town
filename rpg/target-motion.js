@@ -1326,9 +1326,9 @@ function hitsPaintedWalkingCat(point){
  return !!stamp&&lastCat.walking&&!lastCat.placeAboveBench&&!catLap.view()&&
   visibleCatPixel(point,stamp.root,stamp.pose,stamp.zoom);
 }
-function routeOutdoor(e,touch,queuedMode=null,walkingCatAtDown=false){
+function routeOutdoor(e,touch,queuedMode=null,walkingCatAtDown=false,queuedWorldPoint=null){
  if(room.active()||!ready||room.inputLocked())return;
- const p=outdoorTouchPoint(e);
+ const p=queuedWorldPoint??outdoorTouchPoint(e);
  // The pond is not a destination. Disarm tap pairing without cancelling
  // a character action that was already accepted on land.
  if(inPond(p.x,p.y)){touchRoute.interrupt();e.preventDefault();return;}
@@ -1352,7 +1352,9 @@ function routeOutdoor(e,touch,queuedMode=null,walkingCatAtDown=false){
   const approach=furnitureHit?.approach??(benchHit?benchApproach:doorHit?(usePresentedCottageEntry?cottageEntryStance:cottageStep):p);
   if(!nav.findPath(player,approach)){touchRoute.interrupt();return;}
   const mode=touch?touchRoute.destination(e,goal):'walk';
-  heroPet.queue(performance.now(),()=>routeOutdoor(e,touch,mode));return;
+  // The action can outlast a screen fold or rotation. Preserve the land
+  // destination accepted now, not the old CSS pixel after she stands.
+  heroPet.queue(performance.now(),()=>routeOutdoor(e,touch,mode,false,p));return;
  }
  const cancelledPet=cancelHeroPet();
  const interrupt=()=>touchRoute.interrupt();
