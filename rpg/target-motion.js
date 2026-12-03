@@ -1338,8 +1338,8 @@ function hitsRestingLapCat(point){
  const root=lastCat,pose=wholeLapArt?.[root.wholeLapCel]??loafArt?.[root.loafCel];
  return visibleCatPixel(point,root,pose,outdoorActorScale(root.groundY??root.y));
 }
-let pondCatHitContext=null;
-function hitsPondCat(point,actor){
+let warpedCatHitContext=null;
+function hitsWarpedGroundCat(point,actor){
  const heading=actor.heading??catHeading,support=catDrawSupport?.offset??0;
  const pose=pet.authored?.[frameFromStride(heading,null,false)];
  if(!pose)return false;
@@ -1349,11 +1349,11 @@ function hitsPondCat(point,actor){
  const [,,w,h]=pose.rect,margin=14*zoom+4;
  const x=actor.x+support-point.x,y=actor.y-point.y;
  if(x-pose.foot*zoom>margin||x+(w-pose.foot)*zoom< -margin||y-h*zoom>margin||y< -margin)return false;
- pondCatHitContext??=buffer(n,n).getContext('2d',{willReadFrequently:true});
- const g=pondCatHitContext;
+ warpedCatHitContext??=buffer(n,n).getContext('2d',{willReadFrequently:true});
+ const g=warpedCatHitContext;
  g.clearRect(0,0,n,n);
  g.save();g.translate(x+n/2,y+n/2);g.scale(zoom,zoom);g.imageSmoothingEnabled=false;
- paintIdle(g,pose,'cat',heading,actor.body,true);g.restore();
+ paintIdle(g,pose,'cat',heading,actor.body??neutralIdle,true);g.restore();
  return pondCatOpaqueTouch(g.getImageData(0,0,n,n).data);
 }
 function hitsGroundCat(point,authoredStretch){
@@ -1361,8 +1361,12 @@ function hitsGroundCat(point,authoredStretch){
  // A transparent hole inside that box is still ordinary ground.
  if(authoredStretch){const {root,pose,zoom}=authoredStretch;return visibleCatPixel(point,root,pose,zoom);}
  const root=lastCat;
+ // An exact fur tap may end petting; transparent grass must remain a
+ // navigable target after the heroine's existing planted recovery.
+ if(heroPet.active()&&!root.walking&&!root.placeAboveBench)
+  return hitsWarpedGroundCat(point,root);
  if(!root.walking&&!root.brake&&!stretch&&(root.body?.action==='pond-watch'||root.body?.action==='pond-lift'))
-  return hitsPondCat(point,root);
+  return hitsWarpedGroundCat(point,root);
  if(Math.abs(point.x-root.x)>=25||point.y>root.y+7||point.y<root.y-48)return false;
  // For a planted neutral cat, only the painted animal (with a small touch
  // margin) owns the tap. Transparent atlas corners are ordinary ground.
