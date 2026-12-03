@@ -1399,7 +1399,9 @@ function callTownCat(){
  touchRoute.interrupt();
  if(heroPet.queue(performance.now(),callTownCat))return;
  cancelHeroPet();
- if(catLap.view()||stretch&&!stretch.native||!companion.call())return;
+ // Repeated presses acknowledge the same approach. Restarting the route
+ // would also restart the already planted turn before its first step.
+ if(catLap.view()||stretch&&!stretch.native||companion.behavior().mode==='called'||!companion.call())return;
  catRecallPivot.request(!lastCat.walking&&!player.walking&&!path.length&&!keys.size&&!still.matches&&!document.hidden);
  wake=true;status.textContent='你輕聲呼喚，橘白貓朝你走來。';
 }
