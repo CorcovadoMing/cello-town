@@ -33,7 +33,7 @@ import {createRoomCatRest} from './target-room-cat-rest.js?v=386-near-listen-ret
 import {roomGreetTarget} from './target-room-greet.js';
 import {createHeroNotice} from './target-hero-notice.js';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
-import {createRoomCatEastWash} from './target-room-cat-east-wash.js';
+import {createRoomCatEastWash} from './target-room-cat-east-wash.js?v=421-cat-recovery';
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {catBackPetPose,paintStrokeHand,heroPetStrokePlan} from './target-hero-pet-stroke.js?v=347-early-release';
 import {roomPetEastPreparation,roomPetPivotMs} from './target-room-pet-side.js';
