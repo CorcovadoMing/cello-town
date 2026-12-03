@@ -4,11 +4,11 @@ import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=413-upper-pink-trio';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=430-cottage-rear-shrub';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=window-side-whole-hooked-leaf';
-import {makeBatchSun} from './target-batch-sun.js?v=349-oak-caster-pose';
+import {makeBatchSun} from './target-batch-sun.js?v=oak-dapple-opt-in-r1';
 import {makeFarBackground} from './target-batch-far.js?v=431-west-fence-depth';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=437-planted-pond-stem';
-import {makeBatchOak} from './target-batch-oak.js?v=410-west-oak-pendant-spray';
+import {makeBatchOak} from './target-batch-oak.js?v=oak-dapple-opt-in-r1';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=294-table-members';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
@@ -530,7 +530,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   },
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants,shorePoints){
    const plantCaster=plant.caster?[plant.caster]:[];
-   return makeBatchSun({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky,casters:[
+   return makeBatchSun({buffer,waterClip,localOak:oak,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky,casters:[
     {...oak.casterBounds,depth:oak.root.y,authoredGround:true,revisionAt:oak.casterRevision,paint(ctx,ms){oak.paintCaster(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
     ...plants.garden.casters,...plants.cottage.casters.map(c=>({...c,revision:c.frames,shadowAlpha:.72})),...plants.edge.casters,

@@ -53,7 +53,7 @@ export function createCanopyGust({rgba,w,h,x,y,side,reuseOutput=false}){
  // The native raster owns its persistent frame exclusively. Every
  // active lane is overwritten, so unchanged bytes only need one copy.
  let seeded=null;
- return (out,ms)=>{
+ const render=(out,ms)=>{
   if(!reuseOutput||seeded!==out||!(ms>0)){out.set(rgba);seeded=out;}
   if(!(ms>0))return out;
   const [fade,s,c,u,v]=wind(ms,side);
@@ -79,4 +79,33 @@ export function createCanopyGust({rgba,w,h,x,y,side,reuseOutput=false}){
   }
   return out;
  };
+ render.alphaLattice=(target,{x0,y0,w:ww,h:hh,stride})=>{
+  const plan=[];
+  let j=0;
+  for(let r=0;r<hh;r++)for(let q=0;q<ww;q++){
+   const row=y0+r*2,col=x0+q*2,k=r*stride+q*2,packed=(row<<16)|col;
+   if(row<0||col<0||row>=h||col>=w)continue;
+   const orig=(row*w+col)*4+3;
+   target[k]=target[k+1]=rgba[orig];
+   while(j<pixels.length&&pixels[j]<packed)j++;
+   if(pixels[j]===packed)plan.push(k,j*5,row,col,orig);
+  }
+  const q=Uint32Array.from(plan),alpha8=new Uint8ClampedArray(1);
+  return ms=>{
+   const [fade,s,c,u,v]=wind(ms,side);
+   for(let i=0;i<q.length;i+=5){
+    const k=q[i],z=q[i+1],row=q[i+2],col=q[i+3],orig=q[i+4];
+    const gain=fade*field[z],cs=field[z+1],sn=field[z+2],b=u*field[z+3]-v*field[z+4];
+    const dx=gain*(2.78*(s*cs-c*sn)+1.02*b),dy=gain*(.73*(c*cs+s*sn)+.25*b);
+    const xx=Math.max(0,Math.min(w-1.001,col-dx)),yy=Math.max(0,Math.min(h-1.001,row-dy));
+    const x0=xx|0,y0=yy|0,m=xx-x0,n=yy-y0;
+    const j=(y0*w+x0)*4,j1=j+4,j2=j+w*4,j3=j2+4;
+    const a0=(1-m)*(1-n)*rgba[j+3],a1=m*(1-n)*rgba[j1+3],a2=(1-m)*n*rgba[j2+3],a3=m*n*rgba[j3+3],alpha=a0+a1+a2+a3;
+    const patch=rgba[orig]>=170?Math.max(0,rgba[orig]*.79-alpha):0;
+    // Uint8Clamped conversion matches the native diameter and rounding.
+    alpha8[0]=alpha+patch;target[k]=alpha8[0];
+   }
+  };
+ };
+ return render;
 }

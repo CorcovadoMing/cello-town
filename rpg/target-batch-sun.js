@@ -62,7 +62,7 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
   for(const {c,stamp,x,y,w,h} of places)copy(c,stamp,raw,usedWidth,x,y,w,h);
  };
 }
-export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky}){
+export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky}){
  const authored=makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky});
  const images=casters.map(spec=>{
   const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
@@ -75,6 +75,11 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    shadow:groundShadowTransform(spec.depth)};
  });
  const onlyAttenuates=images.every(c=>c.shadowAlpha==null||(c.shadowAlpha>=0&&c.shadowAlpha<=1));
+ const mode=new URLSearchParams(globalThis.location?.search).get('penumbra');
+ let penumbra=null;
+ if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=oak-dapple-opt-in-r1').then(({makeOakPenumbra})=>{
+  penumbra=makeOakPenumbra(buffer,localOak,mode);
+ }).catch(()=>{}); // Leave the original scene intact if the optional module fails.
  const landClip=new Path2D();landClip.rect(0,0,W,H);landClip.addPath(waterClip);
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
  const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
@@ -166,7 +171,7 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    ctx.save();ctx.globalAlpha=.39;ctx.imageSmoothingEnabled=true;
    ctx.drawImage(blur,0,0,W,H);
    ctx.clip(landClip,'evenodd');ctx.globalAlpha=1;
-   authored.paintGround(ctx,ms);
+   authored.paintGround(ctx,ms);penumbra?.paint(ctx,ms);
    ctx.restore();
   },
   reflectionIsLeftOf:authored.reflectionIsLeftOf,

@@ -1,0 +1,76 @@
+import {groundShadowTransform} from './target-batch-sun-rays.js';
+// World-anchored receiver patch. The two integer mask channels are the
+// visible moving oak and its rest pose. Only their difference affects light.
+const w=162,h=42,ox=245,oy=494,src={x:56,y:91,w:190,h:104,stride:512};
+const [, ,sx,sy,tx,ty]=groundShadowTransform(438),B=[2/sy,-2*sx/sy,(oy-ty)/sy-src.y,(ox-tx-sx*((oy-ty)/sy))-src.x].map((x,i)=>Math.fround(x/2));
+const cap=x=>Math.max(0,Math.min(1,x));
+const receiver=new Uint32Array(w*h);
+for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k++){
+ const u=Math.floor(x+y*B[1]+B[3]+.5),v=Math.floor(y*B[0]+B[2]+.5);
+ const xr=(x-84)/78,yr=(y-21)/20,fall=(1-cap((xr*xr+yr*yr-.37)/.63))*cap(Math.min(u,v,src.w-1-u,src.h-1-v)/6);
+ receiver[k]=Math.floor(fall*255+.5)>0?(Math.floor(fall*255+.5)<<16)|(v<<8)|u:0;
+}
+const wgsl=`
+@group(0) @binding(0) var masks:texture_2d<u32>;
+@group(0) @binding(1) var<storage,read> cells:array<u32>;
+@vertex fn v(@builtin(vertex_index) i:u32)->@builtin(position) vec4f {
+ var p=vec2f(-1.,-1.);if i==1u {p=vec2f(3.,-1.);}if i==2u {p=vec2f(-1.,3.);}return vec4f(p,0.,1.);
+}
+fn a(p:vec2i)->vec2i {
+ if any(p<vec2i(0)) || any(p>=vec2i(textureDimensions(masks))){return vec2i(0);}
+ return vec2i(textureLoad(masks,p,0).rg);
+}
+@fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f {
+ let i=vec2u(p.xy);let c=cells[i.y*162u+i.x];
+ let fade=c>>16u;if fade==0u {return vec4f(0.);}
+ let q=vec2i(i32(c&255u),i32((c>>8u)&255u));
+ let sums=a(q)*4+a(q+vec2i(-2,0))+a(q+vec2i(2,0))+a(q+vec2i(0,-3))+a(q+vec2i(0,3));
+ let change=sums.y-sums.x;
+ let base=min(43u,(u32(abs(change))*95u+500u)/1000u);
+ let alpha=(base*fade+127u)/255u;
+ var rgb=vec3u(66,72,45);if change>=0 {rgb=vec3u(255,221,155);}
+ return vec4f(vec3f((rgb*alpha+127u)/255u),f32(alpha))/255.;
+}`;
+export function makeOakPenumbra(buffer,oak,mode){
+ const pixels=new Uint8Array(src.stride*src.h),cpu=buffer(w,h),g=cpu.getContext('2d'),output=g.createImageData(w,h);
+ let draw=null,stamp=null,sourceStamp=null,backend=false,source=cpu;
+ if(mode==='gpu')void(async()=>{try{
+  const webgpu=globalThis.navigator?.gpu;
+  const adapter=await webgpu?.requestAdapter();if(!adapter)return;
+  const d=await adapter.requestDevice(),gpu=buffer(w,h),ctx=gpu.getContext('webgpu');
+  if(!ctx){d.destroy();return;}
+  const format=webgpu.getPreferredCanvasFormat();ctx.configure({device:d,format,alphaMode:'premultiplied'});
+  let lost=false;
+  d.lost.then(()=>{lost=true;draw=null;});
+  const tex=d.createTexture({size:[src.w,src.h],format:'rg8uint',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+  const u=d.createBuffer({size:receiver.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});d.queue.writeBuffer(u,0,receiver);
+  const module=d.createShaderModule({code:wgsl}),p=await d.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'v'},fragment:{module,entryPoint:'f',targets:[{format}]}});
+  const bind=d.createBindGroup({layout:p.getBindGroupLayout(0),entries:[{binding:0,resource:tex.createView()},{binding:1,resource:{buffer:u}}]});
+  if(lost)return;
+  draw=()=>{d.queue.writeTexture({texture:tex},pixels,{bytesPerRow:src.stride},[src.w,src.h]);
+   const encoder=d.createCommandEncoder(),pass=encoder.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:[0,0,0,0],loadOp:'clear',storeOp:'store'}]});
+   pass.setPipeline(p);pass.setBindGroup(0,bind);pass.draw(3);pass.end();d.queue.submit([encoder.finish()]);return gpu;};
+ }catch{draw=null;}})();
+ function a(x,y,c){return x<0||y<0||x>=src.w||y>=src.h?0:pixels[y*src.stride+x*2+c];}
+ return {paint(ctx,ms){
+   if(!(ms>0))return;
+   const phase=oak.casterRevision(ms);
+   if(sourceStamp!==phase){if(!oak.copyLocalAlpha(pixels,src,ms))return;sourceStamp=phase;}
+   if(stamp!==phase||backend!==!!draw){
+    if(draw)try{source=draw();}catch{draw=null;}
+    if(!draw){const d=output.data;
+     for(let i=0,k=0;i<receiver.length;i++,k+=4){
+      const slot=receiver[i],fade=slot>>>16;
+      if(!fade){d[k]=d[k+1]=d[k+2]=d[k+3]=0;continue;}
+      const x=slot&255,y=(slot>>>8)&255;
+      const m=c=>4*a(x,y,c)+a(x-2,y,c)+a(x+2,y,c)+a(x,y-3,c)+a(x,y+3,c);
+      const s=m(1)-m(0),b=Math.min(43,Math.floor((Math.abs(s)*95+500)/1000));
+      d[k]=s<0?66:255;d[k+1]=s<0?72:221;d[k+2]=s<0?45:155;d[k+3]=Math.floor((b*fade+127)/255);
+     }
+     g.putImageData(output,0,0);source=cpu;
+    }
+    stamp=phase;backend=!!draw;
+   }
+   ctx.drawImage(source,ox,oy,w*2,h*2);
+ }};
+}

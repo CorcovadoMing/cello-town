@@ -141,7 +141,7 @@ function shapeWood(sprite,buffer,x,y,width,height,shape=oakWoodWidthAt,shift=()=
  return {img:out,sx:0,sy:0,sw:out.width,sh:out.height};
 }
 const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
-import {canopyWindPose,createCanopyGust} from './target-canopy-gust.js?v=270-wind-frame';
+import {canopyWindPose,createCanopyGust} from './target-canopy-gust.js?v=oak-dapple-opt-in-r1';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {canopyArtwork} from './target-canopy-palette.js?v=265-exact-pigment';
 export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,westLowPendantSpray,leftWholePaleLowerLeaf,sprayLeftAnchor,sprayRightAnchor,bounds}){
@@ -318,7 +318,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  // volumes. The old synthetic rig is retained only for the legacy variants.
  const anchored=!!(nativeFork||nativeWestCrown||nativeEastCrown);
  const nativePoseAt=ms=>Math.round(ms*30/1000)*1000/30;
- let nativeRest=null,nativeWind=null,nativeFrame=null,windStep=null;
+ let nativeRest=null,nativeWind=null,nativeFrame=null,windStep=null,maskAtlas=null,maskBuffer=null;
  function finishNativeRest(){
   const w=canopy.width,h=canopy.height;
   const holes=buffer(w,h),ink=holes.getContext('2d'),repair=ink.createImageData(w,h);
@@ -469,6 +469,18 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   h:Math.max(canopy.height-155,trunkBottom)-y});
  return {
   paintTrunk,paintCanopy,casterBounds,
+  copyLocalAlpha(target,{x,y,w,h,stride},ms){
+   if(!anchored)return false;
+   if(!nativeRest)sample(0);
+   if(!nativeWind)return false;
+   if(maskBuffer!==target){
+    maskAtlas=nativeWind.alphaLattice(target,{x0:x+edge,y0:y+155,w,h,stride});
+    maskBuffer=target;
+   }
+   maskAtlas(nativePoseAt(ms));
+   return true;
+  },
+
   paintCaster(ctx,ms=0){paintTrunk(ctx,false);paintCanopy(ctx,ms,false);},
   casterRevision(ms){return anchored?nativePoseAt(ms):ms;},
   bounds:{x:0,y:0,width:800,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
