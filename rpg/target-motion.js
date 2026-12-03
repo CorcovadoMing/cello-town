@@ -311,7 +311,7 @@ let heroPetRouteActive=false,heroPetPose=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null,catBrake=null;
 const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
-let lastPaintedGroundStretch=null;
+let lastPaintedGroundStretch=null,lastPaintedWalkingCat=null,walkingCatTouch=null;
 let stretchReadKey='',stretchReadValue=true;
 const heroStrapIdle=createHeroStrapIdle({supportsHeading:heading=>!!heroStrapAtlases[heading]});let heroStrapReleasing=false,heroStrapNeutral=false;
 const heroIdleMotion=createActorIdle('hero',0x53da11),catIdleMotion=createActorIdle('cat',0xc4a628,{ambientLoaf:!(batch&&catAuthored),ambientWash:!catAuthored});
@@ -499,7 +499,7 @@ function reset(paint=true){
  if(room.active())room.exit();
  catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;lapPairedFace=null;
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
- eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;lastPaintedGroundStretch=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
+ eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;lastPaintedGroundStretch=lastPaintedWalkingCat=walkingCatTouch=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
  if(batch){batchLast=-Infinity;storedGroundTime=seenGroundTime=NaN;fastTickScore=0;if(paint){paintBatchGround();batchOak.paintCanopy(cx,0);batchOutdoors.edge.paintCanopy(cx,0);cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,0);cx.restore();}}
  status.textContent=canRun?'點一下走，同地連點維持跑。途中點新位置即可改路。':'草地和小徑都可以走，點地面讓橘白貓跟上。';
@@ -566,7 +566,11 @@ function paint(layer,actor,now,g=cx){
    ? layer.steps[span*2+gait.pose]
    : layer.idle[span]));
  if(!pose)return;
- if(isPet)lastPaintedGroundStretch=paintedStandingStretch(actor,pose,standingStretch?.poses,support,zoom);
+ if(isPet){
+  lastPaintedGroundStretch=paintedStandingStretch(actor,pose,standingStretch?.poses,support,zoom);
+  lastPaintedWalkingCat=actor.walking&&!actor.placeAboveBench&&gait&&pose===direct?
+   {root:{x:actor.x+support,y:actor.y},pose,zoom}:null;
+ }
  const lift=isPet&&actor.placeAboveBench;
  const bootContact=!isPet&&seat===2&&!chairAnticipation?(actor.bootContact??0):0;
  if(!lift)marker(actor.x+support,actor.y+bootContact,zoom*(isPet?.48:1),g);
@@ -1313,9 +1317,18 @@ function hitsGroundCat(point,authoredStretch){
  const zoom=outdoorActorScale(root.y);
  return [[0,0],[-3,0],[3,0],[0,-3],[0,3]].some(([dx,dy])=>visibleCatPixel({x:point.x+dx,y:point.y+dy},root,pose,zoom));
 }
-function routeOutdoor(e,touch,queuedMode=null){
+function outdoorTouchPoint(e){
+ const r=canvas.getBoundingClientRect();
+ return unprojectCottageEntry({x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height},entryCamera);
+}
+function hitsPaintedWalkingCat(point){
+ const stamp=lastPaintedWalkingCat;
+ return !!stamp&&lastCat.walking&&!lastCat.placeAboveBench&&!catLap.view()&&
+  visibleCatPixel(point,stamp.root,stamp.pose,stamp.zoom);
+}
+function routeOutdoor(e,touch,queuedMode=null,walkingCatAtDown=false){
  if(room.active()||!ready||room.inputLocked())return;
- const r=canvas.getBoundingClientRect(),p=unprojectCottageEntry({x:(e.clientX-r.x)*W/r.width,y:(e.clientY-r.y)*H/r.height},entryCamera);
+ const p=outdoorTouchPoint(e);
  // The pond is not a destination. Disarm tap pairing without cancelling
  // a character action that was already accepted on land.
  if(inPond(p.x,p.y)){touchRoute.interrupt();e.preventDefault();return;}
@@ -1329,6 +1342,11 @@ function routeOutdoor(e,touch,queuedMode=null){
  const benchHit=benchTapHit(p)||object?.id===townBench.id;
  const doorHit=cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
+ // A passing cat is not a patch of ground. Preserve the accepted walk
+ // without restarting the companion or treating a transparent pixel as fur.
+ if(!goal&&!object&&(walkingCatAtDown||!touch&&hitsPaintedWalkingCat(p))){
+  touchRoute.interrupt();e.preventDefault();return;
+ }
  if(heroPet.active()){
   if(onCat&&!goal){touchRoute.interrupt();heroPet.queue(performance.now(),null);return;}
   const approach=furnitureHit?.approach??(benchHit?benchApproach:doorHit?(usePresentedCottageEntry?cottageEntryStance:cottageStep):p);
@@ -1389,14 +1407,21 @@ catCallButton?.addEventListener('click',callTownCat);
 // Both renderers observe an in-flight canvas touch; only the scene at
 // release can route it. A door transition does not invalidate that contact.
 window.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch')touchRoute.begin(e,!room.inputLocked()&&e.target===canvas&&ready&&(e.button??0)===0);
+ if(e.pointerType!=='touch')return;
+ const eligible=!room.inputLocked()&&e.target===canvas&&ready&&(e.button??0)===0;
+ touchRoute.begin(e,eligible);
+ walkingCatTouch=eligible&&e.isPrimary!==false&&!room.active()&&hitsPaintedWalkingCat(outdoorTouchPoint(e))?
+  {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
 },true);
 window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);},true);
-window.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')touchRoute.cancel(e);},true);
+window.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'){walkingCatTouch=null;touchRoute.cancel(e);}},true);
 window.addEventListener('pointerup',e=>{
  if(e.pointerType!=='touch')return;
  const r=canvas.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
- if(touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))routeOutdoor(e,true);
+ const catAtDown=walkingCatTouch;
+ walkingCatTouch=null;
+ if(touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))
+  routeOutdoor(e,true,null,catAtDown?.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3);
 },true);
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
