@@ -1,4 +1,4 @@
-import {loadPackedTownArt} from './target-outdoor-pack.js?v=15ad08ffa85b85e5';
+import {loadPackedTownArt} from './target-outdoor-pack.js?v=4abbb0286359468f';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=white-arc-complete-daisy';
@@ -155,7 +155,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const fanShoreJob=Promise.all([decode(import('./target-batch-01-shore-fan-bank-earth-native.js')),decode(import('./target-batch-01-shore-fan-shallow-water-native.js')),decode(import('./target-batch-01-shore-fan-foot-rock-native.js'))]);
  const roofChimneySprigJob=packedDecode('target-batch-01-cottage-east-chimney-hooked-sprig-native.js',()=>import('./target-batch-01-cottage-east-chimney-hooked-sprig-native.js'));
  const roofEastHangingLeafJob=packedDecode('target-batch-01-cottage-east-hanging-leaf-native.js',()=>import('./target-batch-01-cottage-east-hanging-leaf-native.js'));
- const roofRidgeLeafSprayJob=packedDecode('target-batch-01-cottage-ridge-leaf-spray-native.js',()=>import('./target-batch-01-cottage-ridge-leaf-spray-native.js'));
+ const roofRidgeLeafSprayJob=packedDecode('target-batch-01-cottage-ridge-leaf-spray-native.js?v=whole-ridge-native-sprig',()=>import('./target-batch-01-cottage-ridge-leaf-spray-native.js?v=whole-ridge-native-sprig'));
  const roofWestFoliageJob=packedDecode('target-batch-01-cottage-roof-west-foliage-native.js',()=>import('./target-batch-01-cottage-roof-west-foliage-native.js'));
  const chimneyMasonryJob=packedDecode('target-batch-01-cottage-chimney-masonry-native.js',()=>import('./target-batch-01-cottage-chimney-masonry-native.js'));
  const fenceEastTerminalPlantingDepthJob=packedDecode('target-batch-01-fence-east-terminal-planting-depth-native.js',()=>import('./target-batch-01-fence-east-terminal-planting-depth-native.js'));
