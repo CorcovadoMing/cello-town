@@ -144,7 +144,7 @@ const blit=(ctx,s,x,y,w,h)=>ctx.drawImage(s.img,s.sx,s.sy,s.sw,s.sh,x,y,w,h);
 import {canopyWindPose,createCanopyGust} from './target-canopy-gust.js?v=270-wind-frame';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {canopyArtwork} from './target-canopy-palette.js?v=265-exact-pigment';
-export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,leftWholePaleLowerLeaf,sprayLeftAnchor,sprayRightAnchor,bounds}){
+export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redrawnTrunk=false,trunkPlacement,nativeFork,nativeWestCrown,nativeEastCrown,nativeUpperBoughs,forkShade,oakTips,oakWestLip,leftDiagonalBranch,leftWholeFoldedLeaf,leftWholeDroopingLeaf,westLowPendantSpray,leftWholePaleLowerLeaf,sprayLeftAnchor,sprayRightAnchor,bounds}){
  if(nativeUpperBoughs&&(nativeUpperBoughs.naturalWidth!==302||nativeUpperBoughs.naturalHeight!==213))throw Error('Invalid native upper boughs registration');
  if(forkShade&&(forkShade.naturalWidth!==168||forkShade.naturalHeight!==163))throw Error('Invalid native fork shade registration');
  if(oakTips&&(oakTips.naturalWidth!==155||oakTips.naturalHeight!==106))throw Error('Invalid native pendant tips registration');
@@ -438,7 +438,12 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   if(visibleWood&&leftDiagonalBranch)ctx.drawImage(leftDiagonalBranch,347,132);
  }
  function paintCanopy(ctx,ms=0,visibleLeaf=true){
-  sample(ms);ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(canopy,-edge,-155);
+  sample(ms);ctx.save();ctx.imageSmoothingEnabled=true;
+  if(visibleLeaf&&westLowPendantSpray){
+   const step=nativePoseAt(ms),root=canopyWindPose(step,'left',127,171),tip=canopyWindPose(step,'left',112,198);
+   ctx.drawImage(westLowPendantSpray,100+(root[0]+tip[0])*.5,168+(root[1]+tip[1])*.5);
+  }
+  ctx.drawImage(canopy,-edge,-155);
   if(visibleLeaf&&leftWholePaleLowerLeaf){
    const step=nativePoseAt(ms);
    const root=canopyWindPose(step,'left',472,31),tip=canopyWindPose(step,'left',461,60);

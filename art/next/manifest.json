@@ -3933,6 +3933,40 @@
       }
     },
     {
+      "id": "left-oak-west-low-whole-pendant-spray-native",
+      "group": "vegetation",
+      "title": "西橡樹近冠下緣｜三片成熟下垂葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-west-low-whole-pendant-spray-native.png",
+      "qa": "只分離同一枝梢三片成熟下垂葉；林間負空間、木欄、原枝及投影保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 54,
+          "height": 36
+        },
+        "pivotInBoxPx": {
+          "x": 28,
+          "y": 3
+        },
+        "topLeftInScenePx": {
+          "x": 100,
+          "y": 168
+        }
+      },
+      "targetPng": {
+        "width": 54,
+        "height": 36,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 54,
+        "height": 36
+      }
+    },
+    {
       "id": "left-oak-east-crown-whole-pale-lower-leaf-native",
       "group": "vegetation",
       "title": "左橡樹東冠下層完整的淺綠葉",
