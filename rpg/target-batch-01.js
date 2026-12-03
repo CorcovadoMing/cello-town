@@ -3,11 +3,11 @@ import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=298-garden-edge-depth';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=297-lantern-ivy';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=270-wind-frame';
-import {makeBatchSun} from './target-batch-sun.js?v=331-reflection-support';
+import {makeBatchSun} from './target-batch-sun.js?v=349-oak-caster-pose';
 import {makeFarBackground} from './target-batch-far.js?v=277-ground-grain';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=299-reed-arc';
-import {makeBatchOak} from './target-batch-oak.js?v=290-prepared-reads';
+import {makeBatchOak} from './target-batch-oak.js?v=349-oak-caster-pose';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=294-table-members';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
@@ -473,7 +473,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   makeSun(buffer,waterClip,oak,plant,shore,plate,plants,shorePoints){
    const plantCaster=plant.caster?[plant.caster]:[];
    return makeBatchSun({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky,casters:[
-    {...oak.casterBounds,depth:oak.root.y,authoredGround:true,paint(ctx,ms){oak.paint(ctx,ms);}},
+    {...oak.casterBounds,depth:oak.root.y,authoredGround:true,revisionAt:oak.casterRevision,paint(ctx,ms){oak.paint(ctx,ms);}},
     ...plantCaster,...shore.casters,...(plate.caster?[plate.caster]:[]),
     ...plants.garden.casters,...plants.cottage.casters.map(c=>({...c,revision:c.frames,shadowAlpha:.72})),...plants.edge.casters,
    ]});

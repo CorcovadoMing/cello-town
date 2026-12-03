@@ -142,7 +142,8 @@ export function makeBatchSun({buffer,casters,waterClip,shorePoints,exactGround,e
    const sx=point.x+distance*direction.x-c.x;
    const sy=c.depth-BATCH_ELEVATION_SCALE*(point.z+distance*direction.z)-c.y;
    if(sx<0||sy<0||sx>=c.w||sy>=c.h)continue;
-   const stamp=c.revision?.()??last;
+   // Match an authored caster's actual pose, not merely the scene clock.
+   const stamp=c.revisionAt?.(last)??c.revision?.()??last;
    if(c.alphaStamp!==stamp)dirty.set(c,stamp);
    const x=Math.min(c.alpha.width-1,Math.floor(sx/c.cell)),y=Math.min(c.alpha.height-1,Math.floor(sy/c.cell));
    samples.push([c,y*c.alpha.width+x]);

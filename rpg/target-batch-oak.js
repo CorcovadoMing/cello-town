@@ -317,6 +317,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  // Build the repaired native crown once, then move the coherent painted
  // volumes. The old synthetic rig is retained only for the legacy variants.
  const anchored=!!(nativeFork||nativeWestCrown||nativeEastCrown);
+ const nativePoseAt=ms=>Math.round(ms*30/1000)*1000/30;
  let nativeRest=null,nativeWind=null,nativeFrame=null,windStep=null;
  function finishNativeRest(){
   const w=canopy.width,h=canopy.height;
@@ -333,7 +334,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   if(anchored){
    if(ms>0&&!nativeRest)sample(0);
    if(nativeRest){
-    const step=Math.round(ms*30/1000)*1000/30;
+    const step=nativePoseAt(ms);
     if(windStep!==step){
      if(step===0)c.putImageData(nativeRest,0,0);
      else {nativeWind(nativeFrame.data,step);c.putImageData(nativeFrame,0,0);}
@@ -445,6 +446,7 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
   h:Math.max(canopy.height-155,trunkBottom)-y});
  return {
   paintTrunk,paintCanopy,casterBounds,
+  casterRevision(ms){return anchored?nativePoseAt(ms):ms;},
   bounds:{x:0,y:0,width:800,height:438},root:oakRoot,sprayCount:paintList.length,leafCount:[...paintList,...frontList].reduce((n,p)=>n+p.points.length,0),
   paintShadow(ctx,ms=0){
    simpleShadowAt(ms);
