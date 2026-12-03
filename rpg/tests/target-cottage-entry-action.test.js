@@ -43,13 +43,18 @@ test('watches the oak northwest rather than following northward travel from both
  assert.equal(cottageEntryHeadingFor('cross',true),4);
 });
 
-import {projectDoorEdge,projectExteriorLeafEnd} from '../target-door-projection.js';
+import {projectDoorEdge,projectExteriorLeafEnd,projectExteriorOakColumn,exteriorLeafDepth} from '../target-door-projection.js';
 test('the moved wooden leaf exposes its actual thickness and is invisible as an added side while closed',()=>{
- const shut=projectExteriorLeafEnd(0);assert.deepEqual(shut.front,shut.back);
+ const shut=projectExteriorLeafEnd(0);
+ // The closed stone occludes a thick timber, not a zero-depth decal.
+ assert.ok(shut.back.x>shut.front.x);
+ assert.deepEqual(shut.front,projectDoorEdge(1,0));
+ assert.deepEqual(shut.back,projectExteriorOakColumn(1,0,exteriorLeafDepth));
  const moving=projectExteriorLeafEnd(cottagePassOpen);
  assert.equal(moving.front.x,projectDoorEdge(1,cottagePassOpen).x);
- assert.ok(Math.abs(moving.back.x-moving.front.x-7)<1e-6);
+ assert.deepEqual(moving.back,projectExteriorOakColumn(1,cottagePassOpen,exteriorLeafDepth));
+ assert.ok(moving.back.x-moving.front.x>6.6&&moving.back.x-moving.front.x<7.1);
  assert.equal(moving.back.x,cottageEntryGap(cottagePassOpen).left);
- assert.ok(moving.back.top>moving.front.top&&moving.back.bottom>moving.front.bottom);
+ assert.ok(moving.back.top<moving.front.top&&moving.back.bottom>moving.front.bottom);
  assert.ok(moving.front.bottom>370&&moving.back.bottom<377);
 });

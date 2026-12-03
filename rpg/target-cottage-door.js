@@ -1,6 +1,6 @@
 import {paintCottageRetouch} from './target-cottage-retouch.js?v=091';
-import {doorSection,projectDoorEdge,projectExteriorLeafEnd,doorLeafOpacity} from './target-door-projection.js?v=352-solid-oak-end';
-import {recoverCottageLeaf,drawExteriorClosedOak} from './target-door-texture.js?v=370-forged-exterior-pull';
+import {doorSection,projectDoorEdge,projectExteriorOakPoint,projectExteriorOakColumn,exteriorLeafDepth,exteriorOakTop,doorLeafOpacity} from './target-door-projection.js?v=385-constant-oak-depth';
+import {recoverCottageLeaf,drawExteriorClosedOak,paintNewOakDoor} from './target-door-texture.js?v=370-forged-exterior-pull';
 // Coordinates refer to the unmodified 1672×941 target artwork. The visual
 // opening and walkable doorstep are separate: never route into the collider.
 export const cottageStep=Object.freeze({x:1262,y:438});
@@ -37,7 +37,65 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
  aperture.bezierCurveTo(1198.5,243,1225,219,1256,219);
  aperture.bezierCurveTo(1290,219,1318,243,1324.5,271);aperture.lineTo(1325.5,394);
  aperture.closePath();
- const pieces=44;
+ const pieces=44,archSteps=16,upper=Array.from({length:archSteps+1},(_,i)=>exteriorOakTop(i/archSteps));
+ const movingOak=nativeClosed?buffer(nativeClosed.width,nativeClosed.height):null;
+ if(movingOak){
+  const g=movingOak.getContext('2d'),{width:w,height:h}=movingOak;
+  g.drawImage(nativeClosed,0,0);g.globalCompositeOperation='destination-in';
+  g.beginPath();g.moveTo(0,h);
+  for(let i=0;i<=64;i++)g.lineTo(w*i/64,h*exteriorOakTop(i/64));
+  g.lineTo(w,h);g.closePath();g.fill();g.globalCompositeOperation='source-over';
+ }
+ // A separately milled edge from the same oak source, with no inherited
+ // vertical plank boundaries, ring, lock or front-face wall texture.
+ const oakDepth=approvedAjar?buffer(24,178):null;
+ if(oakDepth){const g=oakDepth.getContext('2d');paintNewOakDoor(g,24,178,{interior:true});
+  const line=g.createLinearGradient(0,0,24,0);
+  line.addColorStop(0,'rgba(42,25,14,.44)');line.addColorStop(.68,'rgba(42,25,14,.16)');
+  line.addColorStop(1,'rgba(226,164,104,.08)');g.fillStyle=line;g.fillRect(0,0,24,178);
+ }
+ function traceSurface(g,qs){g.beginPath();for(const [i,p] of qs.entries())i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y);g.closePath();}
+ function tile(g,image,sx,sw,sTop,sH,q){
+  const [a,b,c,d]=q;
+  if(b.x<=a.x+.001||sH<=0)return;
+  g.save();traceSurface(g,q);g.clip();g.transform((b.x-a.x)/sw,(b.y-a.y)/sw,0,((c.y-b.y)+(d.y-a.y))/(sH*2),a.x,a.y);
+  g.drawImage(image,sx,sTop,sw,sH,0,0,sw,sH);g.restore();
+ }
+ function prism(g,p){
+  const [nearEnd,farEnd]=[0,exteriorLeafDepth].map(z=>[projectExteriorOakPoint(1,upper[archSteps],p,z),projectExteriorOakPoint(1,1,p,z)]);
+  if(farEnd[0].x>nearEnd[0].x+.025){
+   // Opaque core behind textured strips avoids antialiasing gaps, and
+   // only the camera-facing solid end is drawn (not its hidden underface).
+   const side=[nearEnd[0],farEnd[0],farEnd[1],nearEnd[1]];
+   traceSurface(g,side);g.fillStyle='#59351f';g.fill();
+   for(let i=0;i<12;i++){
+    const a=exteriorLeafDepth*i/12,b=exteriorLeafDepth*(i+1)/12;
+    const t=upper[archSteps],z=oakDepth.height;
+    tile(g,oakDepth,i*2,2,t*z,(1-t)*z,[projectExteriorOakPoint(1,t,p,a),projectExteriorOakPoint(1,t,p,b),
+      projectExteriorOakPoint(1,1,p,b),projectExteriorOakPoint(1,1,p,a)]);
+   }
+  }
+  // Wood at the arch is the same leaf, backlit only across true top
+  // segments that face the outdoor camera. No extra sill/card polygon.
+  for(let i=0;i<archSteps;i++){
+   const a=i/archSteps,b=(i+1)/archSteps,fa=upper[i],fb=upper[i+1];
+   const A=projectExteriorOakPoint(a,fa,p),B=projectExteriorOakPoint(b,fb,p);
+   const C=projectExteriorOakPoint(b,fb,p,exteriorLeafDepth),D=projectExteriorOakPoint(a,fa,p,exteriorLeafDepth);
+   if((B.x-A.x)*(D.y-A.y)-(B.y-A.y)*(D.x-A.x)<=0)continue;
+   traceSurface(g,[A,B,C,D]);g.fillStyle='#70472c';g.fill();
+  }
+  // Preserve the native closed oak/ring texture, sampled on the face
+  // carrying those same already-calibrated two palms. Its arch is in
+  // leaf coordinates, not a fixed outline that warps it during rotation.
+  const w=movingOak.width/pieces,h=movingOak.height;
+  for(let i=0;i<pieces;i++){
+   const u=i/pieces,v=(i+1)/pieces;
+   const a=projectExteriorOakColumn(u,p),b=projectExteriorOakColumn(v,p);
+   if(b.x<=a.x+.001)continue;
+   g.drawImage(movingOak,w*i,0,w,h,a.x,a.top,b.x-a.x+.26,a.bottom-a.top);
+  }
+ }
+
  let palmShadow=null,palmShadowKey=null;
  function paintPalmContact(cx,opening,pose,point,scale,opacity){
   if(!nativeClosed||!pose?.palm||!point||opacity<=0)return false;
@@ -70,25 +128,7 @@ export function createCottageDoorArt(original,buffer,approvedClosedTexture=null,
    const {left,top,right,bottom}=doorSection;
    cx.save();cx.clip(aperture);cx.globalAlpha=doorLeafOpacity(progress);
    if(progress===0)cx.drawImage(nativeClosed,left,top,right-left,bottom-top);
-   else for(let i=0;i<pieces;i++){
-    const here=projectDoorEdge(i/pieces,progress),there=projectDoorEdge((i+1)/pieces,progress);
-    const w=nativeClosed.width/pieces;
-    cx.drawImage(nativeClosed,w*i,0,w,nativeClosed.height,here.x,here.top,Math.max(.05,there.x-here.x)+.26,here.bottom-here.top);
-   }
-   if(progress>0){
-    const {front,back}=projectExteriorLeafEnd(progress),width=back.x-front.x;
-    if(width>.1){
-     // Textured depth follows the same hinge as the face. This is a bevel
-     // of the same moving oak leaf, not a stationary fill over the recess.
-     cx.save();cx.beginPath();cx.moveTo(front.x,front.top);cx.lineTo(back.x,back.top);
-     cx.lineTo(back.x,back.bottom);cx.lineTo(front.x,front.bottom);cx.closePath();cx.clip();
-     const iw=Math.max(4,Math.round(nativeClosed.width*.055));
-     cx.drawImage(nativeClosed,nativeClosed.width-iw,0,iw,nativeClosed.height,front.x,front.top,width,back.bottom-front.top);
-     cx.fillStyle='rgba(56,32,18,.28)';cx.fillRect(front.x,front.top,width,back.bottom-front.top);
-     cx.fillStyle='rgba(233,163,95,.24)';cx.fillRect(front.x,front.top,Math.min(1,width),back.bottom-front.top);
-     cx.restore();
-    }
-   }
+   else prism(cx,progress);
    cx.restore();return;
   }
   if(surround)paintCottageRetouch(cx,retouch);

@@ -1,4 +1,4 @@
-import {projectExteriorLeafEnd} from './target-door-projection.js?v=352-solid-oak-end';
+import {projectExteriorLeafEnd} from './target-door-projection.js?v=385-constant-oak-depth';
 import {exteriorEntryRoot,exteriorEntryGrip,exteriorEntryGripWorld,exteriorEntryHeading} from './target-exterior-entry-reach.js?v=353-nw-two-palms';
 import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stride';
 
@@ -22,8 +22,8 @@ export const cottageEntryDuration=prepare+contact+push+align+turn+cross;
 
 export const projectCottagePushPoint=exteriorEntryGrip;
 export function cottageEntryGap(opening){
- // Reserve 7 px for the thick wood edge and 2.5 px at the actual stone.
- return {left:projectExteriorLeafEnd(opening).back.x,right:1323};
+ // Use both physical faces for the oak edge; reserve 2.5 px at the stone.
+ return {left:Math.max(...Object.values(projectExteriorLeafEnd(opening)).map(q=>q.x)),right:1323};
 }
 export function cottageEntryCrossClear(point,opening,footprint={left:-28,right:28}){
  const {left,right}=cottageEntryGap(opening);
