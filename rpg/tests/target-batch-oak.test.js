@@ -9,14 +9,14 @@ const recorder=id=>{
  const context=new Proxy(methods,{get:(target,k)=>target[k]??((...args)=>log.push([k,...args])),set:(target,k,v)=>{log.push([k,v]);return true}});
  return {id,log,context};
 };
-function setup(leftDiagonalBranch){
+function setup(leftDiagonalBranch,leftWholeFoldedLeaf){
  const channels=[];
  function buffer(width,height){
   const src=recorder(channels.length);channels.push({...src,width,height});
   return {width,height,id:src.id,getContext:()=>src.context};
  }
  const sprite=id=>({id,width:16,height:12}),trunk=sprite('trunk');
- const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,buffer});
+ const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,leftWholeFoldedLeaf,buffer});
  return {oak,channels};
 }
 test('woody base stays anchored while branch and leaf samples vary independently',()=>{
@@ -50,6 +50,16 @@ test('continuous diagonal wood renders behind foliage but never changes the shad
  assert.ok(at>0&&at<drawn.length-1);
  assert.deepEqual(drawn[at].slice(2),[347,132]);
  assert.deepEqual(drawn.filter(e=>e[1]!==branch),cast);
+});
+test('complete folded leaf follows native wind without entering the old caster',()=>{
+ const leaf={id:'folded-amber-leaf',width:31,height:25};
+ const {oak}=setup(undefined,leaf);
+ const still=recorder('still'),wind=recorder('wind'),shadow=recorder('shadow');
+ oak.paintCanopy(still.context,0);oak.paintCanopy(wind.context,4400);oak.paintCaster(shadow.context,4400);
+ const photo=s=>s.log.find(x=>x[0]==='drawImage'&&x[1]===leaf);
+ assert.deepEqual(photo(still).slice(2),[453,0]);
+ assert.notDeepEqual(photo(wind).slice(2),[453,0]);
+ assert.equal(photo(shadow),undefined);
 });
 test('shadow and visible canopy use one shared pose sample per time',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');

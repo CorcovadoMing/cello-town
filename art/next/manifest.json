@@ -3809,6 +3809,36 @@
       }
     },
     {
+      "id": "left-oak-east-crown-whole-folded-leaf-native",
+      "group": "vegetation",
+      "title": "左橡樹東冠完整的淺黃翻葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-east-crown-whole-folded-leaf-native.png",
+      "qa": "重建單片翻葉可見的掛接、葉身、葉脈和葉尖。與右鄰小葉的真實暗縫分開，沿既有左冠風場，保留原投影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 31,
+          "height": 25
+        },
+        "pivotInBoxPx": {
+          "x": 26,
+          "y": 2
+        },
+        "topLeftInScenePx": {
+          "x": 453,
+          "y": 0
+        }
+      },
+      "targetPng": {
+        "width": 31,
+        "height": 25,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "oak-east-crown-native",
       "group": "vegetation",
       "title": "左橡樹東冠原圖受光及陰面葉",
