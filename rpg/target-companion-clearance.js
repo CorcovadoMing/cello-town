@@ -68,19 +68,20 @@ export function visibleCompanionSide(nav,cat,leader,{separation=62,radius=24}={}
 
 // Proactive yield from the player's actual movement direction. Aim sideways before the heroine reaches the
 // cat, without slowing her or introducing a new stationary preference.
-export function companionYieldPoint(nav,cat,player,{visibleOnly=false}={}){
+export function companionYieldPoint(nav,cat,player,{visibleOnly=false,aheadLimit=95,sideLimit=34,preferSide=0}={}){
  const dir=player.walkDirection;
  const norm=Math.hypot(dir?.x,dir?.y);
  if(!player.walking||!Number.isFinite(norm)||norm<.0001)return null;
  const x=dir.x/norm,y=dir.y/norm,dx=cat.x-player.x,dy=cat.y-player.y;
  const ahead=dx*x+dy*y,side=dy*x-dx*y;
- if(ahead<-16||ahead>95||Math.abs(side)>=34)return null;
+ if(ahead<-16||ahead>aheadLimit||Math.abs(side)>=sideLimit)return null;
  const cross={x:player.x+x*ahead,y:player.y+y*ahead};
  const candidates=[];
  for(const sign of [-1,1]){
+  if(preferSide&&sign!==preferSide)continue;
   for(const clearance of visibleOnly?[47,39,30,27]:[47,39]){
    const offset=sign*clearance-side;
-   if(visibleOnly&&Math.abs(offset)<2)continue;
+   if(visibleOnly&&(Math.abs(offset)<2||sideLimit>34&&sign*side>=clearance-1))continue;
    const p={x:cat.x-y*offset,y:cat.y+x*offset};
    if(!nav.isWalkable(p.x,p.y)||!nav.lineClear(cat,p)||!companionSegmentClear(cat,p,player,21))continue;
    // A clear floor gap alone is not enough. In the room's fixed camera

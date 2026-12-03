@@ -41,7 +41,7 @@ import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-her
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
-import {createCompanion} from './target-companion.js?v=261-planted-recall';
+import {createCompanion} from './target-companion.js?v=361-room-passing-side2';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
@@ -285,7 +285,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const roomGreet=createHeroNotice({quiet:1950});
  let greet=null,greetCat=null,greetArt=null,greetBlink=-1,lastGreetAt=-Infinity;
  const clearGreet=()=>{roomGreet.reset();greet=greetCat=null;greetBlink=-1;};
- const catLoaf=createRoomCatRest(),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0;
+ const catLoaf=createRoomCatRest(),eastWash=createRoomCatEastWash();let catRest=null,catRestAtlas=null,catWakeAt=null,catYieldUntil=0,catYieldSide=null;
  function catRestSafe(root,heading=1){
   if(!root||root.heading!==heading)return false;
   if(heading===1?!roomLoafVisible(root,cameraScale(root.y)):mirrorProjection(root,68,51,cameraScale(root.y)))return false;
@@ -510,7 +510,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    doorProgress=opening;doorSwing.closeFrom(0,now);
   }else{arrivalClose=null;doorSwing.enter(now,media.matches);doorProgress=media.matches?0:1;}
   exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=exitCatWait=null;
-  roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null}={}){
   if(inside)return;
@@ -540,7 +540,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   // but its paws stay at that root until the existing authored rise ends.
   // A repeated call cannot restart a rise that's already being played.
   if(!catAwake&&pet.authored&&!media.matches&&!document.hidden)catWakeAt=performance.now();
-  catYieldUntil=0;catReactionAt=catReaction=null;catAwake=true;touchRoute.interrupt();
+  catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;catAwake=true;touchRoute.interrupt();
   setStatus('你輕聲呼喚，橘白貓朝你走來。');
   return true;
  }
@@ -944,7 +944,18 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    else if(exitDoorAction&&!media.matches)cat=waitByExit(dt,t)??companion.view();
    else if(!root?.d.open&&!document.hidden){
     exitCatWait=null;
-    const sidestep=companion.yieldTo(actor,dt);
+    const d=actor.walkDirection,n=Math.hypot(d?.x,d?.y);
+    const sameLane=catYieldSide&&actor.walking&&n>0&&
+     (d.x*catYieldSide.x+d.y*catYieldSide.y)/n>.95;
+    if(!sameLane||(oldCat.x-actor.x)*catYieldSide.x+(oldCat.y-actor.y)*catYieldSide.y< -34)catYieldSide=null;
+    // Plan early enough to cross the oblique projected lane, and reserve
+    // that visible side until the heroine passes or actually retargets.
+    const visibleStep=companion.yieldTo(actor,dt,{visibleOnly:true,aheadLimit:150,sideLimit:58,preferSide:catYieldSide?.sign??0});
+    const sidestep=visibleStep??(!catYieldSide?companion.yieldTo(actor,dt):null);
+    if(!catYieldSide&&visibleStep?.walking&&n>0){
+     const dx=visibleStep.x-oldCat.x,dy=visibleStep.y-oldCat.y,side=dy*d.x-dx*d.y;
+     if(Math.abs(side)>.01)catYieldSide={x:d.x/n,y:d.y/n,sign:Math.sign(side)};
+    }
     const pivotClear=!actor.walking&&!route.length&&!pending&&!keys.size&&!media.matches&&
      companion.behavior().mode==='called'&&!sidestep;
     if(!pivotClear)roomRecallPivot.reset();

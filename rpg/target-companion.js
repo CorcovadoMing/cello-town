@@ -1,4 +1,4 @@
-import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,visiblePatioRest,companionYieldPoint} from './target-companion-clearance.js?v=284-visible-seat-side';
+import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,visiblePatioRest,companionYieldPoint} from './target-companion-clearance.js?v=361-room-passing-side2';
 // Character-specific companion. Village cats keep their own schedules.
 // All points use the camera/scene's world coordinates; never snap across walls.
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
