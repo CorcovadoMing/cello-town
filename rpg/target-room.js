@@ -1045,9 +1045,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   const target=canGreet?roomGreetTarget(actor,cat,{clear:greetSight,visible:(h,c)=>
    catRestUnoccluded(c)&&!mirrorProjection(h,152,169,cameraScale(h.y))&&!mirrorProjection(c,68,55,cameraScale(c.y))}):null;
   if(target&&(!greetArt?.hero||!greetArt?.cat||!greetArt?.blink))greetArt=greetFrames();
-  greet=greetRelease??roomGreet.sample(t,{enabled:canGreet&&!!greetArt?.hero&&!!greetArt?.cat,
+  // A direct touch may hand the cat from the paired gaze to its own
+  // listening pose. The heroine can still finish her native lift.
+  // Nothing can start here: only the already active gesture sees target loss.
+  const handoff=!!catReaction&&roomGreet.active()&&!actor.walking&&!route.length&&!keys.size&&!pending&&
+   !celloMoment&&!petPose&&!petApproach&&!inputLocked()&&!root?.d.open&&!media.matches&&!document.hidden;
+  greet=greetRelease??roomGreet.sample(t,{enabled:(canGreet||handoff)&&!!greetArt?.hero&&!!greetArt?.cat,
    target,origin:actor.heading,hasEDip:true});
-  greetCat=greet?catWestGreetPose(greet,actor,cat,greetSight):null;
+  greetCat=greet&&!catReaction?catWestGreetPose(greet,actor,cat,greetSight):null;
   if(greetCat&&t-lastGreetAt>=30*60*1000)lastGreetAt=t;
   const blink=blinkClock(t,{reduced:media.matches,hidden:document.hidden});
   greetBlink=greet?.heading===2&&Number.isInteger(greet.frame)&&greetArt?.blink?blink:-1;
