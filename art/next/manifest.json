@@ -6729,6 +6729,36 @@
       }
     },
     {
+      "id": "cottage-east-eave-lower-woodland-link-native",
+      "group": "vegetation",
+      "title": "東簷外中遠景的暗葉接合",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-east-eave-lower-woodland-link-native.png",
+      "qa": "只接合東簷外斜向暗葉，與瓦、較近亮葉和上層叉枝分開。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 20,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 12,
+          "y": 16
+        },
+        "topLeftInScenePx": {
+          "x": 1652,
+          "y": 157
+        }
+      },
+      "targetPng": {
+        "width": 20,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-east-eave-woodland-fork-native",
       "group": "vegetation",
       "title": "石屋東簷外缺失的深林叉幹",
