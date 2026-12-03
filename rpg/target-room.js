@@ -4,7 +4,7 @@ import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStanc
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitDoorClearance} from './target-room-exit-action.js?v=314-private-exit';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
-import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=313-contact-dialog';
+import {celloReachCel,celloFirstContactCel,celloFirstContactMs,celloReleaseCel,celloAbortCel} from './target-room-cello-action.js?v=379-stone-cello';
 import {attachScorePaper,makeScoreBlank,scoreInspectionCel,scoreInspectionMs} from './target-room-manuscript.js?v=294-score-lift';
 import {makeRoomMusicStand,roomMusicStandParts,physicalMusicStandFoot} from './target-room-music-stand.js?v=300-physical-stand-foot';
 import {makeRoomBookshelf,roomBookshelfParts} from './target-room-bookshelf.js?v=291-bookshelf-bays';
