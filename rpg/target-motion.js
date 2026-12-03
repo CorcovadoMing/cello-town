@@ -910,6 +910,9 @@ function loop(t){
  const restCel=catLoafIdle.sample(t,{
   seated:!!loafArt&&catGroomIdle.seated(),
   departing:catDeparting||catHeading!==1,
+  // The complete rest atlas also contains the planted chin tuck used in
+  // the room. Use it once inside the same outdoor rest window as well.
+  hasDoze:loafArt?.length>=24,
   hardReset:still.matches||document.hidden,
  });
  if(restCel>=0)catGroomIdle.handOffSeated(t);

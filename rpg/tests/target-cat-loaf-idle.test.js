@@ -162,3 +162,23 @@ test('resting-head keys change the neck and muzzle while leaving the lower paw c
   assert.ok(!area(n,34,25,51).equals(area(5,34,25,51)));
  }
 });
+
+test('the optional full-cat doze occupies the same natural rest window and leaves the final rise intact',()=>{
+ const sample=hasDoze=>{
+  const m=createCatLoafIdle({wait:0}),start=100;
+  const keys=[];let firstRise,done;
+  m.sample(start,{seated:true,hasDoze});
+  for(let ms=start+8;ms<17000;ms+=8){
+   const i=m.sample(ms,{hasDoze});
+   if(i!==keys.at(-1))keys.push(i);
+   if(m.phase()==='rise')firstRise??=ms;
+   if(i<0){done=ms;break;}
+  }
+  return {keys,firstRise,done};
+ };
+ const awake=sample(false),doze=sample(true);
+ assert.deepEqual(doze.keys.filter(i=>i>=21),[21,22,23,22,21]);
+ assert.equal(doze.firstRise,awake.firstRise);
+ assert.equal(doze.done,awake.done);
+ assert.deepEqual(doze.keys.slice(-13),awake.keys.slice(-13));
+});
