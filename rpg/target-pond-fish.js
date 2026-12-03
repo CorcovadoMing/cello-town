@@ -61,24 +61,37 @@ export function createPondFish(image,buffer,{surface=false,contactMark=true}={})
   g.translate(-x,-y);g.clip(new Path2D(clip));g.filter=surface?"contrast(1.38) brightness(1.29) saturate(1.11)":"contrast(1.28) brightness(1.12)";g.drawImage(image,0,0);
   return canvas;
  });
- let clock=980,frames=0;
+ const frozenFishTime=980;
+ const pose=(time,i)=>{
+  const p=fishPose(time,i);
+  if(!inPond(p.x,p.y))return null;
+  return {...p,lift:surface?fishSurfaceLift(time,i):0};
+ };
+ let clock=frozenFishTime,frames=0;
  const pond=new Path2D();
  pond.moveTo(135,660);pond.lineTo(287,675);pond.lineTo(344,723);pond.lineTo(395,784);
  pond.lineTo(383,824);pond.lineTo(327,864);pond.lineTo(283,921);pond.lineTo(139,925);pond.closePath();
  return {
-  advance(ms){clock=980+Math.max(0,ms);if(ms>0)frames++;},
-  reset(){clock=980;},
+  advance(ms){clock=frozenFishTime+Math.max(0,ms);if(ms>0)frames++;},
+  reset(){clock=frozenFishTime;},
+  visibleCenters(ms){
+   const time=frozenFishTime+Math.max(0,ms);
+   return shapes.map((_,i)=>{
+    const p=pose(time,i);
+    return p?{x:p.x,y:p.y-3*p.lift}:null;
+   });
+  },
   paint(g){
    if(!clock)return;
    const visible=Math.min(1,clock/800);
    const contact=surface?fishSurfaceContact(clock):null;
    g.save();g.clip(pond);
    for(let i=0;i<sprite.length;i++){
-    const p=fishPose(clock,i);if(!inPond(p.x,p.y))continue;
+    const p=pose(clock,i);if(!p)continue;
     const c=sprite[i],s=shapes[i],forward=surface&&!contactMark&&clock>980?fishForward(clock,i):null;
     const w=forward?.width??s.size*(.64+.36*p.turn),h=w*c.height/c.width;
     const depth=(surface?.94:.88)+(surface?.06:.12)*Math.sin(clock*.0013+i*1.5);
-    const lift=surface?fishSurfaceLift(clock,i):0;
+    const lift=p.lift;
     g.save();g.translate(p.x,p.y-3*lift);
     g.rotate(forward?.angle??(p.vx>0?1:-1)*p.vy*.29);g.scale(-(forward?.sign??(p.vx>0?1:-1)),1);
     g.globalAlpha=Math.min(1,s.opacity*visible*depth*(.82+.18*p.turn)+(surface?.07:0)+lift*.08);g.imageSmoothingEnabled=true;

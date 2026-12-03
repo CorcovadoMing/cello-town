@@ -62,3 +62,12 @@ test('a shoreline glance owns the painted cat plus a small touch margin, not its
  assert.equal(pondCatOpaqueTouch(data),true);
  assert.equal(pondCatOpaqueTouch(new Uint8ClampedArray(n*n*4)),false);
 });
+
+test('nonpainted fish is not selectable and does not shift the tracked fish index',()=>{
+ assert.equal(pondWatchTarget(cat,[null,fish[1]])?.index,1);
+ assert.equal(pondWatchTarget(cat,[null,null]),null);
+ const a=createCatPondWatch(),input={eligible:true,cat,fish:[null,fish[1]]};
+ a.sample(0,input);a.sample(270,input);
+ assert.deepEqual(a.sample(500,input)?.target,fish[1]);
+ assert.equal(a.sample(700,{...input,fish:[fish[0],null]}),null);
+});

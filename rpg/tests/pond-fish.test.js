@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inPond} from '../target-ground.js';
-import {pondFishPatch,fishPose,fishSurfaceContact,fishSurfaceLift,fishForward} from '../target-pond-fish.js';
+import {pondFishPatch,fishPose,fishSurfaceContact,fishSurfaceLift,fishForward,createPondFish} from '../target-pond-fish.js';
 test('both fish stay under real water, avoid the protected lily region and differ in timing',()=>{
  for(let t=0;t<360000;t+=83){
   const a=fishPose(t,0),b=fishPose(t,1);
@@ -41,4 +41,22 @@ test('fish noses face the true direction including vertical turns without backwa
   assert.ok(Math.abs(v.sign*Math.cos(v.angle)-v.ux)<1e-9);
   assert.ok(Math.abs(v.sign*Math.sin(v.angle)-v.uy)<1e-9);
  }
+});
+
+test('watchable fish uses the same clock, surface lift and drawn centers without advancing the renderer',()=>{
+ const prior=globalThis.Path2D;
+ globalThis.Path2D=class {moveTo(){} lineTo(){} closePath(){}};
+ try{
+  const quiet={translate(){},clip(){},drawImage(){}};
+  const fish=createPondFish({},(width,height)=>({width,height,getContext:()=>quiet}),{surface:true,contactMark:false});
+  const painted=[];
+  const ctx={save(){},restore(){},clip(){},translate(x,y){painted.push({x,y});},rotate(){},scale(){},drawImage(){}};
+  const post=7120; // exactly at the first fish’s full lifted pose
+  const centers=fish.visibleCenters(post);
+  assert.equal(fish.stats().clock,980);
+  assert.equal(centers[0].y,fishPose(8100,0).y-3);
+  fish.advance(post);fish.paint(ctx);
+  assert.deepEqual(centers,painted);
+  assert.equal(fish.stats().clock,8100);
+ }finally{if(prior===undefined)delete globalThis.Path2D;else globalThis.Path2D=prior;}
 });

@@ -17,7 +17,7 @@ export function pondCatOpaqueTouch(rgba){
 }
 export function pondWatchTarget(cat,fish){
  if(!inPondWatchArea(cat))return null;
- return fish.map((f,index)=>({...f,index,d:Math.hypot(f.x-cat.x,f.y-cat.y)}))
+ return fish.flatMap((f,index)=>f?[{...f,index,d:Math.hypot(f.x-cat.x,f.y-cat.y)}]:[])
   .filter(f=>f.d>=100&&f.d<=270&&f.x<cat.x-85).sort((a,b)=>a.d-b.d)[0]??null;
 }
 export function createCatPondWatch(){

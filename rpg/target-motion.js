@@ -25,8 +25,8 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
 import {createTargetRoom} from "./target-room.js?v=362-room-passing-side";
-import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=350-pond-cat-touch';
-import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
+import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
+import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=250-geometry-cache';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
@@ -1006,8 +1006,8 @@ function loop(t){
  if(catGroomAssets&&c.heading===1&&c.body.action==='wash')c.body=null;
  const mayWatch=batch&&!!catAuthored&&groomingAllowed&&inPondWatchArea(c)&&
   (catPondWatch.holding()||c.body?.action!=='lick')&&c.groomCel<0&&c.standingStretchCel<0&&c.alertCel<0&&c.loafCel<0;
- const fishAt=batchMotionOrigin===null?0:Math.max(0,t-batchMotionOrigin);
- const watch=catPondWatch.sample(t,{eligible:mayWatch&&!pondLift,cat:c,fish:mayWatch?[fishPose(fishAt,0),fishPose(fishAt,1)]:[]});
+ const fishAt=batchMotionOrigin===null?0:Math.floor((t-batchMotionOrigin)*0.06)/0.06;
+ const watch=catPondWatch.sample(t,{eligible:mayWatch&&!pondLift,cat:c,fish:mayWatch?fish.visibleCenters(fishAt):[]});
  catWatchingPond=watch?.target??null;
  if(watch||pondLift){const pose=watch??pondLift;c.heading=catHeading=pose.heading;c.body=pose.body;}
  if(stretch&&!stretch.native&&(c.walking||player.walking||stretchFrame(Math.max(0,t-stretch.at),petStretch.length)<0))stretch=null;
