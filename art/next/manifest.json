@@ -7069,20 +7069,20 @@
         "status": "fixed",
         "boxPx": {
           "width": 36,
-          "height": 57
+          "height": 79
         },
         "pivotInBoxPx": {
           "x": 16,
-          "y": 55
+          "y": 77
         },
         "topLeftInScenePx": {
           "x": 1401,
-          "y": 355
+          "y": 333
         }
       },
       "targetPng": {
         "width": 36,
-        "height": 57,
+        "height": 79,
         "basis": "per-image"
       }
     },

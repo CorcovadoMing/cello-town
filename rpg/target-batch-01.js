@@ -1,4 +1,4 @@
-import {loadPackedTownArt} from './target-outdoor-pack.js?v=1d02bddbbaaaa15b';
+import {loadPackedTownArt} from './target-outdoor-pack.js?v=923ebb25da4f9dc7';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=298-garden-edge-depth';
@@ -355,7 +355,9 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    ctx.save();ctx.translate(1142,401);ctx.transform(1,0,.018*Math.sin(ms/1520),1,0,0);
    ctx.drawImage(cottageBasalOverleaf,-3,-4);ctx.restore();
    ctx.save();ctx.translate(1417,410);ctx.transform(1,0,.010*Math.sin(ms/1780),1,0,0);
-   ctx.drawImage(cottageBarrelClimbers,-16,-55);ctx.restore();
+   // 22px upper native fork; lower raster and its world pivot are unchanged.
+   ctx.drawImage(cottageBarrelClimbers,0,0,36,22,-16,-77,36,22);
+   ctx.drawImage(cottageBarrelClimbers,0,22,36,57,-16,-55,36,57);ctx.restore();
    ctx.drawImage(lupinGapShade,825,310);
    ctx.save();ctx.translate(910,372);ctx.transform(1,0,.005*Math.sin(ms/1260),1,0,0);
    ctx.drawImage(cottageRearOlive,0,-84);ctx.restore();
