@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {cottageEntryStance,cottageEntryHeadingFor,cottageDoorWatchHeading,cottageEntryDuration,cottageEntryGap,cottagePass,cottagePassOpen,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,projectCottagePushPoint,unprojectCottageEntry} from '../target-cottage-entry-action.js';
 
 test('a real oak contact precedes panel motion and foot crosses only the partially open aperture',()=>{
- assert.deepEqual(projectCottagePushPoint(0),{x:1304,y:360});
+ assert.deepEqual(projectCottagePushPoint(0),{x:1286,y:354});
  const trace=Array.from({length:cottageEntryDuration+1},(_,t)=>sampleCottageEntry(t));
  const contact=trace.findIndex(q=>q.phase==='contact'),firstOpen=trace.findIndex(q=>q.door>0);
  assert.ok(firstOpen-contact>=145);
@@ -14,18 +14,18 @@ test('a real oak contact precedes panel motion and foot crosses only the partial
  }
  assert.ok(trace.at(-1).y<cottagePass.sillY);
  const aperture=cottageEntryGap(cottagePassOpen);
- assert.ok(aperture.right-aperture.left>58.98&&aperture.right-aperture.left<59.02);
+ assert.ok(aperture.right-aperture.left>74&&aperture.right-aperture.left<75);
  const twist=trace.filter(q=>q.phase==='twist'),first=trace.find(q=>q.phase==='cross');
- assert.ok(trace.filter(q=>['prepare','contact','push'].includes(q.phase)).every(q=>q.x===1236&&q.y===438));
+ assert.ok(trace.filter(q=>['prepare','contact','push'].includes(q.phase)).every(q=>q.x===1332&&q.y===444));
  assert.ok(twist.length>=300&&twist.every(q=>q.x===cottagePass.x&&q.y===cottagePass.stepY));
- assert.equal(first.door,.568);
+ assert.equal(first.door,.695);
  assert.equal(sampleCottageEntry(2600,false,true).door,.72);
 });
 
 test('camera push is foot-anchored, matches indoor projected scale, and reverses coordinates',()=>{
  for(let i=0;i<=100;i++){
   const c=cottageEntryCamera(i/100);
-  assert.ok(Math.abs(438*c.zoom+c.ty-438)<1e-10);
+  assert.ok(Math.abs(444*c.zoom+c.ty-444)<1e-10);
   const point=cottageEntryStance,screen={x:point.x*c.zoom+c.tx,y:point.y*c.zoom+c.ty};
   const again=unprojectCottageEntry(screen,c);
   assert.ok(Math.abs(again.x-point.x)<1e-9&&Math.abs(again.y-point.y)<1e-9);
@@ -37,7 +37,7 @@ test('camera push is foot-anchored, matches indoor projected scale, and reverses
 });
 
 test('watches the oak northwest rather than following northward travel from both twist and squeeze into the room',()=>{
- assert.equal(cottageEntryHeadingFor('push'),3);
+ assert.equal(cottageEntryHeadingFor('push'),5);
  for(const phase of ['twist','cross','arrived'])assert.equal(cottageEntryHeadingFor(phase),cottageDoorWatchHeading);
  assert.equal(cottageDoorWatchHeading,5);
  assert.equal(cottageEntryHeadingFor('cross',true),4);
@@ -51,5 +51,5 @@ test('the moved wooden leaf exposes its actual thickness and is invisible as an 
  assert.ok(Math.abs(moving.back.x-moving.front.x-7)<1e-6);
  assert.equal(moving.back.x,cottageEntryGap(cottagePassOpen).left);
  assert.ok(moving.back.top>moving.front.top&&moving.back.bottom>moving.front.bottom);
- assert.ok(moving.front.bottom>374&&moving.back.bottom<377);
+ assert.ok(moving.front.bottom>370&&moving.back.bottom<377);
 });

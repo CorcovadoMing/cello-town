@@ -1,10 +1,10 @@
 import {projectExteriorLeafEnd} from './target-door-projection.js?v=352-solid-oak-end';
-import {exteriorEntryRoot,exteriorEntryGrip,exteriorEntryGripWorld} from './target-exterior-entry-reach.js?v=352-two-plank-contacts';
+import {exteriorEntryRoot,exteriorEntryGrip,exteriorEntryGripWorld,exteriorEntryHeading} from './target-exterior-entry-reach.js?v=353-nw-two-palms';
 import {outdoorActorScale} from './target-authored-walk.js?v=212-registered-stride';
 
 export const cottageEntryStance=exteriorEntryRoot;
 export const cottageEntryPushPoint=exteriorEntryGripWorld;
-export const cottageEntryHeading=3;
+export const cottageEntryHeading=exteriorEntryHeading;
 // She looks back toward the oak, independent of her northward travel.
 export const cottageDoorWatchHeading=5;
 export function cottageEntryHeadingFor(phase,wide=false){
@@ -12,9 +12,9 @@ export function cottageEntryHeadingFor(phase,wide=false){
  if(phase==='cross'||phase==='arrived')return wide?4:cottageDoorWatchHeading;
  return cottageEntryHeading;
 }
-export const cottagePass=Object.freeze({x:1293.5,stepY:438,sillY:394,exitY:381});
+export const cottagePass=Object.freeze({x:1284,stepY:438,sillY:394,exitY:381});
 export const cottagePushEnd=.36;
-export const cottagePassOpen=.568;
+export const cottagePassOpen=.695;
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p;
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const prepare=760,contact=145,push=1010,align=340,turn=315,cross=820;
@@ -56,11 +56,11 @@ export function sampleCottageEntry(elapsed,reduced=false,wide=false){
  const moving=Math.max(0,reduced?t-prepare-contact:t-prepare-contact-push);
  if(moving<align){
   const f=clamp(moving/align);
-  return {phase:'align',fraction:f,door:mix(cottagePushEnd,wide?.72:.56,ease(f)),x:mix(planted.x,passX,ease(f)),y:planted.y,camera};
+  return {phase:'align',fraction:f,door:mix(cottagePushEnd,wide?.72:cottagePassOpen-.012,ease(f)),x:mix(planted.x,passX,ease(f)),y:mix(planted.y,cottagePass.stepY,ease(f)),camera};
  }
  if(!reduced&&!wide&&moving<align+turn){
   const f=clamp((moving-align)/turn);
-  return {phase:'twist',fraction:f,door:mix(.56,cottagePassOpen,ease(f)),x:cottagePass.x,y:cottagePass.stepY,camera};
+  return {phase:'twist',fraction:f,door:mix(cottagePassOpen-.012,cottagePassOpen,ease(f)),x:cottagePass.x,y:cottagePass.stepY,camera};
  }
  const f=clamp((moving-align-(reduced||wide?0:turn))/cross);
  return {phase:f===1?'arrived':'cross',fraction:f,door:doorStop,x:passX,y:mix(cottagePass.stepY,cottagePass.exitY,ease(f)),camera};
