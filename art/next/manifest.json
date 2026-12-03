@@ -8081,6 +8081,36 @@
       }
     },
     {
+      "id": "cottage-west-ridge-first-endcap-lip-native",
+      "group": "architecture",
+      "title": "西屋脊第一片筒瓦的圓唇",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-west-ridge-first-endcap-lip-native.png",
+      "qa": "補回單片端瓦朝下的圓唇及陶面，與周圍屋瓦、遠林、木簷分開。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 39,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 17,
+          "y": 16
+        },
+        "topLeftInScenePx": {
+          "x": 1056,
+          "y": 53
+        }
+      },
+      "targetPng": {
+        "width": 39,
+        "height": 32,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-second-barrel-tile-face-native",
       "group": "architecture",
       "title": "西屋簷第二片筒瓦的舊陶面",
