@@ -6663,6 +6663,66 @@
       }
     },
     {
+      "id": "fence-west-middle-fern-recess-native",
+      "group": "vegetation",
+      "title": "籬笆中西段蕨下的暗處",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-west-middle-fern-recess-native.png",
+      "qa": "分層復原遠處遮擋和前方清楚的蕨葉；保留木籬、左藤與既有蕨叢。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 60,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 29
+        },
+        "topLeftInScenePx": {
+          "x": 587,
+          "y": 247
+        }
+      },
+      "targetPng": {
+        "width": 60,
+        "height": 35,
+        "basis": "per-image"
+      }
+    },
+    {
+      "id": "fence-west-middle-fern-fronds-native",
+      "group": "vegetation",
+      "title": "籬笆中西段的細裂蕨葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-west-middle-fern-fronds-native.png",
+      "qa": "分層復原遠處遮擋和前方清楚的蕨葉；保留木籬、左藤與既有蕨叢。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 60,
+          "height": 35
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 29
+        },
+        "topLeftInScenePx": {
+          "x": 587,
+          "y": 247
+        }
+      },
+      "targetPng": {
+        "width": 60,
+        "height": 35,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "fence-central-foot-lobed-fern-native",
       "group": "vegetation",
       "title": "中段木籬下的裂葉蕨與深葉底",
