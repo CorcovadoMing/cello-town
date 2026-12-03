@@ -26,6 +26,12 @@ export const portalExitCore=Object.freeze([
  {id:'reach',ms:390,short:70},{id:'pull',ms:1250,short:980},
  {id:'withdraw',ms:425,short:425},{id:'cross',ms:1850,short:1660},
 ]);
+// Outbound only: the released 74° leaf is wider in the room projection
+// than the old coherent door. Go around its free tip on the rug, rejoining
+// the old path before the threshold. Keep the pressure and withdraw poses.
+const solidOutBends=Object.freeze([
+ {x:249,y:881},{x:224,y:901},{x:182,y:920},{x:164,y:880},{x:112,y:748},
+]);
 export const portalArrivalCore=Object.freeze([
  {id:'cross',ms:1850,short:1660},{id:'approach',ms:450,short:440},
  {id:'reach',ms:390,short:95},{id:'close',ms:1110,short:720},
@@ -40,24 +46,27 @@ export function createPortalPressure(plan){
  if([...pull,...back,...push].some(x=>!x)||!plan.reverseAudit.ok||!plan.exitAudit.ok||
     !plan.inboundContactApproach.ok||!plan.exteriorAudit.ok)return null;
  const exit=track([plan.release,...plan.legibleBends,{x:110,y:749}]);
+ const solidExit=track([plan.release,...solidOutBends,{x:110,y:749}]);
  const arrive=track([{x:110,y:749},...plan.legibleBends.slice().reverse(),plan.release]);
  const closeWalk=track([plan.release,push[0]]);
- let owner=null,t0=0,reduced=false;
+ let owner=null,t0=0,reduced=false,solidOutbound=false;
  return {
   start(which,t,options={}){
    if(owner||!['in','out'].includes(which))return false;
-   owner=which;t0=t;reduced=options.reduced===true;return true;
+   owner=which;t0=t;reduced=options.reduced===true;
+   solidOutbound=which==='out'&&options.solid===true;return true;
   },
   locked:()=>!!owner,
   sample(t){
    if(!owner)return null;
    const {id,f}=doorPressure(owner==='in'?portalArrivalCore:portalExitCore,Math.max(0,t-t0),reduced);
    let target=null,root,open=0,fraction=blend(f);
+   const exitTrack=solidOutbound?solidExit:exit;
    if(owner==='out'){
     if(id==='reach')root=pull[0];
     if(id==='pull'){root=nth(pull,fraction);open=fraction*.50/.725;target='insidePull';}
     if(id==='withdraw'){root=nth(back,fraction);open=mix(.50/.725,1,fraction);}
-    if(id==='cross'){root=exit.get(fraction);open=1;}
+    if(id==='cross'){root=exitTrack.get(fraction);open=1;}
    } else {
     if(id==='cross'){root=arrive.get(fraction);open=1;}
     if(id==='approach'){root=closeWalk.get(fraction);open=1;}
@@ -67,7 +76,7 @@ export function createPortalPressure(plan){
    }
    if(id==='settled'){
     const from=owner;owner=null;
-    return {phase:id,finished:true,from,open:from==='out'?1:0,root:from==='out'?exit.get(1):push.at(-1)};
+    return {phase:id,finished:true,from,open:from==='out'?1:0,root:from==='out'?exitTrack.get(1):push.at(-1)};
    }
    const angle=dimensions.angle*open,handTargets=target?portalSockets(angle,'room',target):null;
    return {phase:id,open,angle,root,handTargets,f,locked:true};

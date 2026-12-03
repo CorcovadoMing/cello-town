@@ -298,7 +298,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  }
  const canUsePressureDoor=()=>!!pressureDoor&&!carryPreview.parked;
  function startPressureDoor(mode,now){
-  if(!canUsePressureDoor()||!pressureDoor.start(mode,now,media.matches))return false;
+  if(!canUsePressureDoor()||!pressureDoor.start(mode,now,media.matches,solidRoom))return false;
   pressureDirection=mode;advancePressureDoor(now);return true;
  }
  function advancePressureDoor(now){

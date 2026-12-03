@@ -85,8 +85,8 @@ export async function prepareCoherentRoomDoor(){
   paintGardenFrame:ctx=>ctx.drawImage(art.gardenFrame,1080,147),
   pullStance:coherentRoomPlan.fittedPull[0].root,
   locked:()=>motion.locked(),
-  start(mode,t,reduced){
-   if(!motion.start(mode,t,{reduced}))return false;
+  start(mode,t,reduced,solid=false){
+   if(!motion.start(mode,t,{reduced,solid}))return false;
    direction=mode;
    return true;
   },
