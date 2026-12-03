@@ -1,4 +1,4 @@
-import {createCanopyGust} from './target-canopy-gust.js?v=270-wind-frame';
+import {canopyWindPose,createCanopyGust} from './target-canopy-gust.js?v=270-wind-frame';
 import {interiorCanopyMatte} from './target-canopy-coverage.js?v=180';
 import {deformEdge} from "./target-edge-deformation.js?v=180-veil";
 export {edgeGroveWind} from "./target-edge-deformation.js?v=180-veil";
@@ -257,7 +257,7 @@ function rasterFor({buffer,key,img,bounds,box,outline,dynamic,prefetch,broader=f
  }
  return {box,paintedPixels,active:active.length,get,last:()=>stamp};
 }
-export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEdge,nativeCanopy,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
+export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEdge,nativeCanopy,rightWholeSunlitLeaf,oakUnderstory,leftPurpleSpires,cornerGroundcover,buffer,redrawnTrunk=false,nativeTrunk=false,nativeGround=false,nativeLeftGround=false,placement=edgeGrovePlacement}){
  const prefetch=createEdgePrefetch();
  const forked=!nativeTrunk&&redrawnTrunk==='forked';
  const trunkBox=nativeTrunk?nativeRightOakBox:forked?forkedTrunkBox:redrawnTrunk?redrawnTrunkBox:placement.trunk;
@@ -317,6 +317,16 @@ export function makeEdgeGrove({rightTrunk,benchSidePendant,rightLeaves,broaderEd
     ctx.drawImage(benchSidePendant,-41,-19);ctx.restore();
    }
    draw(ctx,canopy,ms,bough);
+   if(rightWholeSunlitLeaf){
+    // One complete leaf, coupled to two joints of the original raster.
+    // The painter's caster still takes only the unmodified original crown.
+    const step=Math.round(Math.max(ms,0)*30/1000)*1000/30;
+    const root=canopyWindPose(step,'right',1639,277),tip=canopyWindPose(step,'right',1618,256);
+    // Use native canvas placement for this short lamina; keep the branch
+    // end within the same bounded subpixel reach as its two wind anchors.
+    const dx=(root[0]+tip[0])*.5,dy=(root[1]+tip[1])*.5;
+    ctx.drawImage(rightWholeSunlitLeaf,1612+dx,249+dy);
+   }
   },
   paintPlants(ctx,ms=0,bough=0,slot='both'){
    use(ms,bough);

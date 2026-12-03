@@ -3249,6 +3249,36 @@
       }
     },
     {
+      "id": "right-oak-foremost-whole-sunlit-leaf-native",
+      "group": "vegetation",
+      "title": "右側橡樹受光的完整掛葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/right-oak-foremost-whole-sunlit-leaf-native.png",
+      "qa": "依參考重建單片葉的尖端、全葉面和原枝掛點；鄰葉原有遮擋與葉間縫保留，沿樹冠原風場，原投影獨立不變。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 33,
+          "height": 32
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 28
+        },
+        "topLeftInScenePx": {
+          "x": 1612,
+          "y": 249
+        }
+      },
+      "targetPng": {
+        "width": 33,
+        "height": 32,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "right-oak-native-canopy",
       "group": "vegetation",
       "title": "右橡樹迎光原生樹冠",
