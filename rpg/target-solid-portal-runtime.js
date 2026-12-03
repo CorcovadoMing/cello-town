@@ -67,7 +67,7 @@ async function group(raw){
 }
 let state,loading,sealed,sealedLoading;
 export function warmSolidSealedPortal(){
- sealedLoading??=import('./target-solid-portal-sealed-assets.js?v=419-right-jamb')
+ sealedLoading??=import('./target-solid-portal-sealed-assets.js?v=420-left-jamb')
    .then(m=>Promise.all([image(m.default.garden.base),image(m.default.garden.closed)]))
    .then(([base,closed])=>{sealed={base,closed};return sealed;})
    .catch(()=>null);
@@ -79,7 +79,7 @@ export function paintSealedSolidGarden(ctx){
 }
 export function warmSolidPortal(){
  loading??=Promise.all([
-  import('./target-solid-portal-garden-assets.js?v=419-right-jamb'),
+  import('./target-solid-portal-garden-assets.js?v=420-left-jamb'),
   import('./target-solid-portal-room-assets.js?v=solid-74-weathered-402')
  ]).then(m=>Promise.all(m.map(record=>group(record.default)))).then(([garden,room])=>{
   if(room.overlay.length!==37)throw Error('Incomplete room occlusion');
