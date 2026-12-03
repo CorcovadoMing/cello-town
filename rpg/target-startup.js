@@ -21,7 +21,7 @@ export function startupTransferSummary(entries,baseUrl, cutoff=Infinity){
  return {network,bytes,reused};
 }
 export async function startTown({
- doc=globalThis.document,load=()=>import('./target-motion.js?v=411-east-window-shutter'),
+ doc=globalThis.document,load=()=>import('./target-motion.js?v=412-chimney-foot-seat'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
 }={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),
