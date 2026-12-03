@@ -59,6 +59,9 @@ export function buildCatalog(){
    if(!references.has(target))references.set(target,new Set());
    references.get(target).add('rpg/'+name);
   }
+  // Network packs mirror editable originals byte-for-byte. They are derived
+  // delivery artifacts, not an extra semantic binding or replacement target.
+  if(/^target-outdoor-pack-\d+\.js$/.test(name))continue;
   const blobs=Array.from(text.matchAll(/data:image\/png;base64,([a-zA-Z0-9+/=]+)/g),m=>Buffer.from(m[1],'base64'));
   if(blobs.length)modules.push({name,blobs});
  }
@@ -153,6 +156,10 @@ function replace(r,input,write){
  if(!write)return plan;
  const pkg=full(next+'package-preview-01.mjs');
  const runCheck=()=>spawnSync(process.execPath,[pkg,'--check'],{cwd:root,encoding:'utf8'});
+ const packer=full('rpg/scripts/pack-outdoor-art.mjs');
+ const pack=(...args)=>fs.existsSync(packer)?spawnSync(process.execPath,[packer,...args],{cwd:root,encoding:'utf8'}):{status:0};
+ const packBefore=pack('--check');
+ if(packBefore.status!==0)throw Error('Outdoor pack preflight failed; no files changed: '+packBefore.stderr);
  const before=runCheck();
  if(before.status!==0)throw Error('Runtime packer preflight failed; no files changed: '+before.stderr);
  const old=read(r.path),next64=input.toString('base64'),old64=old.toString('base64');
@@ -167,9 +174,13 @@ function replace(r,input,write){
   }
   const after=runCheck();
   if(after.status!==0)throw Error('Runtime package validation failed: '+after.stderr);
+  const packed=pack();
+  if(packed.status!==0)throw Error('Outdoor pack regeneration failed: '+packed.stderr);
  }catch(error){
   fs.writeFileSync(full(r.path),old);
   for(const [p,b] of mods)fs.writeFileSync(full(p),b);
+  const rolledBack=pack();
+  if(rolledBack.status!==0)throw new AggregateError([error,new Error(rolledBack.stderr)],'Original assets restored, but outdoor pack needs regeneration');
   throw error;
  }
  return plan;

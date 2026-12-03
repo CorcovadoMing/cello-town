@@ -48,3 +48,14 @@ node art/next/scene-assets.mjs write-index
 `source/actors/hero-run-authored.png` and `hero-run-authored.json` bank the hero's 8 direction-specific three-quarter/profile poses in rows: 8 standing frames followed by 8 genuine run phases for each heading (`s,se,e,ne,n,nw,w,sw` by column). Run is separately registered from walk; stage both files to replace the art and regenerate `rpg/target-authored-hero-run.js` with `node art/next/actor-sprites.mjs`. Use `--check` to verify generated assets and native bounds.
 
 `source/actors/hero-idle-strap.png` and `hero-idle-strap.json` supply the optional southeast strap-adjustment sequence. The six cels share a root. Register them to the standing southeast cell in `hero-walk-remade.png`; only the hand, forearm and strap may differ inside the art mask, and cels 0/5 are exact standing copies. The extra transparent atlas space must never control the room shadow, light sampling or reflection scale. Rebuild `rpg/target-authored-hero-strap.js` with the same actor bundle command.
+
+### Outdoor startup transport
+
+Original images and their individual runtime modules remain the editable source.
+The three `rpg/target-outdoor-pack-*.js` chunks only group identical image URIs
+for the outdoor startup request. After updating any packed source module, run
+`node rpg/scripts/pack-outdoor-art.mjs`; `--check` verifies reproducible generated
+bytes and content-versioned imports. The individual scene-asset replacement CLI
+regenerates this transport automatically. Never edit the generated chunks.
+If a group cannot be loaded, the game uses the existing individual modules and
+still waits for the complete first scene.
