@@ -9,14 +9,14 @@ const recorder=id=>{
  const context=new Proxy(methods,{get:(target,k)=>target[k]??((...args)=>log.push([k,...args])),set:(target,k,v)=>{log.push([k,v]);return true}});
  return {id,log,context};
 };
-function setup(){
+function setup(leftDiagonalBranch){
  const channels=[];
  function buffer(width,height){
   const src=recorder(channels.length);channels.push({...src,width,height});
   return {width,height,id:src.id,getContext:()=>src.context};
  }
  const sprite=id=>({id,width:16,height:12}),trunk=sprite('trunk');
- const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),buffer});
+ const oak=makeBatchOak({trunk,spray:sprite('spray'),leaf:sprite('leaf'),leftDiagonalBranch,buffer});
  return {oak,channels};
 }
 test('woody base stays anchored while branch and leaf samples vary independently',()=>{
@@ -39,6 +39,17 @@ test('woody base stays anchored while branch and leaf samples vary independently
  assert.notDeepEqual(oakLeafPose(500,0,0),oakLeafPose(500,0,1));
  assert.deepEqual(oakSprayPose(0,1),{angle:0,x:0,y:0});
  assert.deepEqual(oakLeafPose(0,1,2),{rotation:0,scale:1});
+});
+test('continuous diagonal wood renders behind foliage but never changes the shadow caster',()=>{
+ const branch={id:'diagonal-wood',width:85,height:81};
+ const {oak}=setup(branch);
+ const scene=recorder('scene'),shadow=recorder('shadow');
+ oak.paint(scene.context,500);oak.paintCaster(shadow.context,500);
+ const drawn=scene.log.filter(e=>e[0]==='drawImage'),cast=shadow.log.filter(e=>e[0]==='drawImage');
+ const at=drawn.findIndex(e=>e[1]===branch);
+ assert.ok(at>0&&at<drawn.length-1);
+ assert.deepEqual(drawn[at].slice(2),[347,132]);
+ assert.deepEqual(drawn.filter(e=>e[1]!==branch),cast);
 });
 test('shadow and visible canopy use one shared pose sample per time',()=>{
  const {oak,channels}=setup(),scene=recorder('scene');

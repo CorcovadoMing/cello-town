@@ -877,6 +877,36 @@
       }
     },
     {
+      "id": "left-oak-diagonal-continuous-wood-member-native",
+      "group": "outdoors",
+      "title": "左橡樹整段斜向木枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/left-oak-diagonal-continuous-wood-member-native.png",
+      "qa": "沿原斜枝可見區重建連續枝面與接點；不含遠景及活動前葉，原太陽投影獨立保留。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 85,
+          "height": 81
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 71
+        },
+        "topLeftInScenePx": {
+          "x": 347,
+          "y": 132
+        }
+      },
+      "targetPng": {
+        "width": 85,
+        "height": 81,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "oak-trunk-native-visible",
       "group": "vegetation",
       "title": "左橡樹原圖可見樹幹／根",
