@@ -6099,6 +6099,36 @@
       }
     },
     {
+      "id": "shore-west-white-twin-stems-native",
+      "group": "vegetation",
+      "title": "西岸兩支白色野花與分枝",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-west-white-twin-stems-native.png",
+      "qa": "自原位置恢復白瓣、花芯與兩支莖。細微同岸風吹動，保留真正蘆葉遮擋、岸石與水。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 42,
+          "height": 49
+        },
+        "pivotInBoxPx": {
+          "x": 13,
+          "y": 48
+        },
+        "topLeftInScenePx": {
+          "x": 143,
+          "y": 429
+        }
+      },
+      "targetPng": {
+        "width": 42,
+        "height": 49,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-west-fan-arching-blade-native",
       "group": "vegetation",
       "title": "西岸蘆葉向左彎出的長葉",
