@@ -8489,6 +8489,40 @@
       }
     },
     {
+      "id": "fence-west-rear-continuous-leaf-native",
+      "group": "vegetation",
+      "title": "西段木籬後方完整深青葉叢",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/fence-west-rear-continuous-leaf-native.png",
+      "qa": "保留前方木籬、常春藤及樹冠；只復原後景灰色破口的連續深青葉叢。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 27,
+          "height": 21
+        },
+        "pivotInBoxPx": {
+          "x": 13,
+          "y": 20
+        },
+        "topLeftInScenePx": {
+          "x": 149,
+          "y": 184
+        }
+      },
+      "targetPng": {
+        "width": 27,
+        "height": 21,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 27,
+        "height": 21
+      }
+    },
+    {
       "id": "fence-west-opening-inner-contact-native",
       "group": "architecture",
       "title": "柵欄西中段開口內的陰影接縫",
