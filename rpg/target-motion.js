@@ -936,7 +936,7 @@ function loop(t){
    roomIntent!==null||Math.hypot(player.x-lastCat.x,player.y-lastCat.y)<40,
  });
  const eastLickBody=eastLickRelease.sample(t,{
-  requested:!!(player.walking||path.length||keys.size),from:catEastLickCel(lastCat.body?.action==='lick'?lastCat.body:null,catHeading),
+  requested:!!(player.walking||path.length||keys.size||companion.behavior().mode==='called'),from:catEastLickCel(lastCat.body?.action==='lick'?lastCat.body:null,catHeading),
   snap:!eastCatLickPoses||still.matches||document.hidden||pettingCat||!!lap||!!bench||!!patioSeat.phase()||
    roomIntent!==null||Math.hypot(player.x-lastCat.x,player.y-lastCat.y)<40,
  });
