@@ -23,7 +23,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=284-visible-seat-side';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=309-southeast-lap-support';
-import {createTargetRoom} from "./target-room.js?v=382-fork-pet-caster";
+import {createTargetRoom} from "./target-room.js?v=384-door-bench";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=350-pond-cat-touch';
 import {createPondFish,fishPose} from './target-pond-fish.js?v=238-forward-wake';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -258,7 +258,7 @@ function warmLapActingBlink(){
   .then(frames=>lapActingBlinkAtlas=new Map(frames.map(frame=>[frame.key,frame]))).catch(()=>null);
 }
 const lapAffection=createLapAffection();
-if(batch&&catAuthored)import('./target-lap-affection-whole-redraw-art.js').then(async ({wholeLapRedrawAsset})=>{
+if(batch&&catAuthored)import('./target-lap-affection-whole-redraw-art.js?v=384-door-bench').then(async ({wholeLapRedrawAsset})=>{
  const frames=await prepareAtlas(wholeLapRedrawAsset);
  if(frames.length!==16)throw Error('Incomplete whole lap redraw');
  lapAffectionArt=frames;

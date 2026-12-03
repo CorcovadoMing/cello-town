@@ -244,7 +244,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
   roomEntryCloseCel(arrivalClose.sample.phase,arrivalClose.sample.fraction,doorProgress):-1;
  function warmArrivalClose(){
   if(!arrivalPreview||!authoredHero||media.matches||arrivalFrames||arrivalArtJob)return;
-  arrivalArtJob=import('./target-room-entry-close-art.js?v=355-door-contact-woodland').then(async ({heroRoomEntryClose})=>{
+  arrivalArtJob=import('./target-room-entry-close-art.js?v=384-door-bench').then(async ({heroRoomEntryClose})=>{
    if(heroRoomEntryClose.frames.length!==29)return;
    const sheet=await image(heroRoomEntryClose.source);
    arrivalFrames=heroRoomEntryClose.frames.map(frame=>({...frame,sheet}));
