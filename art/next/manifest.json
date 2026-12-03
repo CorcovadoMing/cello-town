@@ -1115,6 +1115,36 @@
       }
     },
     {
+      "id": "garden-east-cosmos-paired-crowns-native",
+      "group": "vegetation",
+      "title": "東花圃原位的兩枚波斯菊花冠",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/garden-east-cosmos-paired-crowns-native.png",
+      "qa": "兩個花冠與原有同株莖葉同步受風；只補外觀，不重新投影到下方小徑。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 57,
+          "height": 19
+        },
+        "pivotInBoxPx": {
+          "x": 27,
+          "y": 12
+        },
+        "topLeftInScenePx": {
+          "x": 1427,
+          "y": 708
+        }
+      },
+      "targetPng": {
+        "width": 57,
+        "height": 19,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "garden-pink-front-aligned",
       "group": "vegetation",
       "title": "花圃前排粉花弧帶｜原圖透明圖層",
