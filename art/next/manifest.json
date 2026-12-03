@@ -5271,6 +5271,40 @@
       }
     },
     {
+      "id": "cottage-window-right-whole-shutter-native",
+      "group": "architecture",
+      "title": "窗右木百葉｜完整板身、斜撐與鉸帶",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/cottage-window-right-whole-shutter-native.png",
+      "qa": "只分離右窗木板、斜撐與鐵鉸帶。前方活葉、粉花、牆石和窗玻璃不烘焙。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 50,
+          "height": 107
+        },
+        "pivotInBoxPx": {
+          "x": 6,
+          "y": 99
+        },
+        "topLeftInScenePx": {
+          "x": 1533,
+          "y": 221
+        }
+      },
+      "targetPng": {
+        "width": 50,
+        "height": 107,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 50,
+        "height": 107
+      }
+    },
+    {
       "id": "cottage-window-left-shutter-weathering-native",
       "group": "architecture",
       "title": "左窗板的斜撐舊木紋",
