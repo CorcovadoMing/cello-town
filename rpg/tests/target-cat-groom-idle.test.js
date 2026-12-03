@@ -101,3 +101,15 @@ test('only selected authored contacts commit face-wash; skipped transitions cann
   assert.equal(clock.ready(6000+1),!yesContacts.includes(cel),'cel '+cel);
  }
 });
+
+test('a missed display cannot skip either native over-ear withdrawal bridge',()=>{
+ const c=start(),ear=()=>28;
+ assert.equal(c.sample(3900,yes,ear),28);
+ const depart={...yes,departure:true};
+ assert.equal(c.sample(3970,depart,ear),28);
+ assert.equal(c.sample(4170,depart,ear),32,'late sample still displays the descending paw');
+ assert.equal(c.sample(4370,depart,ear),33,'later frame still displays planted paw');
+ assert.equal(c.sample(4459,depart,ear),33);
+ assert.equal(c.sample(4460,depart,ear),17);
+ assert.equal(c.sample(5000,depart,ear),-1);
+});

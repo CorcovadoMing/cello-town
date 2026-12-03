@@ -14,12 +14,12 @@ export function createCatFaceWashCadence(){
   sawContact(now){if(Number.isFinite(now))last=Math.max(now,last);}};
 }
 export function createCatGroomIdle(seed=0xb87c28,cadence=createCatFaceWashCadence()){
- let idleSince=null,next=0,started=null,state=seed>>>0,phase='idle',at=0,sequence=recovery,cel=-1,sawWash=false;
+ let idleSince=null,next=0,started=null,state=seed>>>0,phase='idle',at=0,sequence=recovery,cel=-1,sawWash=false,nextEarBridge=null;
  const vary=(base,range)=>{
   state=(Math.imul(state,1664525)+1013904223)>>>0;
   return base+state/4294967296*range;
  };
- const reset=()=>{idleSince=started=null;next=0;phase='idle';cel=-1;sawWash=false;};
+ const reset=()=>{idleSince=started=null;next=0;phase='idle';cel=-1;sawWash=false;nextEarBridge=null;};
  function leave(now){
   const latest=cel;
   if(latest<=0){reset();return;}
@@ -30,6 +30,7 @@ export function createCatGroomIdle(seed=0xb87c28,cadence=createCatFaceWashCadenc
   sequence=highEar?[[latest,45],[32,105],[33,90],...recovery.slice(2)]:
     raised?[[latest,55],...recovery]:
     latest===1||latest===2?recovery.slice(3):recovery.slice(2);
+  nextEarBridge=highEar?1:null;
   at=now;phase='recover';
  }
  return {
@@ -42,8 +43,19 @@ export function createCatGroomIdle(seed=0xb87c28,cadence=createCatFaceWashCadenc
    if(hardReset||!Number.isFinite(now)||typeof frame!=='function'){reset();return -1;}
    if(phase!=='idle'&&phase!=='recover'&&(departure||heading!==1))leave(now);
    if(phase==='recover'){
-    let elapsed=now-at;
-    for(const [index,hold] of sequence){if(elapsed<hold){cel=index;return cel;}elapsed-=hold;}
+    let elapsed=now-at,offset=0;
+    for(let i=0;i<sequence.length;i++){
+     const [index,hold]=sequence[i];
+     if(i===nextEarBridge){
+      // These two full poses move the raised paw down and plant it.
+      // Only reschedule when a missed display would skip a pose. The
+      // heroine's new route is independent of this cat-only recovery.
+      if(elapsed>=hold){at=now-offset;elapsed=0;}
+      nextEarBridge=i===1?2:null;
+     }
+     if(elapsed<hold){cel=index;return cel;}
+     elapsed-=hold;offset+=hold;
+    }
     reset();next=now+waitForRepeat;return -1;
    }
    if(phase==='seated'){cel=14;return cel;}
