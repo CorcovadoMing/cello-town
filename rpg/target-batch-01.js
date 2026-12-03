@@ -126,7 +126,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const westWingDarkGroveJob=decode(import('./target-batch-01-cottage-west-wing-dark-grove-base-native.js'));
  const westWingOlivePlaneJob=decode(import('./target-batch-01-cottage-west-wing-olive-branch-plane-native.js'));
  const ridgeWestOliveClusterJob=decode(import('./target-batch-01-cottage-ridge-west-chimney-olive-cluster-native.js'));
- const eastEaveWoodForkJob=decode(import('./target-batch-01-cottage-east-eave-woodland-fork-native.js'));
+ const eastEaveWoodForkJob=decode(import('./target-batch-01-cottage-east-eave-woodland-fork-native.js?v=382-fork-pet-caster'));
  const centerRailFootLobesJob=decode(import('./target-batch-01-fence-central-foot-lobed-fern-native.js'));
  const rightRootLawnJob=decode(import('./target-batch-01-right-oak-root-lawn-fringe-native.js'));
  const fenceCenterFernJob=decode(import('./target-batch-01-fence-mid-fern-native.js'));
@@ -221,8 +221,8 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
  const farCoralJob=decode(import('./target-batch-01-far-fence-coral-shrub-native.js'));
  const westRoofGapDeepJob=decode(import('./target-batch-01-cottage-west-roof-gap-deep-woodland-native.js'));
  const westRoofGapMidJob=decode(import('./target-batch-01-cottage-west-roof-gap-mid-olive-native.js'));
- const eastCanopyShadeJob=decode(import('./target-batch-01-cottage-east-eave-mid-canopy-shadow-native.js'));
- const eastCanopyLobesJob=decode(import('./target-batch-01-cottage-east-eave-mid-canopy-lobes-native.js'));
+ const eastCanopyShadeJob=decode(import('./target-batch-01-cottage-east-eave-mid-canopy-shadow-native.js?v=382-fork-pet-caster'));
+ const eastCanopyLobesJob=decode(import('./target-batch-01-cottage-east-eave-mid-canopy-lobes-native.js?v=382-fork-pet-caster'));
  const westGroveDepthJob=decode(import('./target-batch-01-cottage-northwest-grove-recess-native.js'));
  const westGroveLeavesJob=decode(import('./target-batch-01-cottage-northwest-grove-facing-leaves-native.js'));
  const westGroveNewDepthJob=decode(import('./target-batch-01-cottage-west-grove-canopy-pocket-native.js'));
