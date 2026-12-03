@@ -8825,6 +8825,40 @@
       }
     },
     {
+      "id": "fence-west-void-native-depth",
+      "group": "architecture",
+      "title": "西段六處柵欄孔隙後的原生枝葉",
+      "status": "ready",
+      "pngMode": "alpha",
+      "path": "art/next/source/reference-match-01/fence-west-void-native-depth.png",
+      "qa": "只在六處各自丈量的欄板孔隙繪出原畫遠葉，保留木料、前藤、樹與草地。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 214,
+          "height": 26
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 215
+        }
+      },
+      "targetPng": {
+        "width": 214,
+        "height": 26,
+        "basis": "per-image"
+      },
+      "sourceMinimumPx": {
+        "width": 214,
+        "height": 26
+      }
+    },
+    {
       "id": "fence-west-woodland-backing-native",
       "group": "architecture",
       "title": "西中段柵欄後方的深青色遠景葉簇",
