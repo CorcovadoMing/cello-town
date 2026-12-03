@@ -46,7 +46,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   import('./target-batch-01-oak-spray-right.js?v=254-oak-bounds'),import('./target-batch-01-oak-leaf-registered.js?v=254-oak-bounds'),import('./target-batch-01-oak-fork-west-large.js?v=254-oak-bounds')
  ]).then(all=>Promise.all(all.map(async value=>({image:await image(value.source),bounds:value.alphaBox}))));
  const pond=Promise.all([
-  decode(import('./target-batch-01-shore-middle-rock-native.js')),
+  decode(import('./target-batch-01-shore-middle-rock-native.js?v=385-round-west-stone-cap')),
   decode(import('./target-batch-01-shore-upper-sedge-wedge-native.js')),decode(import('./target-batch-01-shore-west-white-twin-stems-native.js')),decode(import('./target-batch-01-shore-west-trail-fan-leaves-native.js')),
   decode(import('./target-batch-01-shore-front-fan-broad-blade-native.js?v=secondary-fan')),
   decode(import('./target-batch-01-shore-daisy-shoulder-stone-native.js')),
