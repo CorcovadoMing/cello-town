@@ -4145,6 +4145,36 @@
       }
     },
     {
+      "id": "shore-path-lower-embedded-stone-native",
+      "group": "terrain",
+      "title": "池岸白花後、小徑內側的下方圓石",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/shore-path-lower-embedded-stone-native.png",
+      "qa": "原位復原下方圓石，保留上方石、前遮草、水面與碰撞。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 42,
+          "height": 24
+        },
+        "pivotInBoxPx": {
+          "x": 20,
+          "y": 17
+        },
+        "topLeftInScenePx": {
+          "x": 461,
+          "y": 678
+        }
+      },
+      "targetPng": {
+        "width": 42,
+        "height": 24,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "shore-daisy-shoulder-stone-native",
       "group": "outdoors",
       "title": "池岸白花卵石左側的小肩石",
