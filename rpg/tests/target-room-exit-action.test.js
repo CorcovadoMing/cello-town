@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exitReachRoot,exitReleaseRoot,exitPullTo,exitCrossAt,exitDetour,roomExitDoorClock,exitPullFootRoot,exitPullMs,exitClearOfDoor,exitDoorFloorEdge} from '../target-room-exit-action.js';
+import {exitReachRoot,exitReleaseRoot,exitPullTo,exitCrossAt,exitDetour,roomExitDoorClock,exitPullFootRoot,exitPullMs,exitClearOfDoor,exitDoorClearance,exitDoorFloorEdge} from '../target-room-exit-action.js';
 import {createRoomNavigation,roomSpawn} from '../target-room.js';
 
 test('full wood swing never passes the fixed authored opening target',()=>{
@@ -37,18 +37,20 @@ test('the dedicated exit route respects stone and furniture and skirts both the 
  assert.ok(exitDetour.at(-1).y<755);
 });
 
-test('the settled slab leaves the withdrawal leg clear before crossing',()=>{
- const s=exitReachRoot,r=exitReleaseRoot,d=exitDetour[0];
- let previous=-Infinity;
- for(let f=0;f<=1;f+=.01){
-  const at={x:s.x+(r.x-s.x)*f,y:s.y+(r.y-s.y)*f},c=exitDoorFloorEdge(exitPullTo);
-  const cross=(c.latch.x-c.hinge.x)*(at.y-c.hinge.y)-(c.latch.y-c.hinge.y)*(at.x-c.hinge.x);
-  assert.ok(cross<0&&-cross>=previous);previous=-cross;
+test('after the physical pull, the lowering sweep never cuts across the planted toes',()=>{
+ const stop=exitPullFootRoot(exitPullTo),out=exitReleaseRoot;
+ const nav=createRoomNavigation(10,{ignoreOldDoorLeaf:true});
+ let previous=exitDoorClearance(stop,exitCrossAt);
+ assert.ok(previous>0);
+ for(let i=0;i<=100;i++){
+  const f=i/100,p=exitPullTo+(exitCrossAt-exitPullTo)*f;
+  assert.ok(exitDoorClearance(stop,p)>0);
+  const at={x:stop.x+(out.x-stop.x)*f,y:stop.y+(out.y-stop.y)*f};
+  assert.ok(nav.lineClear(stop,at));
+  const clearance=exitDoorClearance(at,exitCrossAt);
+  assert.ok(clearance>=previous);previous=clearance;
  }
- for(let f=0;f<=1;f+=.01){
-  const at={x:r.x+(d.x-r.x)*f,y:r.y+(d.y-r.y)*f};
-  assert.ok(exitClearOfDoor(at,exitCrossAt,18));
- }
+ assert.ok(exitDoorClearance(out,exitCrossAt)>=18);
 });
 
 test('the heroine backs away during loaded contact on a continuous, walkable trajectory',()=>{

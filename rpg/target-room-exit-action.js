@@ -1,3 +1,4 @@
+import {roomDoorGroundCorners,roomDoorGroundClearance} from './target-room-door-ground.js';
 // Native piano-room points. Motion is tied to the real door and floor,
 // not to screen or device size.
 export const exitReachRoot=Object.freeze({x:176,y:785});
@@ -6,8 +7,8 @@ export const exitPullTo=.50;
 // Hold a narrower angle that still leaves the 18 px
 // crossing envelope clear, including the oak edge and both jambs.
 export const exitCrossAt=.725;
-export const exitReleaseRoot=Object.freeze({x:188,y:815});
-export const exitDetour=Object.freeze([{x:163,y:871},{x:110,y:872},{x:110,y:749}].map(Object.freeze));
+export const exitReleaseRoot=Object.freeze({x:203,y:820});
+export const exitDetour=Object.freeze([{x:166,y:891},{x:111,y:891},{x:110,y:749}].map(Object.freeze));
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>x*x*(3-2*x);
 export const exitPullMs=980;
@@ -36,14 +37,8 @@ function durationFraction(phase,elapsed,reduced){
 // The projected latch edge on the floor includes the actual 2× oak
 // thickness, not just the near image face.
 export function exitDoorFloorEdge(opening){
- const angle=opening*Math.PI*.57,c=Math.cos(angle),s=Math.sin(angle);
- const scale=1/(1-.11*(s+30/146*c));
- return {hinge:{x:206,y:755},latch:{x:206-(146*c+30*s)*scale,y:755+(96*c+66*s+30*(-.48*s+.39*c))*scale}};
+ const [hinge,,latch]=roomDoorGroundCorners(opening);
+ return {hinge,latch};
 }
-export function exitDoorClearance(point,opening){
- const {hinge:a,latch:b}=exitDoorFloorEdge(opening);
- const dx=b.x-a.x,dy=b.y-a.y;
- const u=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy));
- return Math.hypot(point.x-a.x-u*dx,point.y-a.y-u*dy);
-}
+export const exitDoorClearance=roomDoorGroundClearance;
 export const exitClearOfDoor=(point,opening,radius=10)=>exitDoorClearance(point,opening)>=radius;

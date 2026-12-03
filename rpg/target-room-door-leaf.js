@@ -1,3 +1,4 @@
+import {projectRoomDoorOak as projectOak,roomOakDepth,roomDoorGroundCorners} from './target-room-door-ground.js';
 import {makeRoomStoneSoffit} from './target-room-soffit.js?v=371-native-stone';
 import {roomDoorOpenArt} from './target-room-door-open-art.js?v=309-empty-aperture';
 import {roomDoorAssemblyArt} from './target-room-door-assembly-art.js?v=308-one-ring';
@@ -176,14 +177,6 @@ export function roomDoorJambForegroundX(opening){
  return projectOak(1-behind,null,opening).x;
 }
 export const projectRoomOakPoint=(sourceX,sourceY,opening,z=0)=>projectOak((sourceX-60)/146,sourceY,opening,z);
-function projectOak(u,sourceY,opening,z=0){
- const y=242,hingeX=206,hingeY=755,closedRun=146,closedDrop=96,d=1-u;
- const angle=opening*Math.PI*.57,cos=Math.cos(angle),sin=Math.sin(angle);
- const depth=d*sin+z/closedRun*cos,p=1/(1-.11*depth);
- const foot=hingeY+(d*(closedDrop*cos+66*sin)+z*(-.48*sin+.39*cos))*p;
- const base=y-hingeY-d*closedDrop;
- return {x:hingeX-(closedRun*d*cos+z*sin)*p,foot,scale:p,base,y:foot+((sourceY??y)-hingeY-d*closedDrop)*p};
-}
 export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  const open={x:99,y:314,w:120,h:568};
  const clean=buffer(open.w,open.h),c=clean.getContext('2d');
@@ -227,7 +220,7 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  l.globalCompositeOperation='source-over';l.restore();
  // Coordinates describe one rigid arched oak slab rotating about its
  // right jamb. Width and depth use the same perspective, not an alpha fade.
- const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,thickness=30;
+ const hingeX=206,hingeY=755,closedRun=hingeX-x,closedDrop=96,thickness=roomOakDepth;
  const profile=[368,305,276,258,249,248,253,262,276,294,313];
  const topAt=u=>{const f=u*(profile.length-1),i=Math.min(profile.length-2,Math.floor(f));return profile[i]+(profile[i+1]-profile[i])*(f-i);};
  const edgeWood=buffer(24,512),e=edgeWood.getContext('2d'),edgePixels=e.createImageData(24,512);
@@ -252,6 +245,18 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
  return {
   paintOpen(ctx){ctx.drawImage(clean,open.x,open.y);},
   paintStoneJoin,paintSillShadow,
+  paintDoorFootprint(ctx,opening){
+   if(opening<=0||opening>=1)return;
+   const [,front,back]=roomDoorGroundCorners(opening);
+   const amount=1-roomDoorSillShade(opening);
+   if(!amount)return;
+   ctx.save();ctx.lineCap='round';
+   for(const [width,alpha] of [[8,.065],[4,.09],[2,.18]]){
+    ctx.strokeStyle='rgba(67,43,28,'+alpha*amount+')';ctx.lineWidth=width;
+    ctx.beginPath();ctx.moveTo(front.x,front.y+.75);ctx.lineTo(back.x,back.y+.75);ctx.stroke();
+   }
+   ctx.restore();
+  },
   paintLeaf(ctx,opening){
    if(opening<=0||opening>=1)return;
    // Keep the fixed right hinge behind the wall. Raster the projected
@@ -282,14 +287,14 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
     const n=Math.round(10*Math.sin(i*1.7)+Math.cos(turn)*13);
     polygon(ctx,[a,b,q,d],'rgb('+(109+n)+','+(64+Math.round(n*.59))+','+(31+Math.round(n*.32))+')');
    }
-   const top=topAt(endU),bottom=850;
+   const top=topAt(endU),bottom=755+(1-endU)*96;
    const a=project(endU,opening,0,top),b=project(endU,opening,0,bottom);
    const d=project(endU,opening,thickness,top),q=project(endU,opening,thickness,bottom);
    // This side is a separate solid section with its own longitudinal
    // wood pores. Each strip joins corresponding positions on both faces.
    // Opaque construction behind the grain strips; antialiasing cannot
    // expose hairline views of the garden through adjacent texture tiles.
-   polygon(ctx,[a,d,q,b],'#79461f');
+   if(a.x>d.x+.024)polygon(ctx,[a,d,q,b],'#79461f');
    const light=ctx.createLinearGradient(d.x,d.y,d.x,d.y+18);
    light.addColorStop(0,'#bf8d56');light.addColorStop(1,'#8b542a');
    for(let i=0;i<8;i++){
@@ -302,14 +307,8 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
    }
    if(a.x-d.x>.4){
     ctx.lineWidth=.72;ctx.strokeStyle=light;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    // Far lower edge also meets the thickness, rather than ending on
-    // a single image pixel when viewed at a near edge-on angle.
-    // The fixed sill hides the lower end-grain when the oak
-    // is snug. Reveal just the exposed end as its underside sweeps
-    // away from the sill; the leading side remains fully thick.
-    const below=thickness*(1-roomDoorSillShade(opening));
-    if(q.y>b.y&&below>.01)polygon(ctx,[b,project(endU,opening,below,bottom),
-      project(1,opening,below,755),project(1,opening,0,755)],'#633819');
+    // Camera is above the sill. The base is contact, never a visible
+    // down-facing wood polygon. Its floor shadow is painted separately.
    }
    ctx.restore();
    // The stone owns the same final depth at rest and throughout the
@@ -326,10 +325,17 @@ export function makeRoomDoorMotionArt(buffer,paintClosed,roomPlate){
   },
   blocks(actor,opening){
    if(opening<=0||opening>=1)return false;
-   const foot=project(0,opening,thickness);
-   const x=Math.min(hingeX,Math.max(foot.x,actor.x));
-   const depth=hingeY+(hingeX-x)/(Math.max(1,hingeX-foot.x))*(foot.foot-hingeY);
-   return foot.x<hingeX&&actor.x+54>=foot.x&&actor.x-54<hingeX+4&&actor.y<depth;
+   const floor=roomDoorGroundCorners(opening);
+   const xmin=Math.min(...floor.map(p=>p.x)),xmax=Math.max(...floor.map(p=>p.x));
+   if(actor.x+54<xmin||actor.x-54>=xmax+4)return false;
+   const x=Math.max(xmin,Math.min(xmax-.00001,actor.x));
+   let depth=-Infinity;
+   for(let i=0;i<4;i++){
+    const a=floor[i],b=floor[(i+1)%4];
+    if(x<Math.min(a.x,b.x)||x>Math.max(a.x,b.x)||a.x===b.x)continue;
+    depth=Math.max(depth,a.y+(x-a.x)/(b.x-a.x)*(b.y-a.y));
+   }
+   return actor.y<depth;
   },
  };
 }
