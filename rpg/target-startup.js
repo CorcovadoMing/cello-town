@@ -21,7 +21,7 @@ export function startupTransferSummary(entries,baseUrl, cutoff=Infinity){
  return {network,bytes,reused};
 }
 export async function startTown({
- doc=globalThis.document,load=()=>import('./target-motion.js?v=408-next374-vine-lap-touch'),
+ doc=globalThis.document,load=()=>import('./target-motion.js?v=409-next375-shore-stretch-touch'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
 }={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),
