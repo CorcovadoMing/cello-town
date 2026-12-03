@@ -103,7 +103,22 @@ async function prepareAtlas(asset){
 const chairTurnJob=wantsBatch?import('./target-authored-patio-east-turn.js?v=290-east-chair-art')
  .then(m=>prepareAtlas(m.heroPatioEastTurn)).catch(()=>null):Promise.resolve(null);
 let eastChairCels=null;chairTurnJob.then(cels=>{eastChairCels=cels;});
-const loadAuthored=()=>import('./target-authored-actor-assets.js?v=356-east-case-woodland').then(m=>Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)])).catch(e=>{
+const quietFaceMasks=new WeakMap();
+function attachQuietFaceMasks(poses,set){
+ for(const a of set?.frames??[]){
+  const pose=poses[a.i];
+  if(!pose||pose.foot!==a.foot||!pose.rect.every((v,i)=>v===a.rect[i]))continue;
+  try{
+   const mask=atob(a.mask);
+   if(mask.length===Math.ceil(pose.rect[2]*pose.rect[3]/8))quietFaceMasks.set(pose,mask);
+  }catch{} // A missing/unsupported mask keeps the original alpha probe.
+ }
+}
+const loadAuthored=()=>import('./target-authored-actor-assets.js?v=383-quiet-alpha').then(async m=>{
+ const poses=await Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)]);
+ attachQuietFaceMasks(poses[0],m.quietFaceAlpha?.hero);attachQuietFaceMasks(poses[1],m.quietFaceAlpha?.cat);
+ return poses;
+}).catch(e=>{
  console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
 });
 const authoredJob=wantsBatch?actorStart.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
@@ -1259,6 +1274,14 @@ function visibleCatPixel(point,root,pose,zoom){
  g.drawImage(pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
  return g.getImageData(0,0,1,1).data[3]>=112;
 }
+function quietFacePixel(point,root){
+ const {pose,zoom}=root,mask=quietFaceMasks.get(pose);
+ if(!mask)return visibleCatPixel(point,root,pose,zoom);
+ const cell=benchLapCatPixel(point,root,pose,zoom);
+ if(!cell)return false;
+ const [sx,sy,w]=pose.rect,bit=(cell.y-sy)*w+cell.x-sx;
+ return !!(mask.charCodeAt(bit>>3)&(1<<(bit&7)));
+}
 let standingFaceMemo=null;
 function fullyCoveredSideFace(cat,player){
  // This side profile has a known head silhouette. Only act on a quiet
@@ -1275,8 +1298,8 @@ function fullyCoveredSideFace(cat,player){
  let face=0,covered=0;
  for(const x of [16,22,27])for(const y of [-39,-33,-27]){
   const point={x:kit.x+x*kit.zoom,y:kit.y+y*kit.zoom};
-  if(!visibleCatPixel(point,kit,kit.pose,kit.zoom))continue;
-  face++;if(visibleCatPixel(point,body,body.pose,body.zoom))covered++;
+  if(!quietFacePixel(point,kit))continue;
+  face++;if(quietFacePixel(point,body))covered++;
  }
  return face>=4&&covered>=face*.75;
 }
