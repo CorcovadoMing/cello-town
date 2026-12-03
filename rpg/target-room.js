@@ -21,7 +21,7 @@ import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair
 import {makeRoomCello,roomCelloAt,roomCelloParts,physicalCelloFoot} from './target-room-cello.js?v=302-physical-cradle';
 import {makeMusicChair,musicChairAt,musicChairFrontAt,musicChairParts} from './target-room-chair.js?v=283-contact-silhouette';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
-import {roomCatTapResponse,roomCatTapFocus,roomCatTapSample} from './target-room-cat-response.js?v=348-listener';
+import {roomCatTapResponse,roomCatTapFocus,roomCatTapSample,createRoomCatWakeLook,roomCatWakeStep} from './target-room-cat-response.js?v=368-cold-look';
 import {makeActorIdlePainter} from './target-actor-idle.js?v=293-bench-dismount';
 import {roomLoafVisible,roomOpeningCatRise} from './target-room-cat-loaf.js?v=299-head-doze';
 import {createRoomCatRest} from './target-room-cat-rest.js?v=366-cross-turn';
@@ -282,6 +282,8 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
  const touchPet=createHeroPetContact({scaleAt:cameraScale});
  let petApproach=false,petPose=null,petAtlas=null,petApproachTurn=null;
  let catReactionAt=null,catReaction=null,catReactionTurn=[],catHitContext=null;
+ const openingCatLook=createRoomCatWakeLook();
+ let openingCatStep=null;
  const roomGreet=createHeroNotice({quiet:1950});
  let greet=null,greetCat=null,greetArt=null,greetBlink=-1,lastGreetAt=-Infinity;
  const clearGreet=()=>{roomGreet.reset();greet=greetCat=null;greetBlink=-1;};
@@ -510,7 +512,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    doorProgress=opening;doorSwing.closeFrom(0,now);
   }else{arrivalClose=null;doorSwing.enter(now,media.matches);doorProgress=media.matches?0:1;}
   exitQueued=false;doorReadyAt=null;exitDoorAction=exitSafetyOpening=exitCatWait=null;
-  roomRecallPivot.reset();catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
+  roomRecallPivot.reset();openingCatLook.reset();openingCatStep=null;catHeadingPivot=null;scoreRaised=false;scoreCel=celloCel=-1;celloMoment=null;catAwake=false;catWakeAt=null;catYieldUntil=0;catYieldSide=null;catReactionAt=catReaction=null;pending=inspectionTurn=null;lastTarget=null;route=[];keys.clear();lastKey='';last=0;lightStart=performance.now();reflectionVisible=false;
  }
  async function enter({valid=()=>true,arrivalHeading=1,exteriorOpening=null}={}){
   if(inside)return;
@@ -934,13 +936,32 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    const waking=catWakeAt!==null&&catRestAtlas?.seated&&!media.matches&&!document.hidden&&
     roomLoafVisible(cat,cameraScale(cat.y))?roomOpeningCatRise(t-catWakeAt):null;
    if(!waking)catWakeAt=null;
+   const openingBlocked=departing||media.matches||document.hidden||inputLocked();
+   let openingWalk=null;
+   if(openingBlocked)openingCatStep=null;
+   if(openingCatStep){
+    if(waking)openingCatStep.sawRise=true;
+    else{
+     const goal=openingCatStep.goal,root=companion.view(),remaining=goal.y-root.y;
+     if(openingCatStep.sawRise&&remaining>0){
+      const distance=Math.min(remaining,165*dt),next={x:root.x,y:root.y+distance};
+      if(distance>0&&navigation.lineClear(root,next)&&companion.rebase(next,root.travel+distance)){
+       openingWalk={...companion.view(),walking:true};
+       if(distance===remaining)openingCatStep=null;
+      }else if(distance>0){openingCatStep=null;openingCatLook.reset();}
+     }else openingCatStep=null;
+    }
+   }
+   const openingLook=openingCatLook.sample(t,{rising:!!waking||!!openingWalk,blocked:openingBlocked});
+   if(openingLook!==null)catHeadingPivot=openingLook;
    const eastSafe=catRestAtlas?.eastWash?.length===6&&catRestSafe(cat,2);
-   const east=eastWash.sample(t,{eligible:eastSafe&&!catReaction&&catRestUnoccluded(cat)&&
+   const east=eastWash.sample(t,{eligible:eastSafe&&!catReaction&&!openingWalk&&openingLook===null&&catRestUnoccluded(cat)&&
     !cat.walking&&!inputLocked()&&Math.abs(catSupport?.offset??0)<.12&&companion.behavior().mode==='follow',
     departing,hardReset:!eastSafe||media.matches||document.hidden||inputLocked()});
-   catRest=waking??east??catLoaf.sample(t,{eligible:safe&&!catReaction&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
+   catRest=waking??east??catLoaf.sample(t,{eligible:safe&&!catReaction&&!openingWalk&&openingLook===null&&catRestUnoccluded(cat)&&!cat.walking&&!departing&&companion.behavior().mode==='follow',
     departing,hasDoze:catRestAtlas?.loaf?.length>=24,groomFrame:catRestAtlas?.groomFrame,alertTiming:catRestAtlas?.alertTiming,stretchTiming:catRestAtlas?.stretchTiming,stretchClear:()=>catStretchClear(cat),hardReset:media.matches||document.hidden||!safe});
-   if(catRest||catReaction||petApproach||touchPet.active())cat=companion.view();
+   if(openingWalk)cat=openingWalk;
+   else if(catRest||catReaction||openingLook!==null||petApproach||touchPet.active())cat=companion.view();
    else if(exitDoorAction&&!media.matches)cat=waitByExit(dt,t)??companion.view();
    else if(!root?.d.open&&!document.hidden){
     exitCatWait=null;
@@ -1042,6 +1063,14 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,strapFrame
    touchRoute.interrupt();cancelCelloInspection();cancelExitAction();
    if(!media.matches&&!document.hidden){
     catAwake=true;catWakeAt=performance.now();
+    const margin=11*z;
+    const clear=(c,h)=>navigation.lineClear(c,h)&&
+     [[margin,0],[-margin,0],[0,margin],[0,-margin]].every(([dx,dy])=>
+      navigation.lineClear(c,{x:c.x+dx,y:c.y+dy}));
+    const alreadyVisible=catRestUnoccluded(cat);
+    const goal=alreadyVisible?null:roomCatWakeStep(cat,actor,clear);
+    if(goal)openingCatStep={goal,sawRise:false};
+    if(alreadyVisible||goal)openingCatLook.request(goal?{...goal,heading:0}:cat,actor,clear);
     setStatus('橘白貓聽見你，從門邊站起來。');
    }else setStatus('橘白貓坐在門邊。');
    return;

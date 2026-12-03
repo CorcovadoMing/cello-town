@@ -47,3 +47,37 @@ export function roomCatTapSample(heading,elapsed,turn=[]){
  const motion=roomCatTapResponse(heading,cueTime);
  return motion?{...motion,heading,cueTime}:null;
 }
+
+// If the listener would cover the cat's face, a short forward step can
+// bring it in front of her apron without entering her personal space.
+export function roomCatWakeStep(cat,listener,clear){
+ if(!cat||!listener||cat.y>listener.y||Math.abs(cat.x-listener.x)<40)return null;
+ const goal={x:cat.x,y:listener.y+13};
+ if(goal.y-cat.y>38||Math.hypot(goal.x-listener.x,13)>58||!clear(cat,goal))return null;
+ return goal;
+}
+// A direct touch on the initially seated cat is already an acknowledgment.
+// Finish its native rise, then turn toward the visible listener using only
+// complete standing cels. Leave ordinary timer/route wakes unchanged.
+export function createRoomCatWakeLook(){
+ let turn=[],sawRise=false,at=null,index=0;
+ const reset=()=>{turn=[];sawRise=false;at=null;index=0;};
+ return {
+  reset,
+  request(cat,listener,clear){
+   reset();turn=roomCatTapFocus(cat,listener,clear);
+  },
+  sample(now,{rising=false,blocked=false}={}){
+   if(blocked||!Number.isFinite(now)){reset();return null;}
+   if(turn.length<2)return null;
+   if(rising){sawRise=true;return null;}
+   if(!sawRise){reset();return null;}
+   at??=now;
+   if(now-at>=(index===turn.length-1?116:58)){
+    if(++index===turn.length){reset();return null;}
+    at=now;
+   }
+   return turn[index];
+  },
+ };
+}

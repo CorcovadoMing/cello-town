@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {roomCatTapResponse,catRoomTapDuration} from '../target-room-cat-response.js';
+import {createRoomCatWakeLook,roomCatWakeStep} from '../target-room-cat-response.js';
+import {catSpawn,createRoomNavigation} from '../target-room.js';
 import {idleDisplacement} from '../target-actor-idle.js';
 
 test('real room touch gives anticipation, a larger listen tilt, and an opposite ear rebound in the same time',()=>{
@@ -71,4 +73,30 @@ test('a stationary off-axis close listener receives a full native direction chan
  assert.deepEqual(roomCatTapFocus(c,{x:511,y:900}),[]);
  assert.deepEqual(roomCatTapFocus(c,{x:519,y:620}),[]);
  assert.equal(roomCatTapSample(2,260,[]).key,roomCatTapResponse(2,260).key);
+});
+
+test('a tucked doorway cat can step onto visible floor without entering the pianist’s ground space',()=>{
+ const h={x:220,y:790},c={...catSpawn,heading:1},nav=createRoomNavigation(),clear=(a,b)=>nav.lineClear(a,b);
+ const goal=roomCatWakeStep(c,h,clear);
+ assert.deepEqual(goal,{x:c.x,y:803});
+ assert.ok(nav.lineClear(c,goal));
+ assert.ok(Math.hypot(goal.x-h.x,goal.y-h.y)>55);
+ assert.equal(roomCatWakeStep(c,h,()=>false),null);
+ assert.equal(roomCatWakeStep({...c,x:235},h,clear),null);
+ assert.equal(roomCatWakeStep({...c,y:805},h,clear),null);
+});
+test('the cold-touch look waits for a real rise and step and advances one complete pose at a time',()=>{
+ const plan=createRoomCatWakeLook(),h={x:220,y:790},c={x:274,y:803,heading:0};
+ const request=()=>plan.request(c,h,()=>true);
+ request();assert.equal(plan.sample(0),null);
+ request();assert.equal(plan.sample(100,{rising:true}),null);
+ assert.equal(plan.sample(310,{rising:true}),null);
+ assert.equal(plan.sample(390),0);
+ assert.equal(plan.sample(535),7); // even one late paint cannot skip the three-quarter pose
+ assert.equal(plan.sample(610),6);
+ assert.equal(plan.sample(680),6);
+ assert.equal(plan.sample(726),null);
+ request();plan.sample(800,{rising:true});
+ assert.equal(plan.sample(820,{blocked:true}),null);
+ assert.equal(plan.sample(840),null);
 });
