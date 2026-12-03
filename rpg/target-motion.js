@@ -40,6 +40,7 @@ import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
 import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=294-table-members';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=432-nav-module-share';
+import {canRiseWhileLapSettles} from './target-cat-lap-whole.js';
 import {townBench,benchApproach,benchFeet,benchLapSupport,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=309-thigh-contact';
 import {makeTreeWind,crownPatch,shadePatch,treeBreeze} from './target-tree-wind.js?v=100';
 import {makeRoadDapple,roadDappleBounds} from './target-road-dapple.js?v=100';
@@ -992,8 +993,10 @@ function loop(t){
    c=companion.view();
    if(Number.isInteger(lap.cancelHeading))catHeading=lap.cancelHeading;
   }
-  if(bench?.exit){bench={state:'standing',at:t,reseat:bench.reseat};status.textContent='你從長椅站起來。';}
  }else if(lap)c=lap;
+ if(bench?.exit&&(lap?.phase==='release'||canRiseWhileLapSettles(lastCat,lap))){
+  bench={state:'standing',at:t,reseat:bench.reseat};status.textContent='你從長椅站起來。';
+ }
  let manual=null,manualExit=-1;
  if(stretch?.native){
   if(player.walking||path.length||keys.size||roomIntent||companion.behavior().mode==='called'||still.matches||document.hidden){

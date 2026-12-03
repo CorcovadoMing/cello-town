@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {benchLapSupport} from '../target-bench.js';
-import {fullLapCel} from '../target-cat-lap-whole.js';
+import {fullLapCel,canRiseWhileLapSettles} from '../target-cat-lap-whole.js';
 test('lap paths use distinct whole cels, then meet the same released dismount',()=>{
  for(const [row,style] of [[0,'palms'],[6,'folded']]){
   assert.equal(fullLapCel('anticipate',330,style),row);
@@ -47,4 +47,14 @@ test('distinct complete west landing art reduces the largest registered silhouet
  const peak=Math.max(...seq.slice(1).map((a,i)=>dist(a,seq[i])));
  assert.ok(peak<900 && peak<.8*dist(old,seq[4]));
  for(const cel of seq.slice(1,4))assert.ok(cel.size>1200 && cel.size<2100);
+});
+
+test('bench may rise only after the complete native grounded weight-transfer cel',()=>{
+ const pose=(phase,wholeLapCel,airborne=false)=>({phase,wholeLapCel,airborne});
+ const complete=pose('land',-1);
+ assert.equal(canRiseWhileLapSettles(pose('land',19),complete),true);
+ for(const prior of [pose('hop-down',17,true),pose('land',18),pose('land',15),pose('land',-1),null])
+  assert.equal(canRiseWhileLapSettles(prior,complete),false,'fallback and skipped final cel preserve old release gate');
+ for(const current of [pose('land',19),pose('land',-1,true),pose('lap',-1),null])
+  assert.equal(canRiseWhileLapSettles(pose('land',19),current),false);
 });

@@ -24,3 +24,10 @@ export function fullLapCel(phase,elapsed,style,continuousLanding=false){
  }
  return -1;
 }
+
+// The final authored weight-transfer cel has already been seen. The cat
+// is on the ordinary floor root during its remaining settle timer, so
+// her own rise may begin without interrupting any of the cat's art.
+export const canRiseWhileLapSettles=(before,now)=>
+ before?.phase==='land'&&before.wholeLapCel===19&&
+ now?.phase==='land'&&now.wholeLapCel===-1&&!now.airborne;
