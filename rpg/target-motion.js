@@ -1,3 +1,4 @@
+import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
 import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=457-first-view';
@@ -376,6 +377,7 @@ function warmExteriorExitClose(){
  }
 }
 let exteriorCoherent=false,exteriorSolid=false,solidVisit=false,entryCohortWait=null;
+const doorWaitHint=createDoorWaitHint(document.getElementById('town-door-wait'));
 const coherentPorch={point:coherentExteriorOakPoint,column:coherentExteriorOakColumn};
 let entryAction=null,entryView=null,entryRewind=null,entryReturn=null,entryCamera=null,entrySurface=null,entryArt=null,entryArtJob=null,entryDoorCel=-1;
 function warmCottageEntry(){
@@ -390,6 +392,7 @@ function warmCottageEntry(){
  return Promise.all([portal,pressure,entryArtJob]);
 }
 function cancelRoom(){
+ doorWaitHint.hide();
  const now=performance.now();
  entryCohortWait=null;
  if(entryAction&&entryView){
@@ -575,6 +578,7 @@ function paintRunningBatchGround(at,doorFrame,dt){
 
 let batchLast=-Infinity,batchMotionOrigin=null;
 function reset(paint=true){
+ entryCohortWait=null;doorWaitHint.hide();
  heroPet.cancel();catPetResponse.reset();heroPetRouteActive=false;heroPetPose=null;
  touchRoute.reset();
  if(room.active())room.exit();
@@ -846,9 +850,10 @@ function arriveCottage(now,attempted=false){
    player.walking=false;wake=true;
    status.textContent='正在準備開門，你也可以先去別處。';
    const check=warmCottageEntry();entryCohortWait=check;
+   doorWaitHint.showWhile(()=>entryCohortWait===check&&ticket===roomEpoch&&door.state()==='approach');
    check.then(()=>{
     if(entryCohortWait!==check||ticket!==roomEpoch||door.state()!=='approach')return;
-    entryCohortWait=null;
+    entryCohortWait=null;doorWaitHint.hide();
     if(!(solidPortalReady()&&room.pressureReady()&&entryArt?.[21]?.span))solidVisit=false;
     arriveCottage(performance.now(),true);
    });
