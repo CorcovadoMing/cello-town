@@ -162,3 +162,17 @@ test('resting-head keys change the neck and muzzle while leaving the lower paw c
   assert.ok(!area(n,34,25,51).equals(area(5,34,25,51)));
  }
 });
+
+test('the outdoor full-body sequence remains on the chosen atlas and rises monotonically',()=>{
+ const cat=createCatLoafIdle({wait:0,rest:11200});
+ assert.equal(cat.sample(0,{seated:true,fullBodySequence:true}),0);
+ assert.ok(cat.fullBody());
+ assert.equal(cat.sample(1500,{seated:false}),6);
+ const sequence=[];
+ for(let t=1550;t<=1980;t+=10){
+  const frame=cat.sample(t,{departing:true});
+  if(sequence.at(-1)!==frame)sequence.push(frame);
+ }
+ assert.deepEqual(sequence,[10,11,12,16,-1]);
+ assert.equal(cat.fullBody(),false);
+});

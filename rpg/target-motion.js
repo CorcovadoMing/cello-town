@@ -318,7 +318,7 @@ const primeGroom=()=>import('./target-authored-cat-groom.js?v=209-fur-join')
 // postpone the optional atlas past the cat's natural settling period.
 if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  primeGroom();
- import('./target-authored-cat-outdoor-forepaws.js?v=448-northwest-flower').then(async ({catOutdoorForepawsAsset})=>{
+ import('./target-authored-cat-outdoor-forepaws.js?v=449-full-cat-rest').then(async ({catOutdoorForepawsAsset})=>{
   outdoorRestArt=await prepareAtlas(catOutdoorForepawsAsset);
  }).catch(()=>{/* The original native rest remains the fallback. */});
  import('./target-authored-cat-stretch.js').then(async ({catStandingStretch})=>{
@@ -589,7 +589,7 @@ function paint(layer,actor,now,g=cx){
  }
  const nativeStretch=isPet&&actor.standingStretchCel>=0?standingStretch?.poses[actor.standingStretchCel]:
   isPet&&actor.alertCel>=0?standingAlert?.poses[actor.alertCel]:
-  isPet&&actor.loafCel>=0?(catLoafIdle.active()&&!actor.placeAboveBench?outdoorRestArt?.[actor.loafCel]:null)??loafArt?.[actor.loafCel]:null;
+  isPet&&actor.loafCel>=0?(catLoafIdle.fullBody()&&!actor.placeAboveBench?outdoorRestArt?.[actor.loafCel]:null)??loafArt?.[actor.loafCel]:null;
  const step=isPet&&!nativeStretch&&stretch&&!stretch.native?stretchFrame(Math.max(0,now-stretch.at),petStretch.length):-1;
  const seat=actor.seat,chairAnticipation=eastChairCels?.[actor.chairAnticipation];
  const groom=isPet&&actor.groomCel>=0?catGroomAssets?.poses[actor.groomCel]:null;
@@ -1018,6 +1018,7 @@ function loop(t){
   !!bench||roomIntent!==null||!!patioSeat.phase()||companion.behavior().mode==='called'||pettingCat;
  const restCel=catLoafIdle.sample(t,{
   seated:!!loafArt&&catGroomIdle.seated(),
+  fullBodySequence:!!outdoorRestArt,
   departing:catDeparting||catHeading!==1,
   hardReset:still.matches||document.hidden,
  });
@@ -1447,7 +1448,7 @@ function hitsGroundCat(point,authoredStretch){
  // A transparent hole inside that box is still ordinary ground.
  if(authoredStretch){const {root,pose,zoom}=authoredStretch;return visibleCatPixel(point,root,pose,zoom);}
  const root=lastCat;
- if(!root.placeAboveBench&&catLoafIdle.active()&&root.loafCel>=0&&outdoorRestArt?.[root.loafCel]){
+ if(!root.placeAboveBench&&catLoafIdle.fullBody()&&root.loafCel>=0&&outdoorRestArt?.[root.loafCel]){
   const pose=outdoorRestArt[root.loafCel],zoom=outdoorActorScale(root.groundY??root.y);
   return [[0,0],[-2,0],[2,0],[0,-2],[0,2]].some(([dx,dy])=>visibleCatPixel({x:point.x+dx,y:point.y+dy},root,pose,zoom));
  }
