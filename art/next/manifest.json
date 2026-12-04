@@ -5903,6 +5903,36 @@
       }
     },
     {
+      "id": "west-far-woodland-pocket-native",
+      "group": "vegetation",
+      "title": "左橡樹後遠林暗葉",
+      "pngMode": "alpha",
+      "status": "ready",
+      "path": "art/next/source/reference-match-01/west-far-woodland-pocket-native.png",
+      "qa": "由核准戶外原畫逐葉沿遠林暗葉邊界取樣；保持前景橡樹原有裁切、動態與陰影。",
+      "sceneId": "outdoor-play",
+      "placement": {
+        "status": "fixed",
+        "boxPx": {
+          "width": 94,
+          "height": 103
+        },
+        "pivotInBoxPx": {
+          "x": 0,
+          "y": 0
+        },
+        "topLeftInScenePx": {
+          "x": 0,
+          "y": 13
+        }
+      },
+      "targetPng": {
+        "width": 94,
+        "height": 103,
+        "basis": "per-image"
+      }
+    },
+    {
       "id": "cottage-west-grove-canopy-pocket-native",
       "group": "vegetation",
       "title": "屋背西緣老葉後的小暗隙",
