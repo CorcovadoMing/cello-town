@@ -80,7 +80,7 @@ export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exac
  const sunlight=options.get('sunlight')==='preview';
  const mode=options.get('penumbra')??(sunlight?'gpu':null);
  let penumbra=null;
- if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=454-sunlight-preview').then(({makeOakPenumbra})=>{
+ if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=455-smooth-light').then(({makeOakPenumbra})=>{
   penumbra=makeOakPenumbra(buffer,localOak,mode,{sunlight});
  }).catch(()=>{}); // Leave the original scene intact if the optional module fails.
  // A small feathered atmospheric sprite reused along the same solar ray

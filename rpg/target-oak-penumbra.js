@@ -56,7 +56,9 @@ export function makeOakPenumbra(buffer,oak,mode,{sunlight=false}={}){
    pass.setPipeline(p);pass.setBindGroup(0,bind);pass.draw(3);pass.end();d.queue.submit([encoder.finish()]);return gpu;};
  }catch{draw=null;}})();
  function a(x,y,c){return x<0||y<0||x>=src.w||y>=src.h?0:pixels[y*src.stride+x*2+c];}
- function response(index){
+ const lookup=new Int16Array(w*h),UNKNOWN=-32768;
+ lookup.fill(UNKNOWN);
+ function responseRaw(index){
   const slot=receiver[index],fade=slot>>>16;
   if(!fade)return 0;
   const x=slot&255,y=(slot>>>8)&255;
@@ -65,20 +67,28 @@ export function makeOakPenumbra(buffer,oak,mode,{sunlight=false}={}){
   const b=Math.min(bright?133:43,Math.floor((Math.abs(change)*(bright?265:95)+500)/1000));
   return (change<0?-1:1)*Math.floor((b*fade+127)/255);
  }
+ function response(index){
+  const q=lookup[index];return q!==UNKNOWN?q:(lookup[index]=responseRaw(index));
+ }
+ const cell=(i,j)=>i<0||i>=w||j<0||j>=h?0:Math.max(0,response(j*w+i));
  return {actorExposure(x,y){
    if(!sunlight||sourceStamp==null)return 0;
-   let best=0;
+   const sx=(x-ox)/2,sy=(y-oy)/2,x0=Math.floor(sx),y0=Math.floor(sy);
+   if(x0< -2||x0>=w+1||y0< -2||y0>=h+1)return 0;
+   const ax=sx-x0,ay=sy-y0;
+   let level=0;
    for(const by of [-1,0,1])for(const bx of [-1,0,1]){
-    const i=Math.floor((x-ox)/2)+bx,j=Math.floor((y-oy)/2)+by;
-    if(i<0||i>=w||j<0||j>=h)continue;
-    best+=Math.max(0,response(j*w+i));
+    const i=x0+bx,j=y0+by;
+    const upper=cell(i,j)*(1-ax)+cell(i+1,j)*ax;
+    const lower=cell(i,j+1)*(1-ax)+cell(i+1,j+1)*ax;
+    level+=upper*(1-ay)+lower*ay;
    }
-   return best/(9*133);
+   return level/(9*133);
   },
   paint(ctx,ms){
    if(!(ms>0))return;
    const phase=oak.casterRevision(ms);
-   if(sourceStamp!==phase){if(!oak.copyLocalAlpha(pixels,src,ms))return;sourceStamp=phase;}
+   if(sourceStamp!==phase){if(!oak.copyLocalAlpha(pixels,src,ms))return;sourceStamp=phase;lookup.fill(UNKNOWN);}
    if(stamp!==phase||backend!==!!draw){
     if(draw)try{source=draw();}catch{draw=null;}
     if(!draw){const d=output.data;
