@@ -14,7 +14,7 @@ function cue(sequence,time){
  for(const [frame,hold] of sequence){if(time<hold)return frame;time-=hold;}
  return -1;
 }
-export function createCatLoafIdle({wait=1800,cooldown=65000,rest=11200,seed=0x5e1a39}={}){
+export function createCatLoafIdle({wait=1800,cooldown=65000,rest=11200,fullBodyExtraHold=4800,seed=0x5e1a39}={}){
  let phase='idle',quiet=null,at=0,available=0,frame=-1,exit=rise,wakeAt=0,dozed=false,authored=false,state=seed>>>0;
  function reset(){phase='idle';quiet=null;at=available=0;frame=-1;exit=rise;dozed=false;}
  return {
@@ -27,7 +27,7 @@ export function createCatLoafIdle({wait=1800,cooldown=65000,rest=11200,seed=0x5e
     if(now<available||now-quiet<wait)return -1;
     phase='fold';at=now;frame=0;authored=fullBodySequence;
     state=(Math.imul(state,1664525)+1013904223)>>>0;
-    wakeAt=now+total(fold)+rest+(state%1800);
+    wakeAt=now+total(fold)+rest+(authored?fullBodyExtraHold:0)+(state%1800);
    }
    if(departing&&phase==='doze'){
     // Close the current head arc before unfolding the legs. Never
