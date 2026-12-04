@@ -1,21 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import room from '../target-manor-room-assets.js';
+import garden from '../target-manor-garden-assets.js';
+import seal from '../target-manor-seal-assets.js';
 
 function mockBitmap(failed=null){
- const old=globalThis.Image;
+ const old=globalThis.Image,oldDoc=globalThis.document;
  globalThis.Image=class{
+  width=16;height=16;
   async decode(){if(this.src===failed)throw new Error('fixture room decode failure');}
  };
- return ()=>{if(old)globalThis.Image=old;else delete globalThis.Image;};
+ globalThis.document={createElement(){return {width:0,height:0,getContext(){return {drawImage(){}}}}}};
+ return ()=>{if(old)globalThis.Image=old;else delete globalThis.Image;if(oldDoc)globalThis.document=oldDoc;else delete globalThis.document;};
 }
 
-test('manor facade becomes visible only after both timber perspectives and the stencil load',async()=>{
+test('exact closed facade can render before moving frames are fetched',async()=>{
  const restore=mockBitmap();try{
   const m=await import('../target-solid-portal-runtime.js?fixture=complete-manor');
   const frame=[],ctx={drawImage(...args){frame.push(args)}};
   assert.equal(m.paintManorFacade(ctx),false);
   await m.warmSolidSealedPortal();
+  assert.equal(m.solidPortalReady(),false);
+  assert.deepEqual(seal,{base:garden.base,closed:garden.moving[0]});
+  await m.warmSolidPortal();
   assert.equal(m.solidPortalReady(),true);
   assert.equal(m.paintManorFacade(ctx),true);
   assert.equal(m.paintSolidPortal(ctx,'garden',.34),true);
@@ -31,8 +38,11 @@ test('failed manor room decoding leaves the original matched sealed garden and n
   const frame=[],ctx={drawImage(...args){frame.push(args)}};
   await m.warmSolidSealedPortal();
   assert.equal(m.solidPortalReady(),false);
+  assert.equal(m.paintManorFacade(ctx),true);
+  assert.equal(m.paintSolidPortal(ctx,'garden',.34),false);
+  await m.warmSolidPortal();
   assert.equal(m.paintManorFacade(ctx),false);
   assert.equal(m.paintSealedSolidGarden(ctx),true);
-  assert.equal(frame.length,2);
+  assert.equal(frame.length,3);
  }finally{restore();}
 });

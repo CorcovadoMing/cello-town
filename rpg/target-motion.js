@@ -1,6 +1,6 @@
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=456-manor';
+import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=457-first-view';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
 import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
@@ -481,6 +481,9 @@ if(earlyCottageSeal){
  clearTimeout(timer);solidVisit=!!prepared&&!!heroAuthored;
 }
 let keys=new Set(),ready=true,lastDraw='',heroGait=null,petGait=null;
+// Startup is unlocked after the fixed facade and closed door. Fetch animation
+// banks only after the first few visible frames, or immediately on approach.
+if(solidVisit)setTimeout(()=>{if(!document.hidden)void warmSolidPortal();},1500);
 const plantWind=wantsLegacy?createPlantLayer(original,buffer):null,air=wantsLegacy?makeAfternoonAir():null;
 const atmosphereBounds=[...airBounds,pondWaveBounds,roadDappleBounds];
 let roadCast=null;
