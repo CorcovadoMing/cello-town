@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弓弦小鎮｜Next</title>
-<link rel="modulepreload" href="./target-motion.js?v=451-embedded-bench-slate">
+<link rel="modulepreload" href="./target-motion.js?v=452-render-trial">
 <style>
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
@@ -24,15 +24,22 @@ canvas[inert]{visibility:hidden}
 #town-startup-progress{width:100%;height:6px;display:block;accent-color:#d3c482}
 #town-startup-retry{background:#393f32;border:1px solid #9c9d82;border-radius:8px;color:#f4eedf;padding:0 12px;min-height:44px;font:inherit}
 #town-startup-retry:focus-visible{outline:2px solid #f2cf8b;outline-offset:3px}
-.town-hud{height:44px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:20px 24px;align-items:stretch}
+.town-hud{height:44px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:20px 24px;align-items:stretch}
 .town-hud > div{display:contents}
 #town-cat-call{grid-area:1/1/3/2;font:inherit;font-size:12px;padding-inline:11px;min-width:44px;border:0;background:transparent;color:#ddd8c8;cursor:pointer}
 #town-cat-call:focus-visible{outline:2px solid #f2cf8b;outline-offset:-3px}
 #town-cat-call:disabled{opacity:.6;cursor:default}
-#town-fps{grid-area:1/2/2/4;z-index:1;pointer-events:none;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:20px;line-height:20px;padding-inline:8px;text-align:right;color:#dedccb;font:11px/20px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#town-fps{grid-area:1/2/2/5;z-index:1;pointer-events:none;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:20px;line-height:20px;padding-inline:8px;text-align:right;color:#dedccb;font:11px/20px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #version{grid-area:2/2/3/3;display:block;text-align:right;font-size:10px;line-height:24px;color:#c4c3ad;padding-inline:8px;font-variant-numeric:tabular-nums}
 #town-load-info{position:relative;grid-area:1/3/3/4;display:grid;align-content:end;min-width:44px;padding:0 7px;border:0;background:transparent;color:#e5e0cd;font:12px/24px system-ui,sans-serif;cursor:pointer}
 #town-load-info[hidden]{display:none}
+#town-render-open{grid-area:1/4/3/5;min-width:44px;align-content:end;padding:0 8px;border:0;border-radius:0;background:transparent;color:#e5e0cd;font:12px/24px system-ui,sans-serif;cursor:pointer}
+#town-render-dialog{width:min(360px,calc(100vw - 24px));max-height:calc(100svh - 24px);padding:16px;border:1px solid #676c57;border-radius:12px;background:#292e25;color:#f4eedf}
+#town-render-dialog::backdrop{background:#151713a6}
+#town-render-dialog h2{margin:0 0 12px;font-size:1rem}
+#town-render-dialog p{font-size:.85rem;line-height:1.5}
+#town-render-dialog button,#town-render-mode{min-height:44px;padding:0 12px;font:inherit}
+#town-render-mode{display:block;width:100%;margin:6px 0;color:#f4eedf;background:#393f32;border:1px solid #969984;border-radius:8px}
 #town-load-info::before{content:"";position:absolute;inset:20px auto 0 0;border-inline-start:1px solid #484d3e}
 #town-load-info:focus-visible,#town-load-dialog button:focus-visible{outline:2px solid #f2cf8b;outline-offset:-2px}
 #town-load-dialog{width:min(360px,calc(100vw - 24px));max-height:calc(100svh - 24px);margin:auto;border:1px solid #676c57;border-radius:12px;background:#292e25;color:#f4eedf;padding:16px;overflow:auto}
@@ -65,8 +72,18 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div class="town-hud">
 <button id="town-cat-call" type="button" disabled>呼喚貓咪</button>
 <div><small id="town-fps" title="畫布：實際重繪頻率；迴圈：動畫回呼；P95：回呼間隔的第 95 百分位；不是螢幕呈現 FPS">FPS 量測中…</small>
-<small id="version" aria-label="Next 版號 451">Next 451</small></div>
-<button id="town-load-info" type="button" aria-label="載入資訊" aria-haspopup="dialog" hidden>載入</button></div>
+<small id="version" aria-label="Next 版號 452">Next 452</small></div>
+<button id="town-load-info" type="button" aria-label="載入資訊" aria-haspopup="dialog" hidden>載入</button>
+<button id="town-render-open" type="button" aria-haspopup="dialog" onclick="document.getElementById('town-render-dialog').showModal()">繪圖</button></div>
+<dialog id="town-render-dialog" aria-labelledby="town-render-title">
+ <h2 id="town-render-title">繪圖效能試驗</h2>
+ <label for="town-render-mode">繪圖模式</label>
+ <select id="town-render-mode"><option value="canvas2d">Canvas 2D（基準）</option><option value="webgl2">WebGL 2（粉花圃）</option></select>
+ <p id="town-render-status" role="status">載入中…</p>
+ <p>兩個模式只改戶外粉花圃的風動計算，不影響存檔或操作。不支援或中斷會自動回到基準。</p>
+ <p>關閉選單後，在兩個模式走同一段路、各觀察約 10 秒。畫面下方顯示畫布 FPS 與 P95，不是螢幕呈現 FPS。</p>
+ <form method="dialog"><button type="submit">回到小鎮</button></form>
+</dialog>
 <dialog id="town-load-dialog" aria-labelledby="town-load-title">
  <h2 id="town-load-title">本次載入</h2>
  <p id="town-load-ready"></p>
@@ -107,5 +124,5 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
   },true);
  }
 </script>
-<script id="town-startup-module" type="module" src="target-startup.js?v=451-embedded-bench-slate"></script></body>
+<script id="town-startup-module" type="module" src="target-startup.js?v=452-render-trial"></script></body>
 </html>

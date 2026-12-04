@@ -1,3 +1,5 @@
+import {makeTrialGardenGPU} from './target-garden-gpu-trial.js?v=452-render-trial';
+import {townRenderTrial} from './target-render-trial.js?v=452-render-trial';
 // Authored to the approved outdoor 1672×941 plate. Coordinates describe
 // where roots/stems meet the dirt (not a repeated decorative grid). This
 // module owns the mixed flower bed only; the right-side hosta is separate.
@@ -124,13 +126,25 @@ function projection({p,source,buffer}){
  const surface=buffer(w,h),g=surface.getContext('2d'),output=g.createImageData(w,h),dst=output.data,stride=w*4;
  dst.set(rgba);g.putImageData(output,0,0);
  const dirtyH=Math.min(h,Math.ceil(p.h*.76+pad));
- let last=NaN,revision=0,art=base;
+ let last=NaN,revision=0,art=base,gpu=null,gpuSurface=null,modeGeneration=-1;
+ const participates=p.id==='pink-front-aligned';
  function raster(ms){
   const moving=Number.isFinite(ms)&&ms>0,time=moving?ms:0;
-  if(last===time)return art;
+  const trial=participates?townRenderTrial.read():null;
+  if(trial&&trial.generation!==modeGeneration){
+   modeGeneration=trial.generation;
+   gpu=trial.selected==='webgl2'?makeTrialGardenGPU(w,h,rgba,field,where):null;
+   last=NaN;
+  }
+  if(last===time&&(!gpu?.lost()||art!==gpuSurface))return art;
   last=time;revision++;
   if(!moving){art=base;return art;}
   const t=gardenPoseIndex(ms,p)/N*TAU,entry=gardenWindEntry(ms),s1=entry*Math.sin(t),c1=entry*Math.cos(t),s2=entry*Math.sin(2*t),c2=entry*Math.cos(2*t);
+  if(trial?.selected==='webgl2'){
+   const next=gpu?.(s1,c1,s2,c2);
+   if(next){gpuSurface=art=next;townRenderTrial.mark('webgl2');return art;}
+   townRenderTrial.mark(gpu?.lost()?'lost':'unavailable');
+  }
   for(let q=0,k=0;q<field.length;q+=8,k+=2){
    const i=where[k],packed=where[k+1],x=packed>>>16,y=packed&65535;
    const dx=s1*field[q]+c1*field[q+1]+s2*field[q+2]+c2*field[q+3];
