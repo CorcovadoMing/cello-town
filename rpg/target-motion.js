@@ -120,7 +120,7 @@ function attachQuietFaceMasks(poses,set){
   }catch{} // A missing/unsupported mask keeps the original alpha probe.
  }
 }
-const loadAuthored=()=>import('./target-authored-actor-assets.js?v=383-quiet-alpha').then(async m=>{
+const loadAuthored=()=>import('./target-authored-actor-assets.js?v=448-northwest-flower').then(async m=>{
  const poses=await Promise.all([prepareAtlas(m.heroAuthored),prepareAtlas(m.catAuthored)]);
  attachQuietFaceMasks(poses[0],m.quietFaceAlpha?.hero);attachQuietFaceMasks(poses[1],m.quietFaceAlpha?.cat);
  return poses;
@@ -128,7 +128,7 @@ const loadAuthored=()=>import('./target-authored-actor-assets.js?v=383-quiet-alp
  console.warn('Authored actors unavailable; using the previous sprites',e);return [null,null];
 });
 const authoredJob=wantsBatch?actorStart.then(loadAuthored,()=>[null,null]):Promise.resolve([null,null]);
-const loadRun=()=>import('./target-authored-hero-run.js?v=356-east-case-woodland').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
+const loadRun=()=>import('./target-authored-hero-run.js?v=448-northwest-flower').then(m=>prepareAtlas(m.heroRunAuthored)).catch(()=>{
  console.warn('Run sprites unavailable; walking remains available');
  return null;
 });
