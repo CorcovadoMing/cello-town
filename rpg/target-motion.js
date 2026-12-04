@@ -318,7 +318,7 @@ const primeGroom=()=>import('./target-authored-cat-groom.js?v=209-fur-join')
 // postpone the optional atlas past the cat's natural settling period.
 if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  primeGroom();
- import('./target-authored-cat-outdoor-forepaws.js?v=447-outdoor-cat-forelegs').then(async ({catOutdoorForepawsAsset})=>{
+ import('./target-authored-cat-outdoor-forepaws.js?v=448-northwest-flower').then(async ({catOutdoorForepawsAsset})=>{
   outdoorRestArt=await prepareAtlas(catOutdoorForepawsAsset);
  }).catch(()=>{/* The original native rest remains the fallback. */});
  import('./target-authored-cat-stretch.js').then(async ({catStandingStretch})=>{
