@@ -34,7 +34,7 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
   decodeFar(import('./target-batch-01-far-amber-loma.js?v=251-native-bounds'))
  ]:[])]);
 
- const westFarPocketJob=showWoodland?decode(import('./target-batch-01-west-far-woodland-pocket-native.js?v=woodland-depth')).catch(()=>null):null;
+ const westFarPocketJob=showWoodland?decode(import('./target-batch-01-west-far-woodland-pocket-native.js?v=446-west-woodland-depth')).catch(()=>null):null;
  const nativeForkJob=import('./target-batch-01-oak-fork-native.js').then(async ({source,parts,knockout})=>({image:await image(source),parts,knockout}));
  const nativeWestCrownJob=packedDecode('target-batch-01-oak-west-crown-native.js?v=289-opaque-leaf-blades',()=>import('./target-batch-01-oak-west-crown-native.js?v=289-opaque-leaf-blades'));
  const westLowPendantSprayJob=packedDecode('target-batch-01-left-oak-west-low-whole-pendant-spray-native.js',()=>import('./target-batch-01-left-oak-west-low-whole-pendant-spray-native.js'));
