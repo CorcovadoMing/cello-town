@@ -47,6 +47,7 @@ def rest(base, pose):
                        (34.5+11*reach,46.4+0.35*drop))
                 widths=(4.55,3.55,1.72,2.42)
                 ivory, middle, umber=(246,219,200),(212,176,155),(113,78,61)
+                rim_light,rim_shadow=(143,99,76),(83,57,44)
             else:
                 curve=((30.7+2.1*reach,35.6+2.5*drop),
                        (34.0+4.1*reach,38.0+1.3*drop),
@@ -54,6 +55,7 @@ def rest(base, pose):
                        (40.0+9*reach,43.4+0.1*drop))
                 widths=(3.8,2.78,1.47,1.92)
                 ivory,middle,umber=(225,192,171),(187,148,124),(102,70,56)
+                rim_light,rim_shadow=(134,91,71),(73,49,39)
             line=[]
             for q in range(32):
                 t=q/31; u=1-t
@@ -81,6 +83,17 @@ def rest(base, pose):
                     lit=blends(ivory,middle,heel_shade)
                     edge=smooth(-1.04,-.16,d)*smooth(.22,.86,under)
                     pigment=blends(lit,umber,edge*.82)
+                    # The authored distal silhouette was too close in tone
+                    # to the lit path. A thin warm contour follows each
+                    # full paw through motion; it never crosses the chest.
+                    # Strength is greatest on the underside/tip, lighter on
+                    # the upper fur; alpha and the planted sole stay intact.
+                    distal=smooth(.42,.77,t)
+                    outer=smooth(-1.25,-.28,d)
+                    toe=smooth(.73,.99,t)
+                    rim_strength=distal*outer*(.52+.23*under+.17*toe)
+                    rim=blends(rim_light,rim_shadow,under*.92)
+                    pigment=blends(pigment,rim,rim_strength)
                     if al>.52:
                         into_old=(1-smooth(.06,.46,t))*al
                         pigment=blends(pigment,cel.buf[q:q+3],into_old)
