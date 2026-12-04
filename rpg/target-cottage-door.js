@@ -7,6 +7,20 @@ export const cottageStep=Object.freeze({x:1262,y:438});
 export const cottageNear=(actor,radius=110)=>Math.hypot(actor.x-cottageStep.x,actor.y-cottageStep.y)<=radius;
 export const cottageDoorHit=({x,y})=>x>=1197&&x<=1327&&y>=217&&y<=408;
 
+// Extend only a touch aimed near the visible solid frame and stone sill.
+// Deliberately stay inside the doorway approach so the flowerbeds, barrel,
+// benches and free path keep their original meaning.
+export function solidFrontDoorTouchHit({x,y},cssWidth){
+ if(![x,y,cssWidth].every(Number.isFinite)||cssWidth<=0)return false;
+ const center=1262,half=Math.max(82,Math.min(101,22*1672/cssWidth));
+ const left=Math.max(1171,center-half),right=Math.min(1343,center+half);
+ if(x<left||x>right||y<202||y>444)return false;
+ // The upper arch narrows without producing a hard point at its crown.
+ if(y<251){const u=(x-center)/half,v=(y-251)/49;return u*u+v*v<=1;}
+ // The step is accessible below the planks, not all the way into the grass.
+ return y<=429||x>=1184&&x<=1335;
+}
+
 const sweep=560,hold=4300;
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export function createCottageDoor(){

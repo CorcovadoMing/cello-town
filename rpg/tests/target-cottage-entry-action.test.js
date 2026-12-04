@@ -58,3 +58,20 @@ test('the moved wooden leaf exposes its actual thickness and is invisible as an 
  assert.ok(moving.back.top<moving.front.top&&moving.back.bottom>moving.front.bottom);
  assert.ok(moving.front.bottom>370&&moving.back.bottom<377);
 });
+
+test('weighted full oak carries velocity across hand release and settles before the actor crosses',()=>{
+ const sample=(t,wide=false)=>sampleCottageEntry(t,false,wide,true);
+ for(const wide of [false,true]){
+  const trace=Array.from({length:cottageEntryDuration+550},(_,t)=>sample(t,wide));
+  const i=trace.findIndex(q=>q.phase==='align');
+  const before=trace[i].door-trace[i-1].door,after=trace[i+1].door-trace[i].door;
+  assert.ok(Math.abs(before-after)<.00002&&after>0);
+  assert.ok(trace.every((q,i)=>i===0||q.door>=trace[i-1].door-1e-10));
+  const step=trace.find(q=>q.phase==='align'&&q.fraction>0);
+  assert.ok(step.door>.57);
+  const c=trace.find(q=>q.phase==='cross');
+  assert.equal(c.door,wide?.72:cottagePassOpen);
+  assert.ok(trace.at(-1).y<cottagePass.sillY);
+ }
+ assert.deepEqual(sampleCottageEntry(900,true,false,true),sampleCottageEntry(900,true));
+});

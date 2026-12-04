@@ -52,10 +52,10 @@ import {makeAuthoredHosta,hostaBounds} from './target-authored-hosta.js?v=101';
 import {makeRightTreeWind,rightCrownPatch,rightShadePatch} from './target-right-tree-wind.js?v=100';
 import {createPlantLayer} from './target-plant-layer.js?v=100';
 import {heroSeating} from './target-bench-art.js?v=080';
-import {cottageStep,cottageNear,cottageDoorHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=400-solid-stepping-74';
+import {cottageStep,cottageNear,cottageDoorHit,solidFrontDoorTouchHit,createCottageDoor,createCottageDoorArt} from './target-cottage-door.js?v=460-front-door-touch';
 import {exteriorEntryCel,exteriorEntryGrip} from './target-exterior-entry-reach.js?v=353-nw-two-palms';
 import {behindOutdoorSilhouette,outdoorActorOutsidePath,outsideWithDoorway} from './target-outdoor-actor-occlusion.js';
-import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottagePassOpen,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=400-solid-stepping-74';
+import {cottageEntryStance,cottageEntryHeading,cottageDoorWatchHeading,cottageEntryHeadingFor,cottagePass,cottagePassOpen,cottageEntryGap,cottageEntryCrossClear,cottageEntryCamera,sampleCottageEntry,unprojectCottageEntry} from './target-cottage-entry-action.js?v=460-front-door-touch';
 const {width:W,height:H}=targetSize,canvas=document.querySelector('canvas'),cx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status');
 const canonicalStartup=!!document.querySelector('#town-startup'),legacyPreview=!canonicalStartup;
 if(canonicalStartup)bindRenderTrial();
@@ -939,10 +939,10 @@ function loop(t){
   if(f===1){entryReturn=null;door.closeFrom(lastDoor,t);}
  }else if(entryAction){
   entryAction.elapsed+=dt*1000;
-  let point=sampleCottageEntry(entryAction.elapsed,still.matches,entryAction.wide);
+  let point=sampleCottageEntry(entryAction.elapsed,still.matches,entryAction.wide,entryAction.solid);
   if(entryAction.wide==null&&['align','twist','cross'].includes(point.phase)){
    entryAction.wide=!entryArt?.[21]?.span||Object.keys(carryPreview.body).length>0;
-   if(entryAction.wide)point=sampleCottageEntry(entryAction.elapsed,still.matches,true);
+   if(entryAction.wide)point=sampleCottageEntry(entryAction.elapsed,still.matches,true,entryAction.solid);
   }
   if(entryAction.coherent){
    const from=cottagePass.x,offset=coherentExteriorCaseCenter-from;
@@ -1544,7 +1544,9 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
  const object=objectAt(p.x,p.y,excludedBatchFootprints,activePatio);
  const benchHit=benchTapHit(p)||object?.id===townBench.id;
- const doorHit=cottageDoorHit(p)||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
+ const solidTouch=touch&&solidVisit&&!furnitureHit&&!benchHit&&!onCat&&
+  (!object||object.id==='cottage'||object.id==='fence')&&solidFrontDoorTouchHit(p,canvas.getBoundingClientRect().width);
+ const doorHit=cottageDoorHit(p)||solidTouch||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
  // A contact that began on the painted walking, stretching or alert cat cannot
  // turn into a ground destination just because the pose changed before up.

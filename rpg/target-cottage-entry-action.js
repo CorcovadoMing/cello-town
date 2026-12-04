@@ -17,7 +17,7 @@ export const cottagePushEnd=.36;
 export const cottagePassOpen=.695;
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p;
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
-const prepare=760,contact=145,push=1010,align=340,turn=315,cross=820;
+const prepare=760,contact=145,push=1010,align=340,heavyAlign=790,turn=315,cross=820;
 export const cottageEntryDuration=prepare+contact+push+align+turn+cross;
 
 export const projectCottagePushPoint=exteriorEntryGrip;
@@ -41,7 +41,8 @@ export function cottageEntryCamera(fraction,reduced=false){
 export function unprojectCottageEntry(point,camera){
  return !camera?point:{x:(point.x-camera.tx)/camera.zoom,y:(point.y-camera.ty)/camera.zoom};
 }
-export function sampleCottageEntry(elapsed,reduced=false,wide=false){
+export function sampleCottageEntry(elapsed,reduced=false,wide=false,heavyOak=false){
+ const weighted=heavyOak&&!reduced;
  const skip=reduced?prepare+contact:0;
  const t=Math.max(0,elapsed)+skip;
  const camera=cottageEntryCamera(t/prepare,reduced);
@@ -50,18 +51,24 @@ export function sampleCottageEntry(elapsed,reduced=false,wide=false){
  if(t<prepare+contact)return {phase:'contact',fraction:clamp((t-prepare)/contact),door:0,...planted,camera};
  if(t<prepare+contact+push){
   const f=clamp((t-prepare-contact)/(reduced?1:push));
-  if(!reduced)return {phase:'push',fraction:f,door:cottagePushEnd*ease(f),...planted,camera};
+  if(!reduced)return {phase:'push',fraction:f,door:cottagePushEnd*(weighted?f*f*(1.5-.5*f):ease(f)),...planted,camera};
  }
  const passX=wide?1286:cottagePass.x,doorStop=wide?.72:cottagePassOpen;
  const moving=Math.max(0,reduced?t-prepare-contact:t-prepare-contact-push);
- if(moving<align){
-  const f=clamp(moving/align);
-  return {phase:'align',fraction:f,door:mix(cottagePushEnd,wide?.72:cottagePassOpen-.012,ease(f)),x:mix(planted.x,passX,ease(f)),y:mix(planted.y,cottagePass.stepY,ease(f)),camera};
+ const alignTime=weighted?heavyAlign:align,alignDoor=wide?.72:cottagePassOpen-.012;
+ if(moving<alignTime){
+  const f=clamp(moving/alignTime),delta=alignDoor-cottagePushEnd;
+  // A heavy leaf carries its contact velocity through release, then settles.
+  // Separate the actor's original walking cadence from the slower oak coast.
+  const velocity=1.5*cottagePushEnd/push;
+  const door=weighted?cottagePushEnd+delta*ease(f)+velocity*alignTime*f*(1-f)*(1-f):mix(cottagePushEnd,alignDoor,ease(f));
+  const step=weighted?clamp((moving-(heavyAlign-align))/align):f;
+  return {phase:'align',fraction:step,door,x:mix(planted.x,passX,ease(step)),y:mix(planted.y,cottagePass.stepY,ease(step)),camera};
  }
- if(!reduced&&!wide&&moving<align+turn){
-  const f=clamp((moving-align)/turn);
+ if(!reduced&&!wide&&moving<alignTime+turn){
+  const f=clamp((moving-alignTime)/turn);
   return {phase:'twist',fraction:f,door:mix(cottagePassOpen-.012,cottagePassOpen,ease(f)),x:cottagePass.x,y:cottagePass.stepY,camera};
  }
- const f=clamp((moving-align-(reduced||wide?0:turn))/cross);
+ const f=clamp((moving-alignTime-(reduced||wide?0:turn))/cross);
  return {phase:f===1?'arrived':'cross',fraction:f,door:doorStop,x:passX,y:mix(cottagePass.stepY,cottagePass.exitY,ease(f)),camera};
 }
