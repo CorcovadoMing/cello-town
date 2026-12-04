@@ -22,7 +22,7 @@ import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-
 import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=370-complete-contact';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
-import {makeTownFps} from './target-fps.js?v=183';
+import {makeTownFps} from './target-fps.js?v=454-render-epoch';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
@@ -64,7 +64,17 @@ const fps=makeTownFps({onSample(value){
  fpsStatus.textContent='畫布 '+rounded(value.canvas)+' FPS · 迴圈 '+rounded(value.fps)+'/秒 · P95 '+rounded(value.slowMs)+' ms';
  fpsStatus.title='畫布：實際重繪頻率；迴圈：遊戲收到的動畫回呼；P95：95% 回呼間隔不超過此值。不是螢幕呈現 FPS。行走姿勢：'+(value.steps===null?'未量測':rounded(value.steps)+' 格/秒');
 }});
-function sampleFps(t,drew,pose,where){if(fpsStatus&&!document.hidden)fps.mark(t,drew,pose,where);}
+let fpsRenderEpoch=null;
+if(fpsStatus)townRenderTrial.observe(({generation,active})=>{
+ const epoch=generation+':'+active;
+ if(epoch===fpsRenderEpoch)return;
+ fpsRenderEpoch=epoch;
+ fps.reset();
+ if(!document.hidden)fpsStatus.textContent='FPS 量測中…';
+});
+function sampleFps(t,drew,pose,where){
+ if(fpsStatus&&!document.hidden)fps.mark(t,drew,pose,where,fpsRenderEpoch);
+}
 if(fpsStatus)document.addEventListener('visibilitychange',()=>{
  fps.reset();fpsStatus.textContent=document.hidden?'FPS 暫停（頁面不在前景）':'FPS 量測中…';
 });
@@ -95,7 +105,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=453-render-atlas').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=454-sunlight-preview').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -653,6 +663,8 @@ function paint(layer,actor,now,g=cx){
  g.save();g.translate(actor.x+support,actor.y);g.scale(zoom,zoom);
  if((step>=0&&stretch.direction<0)||actor.seatId==='patio-chair-east'&&!chairAnticipation)g.scale(-1,1);
  g.imageSmoothingEnabled=false;
+ const lit=batchSun?.actorExposure(actor.x,actor.groundY??actor.y)??0;
+ if(lit>.015&&'filter' in g)g.filter='brightness('+(1+.34*lit)+') saturate('+(1+.09*lit)+')';
  const [,,w,h]=pose.rect, rearBias=step>=0?Math.round(w*.20):0;
  if(registered){
   const [sx,sy]=pose.rect, lower=Math.min(h-1,70), top=h-lower;

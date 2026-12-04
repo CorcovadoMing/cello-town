@@ -31,7 +31,7 @@ fn a(p:vec2i)->vec2i {
  var rgb=vec3u(66,72,45);if change>=0 {rgb=vec3u(255,221,155);}
  return vec4f(vec3f((rgb*alpha+127u)/255u),f32(alpha))/255.;
 }`;
-export function makeOakPenumbra(buffer,oak,mode){
+export function makeOakPenumbra(buffer,oak,mode,{sunlight=false}={}){
  const pixels=new Uint8Array(src.stride*src.h),cpu=buffer(w,h),g=cpu.getContext('2d'),output=g.createImageData(w,h);
  let draw=null,stamp=null,sourceStamp=null,backend=false,source=cpu;
  if(mode==='gpu')void(async()=>{try{
@@ -44,7 +44,11 @@ export function makeOakPenumbra(buffer,oak,mode){
   d.lost.then(()=>{lost=true;draw=null;});
   const tex=d.createTexture({size:[src.w,src.h],format:'rg8uint',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
   const u=d.createBuffer({size:receiver.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});d.queue.writeBuffer(u,0,receiver);
-  const module=d.createShaderModule({code:wgsl}),p=await d.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'v'},fragment:{module,entryPoint:'f',targets:[{format}]}});
+  const shader=sunlight?wgsl.replace(
+   'let base=min(43u,(u32(abs(change))*95u+500u)/1000u);',
+   'let base=select(min(43u,(u32(abs(change))*95u+500u)/1000u),min(133u,(u32(max(change,0))*265u+500u)/1000u),change>=0);'
+  ):wgsl;
+  const module=d.createShaderModule({code:shader}),p=await d.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'v'},fragment:{module,entryPoint:'f',targets:[{format}]}});
   const bind=d.createBindGroup({layout:p.getBindGroupLayout(0),entries:[{binding:0,resource:tex.createView()},{binding:1,resource:{buffer:u}}]});
   if(lost)return;
   draw=()=>{d.queue.writeTexture({texture:tex},pixels,{bytesPerRow:src.stride},[src.w,src.h]);
@@ -52,7 +56,26 @@ export function makeOakPenumbra(buffer,oak,mode){
    pass.setPipeline(p);pass.setBindGroup(0,bind);pass.draw(3);pass.end();d.queue.submit([encoder.finish()]);return gpu;};
  }catch{draw=null;}})();
  function a(x,y,c){return x<0||y<0||x>=src.w||y>=src.h?0:pixels[y*src.stride+x*2+c];}
- return {paint(ctx,ms){
+ function response(index){
+  const slot=receiver[index],fade=slot>>>16;
+  if(!fade)return 0;
+  const x=slot&255,y=(slot>>>8)&255;
+  const m=c=>4*a(x,y,c)+a(x-2,y,c)+a(x+2,y,c)+a(x,y-3,c)+a(x,y+3,c);
+  const change=m(1)-m(0),bright=sunlight&&change>0;
+  const b=Math.min(bright?133:43,Math.floor((Math.abs(change)*(bright?265:95)+500)/1000));
+  return (change<0?-1:1)*Math.floor((b*fade+127)/255);
+ }
+ return {actorExposure(x,y){
+   if(!sunlight||sourceStamp==null)return 0;
+   let best=0;
+   for(const by of [-1,0,1])for(const bx of [-1,0,1]){
+    const i=Math.floor((x-ox)/2)+bx,j=Math.floor((y-oy)/2)+by;
+    if(i<0||i>=w||j<0||j>=h)continue;
+    best+=Math.max(0,response(j*w+i));
+   }
+   return best/(9*133);
+  },
+  paint(ctx,ms){
    if(!(ms>0))return;
    const phase=oak.casterRevision(ms);
    if(sourceStamp!==phase){if(!oak.copyLocalAlpha(pixels,src,ms))return;sourceStamp=phase;}
@@ -60,12 +83,8 @@ export function makeOakPenumbra(buffer,oak,mode){
     if(draw)try{source=draw();}catch{draw=null;}
     if(!draw){const d=output.data;
      for(let i=0,k=0;i<receiver.length;i++,k+=4){
-      const slot=receiver[i],fade=slot>>>16;
-      if(!fade){d[k]=d[k+1]=d[k+2]=d[k+3]=0;continue;}
-      const x=slot&255,y=(slot>>>8)&255;
-      const m=c=>4*a(x,y,c)+a(x-2,y,c)+a(x+2,y,c)+a(x,y-3,c)+a(x,y+3,c);
-      const s=m(1)-m(0),b=Math.min(43,Math.floor((Math.abs(s)*95+500)/1000));
-      d[k]=s<0?66:255;d[k+1]=s<0?72:221;d[k+2]=s<0?45:155;d[k+3]=Math.floor((b*fade+127)/255);
+      const q=response(i);
+      d[k]=q<0?66:255;d[k+1]=q<0?72:221;d[k+2]=q<0?45:155;d[k+3]=Math.abs(q);
      }
      g.putImageData(output,0,0);source=cpu;
     }

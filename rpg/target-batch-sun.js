@@ -76,11 +76,38 @@ export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exac
    shadow:groundShadowTransform(spec.depth)};
  });
  const onlyAttenuates=images.every(c=>c.shadowAlpha==null||(c.shadowAlpha>=0&&c.shadowAlpha<=1));
- const mode=new URLSearchParams(globalThis.location?.search).get('penumbra');
+ const options=new URLSearchParams(globalThis.location?.search);
+ const sunlight=options.get('sunlight')==='preview';
+ const mode=options.get('penumbra')??(sunlight?'gpu':null);
  let penumbra=null;
- if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=442-local-canopy-dapple').then(({makeOakPenumbra})=>{
-  penumbra=makeOakPenumbra(buffer,localOak,mode);
+ if(mode==='gpu'||mode==='cpu')void import('./target-oak-penumbra.js?v=454-sunlight-preview').then(({makeOakPenumbra})=>{
+  penumbra=makeOakPenumbra(buffer,localOak,mode,{sunlight});
  }).catch(()=>{}); // Leave the original scene intact if the optional module fails.
+ // A small feathered atmospheric sprite reused along the same solar ray
+ // direction. The ground exposure at each ray's landing drives transmission.
+ const beam=sunlight?buffer(64,272):null;
+ if(beam){
+  const g=beam.getContext('2d'),side=g.createLinearGradient(0,0,64,0);
+  side.addColorStop(0,'rgba(255,220,151,0)');side.addColorStop(.22,'rgba(255,224,166,.24)');
+  side.addColorStop(.50,'rgba(255,234,179,.71)');side.addColorStop(.76,'rgba(255,224,166,.18)');
+  side.addColorStop(1,'rgba(255,220,151,0)');
+  g.fillStyle=side;g.fillRect(0,0,64,272);
+  const along=g.createLinearGradient(0,0,0,272);
+  along.addColorStop(0,'transparent');along.addColorStop(.19,'rgba(0,0,0,.56)');
+  along.addColorStop(.63,'black');along.addColorStop(.90,'rgba(0,0,0,.72)');along.addColorStop(1,'transparent');
+  g.globalCompositeOperation='destination-in';g.fillStyle=along;g.fillRect(0,0,64,272);
+ }
+ function paintSunBeams(ctx){
+  if(!beam||!penumbra)return;
+  const tilt=Math.atan2(-BATCH_SUN.x,BATCH_ELEVATION_SCALE*BATCH_SUN.z-BATCH_SUN.y);
+  for(const [x,y,height,width] of [[348,525,274,37],[389,521,289,24],[420,528,312,56]]){
+   let aperture=0;
+   for(const dx of [-8,0,8])for(const dy of [-5,0,5])aperture=Math.max(aperture,penumbra.actorExposure(x+dx,y+dy));
+   if(aperture<.012)continue;
+   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=Math.min(.62,aperture*1.4);
+   ctx.translate(x,y);ctx.rotate(-tilt);ctx.drawImage(beam,-width/2,-height,width,height);ctx.restore();
+  }
+ }
  const landClip=new Path2D();landClip.rect(0,0,W,H);landClip.addPath(waterClip);
  const shadow=buffer(W/2,Math.round(H/2)),s=shadow.getContext('2d');
  const blur=buffer(shadow.width,shadow.height),b=blur.getContext('2d');
@@ -167,12 +194,13 @@ export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exac
  return {
   source,
   stats(){return {...readback};},
+  actorExposure(x,y){return penumbra?.actorExposure(x,y)??0;},
   paintGround(ctx,ms){
    sample(ms);
    ctx.save();ctx.globalAlpha=.39;ctx.imageSmoothingEnabled=true;
    ctx.drawImage(blur,0,0,W,H);
    ctx.clip(landClip,'evenodd');ctx.globalAlpha=1;
-   authored.paintGround(ctx,ms);penumbra?.paint(ctx,ms);
+   authored.paintGround(ctx,ms);penumbra?.paint(ctx,ms);paintSunBeams(ctx);
    ctx.restore();
   },
   reflectionIsLeftOf:authored.reflectionIsLeftOf,

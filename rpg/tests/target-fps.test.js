@@ -18,3 +18,19 @@ test('no walks show no pose rate; unchanged canvas is not counted and scenes res
  fps.mark(510,true,null,'room');assert.equal(fps.view().scene,'room');
  fps.reset();assert.equal(fps.view(),null);
 });
+test('renderer selection and fallback never publish frames from the previous backend',()=>{
+ const frames=makeTownFps({interval:800});
+ for(let t=0;t<=960;t+=160)frames.mark(t,true,null,'outdoor','0:canvas2d');
+ assert.equal(frames.view().canvas,6.25);
+ frames.mark(1000,false,null,'outdoor','1:pending');
+ frames.mark(1050,true,null,'outdoor','1:webgl2');
+ assert.equal(frames.view(),null);
+ for(let t=1070;t<=1850;t+=20)frames.mark(t,true,null,'outdoor','1:webgl2');
+ assert.equal(frames.view().canvas,50);
+ assert.equal(frames.view().slowMs,20);
+ frames.mark(1900,true,null,'outdoor','1:lost');
+ assert.equal(frames.view(),null);
+ for(let t=1940;t<=2700;t+=40)frames.mark(t,true,null,'outdoor','1:lost');
+ assert.equal(frames.view().canvas,25);
+ assert.equal(frames.view().slowMs,40);
+});

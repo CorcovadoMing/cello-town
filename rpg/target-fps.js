@@ -2,15 +2,15 @@
 // compositor presentation. Canvas draws and actual walking-pose changes
 // are independently counted; both may deliberately be lower than FPS.
 export function makeTownFps({interval=800,onSample=()=>{}}={}){
- let start=null,last=null,scene=null,lastPose=null,frames=0,draws=0,steps=0,activeMs=0;
+ let start=null,last=null,scene=null,backend=null,lastPose=null,frames=0,draws=0,steps=0,activeMs=0;
  let sample=null;
  const delta=[];
  function reset(){
-  start=last=scene=lastPose=null;frames=draws=steps=activeMs=0;delta.length=0;sample=null;
+  start=last=scene=backend=lastPose=null;frames=draws=steps=activeMs=0;delta.length=0;sample=null;
  }
- function mark(t,drew,pose=null,location='outdoor'){
+ function mark(t,drew,pose=null,location='outdoor',renderEpoch=null){
   if(!Number.isFinite(t))return;
-  if(scene!==location){reset();scene=location;}
+  if(scene!==location||backend!==renderEpoch){reset();scene=location;backend=renderEpoch;}
   if(last===null){start=last=t;lastPose=pose;return;}
   const dt=t-last;
   if(dt<=0)return;
