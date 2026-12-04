@@ -1,3 +1,4 @@
+import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
@@ -312,7 +313,9 @@ if(batch&&catAuthored)import('./target-cat-bench-dismount-art.js?v=293-native-we
 }).catch(()=>{});
 const catStandChoice=createCatStandChoice();
 const catPondWatch=createCatPondWatch();let catWatchingPond=null;
-const catLoafIdle=createCatLoafIdle(),eastLickRelease=createCatEastLickRelease();
+const useExtendedRest=new URLSearchParams(location.search).get('catRest')==='extended';
+const eastLickRelease=createCatEastLickRelease();
+let catLoafIdle=createCatLoafIdle(),pendingExtendedRestArt=null;
 let eastCatLickPoses=null,westCatGreetPoses=null,westCatGreetJob=null;
 function warmWestCatGreet(){
  if(!westCatGreetJob)westCatGreetJob=import('./target-cat-west-greet-art.js?v=302-shared-glance').then(async ({catWestGreet})=>{
@@ -331,9 +334,13 @@ const primeGroom=()=>import('./target-authored-cat-groom.js?v=209-fur-join')
 // postpone the optional atlas past the cat's natural settling period.
 if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  primeGroom();
- import('./target-authored-cat-outdoor-forepaws.js?v=449-full-cat-rest').then(async ({catOutdoorForepawsAsset})=>{
-  outdoorRestArt=await prepareAtlas(catOutdoorForepawsAsset);
- }).catch(()=>{/* The original native rest remains the fallback. */});
+ const loadOriginalRestArt=()=>import('./target-authored-cat-outdoor-forepaws.js?v=449-full-cat-rest')
+  .then(async m=>{outdoorRestArt=await prepareAtlas(m.catOutdoorForepawsAsset);})
+  .catch(()=>{/* The original native loaf remains the last fallback. */});
+ if(useExtendedRest)import('./target-cat-rest-extended-art.js?v=459-cat-rest-preview')
+  .then(async m=>{pendingExtendedRestArt=await prepareAtlas(m.catExtendedRestAsset);})
+  .catch(loadOriginalRestArt);
+ else loadOriginalRestArt();
  import('./target-authored-cat-stretch.js').then(async ({catStandingStretch})=>{
   standingStretch={poses:await prepareAtlas(catStandingStretch),timing:catStretchTiming(catStandingStretch.frames)};
  }).catch(()=>{/* The optional idle must never stop gameplay. */});
@@ -1039,6 +1046,13 @@ function loop(t){
  const pettingCat=heroPetRouteActive||heroPet.active();
  const catDeparting=player.walking||path.length>0||keys.size>0||!!stretch||!!lap||
   !!bench||roomIntent!==null||!!patioSeat.phase()||companion.behavior().mode==='called'||pettingCat;
+ // Swap the timeline and its artwork together, without changing a pose
+ // already on screen if a slow connection delivers the extension late.
+ if(pendingExtendedRestArt&&!catLoafIdle.active()){
+  outdoorRestArt=pendingExtendedRestArt;
+  pendingExtendedRestArt=null;
+  catLoafIdle=createCatExtendedRest();
+ }
  const restCel=catLoafIdle.sample(t,{
   seated:!!loafArt&&catGroomIdle.seated(),
   fullBodySequence:!!outdoorRestArt,
