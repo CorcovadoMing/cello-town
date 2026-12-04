@@ -44,16 +44,31 @@ test('the reauthored east walk and run maintain reference cheek coverage and pal
   }
  }
 });
-test('the current bundle updates south and east locomotion only; all 56 unedited cells retain their exact native pixels and anchors',()=>{
+test('untouched cels stay pixel-exact; northwest occlusion changes only hair RGB',()=>{
  for(const [label,atl] of [['hero-walk-remade',heroAuthored],['hero-run-authored',heroRunAuthored]]){
   const base=read(label),compiled=decodePng(Buffer.from(atl.source.split(',')[1],'base64')),meta=JSON.parse(source(label,'json'));
+  const edited=[];
   for(let i=0;i<72;i++){
    const f=atl.frames[i];
    if(i>=8&&[0,2].includes(i%8)){assert.deepEqual(f.rect.slice(2),[W,H]);assert.equal(f.foot,76);continue;}
    assert.deepEqual(f,meta[i]);
    const [x,y,w,h]=f.rect;
-   for(let j=y;j<y+h;j++)assert.ok(base.pixels.subarray((j*base.width+x)*4,(j*base.width+x+w)*4).equals(compiled.pixels.subarray((j*compiled.width+x)*4,(j*compiled.width+x+w)*4)));
+   const nw=i%8===5;
+   let changes=0;
+   for(let v=0;v<h;v++)for(let u=0;u<w;u++){
+    const before=sample(base,x+u,y+v),after=sample(compiled,x+u,y+v);
+    if(!before.equals(after)){
+     assert.ok(nw&&i>=8&&u>=20&&u<=47&&v>=22&&v<=43,`unexpected change ${label} ${i} ${u},${v}`);
+     assert.equal(after[3],before[3]);changes++;
+    }
+    if(nw&&u>=22&&u<46&&v>=23&&v<44){
+     const [r,g,b,a]=after;
+     assert.ok(!(a>180&&r>=193&&g>=160&&b>=132),`unoccluded flower ${label} ${i}`);
+    }
+   }
+   if(changes)edited.push((i-5)/8);
   }
+  assert.deepEqual(edited,label==="hero-walk-remade"?[4,6,7,8]:[1,2,3,4,5,6,7,8]);
  }
 });
 
