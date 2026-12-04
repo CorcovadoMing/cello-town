@@ -1,3 +1,4 @@
+import {drawGardenSurface} from './target-garden-gpu-trial.js?v=453-render-atlas';
 import {BATCH_SUN,groundShadowTransform,sunRayVisible,rayToSun,BATCH_ELEVATION_SCALE,BATCH_CAMERA_RAY,traceSunBox} from './target-batch-sun-rays.js?v=278-reuse-sun-ray';
 
 // Existing light source still handles broad shadows and dust visibility.
@@ -34,7 +35,7 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
   for(const [c,stamp] of dirty){
    const {width:w,height:h}=c.alpha;
    const a=c.alphaContext??=buffer(w,h).getContext('2d',{willReadFrequently:true});
-   a.clearRect(0,0,w,h);a.drawImage(c.surface,0,0,w,h);
+   a.clearRect(0,0,w,h);drawGardenSurface(a,c.surface,0,0,w,h);
    copy(c,stamp,a.getImageData(0,0,w,h).data,w,0,0,w,h);
   }
  };
@@ -56,7 +57,7 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
    if(!atlas){atlas=buffer(width,Math.min(maxHeight,Math.ceil(height/64)*64));ctx=atlas.getContext('2d',{willReadFrequently:true});}
    if(atlas.height<height)atlas.height=Math.min(maxHeight,Math.ceil(height/64)*64);
    ctx.clearRect(0,0,usedWidth,height);
-   for(const {c,x,y,w,h} of places)ctx.drawImage(c.surface,x,y,w,h);
+   for(const {c,x,y,w,h} of places)drawGardenSurface(ctx,c.surface,x,y,w,h);
    raw=ctx.getImageData(0,0,usedWidth,height).data;
   }catch{return separately(dirty);}
   for(const {c,stamp,x,y,w,h} of places)copy(c,stamp,raw,usedWidth,x,y,w,h);
@@ -123,7 +124,7 @@ export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exac
   s.save();s.scale(.5,.5);
   for(const c of images){
    if(c.authoredGround)continue; // Oak ground silhouette is authored as one continuous mask.
-   s.save();s.globalAlpha=c.shadowAlpha??1;s.transform(...c.shadow);s.drawImage(c.surface,c.x,c.y,c.w,c.h);s.restore();
+   s.save();s.globalAlpha=c.shadowAlpha??1;s.transform(...c.shadow);drawGardenSurface(s,c.surface,c.x,c.y,c.w,c.h);s.restore();
   }
   s.restore();
   s.globalCompositeOperation='source-in';s.fillStyle='#354022';s.fillRect(0,0,shadow.width,shadow.height);

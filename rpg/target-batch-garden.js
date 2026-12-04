@@ -1,5 +1,5 @@
-import {makeTrialGardenGPU} from './target-garden-gpu-trial.js?v=452-render-trial';
-import {townRenderTrial} from './target-render-trial.js?v=452-render-trial';
+import {makeTrialGardenGPU,trialGardenAtlas,drawGardenSurface} from './target-garden-gpu-trial.js?v=453-render-atlas';
+import {townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 // Authored to the approved outdoor 1672×941 plate. Coordinates describe
 // where roots/stems meet the dirt (not a repeated decorative grid). This
 // module owns the mixed flower bed only; the right-side hosta is separate.
@@ -130,20 +130,23 @@ function projection({p,source,buffer}){
  const participates=p.id==='pink-front-aligned';
  function raster(ms){
   const moving=Number.isFinite(ms)&&ms>0,time=moving?ms:0;
-  const trial=participates?townRenderTrial.read():null;
+  const selected=townRenderTrial.read();
+  const expanded=selected.selected==='webgl2all',trial=participates||expanded||modeGeneration>=0?selected:null;
   if(trial&&trial.generation!==modeGeneration){
    modeGeneration=trial.generation;
-   gpu=trial.selected==='webgl2'?makeTrialGardenGPU(w,h,rgba,field,where):null;
+   const atlas=expanded?trialGardenAtlas(trial.generation):null;
+   gpu=expanded?(atlas?makeTrialGardenGPU(w,h,rgba,field,where,atlas):null):
+    participates&&trial.selected==='webgl2'?makeTrialGardenGPU(w,h,rgba,field,where):null;
    last=NaN;
   }
   if(last===time&&(!gpu?.lost()||art!==gpuSurface))return art;
   last=time;revision++;
   if(!moving){art=base;return art;}
   const t=gardenPoseIndex(ms,p)/N*TAU,entry=gardenWindEntry(ms),s1=entry*Math.sin(t),c1=entry*Math.cos(t),s2=entry*Math.sin(2*t),c2=entry*Math.cos(2*t);
-  if(trial?.selected==='webgl2'){
+  if(expanded||participates&&trial?.selected==='webgl2'){
    const next=gpu?.(s1,c1,s2,c2);
-   if(next){gpuSurface=art=next;townRenderTrial.mark('webgl2');return art;}
-   townRenderTrial.mark(gpu?.lost()?'lost':'unavailable');
+   if(next){gpuSurface=art=next;townRenderTrial.mark('webgl2',p.id);return art;}
+   townRenderTrial.mark(gpu?.lost()?'lost':'unavailable',p.id);
   }
   for(let q=0,k=0;q<field.length;q+=8,k+=2){
    const i=where[k],packed=where[k+1],x=packed>>>16,y=packed&65535;
@@ -164,7 +167,7 @@ function projection({p,source,buffer}){
   return art;
  }
  return {id:p.id,x,y,w,h,depth:p.depth,shadowAlpha:p.shadowAlpha,raster,revision:()=>revision,
-  paint(ctx,ms){ctx.drawImage(raster(ms),x,y);}};
+  paint(ctx,ms){drawGardenSurface(ctx,raster(ms),x,y);}};
 }
 const pinkFront=gardenPatches.find(p=>p.id==='pink-front-aligned');
 function paintUpperPinkPair(ctx,ms,art){

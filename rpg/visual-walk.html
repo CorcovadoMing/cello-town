@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弓弦小鎮｜Next</title>
-<link rel="modulepreload" href="./target-motion.js?v=452-render-trial">
+<link rel="modulepreload" href="./target-motion.js?v=453-render-atlas">
 <style>
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
@@ -72,16 +72,16 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div class="town-hud">
 <button id="town-cat-call" type="button" disabled>呼喚貓咪</button>
 <div><small id="town-fps" title="畫布：實際重繪頻率；迴圈：動畫回呼；P95：回呼間隔的第 95 百分位；不是螢幕呈現 FPS">FPS 量測中…</small>
-<small id="version" aria-label="Next 版號 452">Next 452</small></div>
+<small id="version" aria-label="Next 版號 453">Next 453</small></div>
 <button id="town-load-info" type="button" aria-label="載入資訊" aria-haspopup="dialog" hidden>載入</button>
 <button id="town-render-open" type="button" aria-haspopup="dialog" onclick="document.getElementById('town-render-dialog').showModal()">繪圖</button></div>
 <dialog id="town-render-dialog" aria-labelledby="town-render-title">
  <h2 id="town-render-title">繪圖效能試驗</h2>
  <label for="town-render-mode">繪圖模式</label>
- <select id="town-render-mode"><option value="canvas2d">Canvas 2D（基準）</option><option value="webgl2">WebGL 2（粉花圃）</option></select>
+ <select id="town-render-mode"><option value="canvas2d">Canvas 2D（基準）</option><option value="webgl2">WebGL 2（粉花圃）</option><option value="webgl2all">WebGL 2（多區花草）</option></select>
  <p id="town-render-status" role="status">載入中…</p>
- <p>兩個模式只改戶外粉花圃的風動計算，不影響存檔或操作。不支援或中斷會自動回到基準。</p>
- <p>關閉選單後，在兩個模式走同一段路、各觀察約 10 秒。畫面下方顯示畫布 FPS 與 P95，不是螢幕呈現 FPS。</p>
+ <p>「粉花圃」只改一區；「多區花草」包含花圃、樹腳和部分圍欄植被的風動，其他繪圖仍維持原有方式。兩種都不影響存檔或操作，不支援或中斷會自動回到基準。</p>
+ <p>關閉選單後，在不同模式走同一段路、各觀察約 10 秒。畫面下方顯示畫布 FPS 與 P95，不是螢幕呈現 FPS。</p>
  <form method="dialog"><button type="submit">回到小鎮</button></form>
 </dialog>
 <dialog id="town-load-dialog" aria-labelledby="town-load-title">
@@ -124,5 +124,5 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
   },true);
  }
 </script>
-<script id="town-startup-module" type="module" src="target-startup.js?v=452-render-trial"></script></body>
+<script id="town-startup-module" type="module" src="target-startup.js?v=453-render-atlas"></script></body>
 </html>
