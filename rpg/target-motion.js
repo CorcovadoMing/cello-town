@@ -1,6 +1,6 @@
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=434-intrados-stone';
+import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=456-manor';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
 import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
@@ -29,7 +29,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=440-visible-stretch-touch";
+import {createTargetRoom} from "./target-room.js?v=456-manor";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -521,6 +521,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  if(!complete&&exteriorCoherent)room.paintCoherentGardenFrame(ground);
  batch.paintCottageLantern(ground);
  if(!complete)doorArt.paint(ground,doorFrame,false,exteriorCoherent?coherentPorch:null);
+ if(solidVisit)paintManorFacade(ground);
  batchFurniture?.paint(ground);
  batchPlant.paint(ground,ms,!batchSun);
  batchOutdoors.garden.paintBehind(ground,ms,batchOak.root.y);

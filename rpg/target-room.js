@@ -1,5 +1,5 @@
 import {sampleRoomTrailing,roomTrailingStart,roomTrailingFinish,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {solidPortalReady,paintSolidPortal,solidLeafIsInFront,paintSolidRoomLeaf,solidRoomOffset} from './target-solid-portal-runtime.js?v=434-intrados-stone';
+import {solidPortalReady,paintSolidPortal,solidLeafIsInFront,paintSolidRoomLeaf,solidRoomOffset} from './target-solid-portal-runtime.js?v=456-manor';
 import {coherentRoomDoorView} from './target-coherent-room-door-view.js';
 import {roomNavigationMasks,unpackRoomNavigationMask} from "./target-room-navigation-mask.js";
 import {catBrakeMs,catBrakePose} from './target-cat-brake.js';

@@ -66,11 +66,29 @@ async function group(raw){
  return {base,moving,overlay};
 }
 let state,loading,sealed,sealedLoading;
+const useManor=new URLSearchParams(globalThis.location?.search??'').get('cottage')!=='455';
+// The facade, both stone/leaf perspectives and the room leaf stencil are one
+// cohort. If any member cannot decode, never expose a mixed art family.
+async function loadManorCohort(){
+ const [facade,a,b]=await Promise.all([
+  import('./target-manor-facade.js?v=456-roof-top').then(m=>image(m.default)),
+  import('./target-manor-garden-assets.js?v=456-manor'),
+  import('./target-manor-room-assets.js?v=456-manor'),
+ ]);
+ const [garden,room]=await Promise.all([group(a.default),group(b.default)]);
+ if(room.overlay.length!==37)throw Error('Incomplete manor occlusion');
+ return {facade,garden,room,stone:null};
+}
+export function paintManorFacade(ctx){
+ if(!state?.facade)return false;
+ draw(ctx,state.facade);return true;
+}
 export function warmSolidSealedPortal(){
- sealedLoading??=import('./target-solid-portal-sealed-assets.js?v=420-left-jamb')
+ sealedLoading??=(useManor?loadManorCohort().then(cohort=>{
+  state=cohort;sealed={base:cohort.garden.base,closed:cohort.garden.moving[0]};return sealed;
+ }).catch(()=>null):Promise.resolve(null)).then(found=>found??import('./target-solid-portal-sealed-assets.js?v=420-left-jamb')
    .then(m=>Promise.all([image(m.default.garden.base),image(m.default.garden.closed)]))
-   .then(([base,closed])=>{sealed={base,closed};return sealed;})
-   .catch(()=>null);
+   .then(([base,closed])=>{sealed={base,closed};return sealed;}).catch(()=>null));
  return sealedLoading;
 }
 export function paintSealedSolidGarden(ctx){
@@ -78,14 +96,14 @@ export function paintSealedSolidGarden(ctx){
  draw(ctx,sealed.base);draw(ctx,sealed.closed);return true;
 }
 export function warmSolidPortal(){
- loading??=Promise.all([
+ loading??=warmSolidSealedPortal().then(()=>state??Promise.all([
   import('./target-solid-portal-garden-assets.js?v=420-left-jamb'),
   import('./target-solid-portal-room-assets.js?v=solid-74-weathered-402'),
   import('./target-solid-piano-room-fixed-intrados-sandstone.js?v=434-intrados-stone').then(m=>image(m.default)).catch(()=>null)
  ]).then(([garden,room,stone])=>Promise.all([group(garden.default),group(room.default),stone])).then(([garden,room,stone])=>{
   if(room.overlay.length!==37)throw Error('Incomplete room occlusion');
   state={garden,room,stone};return state;
- }).catch(()=>null);
+ })).catch(()=>null);
  return loading;
 }
 export const solidPortalReady=()=>!!state;
