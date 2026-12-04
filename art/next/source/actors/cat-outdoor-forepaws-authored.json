@@ -1,0 +1,212 @@
+[
+  {
+    "rect": [
+      0,
+      0,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "seated"
+  },
+  {
+    "rect": [
+      63,
+      0,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "wake-down"
+  },
+  {
+    "rect": [
+      126,
+      0,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "fold-far-wrist"
+  },
+  {
+    "rect": [
+      189,
+      0,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "fold-near-wrist"
+  },
+  {
+    "rect": [
+      252,
+      0,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "settle-on-chest"
+  },
+  {
+    "rect": [
+      315,
+      0,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "tucked"
+  },
+  {
+    "rect": [
+      0,
+      51,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-inhale-one"
+  },
+  {
+    "rect": [
+      63,
+      51,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-inhale-two"
+  },
+  {
+    "rect": [
+      126,
+      51,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-inhale-three"
+  },
+  {
+    "rect": [
+      189,
+      51,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "rest-exhale"
+  },
+  {
+    "rect": [
+      252,
+      51,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "head-up"
+  },
+  {
+    "rect": [
+      315,
+      51,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "far-foot-under"
+  },
+  {
+    "rect": [
+      0,
+      102,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "front-paws-plant"
+  },
+  {
+    "rect": [
+      63,
+      102,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "shoulders-rise"
+  },
+  {
+    "rect": [
+      126,
+      102,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "ready-sit"
+  },
+  {
+    "rect": [
+      189,
+      102,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "stand-weight-forward"
+  },
+  {
+    "rect": [
+      252,
+      102,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "stand"
+  },
+  {
+    "rect": [
+      315,
+      102,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "load-front-soles"
+  },
+  {
+    "rect": [
+      0,
+      153,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "hips-start-rising"
+  },
+  {
+    "rect": [
+      63,
+      153,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "rear-joints-open"
+  },
+  {
+    "rect": [
+      126,
+      153,
+      63,
+      51
+    ],
+    "foot": 26,
+    "phase": "shift-load-to-all-paws"
+  }
+]

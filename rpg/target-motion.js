@@ -309,7 +309,7 @@ function warmWestCatGreet(){
 if(batch)import('./target-cat-east-chest-lick-art.js?v=301-chest-contact').then(async ({catEastLick})=>{
  eastCatLickPoses=await prepareAtlas(catEastLick);
 }).catch(()=>{});
-let standingStretch=null,standingAlert=null,loafArt=null;
+let standingStretch=null,standingAlert=null,loafArt=null,outdoorRestArt=null;
 let catGroomAssets=null;
 const primeGroom=()=>import('./target-authored-cat-groom.js?v=209-fur-join')
  .then(async m=>{catGroomAssets={poses:await prepareAtlas(m.catFaceGroom),frame:m.catFaceGroomFrame};})
@@ -318,6 +318,9 @@ const primeGroom=()=>import('./target-authored-cat-groom.js?v=209-fur-join')
 // postpone the optional atlas past the cat's natural settling period.
 if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
  primeGroom();
+ import('./target-authored-cat-outdoor-forepaws.js?v=outdoor-reaching-rest').then(async ({catOutdoorForepawsAsset})=>{
+  outdoorRestArt=await prepareAtlas(catOutdoorForepawsAsset);
+ }).catch(()=>{/* The original native rest remains the fallback. */});
  import('./target-authored-cat-stretch.js').then(async ({catStandingStretch})=>{
   standingStretch={poses:await prepareAtlas(catStandingStretch),timing:catStretchTiming(catStandingStretch.frames)};
  }).catch(()=>{/* The optional idle must never stop gameplay. */});
@@ -586,7 +589,7 @@ function paint(layer,actor,now,g=cx){
  }
  const nativeStretch=isPet&&actor.standingStretchCel>=0?standingStretch?.poses[actor.standingStretchCel]:
   isPet&&actor.alertCel>=0?standingAlert?.poses[actor.alertCel]:
-  isPet&&actor.loafCel>=0?loafArt?.[actor.loafCel]:null;
+  isPet&&actor.loafCel>=0?(catLoafIdle.active()&&!actor.placeAboveBench?outdoorRestArt?.[actor.loafCel]:null)??loafArt?.[actor.loafCel]:null;
  const step=isPet&&!nativeStretch&&stretch&&!stretch.native?stretchFrame(Math.max(0,now-stretch.at),petStretch.length):-1;
  const seat=actor.seat,chairAnticipation=eastChairCels?.[actor.chairAnticipation];
  const groom=isPet&&actor.groomCel>=0?catGroomAssets?.poses[actor.groomCel]:null;
@@ -1444,6 +1447,10 @@ function hitsGroundCat(point,authoredStretch){
  // A transparent hole inside that box is still ordinary ground.
  if(authoredStretch){const {root,pose,zoom}=authoredStretch;return visibleCatPixel(point,root,pose,zoom);}
  const root=lastCat;
+ if(!root.placeAboveBench&&catLoafIdle.active()&&root.loafCel>=0&&outdoorRestArt?.[root.loafCel]){
+  const pose=outdoorRestArt[root.loafCel],zoom=outdoorActorScale(root.groundY??root.y);
+  return [[0,0],[-2,0],[2,0],[0,-2],[0,2]].some(([dx,dy])=>visibleCatPixel({x:point.x+dx,y:point.y+dy},root,pose,zoom));
+ }
  // An exact fur tap may end petting; transparent grass must remain a
  // navigable target after the heroine's existing planted recovery.
  if(heroPet.active()&&!root.walking&&!root.placeAboveBench)
