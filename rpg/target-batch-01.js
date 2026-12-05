@@ -1,3 +1,4 @@
+import {sceneGround} from './target-ground-choice.js?v=471-ground-redraw';
 import {loadPackedTownArt} from './target-outdoor-pack.js?v=746c7644e87897e6';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
@@ -5,7 +6,7 @@ import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=4
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=430-cottage-rear-shrub';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=window-side-whole-hooked-leaf';
 import {makeBatchSun} from './target-batch-sun.js?v=469-left-oak';
-import {makeFarBackground} from './target-batch-far.js?v=431-west-fence-depth';
+import {makeFarBackground} from './target-batch-far.js?v=471-ground-redraw';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=437-planted-pond-stem';
 import {makeBatchOak} from './target-batch-oak.js?v=469-left-oak';
@@ -344,8 +345,8 @@ export async function loadArtBatch(image,variant="ref-pass",showWoodland=true,on
    const x=136+(ms>0?.5*Math.sin(ms/1150):0);
    ctx.drawImage(padLocalCurrent,x,774);ctx.restore();
   },
-  paintGroundFringe(ctx){if(embeddedBenchSlate)ctx.drawImage(embeddedBenchSlate,1408,454,40,15);ctx.drawImage(cooperedBarrel,1347,387);ctx.drawImage(westMiddleFernRecess,587,247);ctx.drawImage(westMeadowContact,625,618);ctx.drawImage(benchLandingTurf,1311,445);ctx.drawImage(cottageBenchEastRearContact,1542,431);if(benchRightVerge)ctx.drawImage(benchRightVerge,1510,398);ctx.drawImage(benchLandingEdgeGrass,1335,475);ctx.drawImage(courtyardSlateToe,1097,467);ctx.drawImage(pinkBorderRoundCap,1097,451);ctx.drawImage(pinkBorderRockGrass,1097,451);ctx.drawImage(meadowFringe,830,552);ctx.drawImage(hostaEastRecess,1540,599);ctx.drawImage(rightSedgeContact,1584,588);ctx.drawImage(cottageApproach,1045,400);if(cottageEastApproachTurf)ctx.drawImage(cottageEastApproachTurf,1139,443);ctx.drawImage(sunnyPath,575,676);ctx.drawImage(northBrokenTurf,541,508);ctx.drawImage(foregroundPath,465,685);ctx.drawImage(foregroundSlab,543,907);ctx.drawImage(foregroundWestClover,476,780);ctx.drawImage(pathEdgeStoneGroup,845,444);ctx.drawImage(approachEmbeddedStone,1045,491);ctx.drawImage(gardenOuterGrass,1300,801);if(gardenSouthLawn)ctx.drawImage(gardenSouthLawn,729,821);ctx.drawImage(goldGrass,920,755);ctx.drawImage(cottageBenchStone,1440,449);ctx.drawImage(walkwayFrontChip,1311,472);ctx.drawImage(hydrangeaBedFoot,1038,407);ctx.drawImage(shorePathLowerStone,461,678);ctx.drawImage(shoreUpperRecessedRock,137,563);},
-  paintOakRootContact(ctx){ctx.drawImage(shoreChippedFace,399,766);ctx.drawImage(rootContact,228,395);ctx.drawImage(rootSunlitKnot,334,411);ctx.drawImage(rootCleftBacking,297,375);ctx.drawImage(westUnderstoryFork,13,421);},
+  paintGroundFringe(ctx){if(embeddedBenchSlate)ctx.drawImage(embeddedBenchSlate,1408,454,40,15);ctx.drawImage(cooperedBarrel,1347,387);ctx.drawImage(westMiddleFernRecess,587,247);ctx.drawImage(westMeadowContact,625,618);ctx.drawImage(benchLandingTurf,1311,445);ctx.drawImage(cottageBenchEastRearContact,1542,431);if(benchRightVerge)ctx.drawImage(benchRightVerge,1510,398);ctx.drawImage(benchLandingEdgeGrass,1335,475);ctx.drawImage(courtyardSlateToe,1097,467);ctx.drawImage(pinkBorderRoundCap,1097,451);ctx.drawImage(pinkBorderRockGrass,1097,451);ctx.drawImage(meadowFringe,830,552);ctx.drawImage(hostaEastRecess,1540,599);ctx.drawImage(rightSedgeContact,1584,588);if(sceneGround==='legacy')ctx.drawImage(cottageApproach,1045,400);if(cottageEastApproachTurf)ctx.drawImage(cottageEastApproachTurf,1139,443);ctx.drawImage(sunnyPath,575,676);ctx.drawImage(northBrokenTurf,541,508);ctx.drawImage(foregroundPath,465,685);ctx.drawImage(foregroundSlab,543,907);ctx.drawImage(foregroundWestClover,476,780);ctx.drawImage(pathEdgeStoneGroup,845,444);ctx.drawImage(approachEmbeddedStone,1045,491);if(sceneGround==='legacy')ctx.drawImage(gardenOuterGrass,1300,801);if(gardenSouthLawn)ctx.drawImage(gardenSouthLawn,729,821);ctx.drawImage(goldGrass,920,755);ctx.drawImage(cottageBenchStone,1440,449);ctx.drawImage(walkwayFrontChip,1311,472);ctx.drawImage(hydrangeaBedFoot,1038,407);ctx.drawImage(shorePathLowerStone,461,678);ctx.drawImage(shoreUpperRecessedRock,137,563);},
+  paintOakRootContact(ctx){ctx.drawImage(shoreChippedFace,399,766);if(sceneGround==='legacy')ctx.drawImage(rootContact,228,395);ctx.drawImage(rootSunlitKnot,334,411);ctx.drawImage(rootCleftBacking,297,375);ctx.drawImage(westUnderstoryFork,13,421);},
   paintGardenWestStoneGrass(ctx){ctx.drawImage(westStoneGrass,706,813);ctx.drawImage(westMulchGrass,685,758);ctx.drawImage(whiteArcSoilRecess,1103,679);},
   paintFrontRailSprig(ctx,ms=0){
    ctx.drawImage(eastSpacedUnderstory,885,247);

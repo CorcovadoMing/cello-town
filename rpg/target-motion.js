@@ -1,3 +1,4 @@
+import {sceneGround} from './target-ground-choice.js?v=471-ground-redraw';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
@@ -108,7 +109,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=469-left-oak').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=471-ground-redraw').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -500,6 +501,7 @@ const atmosphereBounds=[...airBounds,pondWaveBounds,roadDappleBounds];
 let roadCast=null;
 let rightTree=null,rightTreeFrames=0,treeWind=null,treeStart=null,treeFrameAt=-Infinity,treeVisible=false,treePaints=0,treeCost=0;
 const clipPoints=(points)=>{const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
+const groundCleanLab=sceneGround!=='legacy';
 const pondShore=targetObjects.find(o=>o.id==='pond').water;
 const waterClip=clipPoints(pondShore);
 const fishDisplacement=batch&&useSun&&wakeMode==='legacy'?makeFishDisplacement(buffer,waterClip):null;
@@ -512,6 +514,101 @@ const batchActorSilhouettes=silhouettes.filter(o=>o.id==='cottage'||o.id==='plan
 const cottageSilhouette=silhouettes.find(o=>o.id==='cottage').clip;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let treeMotionReduced=still.matches;
+
+function makeGroundRedraw(){
+ const S=.5,w=Math.ceil(W*S),h=Math.ceil(H*S);
+ const canvas=()=>buffer(w,h), mask=canvas(),raw=canvas(),blur=canvas(),penumbra=canvas(),direct=canvas(),litter=buffer(370,120);
+ const G=mask.getContext('2d'),R=raw.getContext('2d'),B=blur.getContext('2d'),P=penumbra.getContext('2d'),D=direct.getContext('2d'),Jp=litter.getContext('2d');
+ function feather(g,x,y,rx,ry){
+  g.save();g.translate(x,y);g.scale(rx,ry);
+  const brush=g.createRadialGradient(0,0,.18,0,0,1);
+  brush.addColorStop(0,'#fff');brush.addColorStop(.56,'rgba(255,255,255,.88)');brush.addColorStop(1,'transparent');
+  g.fillStyle=brush;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ const receiver=new Path2D(); receiver.rect(0,269,W,H-269);
+ // Only land receives this pass. Keep the open water, stone wall, furniture
+ // drawn later, and the projected house facade out of the receiver.
+ G.save();G.scale(S,S);G.fillStyle='#fff';G.fill(receiver);
+ G.globalCompositeOperation='destination-out';G.fill(waterClip);G.fill(cottageSilhouette);G.restore();
+ const clip=(g)=>{g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';};
+ const clear=g=>g.clearRect(0,0,w,h);
+ const oakDepth=batchOak.root.y, east=batchOutdoors.edge.casters;
+ const sun={x:-.58,y:-.27,z:1},project=depth=>[1,0,sun.x/.8,sun.y/.8,-depth*(sun.x/.8),depth*(1-sun.y/.8)];
+ const stroke=canvas(),T=stroke.getContext('2d'),cottage=canvas(),C=cottage.getContext('2d'),geometry=canvas(),J=geometry.getContext('2d'),staticInk=canvas(),I=staticInk.getContext('2d'),mixed=canvas(),M=mixed.getContext('2d');
+ const depth=428;
+ C.save();C.scale(S,S);C.transform(...project(depth));
+ // Solid roof profile fixes the primary house cast. Keep the left porch
+ // clear when the same sunlight falls forward-right across the lawn.
+ C.fillStyle='rgba(48,60,53,.32)';const roof=new Path2D();roof.moveTo(1045,179);roof.lineTo(1250,18);roof.lineTo(1628,176);roof.lineTo(1627,425);roof.lineTo(1080,427);roof.closePath();C.fill(roof);C.restore();clip(C);
+ // Keep the shadow strongest along the real foundation lip. The eaves
+  // farther from the receiver have a softer penumbra and less contrast.
+  P.filter='blur(5px)';P.drawImage(cottage,0,0);P.filter='none';
+  P.save();P.scale(S,S);P.globalCompositeOperation='destination-in';
+  const fade=P.createLinearGradient(0,431,0,566);
+  fade.addColorStop(0,'rgba(255,255,255,1)');fade.addColorStop(.27,'rgba(255,255,255,.87)');
+  fade.addColorStop(.66,'rgba(255,255,255,.38)');fade.addColorStop(1,'transparent');
+  P.fillStyle=fade;P.fillRect(0,0,W,H);P.restore();clip(P);
+  P.save();P.scale(S,S);
+  const contactPath=new Path2D();contactPath.moveTo(1172,425);contactPath.bezierCurveTo(1204,427,1271,426,1344,424);
+  P.strokeStyle='rgba(53,67,48,.20)';P.lineCap='round';P.lineWidth=4;
+  P.filter='blur(1.4px)';P.stroke(contactPath);P.restore();clip(P);
+ J.save();J.scale(S,S);J.transform(...project(oakDepth));batchOak.paintTrunk(J,false);J.restore();
+  T.filter='blur(2.5px)';T.drawImage(geometry,0,0);T.filter='none';
+  // Distance-dependent feather: a small opaque base carries the wood contact,
+  // while higher branches are diffuse, not a second crisp tree silhouette.
+  const contact=canvas(),X=contact.getContext('2d');
+  X.drawImage(geometry,0,0);X.globalCompositeOperation='destination-in';
+  feather(X,batchOak.root.x*S,batchOak.root.y*S,94*S,32*S);
+  T.globalAlpha=.62;T.drawImage(contact,0,0);T.globalAlpha=1;
+ T.globalCompositeOperation='source-in';T.fillStyle='rgba(48,65,49,.36)';T.fillRect(0,0,w,h);T.globalCompositeOperation='source-over';clip(T);
+ I.fillStyle='#fff';I.fillRect(0,0,w,h);I.globalCompositeOperation='multiply';I.drawImage(stroke,0,0);I.drawImage(penumbra,0,0);// These neutral spots are the actual feet of the three movable-looking
+  // patio objects. They do not shift when a player or companion spawns.
+  I.globalCompositeOperation='multiply';I.save();I.scale(S,S);
+  for(const [x,y,rx,ry] of [[591,402,12,4],[716,420,13,5],[741,395,9,4],[512,417,9,4],[560,424,10,4],[778,419,8,4],[817,424,8,4],[1417,452,10,4],[1518,467,11,4]]){
+   I.save();I.translate(x,y);I.scale(rx,ry);
+   const ink=I.createRadialGradient(0,0,.06,0,0,1);ink.addColorStop(0,'rgba(61,70,51,.49)');ink.addColorStop(.48,'rgba(61,70,51,.27)');ink.addColorStop(1,'transparent');
+   I.fillStyle=ink;I.fillRect(-1,-1,2,2);I.restore();
+  }I.restore();I.globalCompositeOperation='source-over';
+
+ let lastOak=-1,lastEast=-1;
+ function draw(ms){
+  const phase=batchOak.casterRevision(ms), eastPhase=Math.floor(ms/44);
+  if(phase===lastOak&&eastPhase===lastEast)return;
+  lastOak=phase;lastEast=eastPhase;
+  clear(R);clear(B);clear(D);
+  R.save();R.scale(S,S);R.transform(...project(oakDepth));batchOak.paintCanopy(R,ms,false);R.restore();
+  for(const c of east){
+   if(!c.raster||!Number.isFinite(c.depth))continue;
+   R.save();R.globalAlpha=.78;R.scale(S,S);R.transform(...project(c.depth));R.drawImage(c.raster(ms),c.x,c.y,c.w,c.h);R.restore();
+  }
+  B.filter='blur(2.0px)';B.drawImage(raw,0,0);B.filter='none';
+  B.globalCompositeOperation='source-in';B.fillStyle='rgba(46,61,49,.42)';B.fillRect(0,0,w,h);B.globalCompositeOperation='source-over';clip(B);
+  // Warm ground windows are the inverse of the *same* leaf silhouette.
+  // They never use the actor pose or a collection of random painted dots.
+  D.save();D.scale(S,S);feather(D,463,504,313,98);feather(D,1510,828,183,81);D.restore();
+  D.globalCompositeOperation='destination-out';D.filter='blur(1.2px)';D.drawImage(raw,0,0);
+  D.filter='none';D.drawImage(stroke,0,0);D.globalCompositeOperation='source-in';
+  D.fillStyle='rgba(255,226,160,.13)';D.fillRect(0,0,w,h);D.globalCompositeOperation='source-over';clip(D);
+  // Optical openings: soft leaf-shadow envelope minus sharp leaf coverage.
+  // Work only in the left grove tile; there is no CPU readback or random dot.
+  const lx=38,ly=191;Jp.clearRect(0,0,litter.width,litter.height);
+  Jp.filter='blur(4px)';Jp.drawImage(raw,-lx,-ly);Jp.filter='none';
+  Jp.globalCompositeOperation='destination-out';Jp.filter='blur(.85px)';Jp.drawImage(raw,-lx,-ly);Jp.filter='none';
+  Jp.globalCompositeOperation='destination-in';
+  Jp.save();Jp.translate(-lx,-ly);Jp.scale(S,S);feather(Jp,452,534,352,109);Jp.restore();
+  Jp.globalCompositeOperation='source-in';Jp.fillStyle='rgba(255,218,145,.74)';Jp.fillRect(0,0,litter.width,litter.height);
+  Jp.globalCompositeOperation='destination-in';Jp.drawImage(mask,-lx,-ly);
+  Jp.globalCompositeOperation='source-over';
+  D.drawImage(litter,lx,ly);
+  M.globalCompositeOperation='copy';M.drawImage(staticInk,0,0);M.globalCompositeOperation='multiply';M.drawImage(blur,0,0);M.globalCompositeOperation='source-over';
+ }
+ return {paint(g,ms){draw(ms);g.save();g.globalCompositeOperation='multiply';
+  g.drawImage(mixed,0,0,W,H);
+  g.globalCompositeOperation='screen';g.drawImage(direct,0,0,W,H);g.restore();}};
+}
+const enableGroundRedraw=sceneGround==='redraw';
+let groundRedraw;
+
 function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batchOutdoors.edge.sample(ms);
  batchPlate.paint(ground,ms);
@@ -520,8 +617,9 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batch.paintRoofWestFoliage(ground,ms);
  batch.paintGroundFringe(ground);
  batch.paintFenceTimber(ground);
- if(batchSun){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);if(!omitReflection)batchSun.paintWater(ground,ms);batch.paintPadLocalWater(ground,ms,waterClip);fishDisplacement?.paint(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
- else batchOak.paintShadow(ground,ms);
+ if(groundCleanLab&&enableGroundRedraw&&batchSun)(groundRedraw??=makeGroundRedraw()).paint(ground,treeMotionReduced?0:ms);
+ if(batchSun){if(!groundCleanLab){batchSun.paintGround(ground,ms);batch.paintPathShadeSeam(ground);}if(!omitReflection)batchSun.paintWater(ground,ms);batch.paintPadLocalWater(ground,ms,waterClip);fishDisplacement?.paint(ground,ms);batch.paintUpperWaterline(ground,ms,waterClip);batch.paintBendRipples(ground,ms,waterClip);}
+ else if(!groundCleanLab)batchOak.paintShadow(ground,ms);
  batch.paintOakRootContact(ground);
  batchOutdoors.garden.paintSoil(ground);
  batch.paintGardenWestStoneGrass(ground);
@@ -1739,3 +1837,4 @@ window.__townMotion=()=>({ready,renderTrial:townRenderTrial.read(),renderCoverag
 if(canonicalStartup&&batch)loop(performance.now());else requestAnimationFrame(loop);
 
 startupFinished=true;startupStage('scene');
+

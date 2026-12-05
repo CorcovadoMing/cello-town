@@ -1,3 +1,4 @@
+import {sceneGround} from './target-ground-choice.js?v=471-ground-redraw';
 // Individually attached background sprites behind the fence. Never transform
 // the scene plate; it contains the static cottage, ground, and fence.
 const W=1672,H=941;
@@ -250,7 +251,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ro
  if(show&&westEaveSeam)bg.drawImage(westEaveSeam,1025,143);
  // Restore the shadowed woodland contact inside the three lower openings.
  // This backing precedes the fence, ivy and flowers; it never paints a rail.
- if(show&&fenceFootContact)bg.drawImage(fenceFootContact,712,213);
+ if(show&&fenceFootContact&&sceneGround==='legacy')bg.drawImage(fenceFootContact,712,213);
  const h=339,stencil=buffer(W,h),a=stencil.getContext('2d');
  const data=bg.getImageData(0,0,W,h),alpha=data.data;
  // Restore the weathered wood's darker middle values only. Leave the
@@ -296,7 +297,7 @@ export function makeFarBackground({previous,clean,westEaveSeam,northRoofMatte,ro
  if(show&&westWoodlandBacking)bg.drawImage(westWoodlandBacking,503,151);
  if(show&&westVoidNative)bg.drawImage(westVoidNative,0,215);
  if(show&&fenceEastPaleSlab)bg.drawImage(fenceEastPaleSlab,958,212);
- if(show&&fenceEastFootShadow)bg.drawImage(fenceEastFootShadow,950,246);
+ if(show&&fenceEastFootShadow&&sceneGround==='legacy')bg.drawImage(fenceEastFootShadow,950,246);
  if(show&&fenceEastTerminalPlantingDepth)bg.drawImage(fenceEastTerminalPlantingDepth,1036,244);
  // Shaded substrate at the bottom of one west opening, behind all rail art.
  if(show&&fenceWestGap)bg.drawImage(fenceWestGap,548,228);
