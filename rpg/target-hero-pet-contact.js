@@ -15,6 +15,7 @@ export const wholePetStrokeCount=Math.ceil(minimumFloorPetContactMs/petFullStrok
 export const wholePetStrokeMs=wholePetStrokeCount*petFullStrokePeriod;
 export const petWalkStandHold=42;
 export const petPrepareHold=78;
+export const crouchStudyWithdrawalMs=96;
 const intro=contactHold[0]+contactHold[1],maxError=3;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const valid=actor=>actor&&Number.isFinite(actor.x)&&Number.isFinite(actor.y);
@@ -48,6 +49,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
   queue(now,task){
    if(!action||!Number.isFinite(now))return false;
    queued=typeof task==='function'?task:null;
+   if(action.exitAt===null&&action.studyHold>0&&action.lastFrame===1&&action.strokeAt===null)action.fastStudyExit=true;
    action.exitAt??=Math.max(0,now-action.started);
    return true;
   },
@@ -75,6 +77,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    const earlyStrokeExit=action.exitAt!==null&&(action.lastStroke?.frame??9)<4;
    const exitAt=action.exitAt??((action.strokeAt??Infinity)+(action.plan?wholePetStrokeMs:petStrokeMs));
    if(time>=exitAt){
+    const withdrawalMs=action.fastStudyExit?crouchStudyWithdrawalMs:contactHold[4];
     // Cel zero is the exact neutral standing pose. If no reaching cel
     // has been displayed, going directly to withdraw would invent a
     // crouch after the user has already asked to walk away.
@@ -85,7 +88,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
     // If it was the only pose shown, the hand is already free: stand now.
     action.withdrawAt??=action.preparing?time-contactHold[4]:time;
     const withdrawn=time-action.withdrawAt;
-    if(withdrawn<contactHold[4]){
+    if(withdrawn<withdrawalMs){
      // This registered whole-body half-rise is the original reach key
      // backwards. Use the existing return allotment; don't extend input.
      frame=earlyStrokeExit&&withdrawn>=135&&withdrawn<193?1:4;

@@ -183,3 +183,25 @@ test('a spontaneous crouch visibly studies the cat before true contact; direct p
  for(let t=402;t<906;t+=11){assert.equal(interrupted.sample(t,hero,cat,clear)?.contact??null,null);interrupted.takeReady()?.();}
  assert.equal(moved,true);
 });
+
+test('only precontact study releases the next touch early, regardless of frame rate',()=>{
+ const hero=heroPetApproach(cat,nav),opt={clear:true,studyHold:620};
+ for(const dt of [8,16,33]){
+  function handoff(start){
+   const a=createHeroPetContact();a.begin(0,hero,cat,opt);
+   for(let t=0;t<start;t+=dt)a.sample(t,hero,cat,opt);
+   const p=a.sample(start,hero,cat,opt);let accepted=false;
+   a.queue(start,()=>{throw Error('superseded touch reached route');});
+   a.queue(start+1,()=>accepted=true);
+   let leg=[];
+   for(let t=start;t<start+440;t+=dt){
+    const out=a.sample(t,hero,cat,opt);if(out)leg.push(out.frame);
+    a.takeReady()?.();
+    if(accepted)return {delay:t-start,leg,p};
+   }return null;
+  }
+  const early=handoff(450),touch=handoff(1125);
+  assert.ok(early.p.studying&&!early.p.contact&&early.delay<=175&&early.leg.includes(4)&&early.leg.includes(5));
+  assert.ok(touch.p.contact&&touch.delay>=265&&touch.leg.includes(4)&&touch.leg.includes(5));
+ }
+});
