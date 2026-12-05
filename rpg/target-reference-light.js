@@ -58,6 +58,7 @@ const pools=[
  [103,642,161,45,'#465c33',.34],[185,653,246,68,'#234e3b',.42],
  [205,694,231,70,'#285044',.37],[135,699,170,43,'#245944',.29],
  [228,749,193,57,'#26594b',.28],[265,779,141,62,'#2b5d48',.22],
+ [195,831,233,148,'#526648',.22],
 ];
 // Canvas sees the exact same quantized CSS colours. Reuse the finite
 // palette instead of allocating and formatting these strings every frame.

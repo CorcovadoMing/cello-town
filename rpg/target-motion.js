@@ -108,7 +108,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=455-smooth-light').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=464-water-cat').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -1500,10 +1500,17 @@ function hitsWarpedGroundCat(point,actor){
  paintIdle(g,pose,'cat',heading,actor.body??neutralIdle,true);g.restore();
  return pondCatOpaqueTouch(g.getImageData(0,0,n,n).data);
 }
+function nearVisibleStretch(point,visible){
+ if(visible(point))return true;
+ let support=0;
+ for(const [dx,dy] of [[-2,0],[2,0],[0,-2],[0,2]])
+  if(visible({x:point.x+dx,y:point.y+dy})&&++support===2)return true;
+ return false;
+}
 function hitsGroundCat(point,authoredStretch){
  // A visible authored stretch can project past the old standing box.
  // A transparent hole inside that box is still ordinary ground.
- if(authoredStretch){const {root,pose,zoom}=authoredStretch;return visibleCatPixel(point,root,pose,zoom);}
+ if(authoredStretch){const {root,pose,zoom}=authoredStretch;return nearVisibleStretch(point,p=>visibleCatPixel(p,root,pose,zoom));}
  const root=lastCat;
  if(!root.placeAboveBench&&catLoafIdle.fullBody()&&root.loafCel>=0&&outdoorRestArt?.[root.loafCel]){
   const pose=outdoorRestArt[root.loafCel],zoom=outdoorActorScale(root.groundY??root.y);
