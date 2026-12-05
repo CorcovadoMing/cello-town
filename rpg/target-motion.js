@@ -1241,7 +1241,8 @@ function loop(t){
  }
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||pondLift||eastLickBody||!wake)c=companion.view();
-  else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
+  // Prefer the original foreground yield; if blocked, safety is more important than a visible pose.
+  else c=(catMayYield?(companion.yieldTo(player,dt,{visibleOnly:true})??companion.yieldTo(player,dt,{aheadLimit:115,sideLimit:38})):null)??
    companion.follow(player,dt,{roamAllowed,preferRest:useExtendedRest&&!!outdoorRestArt&&!catDeparting,restFacing:catHeading===1,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView,
     standingFaceHidden:roamAllowed&&!catDeparting&&companion.behavior().mode==='follow'&&
      carryMode==='attached'&&fullyCoveredSideFace(lastCat,player)});
