@@ -533,13 +533,13 @@ function makeGroundRedraw(){
  const clip=(g)=>{g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';};
  const clear=g=>g.clearRect(0,0,w,h);
  const oakDepth=batchOak.root.y, east=batchOutdoors.edge.casters;
- const sun={x:-.58,y:-.27,z:1},project=depth=>[1,0,sun.x/.8,sun.y/.8,-depth*(sun.x/.8),depth*(1-sun.y/.8)];
+ const sun={x:-.58,y:-.188,z:1},project=depth=>[1,0,sun.x/.8,sun.y/.8,-depth*(sun.x/.8),depth*(1-sun.y/.8)];
  const stroke=canvas(),T=stroke.getContext('2d'),cottage=canvas(),C=cottage.getContext('2d'),geometry=canvas(),J=geometry.getContext('2d'),staticInk=canvas(),I=staticInk.getContext('2d'),mixed=canvas(),M=mixed.getContext('2d');
  const depth=428;
  C.save();C.scale(S,S);C.transform(...project(depth));
  // Solid roof profile fixes the primary house cast. Keep the left porch
  // clear when the same sunlight falls forward-right across the lawn.
- C.fillStyle='rgba(48,60,53,.32)';const roof=new Path2D();roof.moveTo(1045,179);roof.lineTo(1250,18);roof.lineTo(1628,176);roof.lineTo(1627,425);roof.lineTo(1080,427);roof.closePath();C.fill(roof);C.restore();clip(C);
+ C.fillStyle='rgba(52,63,53,.245)';const roof=new Path2D();roof.moveTo(1045,179);roof.lineTo(1250,18);roof.lineTo(1628,176);roof.lineTo(1627,425);roof.lineTo(1080,427);roof.closePath();C.fill(roof);C.restore();clip(C);
  // Keep the shadow strongest along the real foundation lip. The eaves
   // farther from the receiver have a softer penumbra and less contrast.
   P.filter='blur(5px)';P.drawImage(cottage,0,0);P.filter='none';
@@ -560,7 +560,7 @@ function makeGroundRedraw(){
   X.drawImage(geometry,0,0);X.globalCompositeOperation='destination-in';
   feather(X,batchOak.root.x*S,batchOak.root.y*S,94*S,32*S);
   T.globalAlpha=.62;T.drawImage(contact,0,0);T.globalAlpha=1;
- T.globalCompositeOperation='source-in';T.fillStyle='rgba(48,65,49,.36)';T.fillRect(0,0,w,h);T.globalCompositeOperation='source-over';clip(T);
+ T.globalCompositeOperation='source-in';T.fillStyle='rgba(48,65,49,.29)';T.fillRect(0,0,w,h);T.globalCompositeOperation='source-over';clip(T);
  I.fillStyle='#fff';I.fillRect(0,0,w,h);I.globalCompositeOperation='multiply';I.drawImage(stroke,0,0);I.drawImage(penumbra,0,0);// These neutral spots are the actual feet of the three movable-looking
   // patio objects. They do not shift when a player or companion spawns.
   I.globalCompositeOperation='multiply';I.save();I.scale(S,S);
@@ -582,21 +582,21 @@ function makeGroundRedraw(){
    R.save();R.globalAlpha=.78;R.scale(S,S);R.transform(...project(c.depth));R.drawImage(c.raster(ms),c.x,c.y,c.w,c.h);R.restore();
   }
   B.filter='blur(2.0px)';B.drawImage(raw,0,0);B.filter='none';
-  B.globalCompositeOperation='source-in';B.fillStyle='rgba(46,61,49,.42)';B.fillRect(0,0,w,h);B.globalCompositeOperation='source-over';clip(B);
+  B.globalCompositeOperation='source-in';B.fillStyle='rgba(41,62,48,.37)';B.fillRect(0,0,w,h);B.globalCompositeOperation='source-over';clip(B);
   // Warm ground windows are the inverse of the *same* leaf silhouette.
   // They never use the actor pose or a collection of random painted dots.
-  D.save();D.scale(S,S);feather(D,463,504,313,98);feather(D,1510,828,183,81);D.restore();
+  D.save();D.scale(S,S);feather(D,426,473,238,64);D.restore();
   D.globalCompositeOperation='destination-out';D.filter='blur(1.2px)';D.drawImage(raw,0,0);
   D.filter='none';D.drawImage(stroke,0,0);D.globalCompositeOperation='source-in';
-  D.fillStyle='rgba(255,226,160,.13)';D.fillRect(0,0,w,h);D.globalCompositeOperation='source-over';clip(D);
+  D.fillStyle='rgba(255,226,160,.029)';D.fillRect(0,0,w,h);D.globalCompositeOperation='source-over';clip(D);
   // Optical openings: soft leaf-shadow envelope minus sharp leaf coverage.
   // Work only in the left grove tile; there is no CPU readback or random dot.
   const lx=38,ly=191;Jp.clearRect(0,0,litter.width,litter.height);
   Jp.filter='blur(4px)';Jp.drawImage(raw,-lx,-ly);Jp.filter='none';
   Jp.globalCompositeOperation='destination-out';Jp.filter='blur(.85px)';Jp.drawImage(raw,-lx,-ly);Jp.filter='none';
   Jp.globalCompositeOperation='destination-in';
-  Jp.save();Jp.translate(-lx,-ly);Jp.scale(S,S);feather(Jp,452,534,352,109);Jp.restore();
-  Jp.globalCompositeOperation='source-in';Jp.fillStyle='rgba(255,218,145,.74)';Jp.fillRect(0,0,litter.width,litter.height);
+  Jp.save();Jp.translate(-lx,-ly);Jp.scale(S,S);feather(Jp,433,493,321,91);Jp.restore();
+  Jp.globalCompositeOperation='source-in';Jp.fillStyle='rgba(255,224,157,.72)';Jp.fillRect(0,0,litter.width,litter.height);
   Jp.globalCompositeOperation='destination-in';Jp.drawImage(mask,-lx,-ly);
   Jp.globalCompositeOperation='source-over';
   D.drawImage(litter,lx,ly);
