@@ -13,7 +13,7 @@ import {catEastLickCel,createCatEastLickRelease} from './target-cat-east-lick.js
 import {createCatPetResponse} from './target-cat-pet-response.js?v=278';
 import {createCatRoamReturnTurn} from './target-cat-roam-turn.js?v=274';
 import {createCatRecallPivot} from './target-cat-recall-pivot.js';
-import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=467-look-crouch-pet';
+import {createHeroNotice,heroNoticeTarget} from './target-hero-notice.js?v=470-watch-cat';
 import {createCatLoafIdle} from './target-cat-loaf-idle.js?v=450-outdoor-rest-timing';
 import {visiblyPaintedCatColor} from './target-room-moving-cat-touch.js?v=438-visible-indoor-ear';
 import {paintedStandingAlert,paintedStandingStretch,outdoorAlertOutsideStandingTouch} from './target-cat-stretch-hit.js?v=444-outdoor-cat-ear';
@@ -357,7 +357,7 @@ const heroPet=createHeroPetContact(),catPetResponse=createCatPetResponse();
 let heroPetRouteActive=false,heroPetPose=null,petLead=null,autoPetStudy=0,autoPetTurn=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null,catBrake=null;
-const heroNotice=createHeroNotice({lookHold:2450}),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
+const heroNotice=createHeroNotice({lookHold:2650}),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
 let lastPaintedGroundStretch=null,lastPaintedGroundAlert=null,lastPaintedWalkingCat=null,paintedCatTouch=null;
 let quietHeroStamp=null,quietCatStamp=null;
 let stretchReadKey='',stretchReadValue=true;
@@ -1247,7 +1247,11 @@ function loop(t){
   }
  }
  const noticeBody=noticeRelease??heroNotice.sample(t,{enabled:noticeAvailable&&!!heroAuthored&&!heroStrapIdle.active()&&!document.hidden&&!bench&&!roomIntent,target,origin:figure.heading,hasDip:!!heroNoticeAtlas,hasNWDip:!!heroNoticeNWAtlas,hasEDip:!!heroNoticeEAtlas});
- if(heroNotice.takeCompletedLook()&&target&&!keys.size&&!catGroomIdle.active()&&!catLoafIdle.active())tryHeroPet(t,{autonomous:true});
+ // A full downward look can flow straight into the crouch while the
+ // same cat is still safely reachable. If not, keep the normal recovery.
+ const lookHeld=heroNotice.takeFullDwell(),lookFinished=heroNotice.takeCompletedLook();
+ if((lookHeld||lookFinished)&&target&&!keys.size&&!catGroomIdle.active()&&!catLoafIdle.active()&&tryHeroPet(t,{autonomous:true}))
+  heroNotice.recover(t,{snap:true});
  if(westCatGreetPoses&&!still.matches&&!document.hidden&&!pettingCat&&!lap&&!bench&&!roomIntent){
   const greet=catWestGreetPose(noticeBody,figure,c,(a,b)=>nav.lineClear(a,b));
   if(greet)c.body=greet;

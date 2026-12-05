@@ -38,7 +38,7 @@ function action(origin,target,hasDip,hasNWDip,hasEDip,lookHold){
  ];
 }
 export function createHeroNotice({quiet=1320,cooldown=26500,lookHold=0}={}){
- let phase='idle',at=null,next=0,seen=null,current=null,sequence=[],completed=null;
+ let phase='idle',at=null,next=0,seen=null,current=null,sequence=[],completed=null,dwell=null,dwellSent=false;
  const clear=()=>{phase='idle';at=null;seen=null;current=null;sequence=[];};
  const end=now=>{clear();next=now+cooldown;return null;};
  const finishLoss=now=>{
@@ -69,7 +69,7 @@ export function createHeroNotice({quiet=1320,cooldown=26500,lookHold=0}={}){
   return current;
  };
  return {
-  reset(){clear();next=0;completed=null;},takeCompletedLook(){const c=completed;completed=null;return c;},active:()=>phase!=='idle',
+  reset(){clear();next=0;completed=null;dwell=null;dwellSent=false;},takeCompletedLook(){const c=completed;completed=null;return c;},takeFullDwell(){const c=dwell;dwell=null;return c;},active:()=>phase!=='idle',
   recover(now,{requested=false,snap=false}={}){
    if(snap)return phase!=='idle'?end(now):null;
    if(phase==='loss'&&requested)return end(now);
@@ -111,10 +111,10 @@ export function createHeroNotice({quiet=1320,cooldown=26500,lookHold=0}={}){
    if(phase==='idle'){
     if(at===null||seen!==target.heading){at=now;seen=target.heading;}
     if(now<next||now-at<quiet)return null;
-    phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip,hasEDip,lookHold);
+    phase='notice';at=now;dwell=null;dwellSent=false;sequence=action(origin,target,hasDip,hasNWDip,hasEDip,lookHold);
    }else if(target.heading!==seen)return finishLoss(now);
    current=celAt(sequence,now-at);
-   if(current)return current;
+   if(current){if(!dwellSent&&current.phase==='look'&&Number.isInteger(current.frame)&&current.frame%11>=7){dwell=target;dwellSent=true;}return current;}
    completed=target;return end(now);
   }
  };
