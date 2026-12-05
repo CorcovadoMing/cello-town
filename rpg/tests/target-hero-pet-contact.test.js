@@ -205,3 +205,19 @@ test('only precontact study releases the next touch early, regardless of frame r
   assert.ok(touch.p.contact&&touch.delay>=265&&touch.leg.includes(4)&&touch.leg.includes(5));
  }
 });
+
+test('long autonomous crouch still waits before contact and yields to a tap',()=>{
+ const hero=heroPetApproach(cat,nav),a=createHeroPetContact(),b=createHeroPetContact();
+ const clear={clear:true},intro=contactHold[0]+contactHold[1];
+ assert(a.begin(0,hero,cat,{...clear,studyHold:1160}));
+ const held=a.sample(intro+1159,hero,cat,clear);
+ assert.equal(held.studying,true);assert.equal(held.contact,null);
+ assert(a.sample(intro+1160,hero,cat,clear).contact);
+ assert(b.begin(0,hero,cat,{...clear,studyHold:1160}));
+ assert(b.sample(410,hero,cat,clear).studying);
+ let routed=false;b.queue(411,()=>{routed=true;});
+ assert.equal(b.sample(411,hero,cat,clear).contact,null);
+ assert.equal(b.sample(507,hero,cat,clear).frame,5);
+ assert.equal(b.sample(549,hero,cat,clear),null);
+ b.takeReady()?.();assert(routed);
+});

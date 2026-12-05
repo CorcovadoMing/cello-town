@@ -62,7 +62,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
    const plan=wholeStroke?heroPetStrokePlan(hero,cat,scaleAt):null;
    const useStroke=plan&&(!strokeVisible||strokeVisible(plan));
-   action={plan:useStroke?plan:null,started:now,studyHold:Math.max(0,Math.min(900,Number(studyHold)||0)),hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStroke:null,preparing:false};
+   action={plan:useStroke?plan:null,started:now,studyHold:Math.max(0,Math.min(1200,Number(studyHold)||0)),hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStroke:null,preparing:false};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){

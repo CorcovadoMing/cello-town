@@ -23,7 +23,7 @@ import {createCatGroomIdle,createCatFaceWashCadence} from './target-cat-groom-id
 import {paintParkedCase,previewCarryMode,seCarry} from './target-hero-carry.js';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-early-release';
-import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=468-crouch-touch';
+import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=473-crouch-dwell';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeTownFps} from './target-fps.js?v=454-render-epoch';
@@ -33,7 +33,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=468-crouch-touch";
+import {createTargetRoom} from "./target-room.js?v=473-crouch-dwell";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=466-pond-gaze';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -877,7 +877,7 @@ function tryHeroPet(now,{autonomous=false}={}){
    return true;
   }
  }
- const studyHold=autonomous?620:0;
+ const studyHold=autonomous?1160:0;
  // A strongly turned head needs its own planted return before we
  // can use the neutral forehead socket, even if we're already in reach.
  const alertNeedsReturn=lastCat.alertCel>=7&&lastCat.alertCel<=11;
