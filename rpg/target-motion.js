@@ -1651,8 +1651,11 @@ window.addEventListener('pointerdown',e=>{
  paintedCatTouch=null;
  if(eligible&&e.isPrimary!==false&&!room.active()){
   const point=outdoorTouchPoint(e),stretch=lastPaintedGroundStretch;
-  if(stretch?hitsGroundCat(point,stretch):hitsPaintedWalkingCat(point)||hitsPaintedGroundAlert(point))
-   paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY,stretch:!!stretch};
+  const walkingOrAlert=!stretch&&(hitsPaintedWalkingCat(point)||hitsPaintedGroundAlert(point));
+  const watch=!stretch&&!walkingOrAlert&&!lastCat.walking&&!lastCat.brake&&
+   (lastCat.body?.action==='pond-watch'||lastCat.body?.action==='pond-lift')&&hitsWarpedGroundCat(point,lastCat);
+  if(stretch?hitsGroundCat(point,stretch):walkingOrAlert||watch)
+   paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY,stretch:!!stretch,watch};
  }
 },true);
 window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);},true);
@@ -1663,7 +1666,9 @@ window.addEventListener('pointerup',e=>{
  const catAtDown=paintedCatTouch;
  paintedCatTouch=null;
  if(touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))
-  routeOutdoor(e,true,null,catAtDown?.id===e.pointerId&&(catAtDown.stretch||Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3));
+  routeOutdoor(e,true,null,catAtDown?.id===e.pointerId&&(
+   catAtDown.stretch||Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&(
+    !catAtDown.watch||!hitsGroundCat(outdoorTouchPoint(e),lastPaintedGroundStretch))));
 },true);
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
