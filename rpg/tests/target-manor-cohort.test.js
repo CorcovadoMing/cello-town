@@ -26,9 +26,13 @@ test('exact closed facade can render before moving frames are fetched',async()=>
   assert.equal(m.solidPortalReady(),true);
   assert.equal(m.paintManorFacade(ctx),true);
   assert.equal(m.paintSolidPortal(ctx,'garden',.34),true);
+  assert.equal(m.roomUsesNativeArch(),true);
+  const beforeRoom=frame.length;
   assert.equal(m.paintSolidPortal(ctx,'room',.34),true);
+  assert.equal(frame.length-beforeRoom,1,'room background owns its arch; paint a single moving leaf');
+  assert.ok(room.moving.some(m=>m.source===frame.at(-1)[0].src),'base is not a moving leaf');
   m.paintSolidRoomLeaf(ctx,.34);
-  assert.equal(frame.length,6);
+  assert.equal(frame.length-beforeRoom,2,'leaf-only occlusion may redraw it over actors');
  }finally{restore();}
 });
 
@@ -44,5 +48,9 @@ test('failed manor room decoding leaves the original matched sealed garden and n
   assert.equal(m.paintManorFacade(ctx),false);
   assert.equal(m.paintSealedSolidGarden(ctx),true);
   assert.equal(frame.length,3);
+  assert.equal(m.roomUsesNativeArch(),false);
+  const begin=frame.length;
+  assert.equal(m.paintSolidPortal(ctx,'room',.34),true);
+  assert.ok(frame.length-begin>=2,'old matching fallback retains its own matching base and leaf');
  }finally{restore();}
 });

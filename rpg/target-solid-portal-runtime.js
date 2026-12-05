@@ -78,7 +78,7 @@ async function loadManorPreview(){
 async function loadManorCohort(preview){
  const [a,b]=await Promise.all([
   import('./target-manor-garden-assets.js?v=456-manor'),
-  import('./target-manor-room-assets.js?v=456-manor'),
+  import('./target-manor-room-assets.js?v=461-native-room-arch'),
  ]);
  const [garden,room]=await Promise.all([group(a.default),group(b.default)]);
  if(room.overlay.length!==37)throw Error('Incomplete manor occlusion');
@@ -125,9 +125,11 @@ export function warmSolidPortal(){
  return loading;
 }
 export const solidPortalReady=()=>!!state;
+export const roomUsesNativeArch=()=>!!state?.facade;
 export function paintSolidPortal(ctx,lane,opening){
  const art=state?.[lane];if(!art)return false;
- draw(ctx,art.base);if(lane==='room')draw(ctx,state.stone);draw(ctx,art.moving[slot(opening,lane==='room'?.725:.695,art.moving.length)]);return true;
+ if(lane!=='room'||!roomUsesNativeArch()){draw(ctx,art.base);if(lane==='room')draw(ctx,state.stone);}
+ draw(ctx,art.moving[slot(opening,lane==='room'?.725:.695,art.moving.length)]);return true;
 }
 export function paintSolidRoomLeaf(ctx,opening){
  const art=state?.room;if(art)draw(ctx,art.overlay[slot(opening,.725,art.overlay.length)]);

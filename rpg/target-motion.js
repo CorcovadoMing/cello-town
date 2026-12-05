@@ -1,8 +1,9 @@
+import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=457-first-view';
+import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=461-native-room-arch';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
 import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
@@ -29,9 +30,9 @@ import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
 import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction-assets.js?v=079';
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
-import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
+import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=456-manor";
+import {createTargetRoom} from "./target-room.js?v=461-native-room-arch";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=362-painted-fish';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -353,7 +354,7 @@ if(batch&&catAuthored)requestAnimationFrame(()=>setTimeout(()=>{
 },450));
 const touchRoute=createTouchRoute();
 const heroPet=createHeroPetContact(),catPetResponse=createCatPetResponse();
-let heroPetRouteActive=false,heroPetPose=null;
+let heroPetRouteActive=false,heroPetPose=null,petLead=null;
 let companion,player,path=[],last,wake=false,catHeading=1,lastCat,stretch=null,bench=null,catArrival=0;
 let authoredHeroStride=null,authoredCatStride=null,heroDrawSupport=null,catDrawSupport=null,heroLanding=null,catBrake=null;
 const heroNotice=createHeroNotice(),catRecallPivot=createCatRecallPivot(),catRoamReturn=createCatRoamReturnTurn();
@@ -742,16 +743,26 @@ function paintStride(g,pose,cycle,isPet,heading){
  }
 }
 function cancelHeroPet(){
- const wasActive=heroPetRouteActive||heroPet.active();
+ const wasActive=heroPetRouteActive||heroPet.active()||!!petLead;
  if(heroPetRouteActive)path=[];
- heroPetRouteActive=false;heroPet.cancel();heroPetPose=null;
+ heroPetRouteActive=false;heroPet.cancel();heroPetPose=null;petLead=null;
  return wasActive;
 }
 function tryHeroPet(now){
  if(!heroPetAtlas||!heroAuthored||!catAuthored||still.matches||document.hidden||catLap.view()||stretch||
     player.walking||path.length||keys.size||roomIntent||bench||patioSeat.phase()||lastCat.body?.loaf||lastCat.body?.groom||
     companion.behavior().mode!=='follow')return false;
- const plan=heroPetRoute(player,lastCat,nav,{catClearance:30*outdoorActorScale(lastCat.y),preferBehindCat:true});
+
+ const find=(c)=>heroPetRoute(player,c,nav,{catClearance:30*outdoorActorScale(c.y),preferBehindCat:true});
+ const plan=find(lastCat);
+ if(!plan&&lastCat.heading===1&&!lastCat.walking&&!petLead&&Math.hypot(lastCat.x-player.x,lastCat.y-player.y)<=135){
+  for(const delta of [16,20,24,28,32,36]){
+   const goal={...lastCat,x:lastCat.x+delta,y:lastCat.y+delta};
+   if(!nav.isWalkable(goal.x,goal.y)||!nav.lineClear(lastCat,goal)||!companionSegmentClear(lastCat,goal,player,30)||!find(goal))continue;
+   petLead={goal};wake=true;return true;
+  }
+ }
+
  if(!plan)return false;
  // A strongly turned head needs its own planted return before we
  // can use the neutral forehead socket, even if we're already in reach.
@@ -1044,7 +1055,7 @@ function loop(t){
   }
  }
  const pettingCat=heroPetRouteActive||heroPet.active();
- const catDeparting=player.walking||path.length>0||keys.size>0||!!stretch||!!lap||
+ const catDeparting=!!petLead||player.walking||path.length>0||keys.size>0||!!stretch||!!lap||
   !!bench||roomIntent!==null||!!patioSeat.phase()||companion.behavior().mode==='called'||pettingCat;
  // Swap the timeline and its artwork together, without changing a pose
  // already on screen if a slow connection delivers the extension late.
@@ -1108,10 +1119,15 @@ function loop(t){
   catHeading=heading;
   return false;
  }:undefined;
+ if(c==null&&petLead){
+  const step=companion.stepToward(petLead.goal,dt);
+  c=step.cat;
+  if(step.finished||step.blocked)petLead={...petLead,finished:step.finished,blocked:step.blocked};
+ }
  if(c==null){
   if(groomCel>=0||restCel>=0||pettingCat||stretchStill||stretchRecovery>=0||alertRecovery>=0||manual||pondLift||eastLickBody||!wake)c=companion.view();
   else c=(catMayYield?companion.yieldTo(player,dt,{visibleOnly:true}):null)??
-   companion.follow(player,dt,{roamAllowed,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView,
+   companion.follow(player,dt,{roamAllowed,preferRest:useExtendedRest&&!!outdoorRestArt&&!catDeparting,restFacing:catHeading===1,beforeStep:beforeRecallStep,beforeOutingReturn,seatedView:catSeatView,
     standingFaceHidden:roamAllowed&&!catDeparting&&companion.behavior().mode==='follow'&&
      carryMode==='attached'&&fullyCoveredSideFace(lastCat,player)});
  }
@@ -1134,6 +1150,10 @@ function loop(t){
  c.followedRun=c.walking&&(player.locomotionMode==='run'||!player.walking&&lastCat.followedRun);
  if(catBrake)c.brake=catBrake;
  lastCat=c;c.heading=c.dismount?.heading??c.takeoff?.heading??(c.placeAboveBench?1:catHeading);
+ if(petLead?.finished||petLead?.blocked){
+  const ready=petLead.finished;petLead=null;
+  if(ready){catHeading=1;c.heading=1;tryHeroPet(t);}
+ }
  const groomingAllowed=wake&&!c.walking&&!catDeparting&&!still.matches&&!document.hidden&&companion.behavior().mode==='follow';
  const frontRoom=!!standingStretch&&c.heading===1&&nav.lineClear(c,{x:c.x+25,y:c.y})&&
   (c.walking||!groomingAllowed||outdoorStretchReadable(c));
@@ -1546,7 +1566,7 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  const benchHit=benchTapHit(p)||object?.id===townBench.id;
  const solidTouch=touch&&solidVisit&&!furnitureHit&&!benchHit&&!onCat&&
   (!object||object.id==='cottage'||object.id==='fence')&&solidFrontDoorTouchHit(p,canvas.getBoundingClientRect().width);
- const doorHit=cottageDoorHit(p)||solidTouch||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y);
+ const doorHit=!onCat&&(cottageDoorHit(p)||solidTouch||object?.id==='cottage'||(!object||object.id==='fence')&&cx.isPointInPath(cottageSilhouette,p.x,p.y));
  const goal=furnitureHit?.id??(benchHit?townBench.id:doorHit?'cottage':null);
  // A contact that began on the painted walking, stretching or alert cat cannot
  // turn into a ground destination just because the pose changed before up.
@@ -1592,6 +1612,7 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
   }
   const now=performance.now();
   if(cancelledPet||tryHeroPet(now)||tryStretch(now)){cancelRoom();interrupt();return;}
+  interrupt();status.textContent='橘白貓就在這裡，現在不方便摸。';e.preventDefault();return;
  }
  const next=nav.findPath(entryNavigationRoot(),p);
  if(!next){interrupt();status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}

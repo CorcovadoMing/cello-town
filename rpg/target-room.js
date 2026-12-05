@@ -1,5 +1,5 @@
 import {sampleRoomTrailing,roomTrailingStart,roomTrailingFinish,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {solidPortalReady,paintSolidPortal,solidLeafIsInFront,paintSolidRoomLeaf,solidRoomOffset} from './target-solid-portal-runtime.js?v=457-first-view';
+import {solidPortalReady,roomUsesNativeArch,paintSolidPortal,solidLeafIsInFront,paintSolidRoomLeaf,solidRoomOffset} from './target-solid-portal-runtime.js?v=461-native-room-arch';
 import {coherentRoomDoorView} from './target-coherent-room-door-view.js';
 import {roomNavigationMasks,unpackRoomNavigationMask} from "./target-room-navigation-mask.js";
 import {catBrakeMs,catBrakePose} from './target-cat-brake.js';
@@ -46,7 +46,7 @@ import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-her
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
-import {createCompanion} from './target-companion.js?v=415-companion-visible-rest';
+import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
@@ -875,13 +875,17 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  function wantsExitDoor(){
   return exitQueued||pending?.id==='exit'&&Math.hypot(actor.x-pending.approach.x,actor.y-pending.approach.y)<121;
  }
+ const backgroundLantern=new Path2D();backgroundLantern.moveTo(19,257);backgroundLantern.lineTo(42,251);backgroundLantern.lineTo(56,238);backgroundLantern.lineTo(67,224);backgroundLantern.lineTo(84,222);backgroundLantern.lineTo(98,225);backgroundLantern.lineTo(102,240);backgroundLantern.lineTo(113,252);backgroundLantern.lineTo(106,263);backgroundLantern.lineTo(101,307);backgroundLantern.lineTo(95,321);backgroundLantern.lineTo(91,329);backgroundLantern.lineTo(80,331);backgroundLantern.lineTo(74,339);backgroundLantern.lineTo(62,337);backgroundLantern.lineTo(54,333);backgroundLantern.lineTo(49,341);backgroundLantern.lineTo(41,342);backgroundLantern.lineTo(29,335);backgroundLantern.lineTo(19,334);backgroundLantern.closePath();
  function render(now=performance.now()){
   paintedWalkingCat=paintedCatExtension=null;
-  const bg=catAwake?scene.clean:scene.original,p=doorProgress;
+  const bg=catAwake?scene.clean:scene.original,p=doorProgress,nativeArch=solidRoom&&roomUsesNativeArch();
   ctx.drawImage(bg,0,0);
+  if(nativeArch)scene.doorMotion.paintOpen(ctx);
+  else {
   if(p<=0)scene.doorClosed(ctx);
   else {scene.doorMotion.paintOpen(ctx);if(!pressureDoor){scene.doorMotion.paintSillShadow(ctx,p);scene.doorMotion.paintDoorFootprint(ctx,p);}}
   scene.doorMotion.paintStoneJoin(ctx);
+  }
   if(solidRoom)paintSolidPortal(ctx,'room',p);
   else if(pressureDoor){
    pressureDoor.paintRoomFrame(ctx,p);
@@ -938,6 +942,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
    if(movingDoor&&i===drawDoorAfter){if(solidRoom)paintSolidRoomLeaf(ctx,p);else scene.doorMotion.paintLeaf(ctx,p);}
   }
   if(!caseDrawn)paintParkedCase(ctx,casePose,parked);
+  if(nativeArch){ctx.save();ctx.clip(backgroundLantern);ctx.drawImage(bg,0,0);ctx.restore();}
   if(petPose?.stroke){const cel=petPose.stroke.frame;
    paintStrokeHand(ctx,petStrokeFrames()?.[cel],actor,cameraScale(actor.y),cel);
   }

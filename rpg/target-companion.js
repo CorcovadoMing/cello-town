@@ -13,7 +13,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
  const wait=calm?.idleDelay??6.4;
  const clearance=idleClearance===true?{}:idleClearance,r=clearance?.radius??24;
  let leader=null,side=null,seatSide=null;
- let age=0,idle=0,quietUntil=wait,outing=null,called=false,expedition=0,mode='follow',desiredGap=gap;
+ let restStep=null,nextRestAt=0,restHoldUntil=0;let age=0,idle=0,quietUntil=wait,outing=null,called=false,expedition=0,mode='follow',desiredGap=gap;
  function resetTemper(){
   idle=0;quietUntil=age+wait;outing=null;called=false;mode='follow';desiredGap=gap;leader=side=seatSide=null;
  }
@@ -76,7 +76,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   }
   return tip;
  }
- function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn,seatedView=null,standingFaceHidden=false}={}){
+ function follow(player,elapsed,{roamAllowed=true,beforeStep,beforeOutingReturn,seatedView=null,standingFaceHidden=false,preferRest=false,restFacing=false}={}){
   if(!valid(player)||!Number.isFinite(elapsed)||elapsed<=0)return {...cat};
   const dt=Math.min(.10,elapsed),distance=d(cat,player);
   const leadSpeed=leaderLast?d(player,leaderLast)/elapsed:0;leaderLast=point(player);
@@ -94,6 +94,19 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
     idle=0;quietUntil=age+wait;
     if(outing){outing=null;clearRoute();rejoining=true;}
    }else idle+=dt;
+   if(moving||!roamAllowed||called||!preferRest){restHoldUntil=0;if(restStep){restStep=null;clearRoute();}}
+   if(restHoldUntil>age){cat.walking=false;mode='follow';return {...cat};}
+   if(!restStep&&preferRest&&!restFacing&&!outing&&!called&&!moving&&roamAllowed&&idle>=3.5&&age>=nextRestAt&&distance>=52&&distance<=radius){
+    const goal={x:cat.x+17,y:cat.y+17};
+    if(navigation.isWalkable(goal.x,goal.y)&&navigation.lineClear(cat,goal)&&d(goal,player)>=48&&d(goal,player)<=radius&&companionSegmentClear(cat,goal,player,r)){
+     clearRoute();restStep=goal;route=[goal];nextRestAt=age+65;quietUntil=age+8;
+    }else nextRestAt=age+10;
+   }
+   if(restStep){
+    cat.walking=false;mode='follow';moveRoute(dt*pace*.42);
+    if(!route.length||d(cat,restStep)<.1){if(d(cat,restStep)<1){restHoldUntil=age+7;quietUntil=age+8;}restStep=null;clearRoute();}
+    return {...cat};
+   }
    if(!outing&&!called&&!moving&&roamAllowed&&(!side||side.arrived)&&idle>=wait&&age>=quietUntil&&distance<=radius&&navigation.lineClear(cat,player)){
     outing=pickOuting(player);quietUntil=age+wait+1.8;
    }
@@ -200,6 +213,14 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   moveRoute(left,beforeStep);
   return {...cat};
  }
+ function stepToward(goal,elapsed){
+  cat.walking=false;
+  if(!valid(goal)||!Number.isFinite(elapsed)||elapsed<0||!navigation.isWalkable(goal.x,goal.y)||!navigation.lineClear(cat,goal))return {cat:{...cat},blocked:true};
+  if(d(cat,goal)<.05)return {cat:{...cat},finished:true};
+  leader=null;clearRoute();route=[point(goal)];
+  moveRoute(Math.min(.04,elapsed)*Math.min(pace,112));
+  return {cat:{...cat},finished:false};
+ }
  function rebase(ground,travel=cat.travel){
   if(!valid(ground)||!navigation.isWalkable(ground.x,ground.y))return false;
   Object.assign(cat,point(ground),{walking:false,travel});
@@ -211,5 +232,5 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   outing=null;side=null;clearRoute();called=true;rejoining=true;mode='called';idle=0;quietUntil=age+wait;
   return true;
  }
- return {follow,yieldTo,rebase,call,behavior:()=>({mode,desiredGap,outing:outing?point(outing.goal):null}),view:()=>({...cat})};
+ return {follow,yieldTo,stepToward,rebase,call,behavior:()=>({mode,desiredGap,outing:outing?point(outing.goal):null}),view:()=>({...cat})};
 }
