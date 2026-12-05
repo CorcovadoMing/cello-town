@@ -24,21 +24,21 @@ function celAt(sequence,ms){
 function pose(heading,phase,frame=null){
  return {action:'notice',heading,frame,phase,key:'notice:'+heading+':'+phase+':'+(frame??'still')};
 }
-function action(origin,target,hasDip,hasNWDip,hasEDip){
+function action(origin,target,hasDip,hasNWDip,hasEDip,lookHold){
  const headings=heroNoticeTurn(origin,target.heading,target.clockwise);
  const southeast=hasDip&&target.heading===1,northwest=hasNWDip&&target.heading===5;
  const east=hasEDip&&target.heading===2;
  const opts=southeast||northwest||east?dip.map(([frame,hold])=>[
-  pose(target.heading,'look',(southeast&&target.side<0?11:0)+frame),hold]):
-  [[pose(target.heading,'look'),840]];
+  pose(target.heading,'look',(southeast&&target.side<0?11:0)+frame),hold+(frame===6?lookHold:0)]):
+  [[pose(target.heading,'look'),840+lookHold]];
  return [
   ...(headings.length?[[pose(origin,'prepare'),87],...headings.map(h=>[pose(h,'turn'),71])]:[]),
   ...opts,
   ...headings.slice(0,-1).reverse().concat(headings.length?[origin]:[]).map(h=>[pose(h,'return'),65]),
  ];
 }
-export function createHeroNotice({quiet=1320,cooldown=26500}={}){
- let phase='idle',at=null,next=0,seen=null,current=null,sequence=[];
+export function createHeroNotice({quiet=1320,cooldown=26500,lookHold=0}={}){
+ let phase='idle',at=null,next=0,seen=null,current=null,sequence=[],completed=null;
  const clear=()=>{phase='idle';at=null;seen=null;current=null;sequence=[];};
  const end=now=>{clear();next=now+cooldown;return null;};
  const finishLoss=now=>{
@@ -69,7 +69,7 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
   return current;
  };
  return {
-  reset(){clear();next=0;},active:()=>phase!=='idle',
+  reset(){clear();next=0;completed=null;},takeCompletedLook(){const c=completed;completed=null;return c;},active:()=>phase!=='idle',
   recover(now,{requested=false,snap=false}={}){
    if(snap)return phase!=='idle'?end(now):null;
    if(phase==='loss'&&requested)return end(now);
@@ -111,10 +111,11 @@ export function createHeroNotice({quiet=1320,cooldown=26500}={}){
    if(phase==='idle'){
     if(at===null||seen!==target.heading){at=now;seen=target.heading;}
     if(now<next||now-at<quiet)return null;
-    phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip,hasEDip);
+    phase='notice';at=now;sequence=action(origin,target,hasDip,hasNWDip,hasEDip,lookHold);
    }else if(target.heading!==seen)return finishLoss(now);
    current=celAt(sequence,now-at);
-   return current??end(now);
+   if(current)return current;
+   completed=target;return end(now);
   }
  };
 }

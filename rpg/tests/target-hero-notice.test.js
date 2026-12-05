@@ -171,3 +171,15 @@ test('east pose restores original neutral exactly; fixed case region, skirt and 
  assert.ok(!atlas.pixels.subarray(80*atlas.width*4,81*atlas.width*4).subarray(0,152*4).equals(
    atlas.pixels.subarray((80*atlas.width+6*152)*4,(80*atlas.width+7*152)*4)));
 });
+
+test('passive gaze remains visible for several seconds and emits one completion, never after touch',()=>{
+ const t={heading:1,clockwise:true,side:1};
+ const context={enabled:true,target:t,origin:1,hasDip:true};
+ const a=createHeroNotice({quiet:0,lookHold:2450});
+ for(const x of [0,600,1400,2200,3000])assert.equal(a.sample(x,context)?.phase,'look');
+ assert.equal(a.takeCompletedLook(),null);
+ a.sample(4500,context);assert.equal(a.takeCompletedLook(),t);assert.equal(a.takeCompletedLook(),null);
+ const b=createHeroNotice({quiet:0,lookHold:2450});
+ b.sample(0,context);b.sample(1700,context);b.recover(1701,{requested:true});b.recover(1900,{requested:true});
+ assert.equal(b.takeCompletedLook(),null);assert.equal(b.active(),false);
+});

@@ -54,13 +54,13 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
   takeReady(){
    const task=ready;ready=null;return task;
   },
-  begin(now,hero,cat,{clear=false,reduced=false,wholeStroke=false,strokeVisible=null}={}){
+  begin(now,hero,cat,{clear=false,reduced=false,wholeStroke=false,strokeVisible=null,studyHold=0}={}){
    if(action||!Number.isFinite(now)||!clear||reduced)return false;
    const marks=petContacts(hero,cat,scaleAt);
    if(!marks||marks.some(m=>m&&m.error>maxError))return false;
    const plan=wholeStroke?heroPetStrokePlan(hero,cat,scaleAt):null;
    const useStroke=plan&&(!strokeVisible||strokeVisible(plan));
-   action={plan:useStroke?plan:null,started:now,hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStroke:null,preparing:false};
+   action={plan:useStroke?plan:null,started:now,studyHold:Math.max(0,Math.min(900,Number(studyHold)||0)),hero:{x:hero.x,y:hero.y},cat:{x:cat.x,y:cat.y},marks,strokeAt:null,exitAt:null,withdrawAt:null,standAt:null,lastFrame:null,lastStroke:null,preparing:false};
    return true;
   },
   sample(now,hero,cat,{clear=false,reduced=false}={}){
@@ -69,7 +69,8 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    if(!clear||reduced||!Number.isFinite(time)||!eligible(hero)||!eligible(cat)||
       gap(hero,action.hero)>.001||gap(cat,action.cat)>.001){cancel();return null;}
    let frame,preparing=false;
-   if(time>=intro&&action.exitAt===null)action.strokeAt??=time;
+   const contactAt=intro+action.studyHold;
+   if(time>=contactAt&&action.exitAt===null)action.strokeAt??=time;
    let stroke=null;
    const earlyStrokeExit=action.exitAt!==null&&(action.lastStroke?.frame??9)<4;
    const exitAt=action.exitAt??((action.strokeAt??Infinity)+(action.plan?wholePetStrokeMs:petStrokeMs));
@@ -101,9 +102,9 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    }else if(time<contactHold[0])frame=0;
    else if(time<contactHold[0]+petPrepareHold){
     frame=4;preparing=true;
-   }else if(time<intro)frame=1;
+   }else if(time<contactAt)frame=1;
    else{
-    const stroke=(time-(action.strokeAt??intro))%(contactHold[2]+contactHold[3]);
+    const stroke=(time-(action.strokeAt??contactAt))%(contactHold[2]+contactHold[3]);
     frame=stroke<contactHold[2]?2:3;
    }
    if(action.plan&&(frame===2||frame===3)){
@@ -114,7 +115,7 @@ export function createHeroPetContact({scaleAt=outdoorActorScale}={}){
    }
    action.lastFrame=frame;action.preparing=preparing;
    if(stroke)return {frame,key:'pet:stroke:'+stroke.frame+':'+Math.round(stroke.track.weight*16),contact:stroke.mark.contact?stroke.mark:null,stroke};
-   return {frame,key:'pet:'+frame,contact:action.marks[frame]};
+   return {frame,key:'pet:'+frame,contact:action.marks[frame],studying:action.studyHold>0&&frame===1&&action.exitAt===null};
   }
  };
 }

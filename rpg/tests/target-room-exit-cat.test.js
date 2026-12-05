@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catSpawn,createRoomNavigation} from '../target-room.js';
-import {advanceRoomExitCat,planRoomExitCat,roomExitCatOwnsRoute} from '../target-room-exit-cat.js';
+import {advanceRoomExitCat,planRoomExitCat,planRoomExitCatDetour,roomExitCatOwnsRoute} from '../target-room-exit-cat.js';
 import {exitReachRoot,exitCrossAt,exitDetour,exitDoorClearance} from '../target-room-exit-action.js';
 
 test('both the real opening cat and a distant follower can take ordinary floor routes to wait right of the swinging oak',()=>{
@@ -49,4 +49,26 @@ test('the companion keeps its safe room-side route across pressure and final tra
  // A canceled approach clears the reservation immediately. No motion or
  // heroine-route mutation belongs to this selector.
  assert.equal(roomExitCatOwnsRoute({approach:null,pressure:null,trailing:null}),false);
+});
+
+test('blocked near the native door, a tangent sidestep works at both small and large steps',()=>{
+ const origin={x:287,y:872},hero={x:305.3063006484553,y:863.9452277146796},opening=.63,navigation=createRoomNavigation();
+ const old=planRoomExitCat(navigation,origin);
+ const plan=planRoomExitCatDetour(navigation,origin,hero,opening,old.goal);
+ assert.ok(plan?.route.length>=2);
+ assert.notDeepEqual(plan.goal,old.goal);
+ const howFar=p=>Math.hypot(p.x-hero.x,p.y-hero.y);
+ for(const dt of [.006,.008,.012,.016,.024,.04]){
+  assert.equal(advanceRoomExitCat({current:origin,goal:old.route[0],hero,opening,navigation,dt}),null);
+  const pending=plan.route.slice();let current=origin,steps=0;
+  while(pending.length&&steps++<180){
+   const s=advanceRoomExitCat({current,goal:pending[0],hero,opening,navigation,dt});
+   assert.ok(s&&navigation.lineClear(current,s.to));
+   assert.ok(howFar(s.to)>=howFar(current)&&s.step<=195*dt+1e-7);
+   current=s.to;if(s.arrived)pending.shift();
+  }
+  assert.equal(pending.length,0);
+  assert.deepEqual(current,plan.goal);
+ }
+ assert.equal(planRoomExitCatDetour({isWalkable:()=>false,lineClear:()=>false},origin,hero,opening,old.goal),null);
 });

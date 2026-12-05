@@ -7,7 +7,7 @@ import {visiblyPaintedCatColor,roomCatOutsideStandingTouch} from './target-room-
 import {createHeroBlink} from './target-hero-blink.js';
 import {roomEntryCloseCel} from './target-room-entry-close-pose.js?v=322-indoor-west';
 import {arrivalOpeningFor,arrivalDoorHeading,arrivalRoomHeading,arrivalRoomStance,arrivalWoodPoint,sampleRoomArrivalClose} from './target-room-arrival-close.js?v=322-private';
-import {advanceRoomExitCat,planRoomExitCat,roomExitCatOwnsRoute} from './target-room-exit-cat.js?v=426-cat-door-pocket';
+import {advanceRoomExitCat,planRoomExitCat,planRoomExitCatDetour,roomExitCatOwnsRoute} from './target-room-exit-cat.js?v=467-room-cat-sidestep';
 import {roomExitReachCel} from './target-room-exit-reach.js?v=314-native-grip';
 import {exitReachRoot,exitReachHeading,exitPullTo,exitCrossAt,exitReleaseRoot,exitDetour,roomExitDoorClock,exitPullFootRoot,exitDoorClearance} from './target-room-exit-action.js?v=371-grounded-prism';
 import {celloGestureFor,celloTiptoeHeading,celloTiptoeApproach,celloTiptoeCel} from './target-room-cello-tiptoe.js?v=308-approach';
@@ -37,7 +37,7 @@ import {createRoomCatEastWash} from './target-room-cat-east-wash.js?v=421-cat-re
 import {paintParkedCase,seCarry} from './target-hero-carry.js';
 import {catBackPetPose,paintStrokeHand,heroPetStrokePlan} from './target-hero-pet-stroke.js?v=347-early-release';
 import {roomPetEastPreparation,roomPetPivotMs} from './target-room-pet-side.js';
-import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=370-complete-contact';
+import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=467-look-crouch-pet';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
 import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';
@@ -710,8 +710,19 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
    }
    return current;
   }
-  const step=advanceRoomExitCat({current,goal:points[0],hero:actor,opening:doorProgress,navigation,dt,run:actor.locomotionMode==='run'});
-  if(!step||!companion.rebase(step.to,current.travel+step.step))return current;
+  const checked=goal=>advanceRoomExitCat({current,goal,hero:actor,opening:doorProgress,navigation,dt,run:actor.locomotionMode==='run'});
+  const step=checked(points[0]);
+  if(!step){
+   exitCatWait.blockedAt??=t;
+   if(!exitCatWait.shifted&&t-exitCatWait.blockedAt>=230){
+    exitCatWait.shifted=true;
+    const next=planRoomExitCatDetour(navigation,current,actor,doorProgress,exitCatWait.plan.goal);
+    if(next)exitCatWait.plan=next;
+   }
+   return current;
+  }
+  exitCatWait.blockedAt=null;
+  if(!companion.rebase(step.to,current.travel+step.step))return current;
   if(step.arrived)points.shift();
   return {...companion.view(),walking:true};
  }

@@ -168,3 +168,18 @@ test('interrupting the half-bent anticipation returns to planted standing direct
  action.takeReady()?.();
  assert.deepEqual(seen,['latest']);
 });
+
+test('a spontaneous crouch visibly studies the cat before true contact; direct petting stays responsive',()=>{
+ const hero=heroPetApproach(cat,nav),clear={clear:true};
+ const slow=createHeroPetContact();
+ assert.equal(slow.begin(0,hero,cat,{...clear,studyHold:620}),true);
+ for(const t of [185,300,600,905]){const p=slow.sample(t,hero,cat,clear);assert.equal(p.studying,true);assert.equal(p.contact,null);}
+ assert.ok(slow.sample(910,hero,cat,clear).contact);
+ const manual=createHeroPetContact();manual.begin(0,hero,cat,clear);
+ assert.ok(manual.sample(290,hero,cat,clear).contact);
+ const interrupted=createHeroPetContact();let moved=false;
+ interrupted.begin(0,hero,cat,{...clear,studyHold:620});interrupted.sample(400,hero,cat,clear);
+ assert.ok(interrupted.queue(401,()=>moved=true));
+ for(let t=402;t<906;t+=11){assert.equal(interrupted.sample(t,hero,cat,clear)?.contact??null,null);interrupted.takeReady()?.();}
+ assert.equal(moved,true);
+});
