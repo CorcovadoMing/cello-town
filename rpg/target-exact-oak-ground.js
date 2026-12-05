@@ -2,7 +2,7 @@
 export const exactOakGroundBounds=Object.freeze({x:73,y:280,w:764,h:350});
 const flecks=Object.freeze([[219,477,8,3],[365,463,8,4],[412,482,11,3],[487,508,11,4],[284,510,7,3],[345,520,7,3],[414,538,9,4],[459,552,8,4],[514,553,9,4],[788,541,10,4]]);
 const TAU=2*Math.PI;
-export function makeExactOakGround(image,buffer){
+export function makeExactOakGround(image,buffer,oakWindow){
  const {x,y,w,h}=exactOakGroundBounds;
  if(image.naturalWidth!==w||image.naturalHeight!==h)throw Error('Invalid exact oak ground art bounds');
  const mask=buffer(w,h),m=mask.getContext('2d',{willReadFrequently:true});
@@ -12,7 +12,8 @@ export function makeExactOakGround(image,buffer){
    if(data[((yy-y)*w+xx-x)*4+3]<255)return false;
   return true;
  });
- const blink=safeFlecks.map(([px,py,rx,ry],i)=>{
+ if(oakWindow)oakWindow.remove(m,x,y,w,h);
+ const blink=safeFlecks.filter(([px,py])=>!oakWindow?.weight(px,py)).map(([px,py,rx,ry],i)=>{
   const ink=buffer(rx*2,ry*2),g=ink.getContext('2d');
   g.setTransform(rx,0,-.35,ry,rx,ry);
   const fade=g.createRadialGradient(0,0,.14,0,0,1);
@@ -23,7 +24,7 @@ export function makeExactOakGround(image,buffer){
  });
  return {paint(ctx,ms=0){
   ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  ctx.drawImage(image,x,y);
+  ctx.drawImage(oakWindow?mask:image,x,y);
   if(ms>0){
    const t=ms*.001,f=Math.min(1,t/.85);
    for(const {ink,px,py,i} of blink){

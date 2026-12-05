@@ -1,5 +1,5 @@
-import {makeExactOakGround} from './target-exact-oak-ground.js?v=165';
-import {makeCalibratedGround} from './target-reference-ground.js?v=166-clear-spawn';
+import {makeExactOakGround} from './target-exact-oak-ground.js?v=469-left-oak';
+import {makeCalibratedGround} from './target-reference-ground.js?v=469-left-oak';
 // Authored against the approved 1672×941 frame; no source pixels or
 // arbitrary actual canopy ray are copied. Ripple flow decorrelates the
 // small groups, and painted depth keeps the fish and lily cluster legible.
@@ -85,9 +85,9 @@ export function makeEdgeFeather(buffer,clip,points,{w=442,h=386,top=555,fade=20}
  g.lineWidth=3;g.globalAlpha=.68;g.stroke(bank);g.restore();
  return mask;
 }
-export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky}){
- const calibrated=makeCalibratedGround(buffer);
- const exactOak=exactGround?makeExactOakGround(exactGround,buffer):null;
+export function makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky,oakWindow}){
+ const calibrated=makeCalibratedGround(buffer,oakWindow);
+ const exactOak=exactGround?makeExactOakGround(exactGround,buffer,oakWindow):null;
  const w=442,top=555,h=386;
  const echo=buffer(w,h),e=echo.getContext('2d');
  const mask=makeEdgeFeather(buffer,waterClip,shorePoints,{w,h,top});

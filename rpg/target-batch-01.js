@@ -4,11 +4,11 @@ import {makeNativeHostaRig} from './target-batch-hosta-native.js';
 import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=453-render-atlas';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=430-cottage-rear-shrub';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=window-side-whole-hooked-leaf';
-import {makeBatchSun} from './target-batch-sun.js?v=464-water-cat';
+import {makeBatchSun} from './target-batch-sun.js?v=469-left-oak';
 import {makeFarBackground} from './target-batch-far.js?v=431-west-fence-depth';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=437-planted-pond-stem';
-import {makeBatchOak} from './target-batch-oak.js?v=442-local-canopy-dapple';
+import {makeBatchOak} from './target-batch-oak.js?v=469-left-oak';
 import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=294-table-members';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.

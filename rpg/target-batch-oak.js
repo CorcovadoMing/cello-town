@@ -439,6 +439,8 @@ export function makeBatchOak({trunk,spray,sprayRight,leaf,largerFork,buffer,redr
  }
  function paintCanopy(ctx,ms=0,visibleLeaf=true){
   sample(ms);ctx.save();ctx.imageSmoothingEnabled=true;
+  // Open out the outside foliage around its fixed branch junction.
+  ctx.translate(263,151);ctx.scale(1.15,1.085);ctx.translate(-263,-151);
   if(visibleLeaf&&westLowPendantSpray){
    const step=nativePoseAt(ms),root=canopyWindPose(step,'left',127,171),tip=canopyWindPose(step,'left',112,198);
    ctx.drawImage(westLowPendantSpray,100+(root[0]+tip[0])*.5,168+(root[1]+tip[1])*.5);

@@ -2398,7 +2398,7 @@ export function oakDappleLight(ms,index){
  return .095+ease*ease*(3-2*ease)*(.041*Math.sin(t*(1.24+.079*(index%5))+phase)
   +.022*Math.sin(t*(2.17+.123*(index%3))+.41+phase*1.7));
 }
-export function makeCalibratedGround(buffer){
+export function makeCalibratedGround(buffer,oakWindow){
  const data=atob(cells);
  const textures=['multiply','screen'].map((mode,i)=>{
   const grid=buffer(COLS,ROWS),g=grid.getContext('2d'),rgba=g.createImageData(COLS,ROWS);
@@ -2408,7 +2408,7 @@ export function makeCalibratedGround(buffer){
   }
   g.putImageData(rgba,0,0);
   const image=buffer(W,H),ctx=image.getContext('2d');
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(grid,0,0,W,H);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(grid,0,0,W,H);oakWindow?.remove(ctx,X,Y,W,H);
   return {mode,image};
  });
  function makeTrace(origin,bytes,packed=false){
@@ -2434,6 +2434,7 @@ export function makeCalibratedGround(buffer){
     data.data[p+3]=Math.max(0,lit?alpha:-alpha);
    }
    ctx.putImageData(data,0,0);
+   oakWindow?.remove(ctx,x-step*.5,y-step*.5,cols*step,rows*step);
    return {mode,texture,x:x-step*.5,y:y-step*.5,w:cols*step,h:rows*step};
   });
  }
@@ -2447,7 +2448,7 @@ export function makeCalibratedGround(buffer){
   toneImage.data.fill(a>0?255:0,4*j,4*j+3);
   toneImage.data[4*j+3]=Math.abs(a);
  }
- toneCtx.putImageData(toneImage,0,0);
+ toneCtx.putImageData(toneImage,0,0);oakWindow?.remove(toneCtx,65,319,860,280);
  const flecks=oakDappleSites.map(([x,y,rx,ry],i)=>{
   const fw=rx*2+8,fh=ry*2+6,ink=buffer(fw,fh),g=ink.getContext('2d');
   const tone=i%3===1?'159,183,100':'231,210,128';

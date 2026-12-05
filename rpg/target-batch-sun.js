@@ -1,9 +1,10 @@
+import {makeOakLightWindow,makeProjectedOakGround} from './target-oak-world-light.js?v=469-left-oak';
 import {drawGardenSurface} from './target-garden-gpu-trial.js?v=453-render-atlas';
 import {BATCH_SUN,groundShadowTransform,sunRayVisible,rayToSun,BATCH_ELEVATION_SCALE,BATCH_CAMERA_RAY,traceSunBox} from './target-batch-sun-rays.js?v=278-reuse-sun-ray';
 
 // Existing light source still handles broad shadows and dust visibility.
 // Dapple and water reflections are a separately authored, animated scene layer.
-import {makeReferenceLight} from './target-reference-light.js?v=464-water-cat';
+import {makeReferenceLight} from './target-reference-light.js?v=469-left-oak';
 const W=1672,H=941;
 const depthProjection=.8;
 const skyDistance=1e7;
@@ -64,7 +65,10 @@ export function makeAlphaMaskReader(buffer,{width=640,maxHeight=1024}={}){
  };
 }
 export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky}){
- const authored=makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky});
+ const oldOak=new URLSearchParams(globalThis.location?.search).get('oakLight')==='legacy';
+ const oakWindow=!oldOak&&localOak?.paintCaster?makeOakLightWindow(buffer):null;
+ const oakGround=oakWindow?makeProjectedOakGround(buffer,localOak,oakWindow):null;
+ const authored=makeReferenceLight({buffer,waterClip,shorePoints,exactGround,exactReflection,exactReflectionShadow,exactReflectionSky,oakWindow});
  const images=casters.map(spec=>{
   const surface=spec.raster?spec.raster(0):buffer(spec.w,spec.h);
   const g=spec.raster?null:surface.getContext('2d');
@@ -200,7 +204,7 @@ export function makeBatchSun({buffer,casters,waterClip,localOak,shorePoints,exac
    ctx.save();ctx.globalAlpha=.39;ctx.imageSmoothingEnabled=true;
    ctx.drawImage(blur,0,0,W,H);
    ctx.clip(landClip,'evenodd');ctx.globalAlpha=1;
-   authored.paintGround(ctx,ms);penumbra?.paint(ctx,ms);paintSunBeams(ctx);
+   authored.paintGround(ctx,ms);oakGround?.paint(ctx,ms);if(!oakGround)penumbra?.paint(ctx,ms);paintSunBeams(ctx);
    ctx.restore();
   },
   reflectionIsLeftOf:authored.reflectionIsLeftOf,
