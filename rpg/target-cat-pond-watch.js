@@ -1,7 +1,7 @@
 import {headingFor} from './target-directions.js';
 import {benchTurnHeadings} from './target-bench.js';
 
-const hold=3400,cooldown=30*60*1000;
+const hold=5400,cooldown=30*60*1000;
 const q=(v)=>Math.round(v*20)/20;
 const ramp=(a,b,v)=>{const r=Math.max(0,Math.min(1,(v-a)/(b-a)));return r*r*(3-2*r);};
 // The dry southeast shoreline has an open sightline across the water.
@@ -69,7 +69,7 @@ export function createCatPondWatch(){
     // visible one; don't whip the cat around for a distant replacement.
     const at=a.pose?.target;
     let replacement=-1,best=30;
-    if(at&&!a.switched&&t>570&&t<2830){
+    if(at&&!a.switched&&t>570&&t<hold-570){
      for(let j=0;j<fish.length;j++){
       const f=fish[j];if(!f||!(f.x<cat.x-85))continue;
       const distance=Math.hypot(f.x-cat.x,f.y-cat.y);
@@ -97,7 +97,7 @@ export function createCatPondWatch(){
      a.heading=benchTurnHeadings(a.heading,goal)[1]??a.heading;a.last=now;
     }
    }
-   const alive=1-ramp(2830,3400,t),interest=ramp(120,570,t)*alive;
+   const alive=1-ramp(hold-570,hold,t),interest=ramp(120,570,t)*alive;
    const bearing=Math.atan2(target.y-cat.y,Math.max(20,cat.x-target.x));
    const nod=q(-(4.15+1.1*Math.sin(bearing*3))*interest);
    const look=q((-.16+.14*Math.sin(bearing))*interest);

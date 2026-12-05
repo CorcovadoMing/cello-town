@@ -110,3 +110,14 @@ test('transferred gaze respects a fresh touch without running a new watch',()=>{
  assert.equal(lift.body.reachX,cue.body.reachX);assert.equal(lift.body.action,'pond-lift');
  assert.equal(see(1500,[first,near]),null);
 });
+
+test('an uninterrupted visible fish holds the lean before a full natural release',()=>{
+ const a=createCatPondWatch(),input={eligible:true,cat,fish};
+ assert.equal(a.sample(0,input),null);
+ assert.ok(a.sample(270,input));
+ assert.ok(a.sample(4270,input).body.reachX<-4);
+ const easing=a.sample(5470,input).body.reachX;
+ assert.ok(easing<0&&easing>-4);
+ assert.equal(a.sample(5670,input),null);
+ assert.equal(a.holding(),false);
+});
