@@ -28,9 +28,9 @@ export function createCatPondWatch(){
   // A floor tap starts the heroine immediately. Only the cat completes
   // the raised-head motion before its own pursuit uses the existing route.
   // Sampling the actual last drawn values avoids starting a second bend.
-  recover(now,{requested=false,snap=false}={}){
+  recover(now,{requested=false,snap=false,lostTarget=false}={}){
    if(snap){lift=null;return null;}
-   if(requested&&active){
+   if((requested||lostTarget)&&active){
     const from=active.pose;active=null;candidateAt=null;
     if(from&&Math.hypot(from.body.reachX,from.body.nod)>2)
      lift={at:now,from};
@@ -55,7 +55,15 @@ export function createCatPondWatch(){
     next=now+cooldown;
    }
    const a=active,t=now-a.at;
-   if(t>=hold||!fish[a.index]){active=null;candidateAt=null;return null;}
+   if(!fish[a.index]){
+    // A brief dip shouldn't end the watch. Keep the last drawn pose
+    // without inventing movement, then raise back up if the fish stays out.
+    a.lostAt??=now;
+    if(a.pose&&Math.hypot(a.pose.body.reachX,a.pose.body.nod)>2&&now-a.lostAt<110&&t<hold)return {heading:a.pose.heading,body:a.pose.body};
+    return this.recover(now,{lostTarget:true});
+   }
+   a.lostAt=null;
+   if(t>=hold){active=null;candidateAt=null;return null;}
    const target=fish[a.index];
    if(t>=130){
     if(a.turn.length&&t<130+a.turn.length*86)a.heading=a.turn[Math.floor((t-130)/86)];

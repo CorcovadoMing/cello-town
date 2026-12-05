@@ -71,3 +71,16 @@ test('nonpainted fish is not selectable and does not shift the tracked fish inde
  assert.deepEqual(a.sample(500,input)?.target,fish[1]);
  assert.equal(a.sample(700,{...input,fish:[fish[0],null]}),null);
 });
+
+test('a brief submerged fish keeps the planted pose without reporting an invisible target',()=>{
+ const a=createCatPondWatch(),input={eligible:true,cat,fish:[null,fish[1]]};
+ a.sample(0,input);a.sample(270,input);const before=a.sample(1030,input);
+ const dip=a.sample(1047,{...input,fish:[]});
+ assert.deepEqual(dip.body,before.body);assert.equal(dip.target,undefined);
+ assert.deepEqual(a.sample(1133,input).target,fish[1]);
+ a.sample(1160,{...input,fish:[]});
+ const release=a.sample(1270,{...input,fish:[]});
+ assert.equal(release.body.action,'pond-lift');
+ assert.deepEqual(idleDisplacement('cat',release.heading,19,43,57,49,release.body,true),[0,0]);
+ assert.equal(a.recover(1438),null);
+});
