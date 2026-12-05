@@ -1787,6 +1787,9 @@ window.addEventListener('pointerdown',e=>{
  paintedCatTouch=null;
  if(eligible&&e.isPrimary!==false&&!room.active()){
   const point=outdoorTouchPoint(e),stretch=lastPaintedGroundStretch;
+  if(hitsRestingLapCat(point)){
+   paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY,lap:true};return;
+  }
   const walkingOrAlert=!stretch&&(hitsPaintedWalkingCat(point)||hitsPaintedGroundAlert(point));
   const watch=!stretch&&!walkingOrAlert&&!lastCat.walking&&!lastCat.brake&&
    (lastCat.body?.action==='pond-watch'||lastCat.body?.action==='pond-lift')&&hitsWarpedGroundCat(point,lastCat);
@@ -1801,8 +1804,12 @@ window.addEventListener('pointerup',e=>{
  const r=canvas.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
  const catAtDown=paintedCatTouch;
  paintedCatTouch=null;
- if(touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))
-  routeOutdoor(e,true,null,catAtDown?.id===e.pointerId&&(
+ if(!touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))return;
+ if(catAtDown?.lap&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&
+    bench?.state==='seated'&&catLap.view()?.phase==='lap'){
+  touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';e.preventDefault();return;
+ }
+  routeOutdoor(e,true,null,!catAtDown?.lap&&catAtDown?.id===e.pointerId&&(
    catAtDown.stretch||Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&(
     !catAtDown.watch||!hitsGroundCat(outdoorTouchPoint(e),lastPaintedGroundStretch))));
 },true);
