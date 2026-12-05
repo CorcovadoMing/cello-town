@@ -17,8 +17,13 @@ export function pondCatOpaqueTouch(rgba){
 }
 export function pondWatchTarget(cat,fish){
  if(!inPondWatchArea(cat))return null;
- return fish.flatMap((f,index)=>f?[{...f,index,d:Math.hypot(f.x-cat.x,f.y-cat.y)}]:[])
-  .filter(f=>f.d>=100&&f.d<=270&&f.x<cat.x-85).sort((a,b)=>a.d-b.d)[0]??null;
+ let best=null,index=-1,d=Infinity;
+ for(let j=0;j<fish.length;j++){
+  const f=fish[j];if(!f||!(f.x<cat.x-85))continue;
+  const dd=Math.hypot(f.x-cat.x,f.y-cat.y);
+  if(dd>=100&&dd<=270&&dd<d){best=f;index=j;d=dd;}
+ }
+ return best?{...best,index,d}:null;
 }
 export function createCatPondWatch(){
  let active=null,candidateAt=null,next=0,lift=null;
@@ -60,11 +65,31 @@ export function createCatPondWatch(){
     // without inventing movement, then raise back up if the fish stays out.
     a.lostAt??=now;
     if(a.pose&&Math.hypot(a.pose.body.reachX,a.pose.body.nod)>2&&now-a.lostAt<110&&t<hold)return {heading:a.pose.heading,body:a.pose.body};
-    return this.recover(now,{lostTarget:true});
+    // Keep the same watch only when another fish is beside the last
+    // visible one; don't whip the cat around for a distant replacement.
+    const at=a.pose?.target;
+    let replacement=-1,best=30;
+    if(at&&!a.switched&&t>570&&t<2830){
+     for(let j=0;j<fish.length;j++){
+      const f=fish[j];if(!f||!(f.x<cat.x-85))continue;
+      const distance=Math.hypot(f.x-cat.x,f.y-cat.y);
+      const gap=Math.hypot(f.x-at.x,f.y-at.y);
+      if(distance>=100&&distance<=270&&(gap<best||gap===best&&replacement<0)){
+       replacement=j;best=gap;
+      }
+     }
+    }
+    if(replacement>=0){
+      a.index=replacement;a.switched=true;a.retarget={x:at.x,y:at.y,t:now};
+    }else return this.recover(now,{lostTarget:true});
    }
    a.lostAt=null;
    if(t>=hold){active=null;candidateAt=null;return null;}
-   const target=fish[a.index];
+   const nativeTarget=fish[a.index];
+   const progress=a.retarget?ramp(0,260,now-a.retarget.t):1;
+   const target=progress<1?{x:a.retarget.x+(nativeTarget.x-a.retarget.x)*progress,
+     y:a.retarget.y+(nativeTarget.y-a.retarget.y)*progress}:nativeTarget;
+   if(progress===1)a.retarget=null;
    if(t>=130){
     if(a.turn.length&&t<130+a.turn.length*86)a.heading=a.turn[Math.floor((t-130)/86)];
     else if(now-a.last>=210){
