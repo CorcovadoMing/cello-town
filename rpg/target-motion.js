@@ -1,4 +1,4 @@
-import {sceneGround} from './target-ground-choice.js?v=471-ground-redraw';
+import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
