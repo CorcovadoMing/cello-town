@@ -69,7 +69,7 @@ let state,loading,sealed,sealedLoading;
 const useManor=new URLSearchParams(globalThis.location?.search??'').get('cottage')!=='455';
 async function loadManorPreview(){
  const [facade,p]=await Promise.all([
-  import('./target-manor-facade.js?v=456-roof-top').then(m=>image(m.default)),
+  import('./target-manor-facade.js?v=463-chimney-touch').then(m=>image(m.default)),
   import('./target-manor-seal-assets.js?v=457-first-view'),
  ]);
  const [base,closed]=await Promise.all([image(p.default.base),image(p.default.closed)]);

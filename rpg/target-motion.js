@@ -3,7 +3,7 @@ import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-res
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=461-native-room-arch';
+import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=463-chimney-touch';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
 import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
@@ -32,7 +32,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=461-native-room-arch";
+import {createTargetRoom} from "./target-room.js?v=463-chimney-touch";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=462-pond-wake';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -1645,7 +1645,7 @@ window.addEventListener('pointerdown',e=>{
  if(eligible&&e.isPrimary!==false&&!room.active()){
   const point=outdoorTouchPoint(e),stretch=lastPaintedGroundStretch;
   if(stretch?hitsGroundCat(point,stretch):hitsPaintedWalkingCat(point)||hitsPaintedGroundAlert(point))
-   paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+   paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY,stretch:!!stretch};
  }
 },true);
 window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchRoute.move(e);},true);
@@ -1656,7 +1656,7 @@ window.addEventListener('pointerup',e=>{
  const catAtDown=paintedCatTouch;
  paintedCatTouch=null;
  if(touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))
-  routeOutdoor(e,true,null,catAtDown?.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3);
+  routeOutdoor(e,true,null,catAtDown?.id===e.pointerId&&(catAtDown.stretch||Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3));
 },true);
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'||(e.button??0)!==0||e.isPrimary===false)return;
