@@ -90,3 +90,17 @@ test('preference change midway up preserves the displayed root; hard reset remai
  assert.deepEqual([down.x,down.y],[up.x,up.y]);
  assert.equal(options(s,3600,{hardReset:true,reduceMotion:true}),null);
 });
+
+test('tabletop leaf cooldown starts only after the render reports a visible paw contact',()=>{
+ const choice={...groups[2],kind:'table-play',pose:'play',launch:root};
+ for(const visibleContact of [false,true]){
+  const state=createPatioCat(),s=(t,more={})=>options(state,t,{options:[choice],...more});
+  assert.equal(s(0),null);assert.equal(s(3200).kind,'table-play');
+  assert.equal(s(3201).phase,'up');
+  state.markPawVisible(); // an airborne pose is not a played behavior
+  assert.equal(s(3781).phase,'perch');
+  if(visibleContact){assert.equal(s(6781).phase,'perch');state.markPawVisible();}
+  assert.equal(s(6800,{blocked:true}).phase,'down');assert.equal(s(7300),null);
+  assert.equal(s(10500)?.kind,visibleContact?undefined:'table-play');
+ }
+});

@@ -1,5 +1,5 @@
-import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=484-table-play';
-import {createPatioCat} from './target-patio-cat.js?v=486-lap-landing';
+import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=491-painted-paw';
+import {createPatioCat} from './target-patio-cat.js?v=491-painted-paw';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
@@ -259,7 +259,7 @@ const [fishImage,doorImage,legacyBitmaps]=await Promise.all([
 const wakeMode=previewQuery.get('fishwake');
 const fish=createPondFish(fishImage,buffer,{surface:!!batch,contactMark:!batch||wakeMode==='legacy'});
 const patioCat=createPatioCat();
-let patioLeaf=null,patioLeafFrame=null,patioAfterLap=null,patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
+let patioLeaf=null,patioLeafFrame=null,patioPawContact=false,patioAfterLap=null,patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
 const patioCatTrial=new URLSearchParams(location.search).get('patioCat')!=='0';
 if(patioCatTrial&&batch)import('./target-patio-leaf-art.js?v=484-tiny-leaf')
  .then(m=>image(m.patioLeafSource)).then(src=>{
@@ -1385,7 +1385,7 @@ function loop(t){
  else if(standingAllowed&&wasStandingIdle)catStandChoice.finish(t);
  if(!pauseForGroom)
   groomCel=catGroomIdle.sample(t,{eligible:!catPondWatch.holding()&&restCel<0&&groomingAllowed&&c.standingStretchCel<0&&c.alertCel<0,heading:c.heading,departure:catDeparting,hardReset:still.matches||document.hidden},catGroomAssets?.frame);
- c.groomCel=lap?-1:groomCel;patioLeafFrame=null;
+ c.groomCel=lap?-1:groomCel;patioLeafFrame=null;patioPawContact=false;
  if(eastLickBody){c.body=eastLickBody;catIdleMotion.sample(t,false);}
  c.body??=catIdleMotion.sample(t,wake&&!c.walking&&!stretch&&!lap&&!still.matches&&!pettingCat&&c.groomCel<0&&c.standingStretchCel<0&&c.alertCel<0&&c.loafCel<0);
  if(catGroomAssets&&c.heading===1&&c.body.action==='wash')c.body=null;
@@ -1397,7 +1397,7 @@ function loop(t){
   }
   if(patioCatFrame.pose==='play'){
    const play=patioPlayAt(patioCatFrame.poseProgress*tabletopPlayMs);
-   c.patioPlayCel=play.cel;patioLeafFrame=play.leaf;
+   c.patioPlayCel=play.cel;patioLeafFrame=play.leaf;patioPawContact=play.pawContact;
   }
   if(patioCatFrame.pose==='groom'){
    const elapsed=patioCatFrame.poseProgress*patioCatFrame.maxHold;
@@ -1571,6 +1571,8 @@ function loop(t){
    batchOak.paintCanopy(cx,at);batchOutdoors.edge.paintCanopy(cx,at);
    batchSun?.paintDust(cx,at);
    composeEntryCamera(entryCamera);
+   if(patioPawContact&&patioLeaf&&(patioLeafFrame?.alpha??0)>.01&&
+      !affectionPose&&outdoorRestArt?.[c.patioPlayCel])patioCat.markPawVisible();
   }
   if(frame)exitSettlementDrawn=true;
   sampleFps(t,frame,fpsPose,"outdoor");

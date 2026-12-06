@@ -43,7 +43,7 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
    }else if(a.phase!=='down'&&(canceled||expired)){
     a.from=position(a,now);a.phase='down';a.at=now;
    }
-   if(a.phase==='up'&&now-a.at>=UP){a.phase='perch';a.at=now;a.touched=true;}
+   if(a.phase==='up'&&now-a.at>=UP){a.phase='perch';a.at=now;a.touched=a.kind!=='table-play';}
    if(a.phase==='down'&&now-a.at>=DOWN){finish(now);return null;}
    const xy=position(a,now),u=clamp((now-a.at)/(a.phase==='down'?DOWN:UP));
    return {phase:a.phase,kind:a.kind,pose:a.phase==='perch'?a.pose:'hop',
@@ -72,5 +72,8 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   // Preserve endpoints; vertical arc supplies lift rather than stretching cels.
   return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)-Math.sin(Math.PI*t)*(down?9:16)};
  }
- return {sample:view,reset(){active=null;seatId=null;readyAt=Infinity;lastAt=-Infinity;nextSearch=-Infinity;endedAt.clear();failedUntil.clear();}};
+ function markPawVisible(){
+  if(active?.kind==='table-play'&&active.phase==='perch')active.touched=true;
+ }
+ return {sample:view,markPawVisible,reset(){active=null;seatId=null;readyAt=Infinity;lastAt=-Infinity;nextSearch=-Infinity;endedAt.clear();failedUntil.clear();}};
 }
