@@ -262,10 +262,27 @@ const patioCat=createPatioCat();
 let patioLeaf=null,patioLeafFrame=null,patioAfterLap=null,patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
 const patioCatTrial=new URLSearchParams(location.search).get('patioCat')!=='0';
 if(patioCatTrial&&batch)import('./target-patio-leaf-art.js?v=484-tiny-leaf')
- .then(m=>image(m.patioLeafSource)).then(src=>{patioLeaf=src;}).catch(()=>{});
+ .then(m=>image(m.patioLeafSource)).then(src=>{
+  // Preserve the original leaf silhouette. Bake a lighter canopy-facing
+  // tone once so the few pixels stay legible against the dark wood grain.
+  const visible=buffer(src.width,src.height),tone=visible.getContext('2d');
+  tone.filter='brightness(1.30) saturate(1.18)';tone.drawImage(src,0,0);patioLeaf=visible;
+ }).catch(()=>{});
 const patioLeafBoard=new Path2D();
 patioLeafBoard.moveTo(575,342);patioLeafBoard.lineTo(609,315);
 patioLeafBoard.lineTo(764,331);patioLeafBoard.lineTo(734,357);patioLeafBoard.closePath();
+function paintPatioLeaf(){
+   if(patioLeafFrame&&patioLeaf){
+    const {x,y,lift,angle,alpha}=patioLeafFrame;
+    cx.save();cx.clip(patioLeafBoard);
+    const contact=Math.max(0,1-lift/15);
+    cx.globalAlpha=alpha*(.10+.19*contact);cx.fillStyle='#3c2b15';cx.beginPath();
+    cx.ellipse(x+lift*.18,y+.8,6+lift*.22,2+lift*.10,0,0,Math.PI*2);cx.fill();
+    cx.restore();
+    cx.save();cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
+    cx.drawImage(patioLeaf,-15,-13,30,26);cx.restore();
+   }
+}
 function patioCatTargets(seat,now){
  if(!patioCatTrial||!seat||!batchFurniture||!catAuthored||!benchCoilEast||!benchDismountWest)return [];
  const unused=previewPatioLayout.objects.find(o=>o.kind==='patio-chair'&&o.id!==seat.id);
@@ -1527,16 +1544,6 @@ function loop(t){
    fish.paint(cx);
    fishSurfaceWake?.paint(cx,at);
    cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,at);cx.restore();
-   if(patioLeafFrame&&patioLeaf){
-    const {x,y,lift,angle,alpha}=patioLeafFrame;
-    cx.save();cx.clip(patioLeafBoard);
-    const contact=Math.max(0,1-lift/15);
-    cx.globalAlpha=alpha*(.10+.19*contact);cx.fillStyle='#3c2b15';cx.beginPath();
-    cx.ellipse(x+lift*.18,y+.8,6+lift*.22,2+lift*.10,0,0,Math.PI*2);cx.fill();
-    cx.restore();
-    cx.save();cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
-    cx.drawImage(patioLeaf,-8,-7,16,14);cx.restore();
-   }
    // Match the character depth order without giving the case any actor behavior.
    let caseDrawn=!carryPreview.parked;
    // Room actions, movement, follow and seating use the original game state.
@@ -1548,6 +1555,7 @@ function loop(t){
     if(!caseDrawn&&(actor.drawDepth??actor.groundY??actor.y)>=outdoorCaseAnchor.y){
      paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;
     }
+    if(drawsCat)paintPatioLeaf();
     if(drawsCat&&affectionPose)continue;
     paintOutdoorDepthActor(layer,actor,t,at,doorFrame);batchFurniture?.occlude(cx,actor);
     if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
