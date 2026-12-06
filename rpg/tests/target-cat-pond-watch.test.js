@@ -77,12 +77,12 @@ test('a brief submerged fish keeps the planted pose without reporting an invisib
  a.sample(0,input);a.sample(270,input);const before=a.sample(1030,input);
  const dip=a.sample(1047,{...input,fish:[]});
  assert.deepEqual(dip.body,before.body);assert.equal(dip.target,undefined);
- assert.deepEqual(a.sample(1133,input).target,fish[1]);
- a.sample(1160,{...input,fish:[]});
- const release=a.sample(1270,{...input,fish:[]});
+ assert.deepEqual(a.sample(1247,input).target,fish[1]);
+ a.sample(1260,{...input,fish:[]});
+ const release=a.sample(1540,{...input,fish:[]});
  assert.equal(release.body.action,'pond-lift');
  assert.deepEqual(idleDisplacement('cat',release.heading,19,43,57,49,release.body,true),[0,0]);
- assert.equal(a.recover(1438),null);
+ assert.equal(a.recover(1708),null);
 });
 
 test('losing one fish allows one nearby gaze transfer, not a second jump or extended hold',()=>{
@@ -92,11 +92,11 @@ test('losing one fish allows one nearby gaze transfer, not a second jump or exte
  see(0,[first,null,null]);see(300,[first,null,null]);
  const before=see(900,[first,null,null]);assert.deepEqual(before.target,first);
  const dip=see(950,[null,lessNear,near]);assert.equal(dip.target,undefined);assert.deepEqual(dip.body,before.body);
- assert.deepEqual(see(1070,[null,lessNear,near]).target,first);
- const between=see(1200,[null,lessNear,near]);assert.ok(between.target.x>near.x&&between.target.x<first.x);
- assert.deepEqual(see(1330,[null,lessNear,near]).target,near);
- assert.equal(see(1450,[first,lessNear,null]).body.action,'pond-watch');
- assert.equal(see(1560,[first,lessNear,null]).body.action,'pond-lift');
+ assert.deepEqual(see(1230,[null,lessNear,near]).target,first);
+ const between=see(1360,[null,lessNear,near]);assert.ok(between.target.x>near.x&&between.target.x<first.x);
+ assert.deepEqual(see(1490,[null,lessNear,near]).target,near);
+ assert.equal(see(1550,[first,lessNear,null]).body.action,'pond-watch');
+ assert.equal(see(1830,[first,lessNear,null]).body.action,'pond-lift');
  assert.equal(see(3800,[first,near,lessNear]),null);
 });
 
@@ -105,8 +105,8 @@ test('transferred gaze respects a fresh touch without running a new watch',()=>{
    first={x:334,y:830}, near={x:323,y:837};
  const see=(t,fish)=>a.sample(t,{eligible:true,cat,fish});
  see(0,[first]);see(300,[first]);see(900,[first]);see(950,[null,near]);
- see(1070,[null,near]);const cue=see(1200,[null,near]);
- const lift=a.recover(1205,{requested:true});assert.equal(lift.heading,cue.heading);
+ see(1230,[null,near]);const cue=see(1360,[null,near]);
+ const lift=a.recover(1365,{requested:true});assert.equal(lift.heading,cue.heading);
  assert.equal(lift.body.reachX,cue.body.reachX);assert.equal(lift.body.action,'pond-lift');
  assert.equal(see(1500,[first,near]),null);
 });

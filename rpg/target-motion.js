@@ -34,7 +34,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
 import {createTargetRoom} from "./target-room.js?v=473-crouch-dwell";
-import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=476-pond-watch-hold';
+import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=478-pond-continuity';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=462-pond-wake';
@@ -219,6 +219,9 @@ function importLegacyBitmaps(){
 // Keep that transfer parallel without putting the modules on native boot.
 // The native batch supplies its own scene and hinged leaf. Fetch the
 // legacy reference only for a legacy renderer or an absent approved leaf.
+const bootFishImage=image(pondFishArt);
+// Attach a handler now, preserving the later required-image rejection.
+void bootFishImage.catch(()=>{});
 const [legacyOriginal,batch,prefetchedLegacyBitmaps]=await Promise.all([
  referenceJob,batchJob,
  legacyPreview?importLegacyBitmaps():null
@@ -249,7 +252,7 @@ async function loadLegacyBitmaps(){
  return Promise.all([stone.pondStoneArt,patio.patioArt,patch.patch].map(image));
 }
 const [fishImage,doorImage,legacyBitmaps]=await Promise.all([
- image(pondFishArt),wantsLegacy?import('./target-cottage-retouch-art.js?v=091').then(m=>image(m.cottageRetouchArtSrc)):null,wantsLegacy?loadLegacyBitmaps():null
+ bootFishImage,wantsLegacy?import('./target-cottage-retouch-art.js?v=091').then(m=>image(m.cottageRetouchArtSrc)):null,wantsLegacy?loadLegacyBitmaps():null
 ]);
 const wakeMode=previewQuery.get('fishwake');
 const fish=createPondFish(fishImage,buffer,{surface:!!batch,contactMark:!batch||wakeMode==='legacy'});
