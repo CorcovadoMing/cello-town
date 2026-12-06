@@ -132,10 +132,10 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
     // Seat-board penumbra remains diffuse. Anchor the west stool's
     // short darker contact to the two actual post bottoms.
     const table=p.o.id==='patio-table';
-    const contacts=p.o.id==='patio-chair-west'?[[.17,-8],[.78,0]]:table?(layout?.tableContacts??[]):[];
+    const contacts=p.contacts??(p.o.id==='patio-chair-west'?[[.17,-8],[.78,0]]:table?(layout?.tableContacts??[]):[]);
     for(const [f,dy] of contacts){
      ctx.save();ctx.translate(d.x+d.width*f,y+dy);ctx.scale(1,.41);
-     const radius=d.width*(table ? .057 : .139);
+     const radius=d.width*(table ? .057 : p.contacts?.length ? .055 : .139);
      let foot=cache?.[contactIndex];
      if(!foot){
       foot=ctx.createRadialGradient(0,0,0,0,0,radius);
