@@ -263,6 +263,9 @@ let patioLeaf=null,patioLeafFrame=null,patioAfterLap=null,patioCatFrame=null,pat
 const patioCatTrial=new URLSearchParams(location.search).get('patioCat')!=='0';
 if(patioCatTrial&&batch)import('./target-patio-leaf-art.js?v=484-tiny-leaf')
  .then(m=>image(m.patioLeafSource)).then(src=>{patioLeaf=src;}).catch(()=>{});
+const patioLeafBoard=new Path2D();
+patioLeafBoard.moveTo(575,342);patioLeafBoard.lineTo(609,315);
+patioLeafBoard.lineTo(764,331);patioLeafBoard.lineTo(734,357);patioLeafBoard.closePath();
 function patioCatTargets(seat,now){
  if(!patioCatTrial||!seat||!batchFurniture||!catAuthored||!benchCoilEast||!benchDismountWest)return [];
  const unused=previewPatioLayout.objects.find(o=>o.kind==='patio-chair'&&o.id!==seat.id);
@@ -1526,9 +1529,12 @@ function loop(t){
    cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,at);cx.restore();
    if(patioLeafFrame&&patioLeaf){
     const {x,y,lift,angle,alpha}=patioLeafFrame;
-    cx.save();cx.globalAlpha=alpha*.25;cx.fillStyle='#3c2b15';cx.beginPath();
-    cx.ellipse(x,y,6,2,0,0,Math.PI*2);cx.fill();
-    cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
+    cx.save();cx.clip(patioLeafBoard);
+    const contact=Math.max(0,1-lift/15);
+    cx.globalAlpha=alpha*(.10+.19*contact);cx.fillStyle='#3c2b15';cx.beginPath();
+    cx.ellipse(x+lift*.18,y+.8,6+lift*.22,2+lift*.10,0,0,Math.PI*2);cx.fill();
+    cx.restore();
+    cx.save();cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
     cx.drawImage(patioLeaf,-8,-7,16,14);cx.restore();
    }
    // Match the character depth order without giving the case any actor behavior.
@@ -1785,6 +1791,15 @@ function hitsPaintedGroundAlert(point){
  g.drawImage(stamp.pose.sheet,sample.x,sample.y,1,1,0,0,1,1);
  return visiblyPaintedCatColor(g.getImageData(0,0,1,1).data,cx.getImageData(x,y,1,1).data);
 }
+function visiblePatioPerchCat(point){
+ const q=patioCatFrame;
+ if(q?.phase!=='perch'||q.holdHero)return false;
+ const pose=q.pose==='play'?outdoorRestArt?.[lastCat.patioPlayCel]:q.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
+ return !!pose&&visibleCatPixel(point,lastCat,pose,outdoorActorScale(lastCat.groundY));
+}
+function dismissPatioPerch(e){
+ touchRoute.interrupt();patioCatTapCancel=true;status.textContent='橘白貓準備跳回地面。';e.preventDefault();
+}
 function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorldPoint=null){
  if(room.active()||!ready||room.inputLocked())return;
  const p=queuedWorldPoint??outdoorTouchPoint(e);
@@ -1802,13 +1817,7 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
   }
   patioCatTapCancel=true;e.preventDefault();return;
  }
- if(patioCatFrame?.phase==='perch'){
-  const pose=patioCatFrame.pose==='play'?outdoorRestArt?.[lastCat.patioPlayCel]:patioCatFrame.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
-  if(pose&&visibleCatPixel(p,lastCat,pose,outdoorActorScale(lastCat.groundY))){
-   touchRoute.interrupt();patioCatTapCancel=true;status.textContent='橘白貓準備跳回地面。';
-   e.preventDefault();return;
-  }
- }
+ if(visiblePatioPerchCat(p)){dismissPatioPerch(e);return;}
  if(hitsRestingLapCat(p)){
   // A tap on the cat itself is not a second tap on the seat underneath.
   touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';return;
@@ -1902,6 +1911,9 @@ window.addEventListener('pointerdown',e=>{
   if(hitsRestingLapCat(point)){
    paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY,lap:true};return;
   }
+  if(visiblePatioPerchCat(point)){
+   paintedCatTouch={id:e.pointerId,x:e.clientX,y:e.clientY,perch:patioCatFrame.kind,surface:patioCatFrame.surfaceId};return;
+  }
   const walkingOrAlert=!stretch&&(hitsPaintedWalkingCat(point)||hitsPaintedGroundAlert(point));
   const watch=!stretch&&!walkingOrAlert&&!lastCat.walking&&!lastCat.brake&&
    (lastCat.body?.action==='pond-watch'||lastCat.body?.action==='pond-lift')&&hitsWarpedGroundCat(point,lastCat);
@@ -1920,6 +1932,11 @@ window.addEventListener('pointerup',e=>{
  if(catAtDown?.lap&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&
     bench?.state==='seated'&&catLap.view()?.phase==='lap'){
   touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';e.preventDefault();return;
+ }
+ if(catAtDown?.perch&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3){
+  if(patioCatFrame?.phase==='perch'&&patioCatFrame.kind===catAtDown.perch&&patioCatFrame.surfaceId===catAtDown.surface)dismissPatioPerch(e);
+  else{touchRoute.interrupt();e.preventDefault();}
+  return;
  }
   routeOutdoor(e,true,null,!catAtDown?.lap&&catAtDown?.id===e.pointerId&&(
    catAtDown.stretch||Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&(
