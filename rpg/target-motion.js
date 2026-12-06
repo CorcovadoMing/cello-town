@@ -311,7 +311,7 @@ function patioCatTargets(seat,now){
   drawDepth:townBench.depth+.1,rank:3,approachMs:16000});
  if(table&&outdoorRestArt?.length&&patioLeaf)
   options.push({kind:'table-play',pose:'play',heading:1,launch:{x:587,y:365},
-   land:{x:631,y:348},surfaceId:table.id,drawDepth:Math.max(...previewPatioLayout.objects.map(o=>o.depth))+.1,rank:2});
+   land:{x:631,y:348},surfaceId:table.id,drawDepth:Math.max(...previewPatioLayout.objects.map(o=>o.depth))+.1,rank:-.5});
  return options;
 }
 const patioSeat=createPatioSeat({eastAnticipation:()=>!!eastChairCels});let activeChairAnticipation=null;
