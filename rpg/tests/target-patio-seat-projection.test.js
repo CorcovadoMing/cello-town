@@ -16,7 +16,11 @@ test('the two stool models run across the end of the table and keep real contact
   assert.ok(g.feet.every(([x,y])=>x>0&&x<g.width&&y>0&&y<g.height));
   assert.ok(g.faces.every(({outline})=>outline.every(([x,y])=>x>=0&&x<=g.width&&y>=0&&y<=g.height)));
  }
- assert.notDeepEqual(patioStoolGeometry('west').longAxis,patioStoolGeometry('east').longAxis);
+ assert.deepEqual(patioStoolGeometry('west').longAxis,patioStoolGeometry('east').longAxis);
+ const [west,east]=previewPatioLayout.objects.filter(o=>o.kind==='patio-chair');
+ assert.ok(Math.abs((west.seat.x+east.seat.x)/2-table.approach.x)<=2);
+ assert.ok(Math.abs((east.seat.y-west.seat.y)/(east.seat.x-west.seat.x)-.105)<.01);
+ for(const stool of [west,east])assert.equal(stool.catPerch.y,stool.seat.y-15);
 });
 
 test('tap and seated figure face the center from both sides, without retargeting approach',()=>{

@@ -14,15 +14,16 @@ test('the isolated preview moves furniture hit art and seat pin together without
  assert.equal(patioFootAt(666,403,objects)?.id,'patio-table');
  for(const o of objects){
   const base=patioObjects.find(b=>b.id===o.id);
-  assert.equal(o.depth,base.depth+dy);
-  assert.deepEqual(o.solid,base.solid.map(([x,y])=>[x+dx,y+dy]));
-  if(!base.seat){assert.deepEqual(o.hit,base.hit.map(([x,y])=>[x+dx,y+dy]));continue;}
-  assert.ok(o.hit.every(([,y])=>y>=386),'empty lawn above short bench is not clickable');
-  const center=base.seat.x+dx;
+  const ax=o.artOffset?.x??0,ay=o.artOffset?.y??0;
+  assert.equal(o.depth,base.depth+dy+ay);
+  assert.deepEqual(o.solid,base.solid.map(([x,y])=>[x+dx+ax,y+dy+ay]));
+  if(!base.seat){assert.deepEqual(o.hit,base.hit.map(([x,y])=>[x+dx+ax,y+dy+ay]));continue;}
+  assert.ok(o.hit.every(([,y])=>y>=386+ay),'empty lawn above short bench is not clickable');
+  const center=base.seat.x+dx+ax;
   assert.equal(patioAt(center,356,objects),undefined);
-  assert.equal(patioAt(center,403,objects)?.id,o.id);
-  assert.deepEqual(o.seat,{...base.seat,x:base.seat.x+dx,y:base.seat.y+dy,depth:base.seat.depth+dy});
-  assert.deepEqual(o.approach,{...base.approach,x:base.approach.x+dx,y:base.approach.y+dy});
+  assert.equal(patioAt(center,o.seat.y-15,objects)?.id,o.id);
+  assert.deepEqual(o.seat,{...base.seat,x:base.seat.x+dx+ax,y:base.seat.y+dy+ay,depth:base.seat.depth+dy+ay});
+  assert.deepEqual(o.approach,{...base.approach,x:base.approach.x+dx+ax,y:base.approach.y+dy+ay});
   assert.equal(nearestPatioSeat(o.approach,76,objects),o);
   const seat=createPatioSeat();
   const route={findPath:(_here,dest)=>[dest]};
@@ -49,7 +50,10 @@ test('optional preview binding moves real drawImage and foot shadow transforms b
  const d=generatedPatioParts['patio-chair-west'].dest;
  assert.deepEqual(oldFeet.slice(1,3),[[ 'translate',d.x+d.width*.17,d.y+d.height-10 ],
   [ 'translate',d.x+d.width*.78,d.y+d.height-2 ]]);
- for(const [i,p] of newBlits.entries())assert.deepEqual(p,[...oldBlits[i].slice(0,6),oldBlits[i][6]-155,oldBlits[i][7]-100,...oldBlits[i].slice(8)]);
+ for(const [i,p] of newBlits.entries()){
+  const off=previewPatioLayout.objects[i].artOffset??{x:0,y:0};
+  assert.deepEqual(p,[...oldBlits[i].slice(0,6),oldBlits[i][6]-155+off.x,oldBlits[i][7]-100+off.y,...oldBlits[i].slice(8)]);
+ }
  const table=generatedPatioParts['patio-table'].dest;
  assert.deepEqual(newFeet.slice(4,6),[
   ['translate',table.x-155+table.width*.163,table.y-100+table.height-14],
@@ -58,7 +62,8 @@ test('optional preview binding moves real drawImage and foot shadow transforms b
  const unchangedFeet=newFeet.filter((_,i)=>i!==4&&i!==5);
  for(const [i,p] of unchangedFeet.entries()){
   assert.equal(p[0],'translate');
-  assert.ok(Math.abs(p[1]-(oldFeet[i][1]-155))<1e-9);
-  assert.ok(Math.abs(p[2]-(oldFeet[i][2]-100))<1e-9);
+  const off=previewPatioLayout.objects[i<3?0:i===3?1:2].artOffset??{x:0,y:0};
+  assert.ok(Math.abs(p[1]-(oldFeet[i][1]-155+off.x))<1e-9);
+  assert.ok(Math.abs(p[2]-(oldFeet[i][2]-100+off.y))<1e-9);
  }
 });

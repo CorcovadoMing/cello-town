@@ -10,11 +10,11 @@ test('patio wood is traced separately from the two real side paths',()=>{
  assert.equal(patioAt(664,344,objects)?.id,'patio-table');
  assert.equal(patioAt(593,393,objects)?.id,'patio-table');
  assert.equal(patioAt(716,413,objects)?.id,'patio-table');
- for(const [x,y] of [[578,375],[763,373],[659,398]])assert.equal(patioAt(x,y,objects),undefined);
+ for(const [x,y] of [[578,365],[763,373],[659,398]])assert.equal(patioAt(x,y,objects),undefined);
  assert.equal(patioAt(795,407,objects)?.id,'patio-chair-east');
  assert.equal(patioObjects.some(o=>o.wood),false);
  const nav=createTargetNavigation(13,new Set(),objects);
- for(const [x,y] of [[578,375],[763,373]])assert.equal(nav.isWalkable(x,y),true);
+ for(const [x,y] of [[578,365],[763,373]])assert.equal(nav.isWalkable(x,y),true);
  assert.equal(patioFootAt(659,398,objects)?.id,'patio-table');
  assert.equal(nav.isWalkable(659,398),false);
 });

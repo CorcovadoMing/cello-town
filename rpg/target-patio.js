@@ -55,10 +55,18 @@ export const previewPatioLayout={...outdoorPlacement,
  tableContacts:[[.163,-12],[.756,-1]],objects:outdoorPlacement.objects.map(prop=>{
  if(prop.kind==='patio-table')return {...prop,wood:previewPatioTableWood};
  if(prop.kind!=='patio-chair')return prop;
- const left=prop.id.endsWith('west')?504:764;
+ const west=prop.id.endsWith('west');
+ // Arrange both stools on the table's projected long axis, with matching
+ // clearance at the ends. Move art, walkable footprint, target, and pose together.
+ const dx=west?12:-12,dy=west?-11:12,left=(west?504:764)+dx;
+ const relocate=point=>({...point,x:point.x+dx,y:point.y+dy});
  // The new seat is backless: don't trigger the old tall chair silhouette
  // by clicking empty lawn over it. Keep solid feet and approach unchanged.
- return {...prop,bootFloorOffset:8,hit:[[left,386],[left+69,386],[left+73,406],[left+69,428],[left,428]]};
+ return {...prop,artOffset:{x:dx,y:dy},depth:prop.depth+dy,
+  solid:prop.solid.map(([x,y])=>[x+dx,y+dy]),approach:relocate(prop.approach),
+  seat:{...relocate(prop.seat),depth:prop.seat.depth+dy},
+  catPerch:{x:prop.seat.x+dx,y:400+dy},catLaunch:{x:prop.seat.x+dx-16,y:west?365:372},
+  bootFloorOffset:8,hit:[[left,386+dy],[left+69,386+dy],[left+73,406+dy],[left+69,428+dy],[left,428+dy]]};
 })};
 const q=p=>p.hit??p.solid;
 function inside(list,x,y){
@@ -92,7 +100,7 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
   const specification=artParts?.[o.id];
   if(specification){
    const {dest}=specification;
-   return {...specification,o,dest:layout?{...dest,x:dest.x+layout.dx,y:dest.y+layout.dy}:dest};
+   return {...specification,o,dest:layout?{...dest,x:dest.x+layout.dx+(o.artOffset?.x??0),y:dest.y+layout.dy+(o.artOffset?.y??0)}:dest};
   }
   if(!fullSource)return null;
   const clip=bounds(o.hit),l=Math.max(clip.x,plate.x),r=Math.min(clip.x+clip.width,plate.x+plate.width);

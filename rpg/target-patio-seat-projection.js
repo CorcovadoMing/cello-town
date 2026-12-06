@@ -11,7 +11,7 @@ const uv={
 };
 export function patioStoolGeometry(side){
  if(side!=='west'&&side!=='east')throw new TypeError('Expected west or east patio stool');
- const center=[36,35], yaw=side==='west'?-.12:.12;
+ const center=[36,35], yaw=0;
  const project=([x,y,z])=>{
   const a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);
   return [center[0]+tableAxis[0]*a+acrossTable[0]*b,center[1]+tableAxis[1]*a+acrossTable[1]*b-z];
