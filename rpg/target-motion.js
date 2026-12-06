@@ -1801,7 +1801,10 @@ function hitsPaintedGroundAlert(point){
 }
 function visiblePatioPerchCat(point){
  const q=patioCatFrame;
- if(q?.phase!=='perch'||q.holdHero)return false;
+ if(!q||q.phase==='approach'||q.holdHero)return false;
+ const air=q.phase==='up'?benchCoilEast?.[lastCat.takeoff?.cel]:q.phase==='down'?benchDismountWest?.[lastCat.dismount?.cel]:null;
+ if(air)return visibleCatPixel(point,lastCat,air,outdoorActorScale(lastCat.groundY));
+ if(q.phase!=='perch')return false;
  const pose=q.pose==='play'?outdoorRestArt?.[lastCat.patioPlayCel]:q.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
  return !!pose&&visibleCatPixel(point,lastCat,pose,outdoorActorScale(lastCat.groundY));
 }
@@ -1942,7 +1945,7 @@ window.addEventListener('pointerup',e=>{
   touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';e.preventDefault();return;
  }
  if(catAtDown?.perch&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3){
-  if(patioCatFrame?.phase==='perch'&&patioCatFrame.kind===catAtDown.perch&&patioCatFrame.surfaceId===catAtDown.surface)dismissPatioPerch(e);
+  if(patioCatFrame&&patioCatFrame.phase!=='approach'&&patioCatFrame.kind===catAtDown.perch&&patioCatFrame.surfaceId===catAtDown.surface)dismissPatioPerch(e);
   else{touchRoute.interrupt();e.preventDefault();}
   return;
  }
