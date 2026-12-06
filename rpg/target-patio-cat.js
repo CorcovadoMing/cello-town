@@ -15,12 +15,18 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   if(active?.touched)endedAt.set(active.kind,now);
   active=null;readyAt=now+DWELL;
  }
- function view(now,{seat,cat,options=[],walkable=()=>false,blocked=false,hardReset=false,approachFailed=false}={}){
+ function view(now,{seat,cat,options=[],walkable=()=>false,blocked=false,hardReset=false,reduceMotion=false,approachFailed=false}={}){
   if(!Number.isFinite(now)||now<lastAt) return null;
   lastAt=now;
   const entered=seat?.id!==seatId;
   if(entered){seatId=seat?.id;readyAt=now+DWELL;nextSearch=readyAt;}
   if(hardReset){finish(now);return null;}
+  // Reduced motion prevents new activity. If already aloft, land on the
+  // original walkable root before releasing the grounded companion.
+  if(reduceMotion){
+   if(!active||active.phase==='approach'){finish(now);return null;}
+   blocked=true;
+  }
   if(active){
    const a=active;
    const expired=a.phase==='perch'&&now-a.at>=a.hold;

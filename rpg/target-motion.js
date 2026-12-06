@@ -1,5 +1,5 @@
 import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=484-table-play';
-import {createPatioCat} from './target-patio-cat.js?v=484-table-play';
+import {createPatioCat} from './target-patio-cat.js?v=486-lap-landing';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
@@ -1196,7 +1196,7 @@ function loop(t){
   patioCatFrame=patioCat.sample(t,{seat:seatedView,cat:patioGround,options:()=>patioCatTargets(seatedView,t),
    walkable:p=>nav.isWalkable(p.x,p.y),
    blocked:patioCatTapCancel||!!lap||!!stretch||!!petLead||heroPetRouteActive||heroPet.active()||companion.behavior().mode==='called',
-   hardReset:still.matches||document.hidden||!!entryAction||!!exitClose,approachFailed:patioCatApproachFailed});
+   hardReset:document.hidden||!!entryAction||!!exitClose,reduceMotion:still.matches,approachFailed:patioCatApproachFailed});
   patioCatApproachFailed=false;patioCatTapCancel=false;
  }
  if(patioAfterLap&&previousPatioCat?.holdHero&&!patioCatFrame?.holdHero){

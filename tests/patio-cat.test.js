@@ -65,3 +65,28 @@ test('route failure/motion preference shortcut leaves control and releases visua
  assert.equal(options(state,6411,{cat:next.goal}).phase,'up');
  assert.equal(options(state,6412,{hardReset:true}),null);
 });
+
+test('reduced motion finishes an existing descent but never starts another activity',()=>{
+ const s=createPatioCat();
+ options(s,0);options(s,3200);options(s,3201);
+ const perch=options(s,3781);
+ const down=options(s,3800,{reduceMotion:true});
+ assert.deepEqual([down.x,down.y],[perch.x,perch.y]);
+ assert.equal(down.phase,'down');
+ assert.equal(down.holdHero,true);
+ assert.equal(options(s,4299,{reduceMotion:true}).phase,'down');
+ assert.equal(options(s,4300,{reduceMotion:true}),null);
+ assert.equal(options(s,40000,{reduceMotion:true}),null);
+ assert.equal(options(s,43199),null);
+ assert.equal(options(s,43200).kind,'bench');
+});
+
+test('preference change midway up preserves the displayed root; hard reset remains immediate',()=>{
+ const s=createPatioCat();
+ options(s,0);options(s,3200);options(s,3201);
+ const up=options(s,3500);
+ const down=options(s,3500,{reduceMotion:true});
+ assert.equal(down.phase,'down');
+ assert.deepEqual([down.x,down.y],[up.x,up.y]);
+ assert.equal(options(s,3600,{hardReset:true,reduceMotion:true}),null);
+});
