@@ -1,4 +1,5 @@
-import {createPatioCat} from './target-patio-cat.js?v=483-patio-seat-and-lap';
+import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=484-table-play';
+import {createPatioCat} from './target-patio-cat.js?v=484-table-play';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
@@ -258,8 +259,10 @@ const [fishImage,doorImage,legacyBitmaps]=await Promise.all([
 const wakeMode=previewQuery.get('fishwake');
 const fish=createPondFish(fishImage,buffer,{surface:!!batch,contactMark:!batch||wakeMode==='legacy'});
 const patioCat=createPatioCat();
-let patioAfterLap=null,patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
+let patioLeaf=null,patioLeafFrame=null,patioAfterLap=null,patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
 const patioCatTrial=new URLSearchParams(location.search).get('patioCat')!=='0';
+if(patioCatTrial&&batch)import('./target-patio-leaf-art.js?v=484-tiny-leaf')
+ .then(m=>image(m.patioLeafSource)).then(src=>{patioLeaf=src;}).catch(()=>{});
 function patioCatTargets(seat,now){
  if(!patioCatTrial||!seat||!batchFurniture||!catAuthored||!benchCoilEast||!benchDismountWest)return [];
  const unused=previewPatioLayout.objects.find(o=>o.kind==='patio-chair'&&o.id!==seat.id);
@@ -285,7 +288,10 @@ function patioCatTargets(seat,now){
  // from its open left end. The distant perch never teleports with the player.
  if(loafArt)options.push({kind:'long-bench',pose:'rest',heading:1,
   launch:{x:1390,y:460},land:{x:1444,y:422},surfaceId:townBench.id,
-  drawDepth:townBench.depth+.1,rank:2,approachMs:16000});
+  drawDepth:townBench.depth+.1,rank:3,approachMs:16000});
+ if(table&&outdoorRestArt?.length&&patioLeaf)
+  options.push({kind:'table-play',pose:'play',heading:1,launch:{x:587,y:365},
+   land:{x:631,y:348},surfaceId:table.id,drawDepth:Math.max(...previewPatioLayout.objects.map(o=>o.depth))+.1,rank:2});
  return options;
 }
 const patioSeat=createPatioSeat({eastAnticipation:()=>!!eastChairCels});let activeChairAnticipation=null;
@@ -748,7 +754,7 @@ function paint(layer,actor,now,g=cx){
   g.save();g.translate(actor.x,actor.y);g.scale(zoom,zoom);g.imageSmoothingEnabled=false;
   g.drawImage(p.sheet,...p.rect,-p.foot,-h,w,h);g.restore();return;
  }
- const nativeStretch=isPet&&actor.standingStretchCel>=0?standingStretch?.poses[actor.standingStretchCel]:
+ const nativeStretch=isPet&&actor.patioPlayCel>=0?outdoorRestArt?.[actor.patioPlayCel]:isPet&&actor.standingStretchCel>=0?standingStretch?.poses[actor.standingStretchCel]:
   isPet&&actor.alertCel>=0?standingAlert?.poses[actor.alertCel]:
   isPet&&actor.loafCel>=0?(catLoafIdle.fullBody()&&!actor.placeAboveBench?outdoorRestArt?.[actor.loafCel]:null)??loafArt?.[actor.loafCel]:null;
  const step=isPet&&!nativeStretch&&stretch&&!stretch.native?stretchFrame(Math.max(0,now-stretch.at),petStretch.length):-1;
@@ -1187,7 +1193,7 @@ function loop(t){
  const catSeatView=seatedView?{...seatedView,hidden:seatedPatioHidesCat(seatedView,lastCat)}:null;
  const previousPatioCat=patioCatFrame,patioGround=patioCatTrial?companion.view():null;
  if(patioCatTrial){
-  patioCatFrame=patioCat.sample(t,{seat:seatedView,cat:patioGround,options:patioCatTargets(seatedView,t),
+  patioCatFrame=patioCat.sample(t,{seat:seatedView,cat:patioGround,options:()=>patioCatTargets(seatedView,t),
    walkable:p=>nav.isWalkable(p.x,p.y),
    blocked:patioCatTapCancel||!!lap||!!stretch||!!petLead||heroPetRouteActive||heroPet.active()||companion.behavior().mode==='called',
    hardReset:still.matches||document.hidden||!!entryAction||!!exitClose,approachFailed:patioCatApproachFailed});
@@ -1359,7 +1365,7 @@ function loop(t){
  else if(standingAllowed&&wasStandingIdle)catStandChoice.finish(t);
  if(!pauseForGroom)
   groomCel=catGroomIdle.sample(t,{eligible:!catPondWatch.holding()&&restCel<0&&groomingAllowed&&c.standingStretchCel<0&&c.alertCel<0,heading:c.heading,departure:catDeparting,hardReset:still.matches||document.hidden},catGroomAssets?.frame);
- c.groomCel=lap?-1:groomCel;
+ c.groomCel=lap?-1:groomCel;patioLeafFrame=null;
  if(eastLickBody){c.body=eastLickBody;catIdleMotion.sample(t,false);}
  c.body??=catIdleMotion.sample(t,wake&&!c.walking&&!stretch&&!lap&&!still.matches&&!pettingCat&&c.groomCel<0&&c.standingStretchCel<0&&c.alertCel<0&&c.loafCel<0);
  if(catGroomAssets&&c.heading===1&&c.body.action==='wash')c.body=null;
@@ -1368,6 +1374,10 @@ function loop(t){
   if(patioCatFrame.pose==='rest'){
    const elapsed=patioCatFrame.poseProgress*patioCatFrame.maxHold;
    c.loafCel=elapsed<780?catLapLoafCel('settle',elapsed):catLapLoafCel('lap',elapsed-780);
+  }
+  if(patioCatFrame.pose==='play'){
+   const play=patioPlayAt(patioCatFrame.poseProgress*tabletopPlayMs);
+   c.patioPlayCel=play.cel;patioLeafFrame=play.leaf;
   }
   if(patioCatFrame.pose==='groom'){
    const elapsed=patioCatFrame.poseProgress*patioCatFrame.maxHold;
@@ -1514,6 +1524,13 @@ function loop(t){
    fish.paint(cx);
    fishSurfaceWake?.paint(cx,at);
    cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,at);cx.restore();
+   if(patioLeafFrame&&patioLeaf){
+    const {x,y,lift,angle,alpha}=patioLeafFrame;
+    cx.save();cx.globalAlpha=alpha*.25;cx.fillStyle='#3c2b15';cx.beginPath();
+    cx.ellipse(x,y,6,2,0,0,Math.PI*2);cx.fill();
+    cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
+    cx.drawImage(patioLeaf,-8,-7,16,14);cx.restore();
+   }
    // Match the character depth order without giving the case any actor behavior.
    let caseDrawn=!carryPreview.parked;
    // Room actions, movement, follow and seating use the original game state.
@@ -1786,7 +1803,7 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
   patioCatTapCancel=true;e.preventDefault();return;
  }
  if(patioCatFrame?.phase==='perch'){
-  const pose=patioCatFrame.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
+  const pose=patioCatFrame.pose==='play'?outdoorRestArt?.[lastCat.patioPlayCel]:patioCatFrame.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
   if(pose&&visibleCatPixel(p,lastCat,pose,outdoorActorScale(lastCat.groundY))){
    touchRoute.interrupt();patioCatTapCancel=true;status.textContent='橘白貓準備跳回地面。';
    e.preventDefault();return;

@@ -1,6 +1,6 @@
 // The companion's real navigation root stays at the launch point while
 // airborne/on furniture. This state supplies only a temporary render root.
-const HOLD={lap:11000,bench:17000,table:17443,"long-bench":24500};
+const HOLD={lap:11000,bench:17000,table:17443,"table-play":8400,"long-bench":24500};
 const UP=580, DOWN=500, APPROACH_LIMIT=7600, DWELL=3200;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -9,7 +9,7 @@ const copy=p=>({x:p.x,y:p.y});
 const ease=n=>n*n*(3-2*n);
 const lerp=(a,b,t)=>a+(b-a)*t;
 export function createPatioCat({repeatMs=30*60*1000}={}){
- let active=null,seatId=null,readyAt=Infinity,lastAt=-Infinity;
+ let active=null,seatId=null,readyAt=Infinity,lastAt=-Infinity,nextSearch=-Infinity;
  const endedAt=new Map(),failedUntil=new Map();
  function finish(now){
   if(active?.touched)endedAt.set(active.kind,now);
@@ -19,7 +19,7 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   if(!Number.isFinite(now)||now<lastAt) return null;
   lastAt=now;
   const entered=seat?.id!==seatId;
-  if(entered){seatId=seat?.id;readyAt=now+DWELL;}
+  if(entered){seatId=seat?.id;readyAt=now+DWELL;nextSearch=readyAt;}
   if(hardReset){finish(now);return null;}
   if(active){
    const a=active;
@@ -48,13 +48,13 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
     holdHero:a.kind==='lap',
     maxHold:a.hold,poseProgress:a.phase==='perch'?clamp((now-a.at)/a.hold):u};
   }
-  if(blocked||!seat?.id||!point(cat)||now<readyAt)return null;
-  const choice=options.filter(o=>Object.hasOwn(HOLD,o.kind)&&point(o.launch)&&point(o.land)&&
+  if(blocked||!seat?.id||!point(cat)||now<readyAt||now<nextSearch)return null;
+  const choice=(typeof options==='function'?options():options).filter(o=>Object.hasOwn(HOLD,o.kind)&&point(o.launch)&&point(o.land)&&
    typeof o.surfaceId==='string'&&Number.isFinite(o.drawDepth)&&Number.isInteger(o.heading)&&o.heading>=0&&o.heading<8&&
    ['lap','rest','groom','play'].includes(o.pose)&&distance(o.land,o.launch)>4&&
    walkable(o.launch)&&now>=(failedUntil.get(o.kind)??-Infinity)&&now-(endedAt.get(o.kind)??-Infinity)>=repeatMs)
    .sort((a,b)=>(endedAt.get(a.kind)??-1)-(endedAt.get(b.kind)??-1)||(a.rank??0)-(b.rank??0)||distance(cat,a.launch)-distance(cat,b.launch))[0];
-  if(!choice)return null;
+  if(!choice){nextSearch=now+300;return null;}
   active={...choice,hold:choice.kind==='table'&&Number.isFinite(choice.durationMs)&&choice.durationMs>=15000?choice.durationMs:HOLD[choice.kind],launch:copy(choice.launch),land:copy(choice.land),at:now,phase:'approach',seatId:seat.id};
   return {phase:'approach',kind:active.kind,goal:copy(active.launch)};
  }
@@ -66,5 +66,5 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   // Preserve endpoints; vertical arc supplies lift rather than stretching cels.
   return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)-Math.sin(Math.PI*t)*(down?9:16)};
  }
- return {sample:view,reset(){active=null;seatId=null;readyAt=Infinity;lastAt=-Infinity;endedAt.clear();failedUntil.clear();}};
+ return {sample:view,reset(){active=null;seatId=null;readyAt=Infinity;lastAt=-Infinity;nextSearch=-Infinity;endedAt.clear();failedUntil.clear();}};
 }
