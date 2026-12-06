@@ -1,4 +1,4 @@
-import {createPatioCat} from './target-patio-cat.js?v=482-patio-cat';
+import {createPatioCat} from './target-patio-cat.js?v=483-patio-seat-and-lap';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
@@ -45,7 +45,7 @@ import {pondFishArt} from './target-pond-fish-art.js?v=088';
 import {createSurfaceLife} from './target-surface-life.js?v=094';
 import {createPondPixelLayer} from './target-pond-layer.js?v=099';
 import {makeAfternoonAir,airBounds} from './target-afternoon-air.js?v=088';
-import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=482-aligned-patio';
+import {bindPatioArtwork,createPatioSeat,generatedPatioParts,nearestPatioSeat,patioAt,previewPatioLayout} from './target-patio.js?v=483-raised-stools';
 import {createTargetNavigation, inPond, objectAt, targetObjects, targetSize} from './target-ground.js?v=432-nav-module-share';
 import {canRiseWhileLapSettles} from './target-cat-lap-whole.js?v=435-lap-grounded-rise';
 import {townBench,benchApproach,benchFeet,benchLapSupport,benchSitDuration,benchSitProgressMs,benchPose,benchTapHit,benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=309-thigh-contact';
@@ -110,7 +110,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=482-aligned-patio').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=483-raised-stools').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -258,13 +258,22 @@ const [fishImage,doorImage,legacyBitmaps]=await Promise.all([
 const wakeMode=previewQuery.get('fishwake');
 const fish=createPondFish(fishImage,buffer,{surface:!!batch,contactMark:!batch||wakeMode==='legacy'});
 const patioCat=createPatioCat();
-let patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
+let patioAfterLap=null,patioCatFrame=null,patioCatApproachFailed=false,patioCatRoute=null,patioCatTapCancel=false;
 const patioCatTrial=new URLSearchParams(location.search).get('patioCat')!=='0';
 function patioCatTargets(seat,now){
  if(!patioCatTrial||!seat||!batchFurniture||!catAuthored||!benchCoilEast||!benchDismountWest)return [];
  const unused=previewPatioLayout.objects.find(o=>o.kind==='patio-chair'&&o.id!==seat.id);
  const table=previewPatioLayout.objects.find(o=>o.kind==='patio-table');
  const options=[];
+ const occupied=previewPatioLayout.objects.find(o=>o.id===seat.id);
+ // Lap: keep the fully seated figure at its own root. The cat
+ // lands slightly forward on the thighs and never changes hero scale.
+ if(loafArt&&occupied){
+  const towards=seat.heading===2?1:-1;
+  options.push({kind:'lap',pose:'rest',heading:1,surfaceId:occupied.id,
+   launch:occupied.catLaunch,land:{x:seat.x+towards*9,y:seat.y-19},
+   drawDepth:seat.depth+.5,rank:-1});
+ }
  // North-side launches keep the arc above, not through, the legs/front
  // fascia. These roots are registered to the current preview arrangement.
  if(unused&&loafArt){
@@ -272,6 +281,11 @@ function patioCatTargets(seat,now){
  }
  if(table&&catGroomAssets?.poses.length&&catGroomAssets.activeMs>=15000&&faceWashCadence.ready(now))
   options.push({kind:'table',pose:'groom',heading:1,launch:{x:587,y:365},land:{x:631,y:348},surfaceId:table.id,durationMs:catGroomAssets.duration,drawDepth:Math.max(...previewPatioLayout.objects.map(o=>o.depth))+.1,rank:1});
+ // Walk around the foot of the actual manor bench before hopping up
+ // from its open left end. The distant perch never teleports with the player.
+ if(loafArt)options.push({kind:'long-bench',pose:'rest',heading:1,
+  launch:{x:1390,y:460},land:{x:1444,y:422},surfaceId:townBench.id,
+  drawDepth:townBench.depth+.1,rank:2,approachMs:16000});
  return options;
 }
 const patioSeat=createPatioSeat({eastAnticipation:()=>!!eastChairCels});let activeChairAnticipation=null;
@@ -709,7 +723,7 @@ function reset(paint=true){
  heroPet.cancel();catPetResponse.reset();heroPetRouteActive=false;heroPetPose=null;autoPetStudy=0;autoPetTurn=null;
  touchRoute.reset();
  if(room.active())room.exit();
- catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();patioCat.reset();patioCatFrame=null;patioCatApproachFailed=false;heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;lapPairedFace=null;
+ catRecallPivot.reset();doorFacing=null;roomEpoch++;roomIntent=null;heroLanding=catBrake=null;authoredHeroStride=null;authoredCatStride=null;heroDrawSupport=null;catDrawSupport=null;patioSeat.reset();patioCat.reset();patioAfterLap=null;patioCatFrame=null;patioCatApproachFailed=false;heroIdleMotion.reset();heroStrapIdle.reset();heroNotice.reset();heroStrapReleasing=heroStrapNeutral=false;catIdleMotion.reset();catGroomIdle.reset();catLap.reset();lapAffection.reset();lapAffectionFrame=null;lapPairedFace=null;
  door.leave(performance.now(),true);lastDoor=0;plantWind?.clear();pondPixels?.clear();air?.clear();lilies?.clear();
  eastLickRelease.reset();catLoafIdle.reset();catStretchIdle.reset();catStretchReturn.reset();catAlertIdle.reset();catAlertReturn.reset();catStandChoice.reset();catPondWatch.reset();catWatchingPond=null;player={...initial,locomotionMode:'walk',walking:false,facing:1,heading:1,travel:0};catHeading=1;lastCat={...catHome};stretch=null;bench=null;lastPaintedGroundStretch=lastPaintedGroundAlert=lastPaintedWalkingCat=paintedCatTouch=null;companion=createCompanion({navigation:nav,initial:catHome,gap:62,pace:230,catchUp:315,runPace:315,temperament:true,idleClearance:true});catArrival=0;path=[];keys.clear();wake=false;heroGait=null;petGait=null;lastDraw='';treeStart=null;treeVisible=false;treeFrameAt=-Infinity;fish.reset();
  if(wantsLegacy){roadRest.render(0,null);cx.drawImage(furnished,0,0);roadRest.paint(cx);hosta.advance(0);hosta.paint(cx);fish.paint(cx);lilies.paint(cx);doorArt.paint(cx,0);}
@@ -1178,6 +1192,9 @@ function loop(t){
    blocked:patioCatTapCancel||!!lap||!!stretch||!!petLead||heroPetRouteActive||heroPet.active()||companion.behavior().mode==='called',
    hardReset:still.matches||document.hidden||!!entryAction||!!exitClose,approachFailed:patioCatApproachFailed});
   patioCatApproachFailed=false;patioCatTapCancel=false;
+ }
+ if(patioAfterLap&&previousPatioCat?.holdHero&&!patioCatFrame?.holdHero){
+  const resume=patioAfterLap;patioAfterLap=null;queueMicrotask(resume);
  }
  const onPatio=patioCatFrame&&patioCatFrame.phase!=='approach';
  if(patioCatFrame?.phase!=='approach')patioCatRoute=null;
@@ -1757,8 +1774,19 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  // The pond is not a destination. Disarm tap pairing without cancelling
  // a character action that was already accepted on land.
  if(inPond(p.x,p.y)){touchRoute.interrupt();e.preventDefault();return;}
+ if(patioCatFrame?.holdHero){
+  // A tap on the lap cat is a cat interaction; a newer destination
+  // overrides a previous destination but cannot stand through the cat.
+  const art=patioCatFrame.phase==='perch'&&loafArt?.[lastCat.loafCel];
+  if(!art||!visibleCatPixel(p,lastCat,art,outdoorActorScale(lastCat.groundY))){
+   patioAfterLap=()=>routeOutdoor(e,touch,queuedMode,false,p);
+  }else{
+   patioAfterLap=null;touchRoute.interrupt();
+  }
+  patioCatTapCancel=true;e.preventDefault();return;
+ }
  if(patioCatFrame?.phase==='perch'){
-  const pose=patioCatFrame.kind==='bench'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
+  const pose=patioCatFrame.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
   if(pose&&visibleCatPixel(p,lastCat,pose,outdoorActorScale(lastCat.groundY))){
    touchRoute.interrupt();patioCatTapCancel=true;status.textContent='橘白貓準備跳回地面。';
    e.preventDefault();return;

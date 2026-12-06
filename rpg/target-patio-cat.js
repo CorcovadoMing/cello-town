@@ -1,6 +1,6 @@
 // The companion's real navigation root stays at the launch point while
 // airborne/on furniture. This state supplies only a temporary render root.
-const HOLD={lap:11000,bench:17000,table:17443};
+const HOLD={lap:11000,bench:17000,table:17443,"long-bench":24500};
 const UP=580, DOWN=500, APPROACH_LIMIT=7600, DWELL=3200;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -26,7 +26,7 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
    const expired=a.phase==='perch'&&now-a.at>=a.hold;
    const canceled=blocked||!seat||seat.id!==a.seatId;
    if(a.phase==='approach'){
-    if(canceled||approachFailed||!point(cat)||!walkable(a.launch)||now-a.at>=APPROACH_LIMIT){
+    if(canceled||approachFailed||!point(cat)||!walkable(a.launch)||now-a.at>=Math.max(APPROACH_LIMIT,Math.min(16000,a.approachMs||0))){
      if(!canceled)failedUntil.set(a.kind,now+15000);
      finish(now);return null;
     }

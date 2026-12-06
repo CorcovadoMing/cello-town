@@ -13,6 +13,7 @@ test('the two stool models run across the end of the table and keep real contact
   assert.ok(dx<0&&dy>0,'uses common receding direction, not a mirror or the table long edge');
   assert.ok(Math.abs(dy/dx-long[1]/long[0])>.45);
   assert.equal(g.feet.length,4);
+  assert.ok(Math.abs((g.feet.reduce((sum,f)=>sum+f[1],0)/4)-(a[1]+b[1])/2-32)<.002);
   assert.ok(g.feet.every(([x,y])=>x>0&&x<g.width&&y>0&&y<g.height));
   assert.ok(g.faces.every(({outline})=>outline.every(([x,y])=>x>=0&&x<=g.width&&y>=0&&y<=g.height)));
  }
@@ -20,7 +21,7 @@ test('the two stool models run across the end of the table and keep real contact
  const [west,east]=previewPatioLayout.objects.filter(o=>o.kind==='patio-chair');
  assert.ok(Math.abs((west.seat.x+east.seat.x)/2-table.approach.x)<=2);
  assert.ok(Math.abs((east.seat.y-west.seat.y)/(east.seat.x-west.seat.x)-.105)<.01);
- for(const stool of [west,east])assert.equal(stool.catPerch.y,stool.seat.y-15);
+ for(const stool of [west,east])assert.equal(stool.catPerch.y,stool.seat.y-27);
 });
 
 test('tap and seated figure face the center from both sides, without retargeting approach',()=>{

@@ -1,7 +1,8 @@
 // The installed stools are 90° off: both inherited the table's long axis.
 // Rotate the solid wooden model before projection, not an already projected
-// sprite. The tabletop, shared ground, route and seated hero are untouched.
-const size={width:72,height:51};
+// sprite. Heel contact is fixed; raise the solid planks to the seated hip.
+// Both stools share the same world size and the same table-parallel frame.
+const size={width:72,height:63};
 const tableAxis=[1,.105],acrossTable=[-.61,.36];
 const uv={
  top:[[115,158],[595,207],[158,123]],
@@ -11,18 +12,18 @@ const uv={
 };
 export function patioStoolGeometry(side){
  if(side!=='west'&&side!=='east')throw new TypeError('Expected west or east patio stool');
- const center=[36,35], yaw=0;
+ const center=[36,47], yaw=0;
  const project=([x,y,z])=>{
   const a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);
   return [center[0]+tableAxis[0]*a+acrossTable[0]*b,center[1]+tableAxis[1]*a+acrossTable[1]*b-z];
  };
  const blocks=[];
  const add=(kind,x0,x1,y0,y1,z0,z1)=>blocks.push({kind,x0,x1,y0,y1,z0,z1});
- for(const [x0,x1] of [[-13,-7],[7,13]])for(const [y0,y1] of [[-28,-21],[21,28]])add('leg',x0,x1,y0,y1,0,17);
- add('rail',8,12,-22,22,5,9);
- add('rail',-12,-8,-22,22,5,9);
- add('rail',-8,8,22,26,7,11);
- add('top',-15,15,-30,30,16,20);
+ for(const [x0,x1] of [[-13,-7],[7,13]])for(const [y0,y1] of [[-28,-21],[21,28]])add('leg',x0,x1,y0,y1,0,29);
+ add('rail',8,12,-22,22,10,14);
+ add('rail',-12,-8,-22,22,10,14);
+ add('rail',-8,8,22,26,12,16);
+ add('top',-15,15,-30,30,27,32);
  const depth=({x0,x1,y0,y1})=>project([(x0+x1)/2,(y0+y1)/2,0])[1];
  blocks.sort((a,b)=>(a.kind==='top')-(b.kind==='top')||depth(a)-depth(b));
  const faces=[];
@@ -34,7 +35,26 @@ export function patioStoolGeometry(side){
   draw(kind,[right,front,left,far],kind==='top'?0:.08);
  }
  const feet=blocks.filter(b=>b.kind==='leg').map(b=>project([(b.x0+b.x1)/2,(b.y0+b.y1)/2,0]));
- return {...size,faces,feet,longAxis:[project([0,-30,20]),project([0,30,20])]};
+ return {...size,faces,feet,longAxis:[project([0,-30,32]),project([0,30,32])]};
+}
+// Derive the tappable outline from the same model as the painted stool.
+export function patioStoolTouchHull(side,base,slop=3){
+ const g=patioStoolGeometry(side);
+ const points=g.faces.flatMap(f=>f.outline).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=([ax,ay],[bx,by],[x,y])=>(bx-ax)*(y-ay)-(by-ay)*(x-ax);
+ const half=ps=>{
+  const chain=[];
+  for(const p of ps){
+   while(chain.length>1&&cross(chain.at(-2),chain.at(-1),p)<=0)chain.pop();
+   chain.push(p);
+  }
+  return chain.slice(0,-1);
+ };
+ const ox=base.x,oy=base.y+base.height-g.height;
+ const cy=g.height/2,cx=g.width/2;
+ return [...half(points),...half(points.slice().reverse())].map(([x,y])=>[
+  x+ox+(x-cx)*slop/cx,y+oy+(y-cy)*slop/cy
+ ]);
 }
 // Affine-map only distinct wood faces from the existing matte. Sampling
 // enclosed UVs preserves its wear, grain and color; the model sets silhouette,

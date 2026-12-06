@@ -18,9 +18,9 @@ test('the isolated preview moves furniture hit art and seat pin together without
   assert.equal(o.depth,base.depth+dy+ay);
   assert.deepEqual(o.solid,base.solid.map(([x,y])=>[x+dx+ax,y+dy+ay]));
   if(!base.seat){assert.deepEqual(o.hit,base.hit.map(([x,y])=>[x+dx+ax,y+dy+ay]));continue;}
-  assert.ok(o.hit.every(([,y])=>y>=386+ay),'empty lawn above short bench is not clickable');
+  assert.ok(o.hit.every(([,y])=>y>=360+ay),'empty lawn above short bench is not clickable');
   const center=base.seat.x+dx+ax;
-  assert.equal(patioAt(center,356,objects),undefined);
+  assert.equal(patioAt(center,o.seat.y-55,objects),undefined);
   assert.equal(patioAt(center,o.seat.y-15,objects)?.id,o.id);
   assert.deepEqual(o.seat,{...base.seat,x:base.seat.x+dx+ax,y:base.seat.y+dy+ay,depth:base.seat.depth+dy+ay});
   assert.deepEqual(o.approach,{...base.approach,x:base.approach.x+dx+ax,y:base.approach.y+dy+ay});
