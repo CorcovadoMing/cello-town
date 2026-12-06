@@ -25,7 +25,7 @@ export function bindRenderTrial(doc=globalThis.document,win=globalThis.window){
  if(!select||!status)return;
  const labels={
   canvas2d:'實際：Canvas 2D（基準）',
-  pending:'等待：戶外花草開始繪製',
+  pending:'等待：戶外花草開始動態繪製',
   webgl2:'實際：WebGL 2（戶外粉花圃）',
   unavailable:'實際：Canvas 2D（WebGL 2 無法啟用）',
   lost:'實際：Canvas 2D（WebGL 2 已中斷）'

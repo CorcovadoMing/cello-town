@@ -4,7 +4,7 @@ import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
-import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
+import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=485-static-gpu';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
 import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=480-single-barrel';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
@@ -111,7 +111,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=483-raised-stools').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=485-static-gpu').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;

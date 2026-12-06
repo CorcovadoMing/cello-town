@@ -2,7 +2,7 @@ import {sceneGround} from './target-ground-choice.js?v=471-ground-redraw';
 import {loadPackedTownArt} from './target-outdoor-pack.js?v=746c7644e87897e6';
 import {benchWood,benchWoodForeground} from './target-bench.js?v=266-partial-sit';
 import {makeNativeHostaRig} from './target-batch-hosta-native.js';
-import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=453-render-atlas';
+import {makeBatchGarden,registeredGardenCrop} from './target-batch-garden.js?v=485-static-gpu';
 import {makeCottageFlowers} from './target-batch-cottage-flowers.js?v=430-cottage-rear-shrub';
 import {makeEdgeGrove} from './target-batch-edge-grove.js?v=window-side-whole-hooked-leaf';
 import {makeBatchSun} from './target-batch-sun.js?v=469-left-oak';

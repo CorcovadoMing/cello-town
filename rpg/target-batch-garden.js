@@ -1,5 +1,5 @@
 import {makeTrialGardenGPU,trialGardenAtlas,drawGardenSurface} from './target-garden-gpu-trial.js?v=453-render-atlas';
-import {townRenderTrial} from './target-render-trial.js?v=453-render-atlas';
+import {townRenderTrial} from './target-render-trial.js?v=485-static-gpu';
 // Authored to the approved outdoor 1672×941 plate. Coordinates describe
 // where roots/stems meet the dirt (not a repeated decorative grid). This
 // module owns the mixed flower bed only; the right-side hosta is separate.
@@ -130,6 +130,12 @@ function projection({p,source,buffer}){
  const participates=p.id==='pink-front-aligned';
  function raster(ms){
   const moving=Number.isFinite(ms)&&ms>0,time=moving?ms:0;
+  // A stationary reference pose uses the original native matte. Do not
+  // allocate GPU contexts/textures when no moving frame could draw them.
+  if(!moving){
+   if(last!==0||art!==base){last=0;revision++;art=base;}
+   return art;
+  }
   const selected=townRenderTrial.read();
   const expanded=selected.selected==='webgl2all',trial=participates||expanded||modeGeneration>=0?selected:null;
   if(trial&&trial.generation!==modeGeneration){
@@ -141,7 +147,6 @@ function projection({p,source,buffer}){
   }
   if(last===time&&(!gpu?.lost()||art!==gpuSurface))return art;
   last=time;revision++;
-  if(!moving){art=base;return art;}
   const t=gardenPoseIndex(ms,p)/N*TAU,entry=gardenWindEntry(ms),s1=entry*Math.sin(t),c1=entry*Math.cos(t),s2=entry*Math.sin(2*t),c2=entry*Math.cos(2*t);
   if(expanded||participates&&trial?.selected==='webgl2'){
    const next=gpu?.(s1,c1,s2,c2);
