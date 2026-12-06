@@ -73,7 +73,16 @@ async function loadManorPreview(){
   import('./target-manor-seal-assets.js?v=457-first-view'),
  ]);
  const [base,closed]=await Promise.all([image(p.default.base),image(p.default.closed)]);
- return {facade,base,closed};
+ // The facade includes a clipped second barrel in front of the complete
+ // barrel already painted into the garden. Clear only that footprint in the
+ // facade once, retaining the plant canopy and original garden interaction.
+ const cleaned=surface(facade.img.width,facade.img.height),ctx=cleaned.getContext('2d');
+ ctx.drawImage(facade.img,0,0);
+ ctx.save();ctx.translate(-facade.x,-facade.y);
+ ctx.globalCompositeOperation='destination-out';ctx.beginPath();
+ ctx.moveTo(1350,387);ctx.lineTo(1408,387);ctx.lineTo(1409,427);ctx.lineTo(1350,437);
+ ctx.closePath();ctx.fill();ctx.restore();
+ return {facade:{...facade,img:cleaned},base,closed};
 }
 async function loadManorCohort(preview){
  const [a,b]=await Promise.all([
