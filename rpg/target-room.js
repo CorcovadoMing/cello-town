@@ -43,7 +43,7 @@ import {makeRoomCurtains} from './target-room-curtain.js?v=094';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=494-fold-guard';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
 import {createNavigation} from './navigation.js?v=283-room-raster';
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
@@ -1334,7 +1334,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  bind(window,'pointerdown',e=>{
   if(e.pointerType!=='touch')return;
   const eligible=!inputLocked()&&(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0;
-  touchRoute.begin(e,eligible);
+  touchRoute.begin(e,eligible,eligible?canvas.getBoundingClientRect():null);
   if(!inside)return;
   const catAction=eligible&&e.isPrimary!==false&&visibleCatTouch(roomTouchPoint(e));
   walkingCatTouch=catAction?{id:e.pointerId,x:e.clientX,y:e.clientY,catAction}:null;
@@ -1345,7 +1345,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   if(e.pointerType!=='touch')return;
   const r=canvas.getBoundingClientRect(),within=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
   const catAtDown=walkingCatTouch;walkingCatTouch=null;
-  if(touchRoute.end(e,inside&&within&&!root?.d.open&&!inputLocked()&&e.isPrimary!==false))
+  if(touchRoute.end(e,inside&&within&&!root?.d.open&&!inputLocked()&&e.isPrimary!==false,r))
    destination(e,true,null,catAtDown?.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3?catAtDown.catAction:false);
  });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);

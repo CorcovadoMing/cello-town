@@ -27,7 +27,7 @@ import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-ta
 import {catBackPetPose,paintStrokeHand} from './target-hero-pet-stroke.js?v=347-early-release';
 import {createHeroPetContact,heroPetRoute} from './target-hero-pet-contact.js?v=473-crouch-dwell';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
-import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=228-continuous-tap';
+import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=494-fold-guard';
 import {makeTownFps} from './target-fps.js?v=454-render-epoch';
 import {advanceAuthoredStride,frameFromStride,heroSupportOffset,catSupportOffset,outdoorActorScale,stableWalkHeading,settleAuthoredSupport,advanceHeroLocomotion} from './target-authored-walk.js?v=212-registered-stride';
 import {humanWalkSample,humanPoseBlend,consumeWalkRoute,makeHumanWalkPainter,outdoorStepDistance} from './target-human-walk.js?v=259-lazy-walk';
@@ -35,7 +35,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,catLapLoafCel,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=480-single-barrel";
+import {createTargetRoom} from "./target-room.js?v=494-fold-guard";
 import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=478-pond-continuity';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
@@ -1947,7 +1947,7 @@ catCallButton?.addEventListener('click',callTownCat);
 window.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='touch')return;
  const eligible=!room.inputLocked()&&e.target===canvas&&ready&&(e.button??0)===0;
- touchRoute.begin(e,eligible);
+ touchRoute.begin(e,eligible,eligible?canvas.getBoundingClientRect():null);
  paintedCatTouch=null;
  if(eligible&&e.isPrimary!==false&&!room.active()){
   const point=outdoorTouchPoint(e),stretch=lastPaintedGroundStretch;
@@ -1971,7 +1971,7 @@ window.addEventListener('pointerup',e=>{
  const r=canvas.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
  const catAtDown=paintedCatTouch;
  paintedCatTouch=null;
- if(!touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false))return;
+ if(!touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false,r))return;
  if(catAtDown?.lap&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&
     bench?.state==='seated'&&catLap.view()?.phase==='lap'){
   touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';e.preventDefault();return;

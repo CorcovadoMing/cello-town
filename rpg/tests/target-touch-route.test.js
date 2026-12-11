@@ -72,3 +72,21 @@ test('four rapid object taps run until target changes or the actual 300 millisec
  r.interrupt();
  assert.equal(r.destination(p(900),'cottage'),'walk');
 });
+
+test('a canvas resize during one contact drops the tap and clears an existing run pair',()=>{
+ const r=createTouchRoute(), wide={left:0,top:20,width:800,height:400}, narrow={left:0,top:20,width:390,height:195};
+ const tap=(t,a,b)=>{r.begin(p(t),true,a);return r.end(p(t+20),true,b);};
+ assert.equal(tap(10,wide,wide),true);assert.equal(r.destination(p(30)),'walk');
+ assert.equal(tap(50,wide,narrow),false);
+ assert.equal(tap(80,narrow,narrow),true);assert.equal(r.destination(p(100)),'walk');
+ assert.equal(tap(130,narrow,narrow),true);assert.equal(r.destination(p(150)),'run');
+});
+
+test('completed taps across moved canvas geometry do not start a run',()=>{
+ const r=createTouchRoute(), first={left:1,top:20,width:390,height:195};
+ const tap=(t,a,b)=>{r.begin(p(t),true,a);assert.equal(r.end(p(t+20),true,b),true);return r.destination(p(t+20),'cottage');};
+ assert.equal(tap(10,first,{...first,left:1.2}),'walk');
+ const moved={...first,top:21};
+ assert.equal(tap(50,moved,moved),'walk');
+ assert.equal(tap(90,moved,moved),'run');
+});
