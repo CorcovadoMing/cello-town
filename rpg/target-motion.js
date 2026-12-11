@@ -79,14 +79,25 @@ if(fpsStatus)townRenderTrial.observe(({generation,active})=>{
  if(!document.hidden)fpsStatus.textContent=document.getElementById('town-render-dialog')?.open?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
 });
 const rendererMeterDialog=document.querySelector('#town-render-dialog');
-let fpsDialogPaused=false;
-function sampleFps(t,drew,pose,where){
+let fpsDialogPaused=false,fpsOutdoorWalking=false,fpsLocation=null;
+function sampleFps(t,drew,pose,where,walking=false){
  if(!fpsStatus||document.hidden)return;
  const paused=!!rendererMeterDialog?.open;
  if(paused!==fpsDialogPaused){
   fpsDialogPaused=paused;
   fps.reset();
   fpsStatus.textContent=paused?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
+ }
+ if(where!==fpsLocation){
+  fpsLocation=where;fpsOutdoorWalking=where==='outdoor'&&walking;
+  if(!paused){fps.reset();fpsStatus.textContent='FPS 量測中…';}
+ }
+ if(where==='outdoor'&&walking!==fpsOutdoorWalking){
+  fpsOutdoorWalking=walking;
+  if(!paused){
+   fps.reset();
+   fpsStatus.textContent=walking?'FPS 量測中（行走）…':'FPS 量測中（停步）…';
+  }
  }
  if(!paused)fps.mark(t,drew,pose,where,fpsRenderEpoch);
 }
@@ -540,7 +551,9 @@ function warmBenchBlink(){
 const room=createTargetRoom({canvas,status,hero,faceWashCadence,blinkClock,blinkBanks,petStrokeBlinkBank,seStrapBlinkBank,greetFrames:()=>{
  if(!heroNoticeEJob)warmHeroNoticeE();if(!westCatGreetJob)warmWestCatGreet();warmEastGazeBlink();
  return {hero:heroNoticeEAtlas,cat:westCatGreetPoses,blink:eastGazeBlinkAtlas};
-},heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({eastWash:eastCatLickPoses,loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!!exitClose||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){sampleFps(t,drew,pose,'room');},canTrailExit:()=>!!exteriorExitArt&&nav.isWalkable(exteriorExitFoot.settled,exteriorExitFoot.y)&&nav.lineClear({x:exteriorExitFoot.settled,y:exteriorExitFoot.y},{x:1240,y:451}),onExit({coherent=false,solid=false,trailing=false,settledTrail=false}={}){
+},heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({eastWash:eastCatLickPoses,loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!!exitClose||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){if(room.active())sampleFps(t,drew,pose,'room');},canTrailExit:()=>!!exteriorExitArt&&nav.isWalkable(exteriorExitFoot.settled,exteriorExitFoot.y)&&nav.lineClear({x:exteriorExitFoot.settled,y:exteriorExitFoot.y},{x:1240,y:451}),onExit({coherent=false,solid=false,trailing=false,settledTrail=false}={}){
+ fps.reset();fpsLocation=null;fpsOutdoorWalking=false;
+ if(fpsStatus&&!document.hidden&&!rendererMeterDialog?.open)fpsStatus.textContent='FPS 量測中…';
  last=undefined;lastDraw='';path=[];if(arrivalClosePreview){exitSettledUntil=performance.now()+140;exitSettlementDrawn=false;touchRoute.reset();}else touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  exteriorCoherent=coherent;exteriorSolid=solid;
  const now=performance.now();
@@ -1626,7 +1639,7 @@ function loop(t){
       !affectionPose&&outdoorRestArt?.[c.patioPlayCel])patioCat.markPawVisible();
   }
   if(frame)exitSettlementDrawn=true;
-  sampleFps(t,frame,fpsPose,"outdoor");
+  sampleFps(t,frame,fpsPose,"outdoor",player.walking);
   heroPet.takeReady()?.();
   requestAnimationFrame(loop);return;
  }
@@ -1699,7 +1712,7 @@ function loop(t){
   }
  }
  if(painted)exitSettlementDrawn=true;
- sampleFps(t,painted,fpsPose,"outdoor");
+ sampleFps(t,painted,fpsPose,"outdoor",player.walking);
  heroPet.takeReady()?.();
  requestAnimationFrame(loop);
 }
