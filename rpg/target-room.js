@@ -44,7 +44,7 @@ import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=494-fold-guard';
-import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=295-cat-listen';
+import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=498-window-bounce';
 import {createNavigation} from './navigation.js?v=283-room-raster';
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';

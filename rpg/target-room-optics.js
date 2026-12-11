@@ -125,7 +125,7 @@ export function makeRoomOptics(buffer,roomObjects){
  // shafts; it is cut around foreground furniture using its art silhouette.
  trace(g,[[1346,430],[1617,471],[1420,740],[923,688],[868,616],[1256,501]]);
  const floor=g.createRadialGradient(1222,598,22,1222,598,297);
- floor.addColorStop(0,'rgba(248,193,104,.11)');floor.addColorStop(.70,'rgba(249,193,103,.035)');floor.addColorStop(1,'rgba(249,193,103,0)');
+ floor.addColorStop(0,'rgba(255,210,128,.166)');floor.addColorStop(.44,'rgba(254,203,117,.105)');floor.addColorStop(.73,'rgba(249,193,103,.032)');floor.addColorStop(1,'rgba(249,193,103,0)');
  g.fillStyle=floor;g.fill();
  g.globalCompositeOperation='destination-out';
  for(const o of roomObjects){
@@ -137,6 +137,7 @@ export function makeRoomOptics(buffer,roomObjects){
  // silhouettes, then paint only a small physically located warm response.
  const lightMask=g.getImageData(0,0,w,h).data;
  const warmth=new WeakMap();
+ const dustBlockers=roomObjects.filter(o=>o.id==='cello'||o.id==='stand'||o.id==='music-chair'||o.id==='chest').map(({hit})=>({hit,l:Math.min(...hit.map(p=>p.x)),r:Math.max(...hit.map(p=>p.x)),t:Math.min(...hit.map(p=>p.y)),b:Math.max(...hit.map(p=>p.y))}));
  function amountAt(x,y){
   const u=Math.floor(x-x0),v=Math.floor(y-y0);
   return u<0||v<0||u>=w||v>=h?0:lightMask[(v*w+u)*4+3]/255;
@@ -147,7 +148,8 @@ export function makeRoomOptics(buffer,roomObjects){
   const l=actor.x+(sampleW*.5-standingBasis.foot)*z,v=actor.y-sampleH*z*.52;
   const level=(amountAt(l,v)*2+amountAt(l+13*z,v-10*z)+amountAt(l-13*z,v+10*z))*.25;
   const factor=reduced?.84:smooth(0,1700,elapsed)*(.84+.08*Math.sin(elapsed*.00048));
-  const alpha=smooth(.012,.25,level)*factor*.25;
+  const bounce=reduced?0:amountAt(actor.x,actor.y-6*z)*.14;
+  const alpha=smooth(.012,.25,Math.max(level,level*.82+bounce))*factor*.25;
   if(alpha<.007)return;
   let local=warmth.get(pose);
   if(!local){
@@ -169,7 +171,7 @@ export function makeRoomOptics(buffer,roomObjects){
   // foreground cello/chair. No floor speckle or particle emitters elsewhere.
   for(const m of roomDust(ms)){
    if(m.alpha<.015)continue;
-   const darkened=roomObjects.some(o=>['cello','stand','music-chair','chest'].includes(o.id)&&inside(o.hit,m.x,m.y));
+   const darkened=dustBlockers.some(({hit,l,r,t,b})=>m.x>=l&&m.x<=r&&m.y>=t&&m.y<=b&&inside(hit,m.x,m.y));
    if(darkened)continue;
    ctx.globalAlpha=opening*m.alpha;ctx.fillStyle='#ffe8bb';
    ctx.beginPath();ctx.ellipse(m.x,m.y,m.r,m.r*.77,-.26,0,Math.PI*2);ctx.fill();
