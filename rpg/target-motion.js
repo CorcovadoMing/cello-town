@@ -670,6 +670,33 @@ function makeGroundRedraw(){
 const enableGroundRedraw=sceneGround==='redraw';
 let groundRedraw;
 
+const passageGlowBox=[1148,411,222,111];
+let passageGlow=null;
+function paintPassageGlow(q,p){
+ if(!exteriorSolid||!exitCloseFrame||p<=0)return;
+ const [x,y,w,h]=passageGlowBox;
+ if(!passageGlow){
+  const working=buffer(w,h),g=working.getContext('2d');g.translate(-x,-y);
+  g.clip(new Path2D('M1232 421L1302 424L1286 449Q1265 467 1191 499L1159 497L1195 468Z'));
+  const light=g.createLinearGradient(1254,425,1182,497);
+  light.addColorStop(0,'rgba(255,217,145,.39)');light.addColorStop(.50,'rgba(255,212,126,.24)');light.addColorStop(1,'rgba(255,201,108,0)');
+  g.fillStyle=light;g.fillRect(x,y,w,h);
+  const pixels=g.getImageData(0,0,w,h),a=pixels.data;let l=w,t=h,r=-1,b=-1;
+  for(let j=0;j<h;j++){
+   const row=j*w*4+3;let first=0,last=w-1;
+   while(first<w&&!a[row+4*first])first++;
+   if(first===w)continue;
+   while(last>first&&!a[row+4*last])last--;
+   l=Math.min(l,first);r=Math.max(r,last);t=Math.min(t,j);b=j;
+  }
+  if(r<l)return;
+  const tile=buffer(r-l+1,b-t+1);tile.getContext('2d').putImageData(pixels,-l,-t,l,t,tile.width,tile.height);
+  passageGlow={tile,x:x+l,y:y+t};
+ }
+ // The final thin gap casts less light, without a harsh fade endpoint.
+ const opening=Math.max(0,Math.min(1,p/.23));
+ q.save();q.globalAlpha=opening*opening*(3-2*opening);q.drawImage(passageGlow.tile,passageGlow.x,passageGlow.y);q.restore();
+}
 function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batchOutdoors.edge.sample(ms);
  batchPlate.paint(ground,ms);
@@ -695,6 +722,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batch.paintCottageLantern(ground);
  if(!complete)doorArt.paint(ground,doorFrame,false,exteriorCoherent?coherentPorch:null);
  if(solidVisit)paintManorFacade(ground);
+ paintPassageGlow(ground,doorFrame);
  batchFurniture?.paint(ground);
  batchPlant.paint(ground,ms,!batchSun);
  batchOutdoors.garden.paintBehind(ground,ms,batchOak.root.y);
@@ -1100,7 +1128,9 @@ function loop(t){
   exitCloseFrame=sampleExteriorExitClose(Math.max(0,t-exitClose.at),{reduced:still.matches||document.hidden});
   const {x,y,heading,stage}=exitCloseFrame;
   if(stage==='recovery-step')player.travel+=Math.hypot(x-player.x,y-player.y);
-  Object.assign(player,{x,y,heading,walking:stage==='recovery-step'});wake=true;
+  const settleAtCurrentFoot=stage==='done'&&(still.matches||document.hidden);
+  const settledHeading=stage==='done'?prevPlayer.heading:heading;
+  Object.assign(player,{...(settleAtCurrentFoot?{}:{x,y}),heading:settledHeading,walking:stage==='recovery-step'});wake=true;
   if(stage==='done'){door.closeFrom(0,t);exitClose=null;exitCloseFrame=null;}
  }
  const strapRelease=heroStrapIdle.recover(t,{requested:!!(path.length||keys.size),
