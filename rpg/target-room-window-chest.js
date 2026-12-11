@@ -22,4 +22,26 @@ function contains(p,x,y){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++
  const a=p[i],b=p[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;
  }return hit;}
 export const windowChestAt=(x,y)=>windowChestParts.some(p=>contains(p.outline,x,y));
-export const makeWindowChest=(plate,buffer)=>makeProjectedRoomParts(windowChestParts,plate,buffer);
+export function makeWindowChest(plate,buffer){
+ const parts=makeProjectedRoomParts(windowChestParts,plate,buffer);
+ const left=1418,top=882,w=254,h=48,c=buffer(w,h),q=c.getContext('2d',{willReadFrequently:true});
+ q.drawImage(plate,left,top,w,h,0,0,w,h);
+ const raw=q.getImageData(0,0,w,h),toned=q.createImageData(w,h),rgb=raw.data;
+ const wood=windowChestParts[0],keep=windowChestParts.slice(1);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const k=(y*w+x)*4,X=left+x+.5,Y=top+y+.5,r=rgb[k],g=rgb[k+1],b=rgb[k+2];
+  if(!rgb[k+3]||r<76||r>212||g>r*.90||g<r*.58||b<g*.48||b>g*.93)continue;
+  if(!contains(wood.outline,X,Y)||keep.some(p=>contains(p.outline,X,Y)))continue;
+  const grain=Math.max(0,Math.min(1,(r-(rgb[k-4]+rgb[k+4])*.5)/17+.38));
+  const amount=Math.max(0,1-Math.abs(Y-904-.16*(X-1530))/13)*Math.max(0,1-Math.abs(X-1551)/97)*grain;
+  if(amount<.04)continue;
+  toned.data[k]=r+27*amount;toned.data[k+1]=g+17*amount;toned.data[k+2]=b+9*amount;toned.data[k+3]=255;
+ }
+ q.putImageData(toned,0,0);
+ const paintSurface=ctx=>ctx.drawImage(c,left,top);
+ return {paintSurface,paintOver(ctx,actor){
+  // Exact outer bounds of all projected members, including their margins.
+  if(actor.y>=941||actor.x+100<1418||actor.x-100>1674)return;
+  parts.paintOver(ctx,actor);paintSurface(ctx);
+ }};
+}

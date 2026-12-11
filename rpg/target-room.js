@@ -19,7 +19,7 @@ import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
 import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts,projectRoomOakPoint} from './target-room-door-leaf.js?v=431-portal-published-art';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
-import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=286-window-chest-members';
+import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=496-chest-recall';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=285-planter-members';
 import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorFootprint,roomMirrorParts} from './target-room-mirror-model.js?v=368-mirror-true-skids';
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
@@ -902,6 +902,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
    pressureDoor.paintRoomFrame(ctx,p);
    scene.doorMotion.paintDoorFootprint(ctx,p);
   }
+  scene.windowChest.paintSurface(ctx);
   if(scoreRaised)scene.scoreBlank(ctx);
   scene.curtains.paint(ctx,now-lightStart,media.matches);
   const actors=catAwake?[{a:actor,l:hero},{a:cat,l:pet}]:[{a:actor,l:hero}];
@@ -1170,8 +1171,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
     // A sidestep has cleared the moving heroine. Let its paws settle for
     // a moment before trailing that same path; otherwise follow and yield
     // can undo one another every frame at the exclusion boundary.
+    const wasCalled=companion.behavior().mode==='called';
     cat=sidestep??(t<catYieldUntil&&!media.matches?{...companion.view(),walking:false}:
       companion.follow(actor,dt,{roamAllowed:!media.matches&&!pending&&!route.length&&!keys.size,beforeStep}));
+    if(wasCalled&&!cat.walking&&companion.behavior().mode==='follow'&&
+       status?.textContent==='你輕聲呼喚，橘白貓朝你走來。')
+     setStatus('橘白貓到了，在你身旁停下。');
    }
    else cat={...cat,walking:false};
    const dx=cat.x-oldCat.x,dy=cat.y-oldCat.y,heading=headingFor(dx,dy,oldCat.heading);
