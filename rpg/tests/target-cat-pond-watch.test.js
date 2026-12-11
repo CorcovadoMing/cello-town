@@ -121,3 +121,28 @@ test('an uninterrupted visible fish holds the lean before a full natural release
  assert.equal(a.sample(5670,input),null);
  assert.equal(a.holding(),false);
 });
+
+test('a fish wavering at the compass boundary never toggles the whole cat',()=>{
+ const w=createCatPondWatch(),cat={x:480,y:850,heading:6};
+ const draw=(t,dy)=>w.sample(t,{eligible:true,cat,fish:dy===null?[]:[{x:320,y:850+dy}]});
+ draw(0,65);draw(270,65);draw(570,65);
+ for(let t=600;t<3000;t+=20){
+  const dy=Math.floor((t-600)/240)%2?65:68;
+  assert.equal(draw(t,dy).heading,6);
+ }
+ assert.equal(draw(3000,74).heading,6);
+ assert.equal(draw(3299,74).heading,6);
+ assert.equal(draw(3300,74).heading,7);
+ const lifted=w.recover(3301,{requested:true});assert.equal(lifted.body.action,'pond-lift');
+ assert.equal(lifted.heading,7);
+});
+test('a submerged fish cannot accumulate time to turn the cat',()=>{
+ const w=createCatPondWatch(),cat={x:480,y:850,heading:6};
+ const draw=(t,dy)=>w.sample(t,{eligible:true,cat,fish:dy===null?[]:[{x:320,y:850+dy}]});
+ draw(0,65);draw(270,65);draw(600,65);
+ assert.equal(draw(700,74).heading,6);
+ assert.equal(draw(900,null).heading,6);
+ assert.equal(draw(1010,74).heading,6);
+ assert.equal(draw(1309,74).heading,6);
+ assert.equal(draw(1310,74).heading,7);
+});

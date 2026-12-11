@@ -56,11 +56,12 @@ export function createCatPondWatch(){
     candidateAt??=now;
     if(now-candidateAt<270)return null;
     const to=headingFor(target.x-cat.x,target.y-cat.y,cat.heading);
-    active={at:now,heading:cat.heading,turn:benchTurnHeadings(cat.heading,to),index:target.index,last:now};
+    active={at:now,heading:cat.heading,turn:benchTurnHeadings(cat.heading,to),index:target.index};
     next=now+cooldown;
    }
    const a=active,t=now-a.at;
    if(!fish[a.index]){
+    a.pendingHeading=null;
     // A brief dip shouldn't end the watch. Keep the last drawn pose
     // without inventing movement, then raise back up if the fish stays out.
     a.lostAt??=now;
@@ -92,9 +93,15 @@ export function createCatPondWatch(){
    if(progress===1)a.retarget=null;
    if(t>=130){
     if(a.turn.length&&t<130+a.turn.length*86)a.heading=a.turn[Math.floor((t-130)/86)];
-    else if(now-a.last>=210){
+    else if(!a.initialTurnComplete){
+     // Complete the authored first orientation even if a frame was missed.
+     a.heading=a.turn.at(-1)??a.heading;a.initialTurnComplete=true;
+    }else {
      const goal=headingFor(target.x-cat.x,target.y-cat.y,a.heading);
-     a.heading=benchTurnHeadings(a.heading,goal)[1]??a.heading;a.last=now;
+     const step=benchTurnHeadings(a.heading,goal)[1]??a.heading;
+     if(step===a.heading){a.pendingHeading=null;}
+     else if(a.pendingHeading!==step){a.pendingHeading=step;a.pendingSince=now;}
+     else if(now-a.pendingSince>=300){a.heading=step;a.pendingHeading=null;}
     }
    }
    const alive=1-ramp(hold-570,hold,t),interest=ramp(120,570,t)*alive;
