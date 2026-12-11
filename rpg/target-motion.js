@@ -76,13 +76,22 @@ if(fpsStatus)townRenderTrial.observe(({generation,active})=>{
  if(epoch===fpsRenderEpoch)return;
  fpsRenderEpoch=epoch;
  fps.reset();
- if(!document.hidden)fpsStatus.textContent='FPS 量測中…';
+ if(!document.hidden)fpsStatus.textContent=document.getElementById('town-render-dialog')?.open?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
 });
+const rendererMeterDialog=document.querySelector('#town-render-dialog');
+let fpsDialogPaused=false;
 function sampleFps(t,drew,pose,where){
- if(fpsStatus&&!document.hidden)fps.mark(t,drew,pose,where,fpsRenderEpoch);
+ if(!fpsStatus||document.hidden)return;
+ const paused=!!rendererMeterDialog?.open;
+ if(paused!==fpsDialogPaused){
+  fpsDialogPaused=paused;
+  fps.reset();
+  fpsStatus.textContent=paused?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
+ }
+ if(!paused)fps.mark(t,drew,pose,where,fpsRenderEpoch);
 }
 if(fpsStatus)document.addEventListener('visibilitychange',()=>{
- fps.reset();fpsStatus.textContent=document.hidden?'FPS 暫停（頁面不在前景）':'FPS 量測中…';
+ fps.reset();fpsStatus.textContent=document.hidden?'FPS 暫停（頁面不在前景）':rendererMeterDialog?.open?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
 });
 const startupStage=detail=>{
  if(canonicalStartup)document.dispatchEvent(new CustomEvent('town-startup:stage',{detail}));
