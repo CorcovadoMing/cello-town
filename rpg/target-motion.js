@@ -1332,12 +1332,13 @@ function loop(t){
   snap:still.matches||document.hidden||!!lap||!!heroPet.active(),
  });
  const stretchStill=(catStretchIdle.active()||catAlertIdle.active())&&!catDeparting&&!still.matches&&!document.hidden;
- const pondLift=catPondWatch.recover(t,{
+ let pondLift=catPondWatch.recover(t,{
   requested:player.walking||path.length>0||keys.size>0||companion.behavior().mode==='called',
   // Do not defer safety sidesteps, capture at the bench, door, or the
   // direct pet interaction. The watch and its lift never own input.
   snap:still.matches||document.hidden||pettingCat||!!lap||!!bench||!!patioSeat.phase()||
-   roomIntent!==null||Math.hypot(player.x-lastCat.x,player.y-lastCat.y)<40,
+   roomIntent!==null||Math.hypot(player.x-lastCat.x,player.y-lastCat.y)<40&&
+   !(companion.behavior().mode==='return'&&!catDeparting&&!lastCat.walking&&lastCat.body?.action==='pond-lift'),
  });
  const eastLickBody=eastLickRelease.sample(t,{
   requested:!!(player.walking||path.length||keys.size||companion.behavior().mode==='called'),from:catEastLickCel(lastCat.body?.action==='lick'?lastCat.body:null,catHeading),
@@ -1360,6 +1361,10 @@ function loop(t){
  const canRoamTurn=roamAllowed&&!catDeparting&&!document.hidden&&!!catAuthored;
  if(!canRoamTurn||companion.behavior().mode!=='return')catRoamReturn.reset();
  const beforeOutingReturn=canRoamTurn?(root,aim)=>{
+  if(catPondWatch.holding()){
+   pondLift=catPondWatch.recover(t,{requested:true});
+   if(pondLift)return false;
+  }
   const heading=catRoamReturn.sample(t,catHeading,root,aim);
   if(heading===null)return true;
   catHeading=heading;
@@ -1448,7 +1453,11 @@ function loop(t){
    if([7,9,10,21,22,28,29].includes(c.groomCel))faceWashCadence.sawContact(t);
   }
  }
- const mayWatch=batch&&!!catAuthored&&groomingAllowed&&inPondWatchArea(c)&&
+ const outingWatch=companion.behavior();
+ const restingAtOuting=outingWatch.mode==='explore'&&outingWatch.outing&&!c.walking&&
+  Math.hypot(c.x-outingWatch.outing.x,c.y-outingWatch.outing.y)<=1;
+ const mayWatch=batch&&!!catAuthored&&(groomingAllowed||
+  (wake&&restingAtOuting&&!catDeparting&&!still.matches&&!document.hidden))&&inPondWatchArea(c)&&
   (catPondWatch.holding()||c.body?.action!=='lick')&&c.groomCel<0&&c.standingStretchCel<0&&c.alertCel<0&&c.loafCel<0;
  const fishAt=batchMotionOrigin===null?0:Math.floor((t-batchMotionOrigin)*0.06)/0.06;
  const watch=catPondWatch.sample(t,{eligible:mayWatch&&!pondLift,cat:c,fish:mayWatch?fish.visibleCenters(fishAt):[]});
