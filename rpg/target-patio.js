@@ -111,10 +111,69 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
   const sx=fullSource.width/plate.width,sy=fullSource.height/plate.height;
   return {o,src:{x:fullSource.x+(l-plate.x)*sx,y:fullSource.y+(t-plate.y)*sy,width:(r-l)*sx,height:(b-t)*sy},dest:{x:l,y:t,width:r-l,height:b-t}};
  }).filter(Boolean);
- const draw=(ctx,p)=>{
+ const drawSource=(ctx,p)=>{
   const {src:s,dest:d}=p;if(s.width<=0||s.height<=0||d.width<=0||d.height<=0)return;
   ctx.drawImage(p.image??image,s.x,s.y,s.width,s.height,d.x,d.y,d.width,d.height);
  };
+ let tableLip=null;
+ function tableLipInk(p,doc){
+  const x=574,y=341,w=169,h=35;
+  const art=doc.createElement('canvas');art.width=w;art.height=h;
+  const q=art.getContext('2d',{willReadFrequently:true});q.translate(-x,-y);drawSource(q,p);
+  const raw=q.getImageData(0,0,w,h),out=q.createImageData(w,h);
+  let l=w,t=h,right=-1,bottom=-1;
+  for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+   const i=(row*w+col)*4,[r,g,b,alpha]=raw.data.subarray(i,i+4);
+   if(alpha<155||r<64||r-g<6||g-b<9)continue;
+   const gx=x+col,gy=y+row,u=(gx-576)/161;
+   const edge=348+16*u, v=gy-edge;
+   const fall=Math.max(0,Math.min(1,u*15,(1-u)*15));
+   const lip=Math.max(0,1-Math.abs(v+1.2)/2.6),face=Math.max(0,1-Math.abs(v-4.4)/6.0);
+   // The near-right return is a separate cut face. Limit the warm rim
+   // and a shaded rebate to pixels that actually belong to the timber.
+   const rightEdge=327+.19*(gx-714), corner=Math.max(0,Math.min(1,(gx-711)/10,(741-gx)/8));
+   const taper=Math.max(0,1-Math.abs(gy-rightEdge-18)/5.1)*corner;
+   const cut=taper*Math.max(0,Math.sin((gx+gy*.30)*.092)*.24+.76);
+   if(!lip&&!face&&!cut)continue;
+   const variation=.63+.37*Math.sin(gx*.156+v*.28)**2;
+   const returnFace=cut>Math.max(lip,face);
+   const ink=returnFace?(gy<rightEdge+18?[232,172,108]:[66,40,25]):lip>=face?[248,194,123]:[65,39,24];
+   const a=Math.round(fall*variation*(returnFace?95*cut:(lip>=face?55*lip:89*face))*alpha/255);
+   if(!a)continue;
+   out.data.set([...ink,a],i);
+   l=Math.min(l,col);t=Math.min(t,row);right=Math.max(right,col);bottom=Math.max(bottom,row);
+  }
+  q.putImageData(out,0,0);
+  if(right<l)return {art,x,y};
+  const w1=right-l+1,h1=bottom-t+1,compact=doc.createElement('canvas');compact.width=w1;compact.height=h1;
+  compact.getContext('2d').drawImage(art,l,t,w1,h1,0,0,w1,h1);
+  return {art:compact,x:x+l,y:y+t};
+ }
+ function draw(ctx,p){
+  drawSource(ctx,p);
+  const doc=ctx.canvas?.ownerDocument;
+  if(doc?.createElement&&layout===previewPatioLayout&&p.o.id==='patio-table'){
+   tableLip??=tableLipInk(p,doc);
+   ctx.drawImage(tableLip.art,tableLip.x,tableLip.y);
+  }
+ }
+ const depthClips=new WeakMap();
+ function foregroundAt(p,y){
+  let n=0;for(const f of p.o.wood??[])if(y<f.depth)n++;
+  if(!n)return null;
+  let clips=depthClips.get(p);
+  if(!clips){clips=new Map();depthClips.set(p,clips);}
+  if(!clips.has(n)){
+   const clip=new Path2D();
+   for(const part of p.o.wood){
+    if(y>=part.depth)continue;
+    for(const [i,[x,py]] of part.hit.entries())i?clip.lineTo(x,py):clip.moveTo(x,py);
+    clip.closePath();
+   }
+   clips.set(n,clip);
+  }
+  return clips.get(n);
+ }
 
  // Contact gradients are fixed to the furniture. Cache per destination
  // canvas for the ordinary identity-space paint; nonidentity callers keep fresh gradients.
@@ -169,15 +228,8 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
     const d=p.dest;
     if(actor.seatId===p.o.id||y>=p.o.depth||actor.x+84<d.x||actor.x-84>d.x+d.width||y<d.y)continue;
     if(!p.o.wood){draw(ctx,p);continue;}
-    ctx.save();ctx.beginPath();
-    let visible=false;
-    for(const part of p.o.wood){
-     if(y>=part.depth)continue;
-     for(const [i,[x,py]] of part.hit.entries())i?ctx.lineTo(x,py):ctx.moveTo(x,py);
-     ctx.closePath();visible=true;
-    }
-    if(visible){ctx.clip();draw(ctx,p);}
-    ctx.restore();
+    const clip=foregroundAt(p,y);
+    if(clip){ctx.save();ctx.clip(clip);draw(ctx,p);ctx.restore();}
    }
   },
  };
