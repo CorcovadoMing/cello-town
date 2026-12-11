@@ -131,7 +131,7 @@ const actorStart=referenceJob??Promise.resolve();
 const previewQuery=new URLSearchParams(location.search);
 const requestedVariant=previewQuery.get('plant'),showWoodland=previewQuery.get('woods')!=='off',useSun=previewQuery.get('sun')!=='off';
 const variant=['still','low'].includes(requestedVariant)?requestedVariant:'ref-pass';
-const batchJob=wantsBatch?import('./target-batch-01.js?v=493-table-touch').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
+const batchJob=wantsBatch?import('./target-batch-01.js?v=503-barrel-edge').then(m=>m.loadArtBatch(image,variant,showWoodland,referenceJob?undefined:()=>startupStage('reference'),{sun:useSun})).catch(e=>{
  // The canonical game must not report successful preparation then flash
  // the diagnostic renderer. Keep that fallback for older preview pages.
  if(canonicalStartup)throw e;
@@ -747,6 +747,7 @@ function paintBatchGround(ms=0,doorFrame=0,ground=cx,omitReflection=false){
  batch.paintCottageLantern(ground);
  if(!complete)doorArt.paint(ground,doorFrame,false,exteriorCoherent?coherentPorch:null);
  if(solidVisit)paintManorFacade(ground);
+ batch.paintCooperedBarrel(ground);
  paintPassageGlow(ground,doorFrame);
  batchFurniture?.paint(ground);
  batchPlant.paint(ground,ms,!batchSun);
