@@ -14,11 +14,16 @@ test('the room planter takes its actual petals, leaves and ceramic before the ad
 test('the foreground planter repaints live parts behind its pot, never across the front walkway',()=>{
  const fake={},painted=[];
  const model=makeRoomDoorPlanter(fake,(w,h)=>({w,h,getContext:()=>({
-  beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},drawImage(p){assert.equal(p,fake);},
+  beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},drawImage(){},
+  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+  getImageData:(_x,_y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},
  })}));
  const g={drawImage(p){assert.notEqual(p,fake);painted.push(p);}};
- model.paintOver(g,{x:420,y:700});
- assert.ok(painted.length>0&&painted.length<10);
+ model.paintOver(g,{x:420,y:707});
+ assert.equal(painted.length,1);
+ assert.notEqual(painted[0].w,80);
  painted.length=0;model.paintOver(g,{x:286,y:715});
+ assert.equal(painted.length,0);
+ model.paintOver(g,{x:505,y:670});
  assert.equal(painted.length,0);
 });

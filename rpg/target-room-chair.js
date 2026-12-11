@@ -26,7 +26,7 @@ export function musicChairFrontAt(x,y,actorFootY){return musicChairParts.some(p=
 
 export function makeMusicChair(plate,buffer){return makeProjectedRoomParts(musicChairParts,plate,buffer);}
 
-export function makeProjectedRoomParts(parts,plate,buffer){
+export function makeProjectedRoomParts(parts,plate,buffer,finishPiece){
  // Cache distinct transparent geometry layers once; only registered chair
  // wood/fabric pixels can be put over an actor. Rug/floor show through.
  const pieces=parts.map(({id,depth,outline})=>{
@@ -35,6 +35,7 @@ export function makeProjectedRoomParts(parts,plate,buffer){
   const a=buffer(w,h),g=a.getContext('2d');
   g.beginPath();outline.forEach((p,i)=>i?g.lineTo(p.x-x,p.y-y):g.moveTo(p.x-x,p.y-y));g.closePath();g.clip();
   g.drawImage(plate,-x,-y);
+  finishPiece?.(g,id,x,y);
   return {id,depth,a,x,y,w};
  });
  return {paintOver(g,actor){

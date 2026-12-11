@@ -33,7 +33,7 @@ function showLoadDetails(doc,{elapsed,transfer}){
  open.hidden=false;
 }
 export async function startTown({
- doc=globalThis.document,load=()=>import('./target-motion.js?v=496-chest-recall'),
+ doc=globalThis.document,load=()=>import('./target-motion.js?v=497-planter-glaze'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
 }={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),

@@ -1,4 +1,4 @@
-import {makeProjectedRoomParts} from './target-room-chair.js?v=282-projected-members';
+import {makeProjectedRoomParts} from './target-room-chair.js?v=497-planter-member';
 
 // Foreground hydrangea at the wardrobe's corner. Foliage clusters, pot
 // collar and glazed vessel keep their own boundaries and floor anchors.
@@ -21,4 +21,30 @@ const contains=(p,x,y)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++
  const a=p[i],b=p[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;
  }return hit;};
 export const roomDoorPlanterAt=(x,y)=>roomDoorPlanterParts.some(p=>contains(p.outline,x,y));
-export const makeRoomDoorPlanter=(plate,buffer)=>makeProjectedRoomParts(roomDoorPlanterParts,plate,buffer);
+export function makeRoomDoorPlanter(plate,buffer){
+ const ceramicId='court-ceramic';
+ const x=287,y=641,w=80,h=66,c=buffer(w,h),q=c.getContext('2d',{willReadFrequently:true});
+ q.drawImage(plate,x,y,w,h,0,0,w,h);
+ const a=q.getImageData(0,0,w,h).data,o=q.createImageData(w,h),z=o.data,shape=roomDoorPlanterParts.at(-1).outline;
+ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
+  const k=(j*w+i)*4,X=x+i+.5,Y=y+j+.5,r=a[k],g=a[k+1],b=a[k+2];
+  if(r<55||r>212||g>r*.94||g<r*.52||b>g*.98||
+     !contains(shape,X-1.5,Y)||!contains(shape,X+1.5,Y)||!contains(shape,X,Y))continue;
+  const hi=Math.max(0,1-Math.abs(X-324-.2*(Y-660))/14)*Math.max(0,1-Math.abs(Y-667)/27);
+  const lo=Math.max(0,1-Math.abs(X-356+.35*(Y-669))/11)*Math.max(0,1-Math.abs(Y-675)/26);
+  if(hi+lo<.06)continue;
+  const f=Math.max(.3,Math.min(1,(r-(a[k-4]+a[k+4])*.5)/16+.68));
+  z[k]=r+(30*hi-21*lo)*f;z[k+1]=g+(23*hi-16*lo)*f;z[k+2]=b+(13*hi-10*lo)*f;z[k+3]=255;
+ }
+ q.putImageData(o,0,0);
+ const paintSurface=g=>g.drawImage(c,x,y);
+ // Bake the same glaze into the foreground ceramic member. An actor
+ // behind it receives one ceramic draw, not a second transparent pass.
+ const projected=makeProjectedRoomParts(roomDoorPlanterParts,plate,buffer,(g,id,l,t)=>{
+  if(id===ceramicId)g.drawImage(c,x-l,y-t);
+ });
+ return {paintSurface,paintOver(g,actor){
+  if(actor.y>=708||actor.x+100<276||actor.x-100>404)return;
+  projected.paintOver(g,actor);
+ }};
+}
