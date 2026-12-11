@@ -1,4 +1,4 @@
-import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=493-table-touch';
+import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=495-leaf-settle';
 import {createPatioCat} from './target-patio-cat.js?v=491-painted-paw';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
@@ -271,17 +271,20 @@ if(patioCatTrial&&batch)import('./target-patio-leaf-art.js?v=484-tiny-leaf')
 const patioLeafBoard=new Path2D();
 patioLeafBoard.moveTo(575,342);patioLeafBoard.lineTo(609,315);
 patioLeafBoard.lineTo(764,331);patioLeafBoard.lineTo(734,357);patioLeafBoard.closePath();
+const patioLeafShadow=new Path2D();
+patioLeafShadow.ellipse(0,0,1,1,0,0,Math.PI*2);
 function paintPatioLeaf(){
-   if(patioLeafFrame&&patioLeaf){
-    const {x,y,lift,angle,alpha}=patioLeafFrame;
-    cx.save();cx.clip(patioLeafBoard);
-    const contact=Math.max(0,1-lift/15);
-    cx.globalAlpha=alpha*(.10+.19*contact);cx.fillStyle='#3c2b15';cx.beginPath();
-    cx.ellipse(x+lift*.18,y+.8,6+lift*.22,2+lift*.10,0,0,Math.PI*2);cx.fill();
-    cx.restore();
-    cx.save();cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
-    cx.drawImage(patioLeaf,-15,-13,30,26);cx.restore();
-   }
+   if(!patioLeafFrame||!patioLeaf||patioLeafFrame.alpha<=0)return;
+   const {x,y,lift,angle,alpha}=patioLeafFrame;
+   cx.save();cx.clip(patioLeafBoard);
+   const contact=Math.max(0,1-lift/15);
+   // The shadow separates down-right as the leaf rises, but remains on
+   // the tabletop plane. The registered board clips it at the rim.
+   cx.globalAlpha=alpha*(.09+.22*contact);cx.fillStyle='#302416';
+   cx.translate(x+lift*.32,y+.8+lift*.17);cx.scale(6+lift*.20,1.7+lift*.12);
+   cx.fill(patioLeafShadow);cx.restore();
+   cx.save();cx.globalAlpha=alpha;cx.translate(x,y-lift);cx.rotate(angle);
+   cx.drawImage(patioLeaf,-15,-13,30,26);cx.restore();
 }
 function patioCatTargets(seat,now){
  if(!patioCatTrial||!seat||!batchFurniture||!catAuthored||!benchCoilEast||!benchDismountWest)return [];
