@@ -1,5 +1,5 @@
 import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=495-leaf-settle';
-import {createPatioCat} from './target-patio-cat.js?v=491-painted-paw';
+import {createPatioCat} from './target-patio-cat.js?v=502-grounded-cancel';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';

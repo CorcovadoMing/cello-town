@@ -1,7 +1,7 @@
 // The companion's real navigation root stays at the launch point while
 // airborne/on furniture. This state supplies only a temporary render root.
 const HOLD={lap:11000,bench:17000,table:17443,"table-play":8400,"long-bench":24500};
-const UP=580, DOWN=500, APPROACH_LIMIT=7600, DWELL=3200;
+const UP=580, DOWN=500, APPROACH_LIMIT=7600, DWELL=3200, UP_PREPARE=.28;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=n=>Math.max(0,Math.min(1,n));
 const point=p=>p&&[p.x,p.y].every(Number.isFinite);
@@ -40,6 +40,9 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
     // Exactly use the live navigation root; no teleport even if stepToward
     // reported arrival inside its numerical tolerance.
     a.ground=copy(cat);a.phase='up';a.at=now;
+   }else if(a.phase==='up'&&canceled&&now-a.at<=UP*UP_PREPARE){
+    // The paws have not left the ground. Avoid a false landing hop.
+    finish(now);return null;
    }else if(a.phase!=='down'&&(canceled||expired)){
     a.from=position(a,now);a.phase='down';a.at=now;
    }
@@ -68,7 +71,7 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   if(a.phase==='perch')return a.land;
   const down=a.phase==='down',from=down?a.from:a.ground,to=down?a.ground:a.land;
   const timeline=clamp((now-a.at)/(down?DOWN:UP));
-  const prepare=down?.30:.28,t=clamp((timeline-prepare)/(1-prepare)),s=ease(t);
+  const prepare=down?.30:UP_PREPARE,t=clamp((timeline-prepare)/(1-prepare)),s=ease(t);
   // Preserve endpoints; vertical arc supplies lift rather than stretching cels.
   return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)-Math.sin(Math.PI*t)*(down?9:16)};
  }
