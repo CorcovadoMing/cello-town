@@ -20,3 +20,16 @@ test('canceling furniture jumps before lift leaves the paws on the ground',()=>{
   }
  }
 });
+
+test('a cancelled airborne climb falls from the current body position, without a second lift',()=>{
+ const driver=createPatioCat(),launch={x:4,y:42},seat={id:'west'},o={kind:'bench',launch,land:{x:23,y:20},surfaceId:'west',drawDepth:40,heading:1,pose:'rest'};
+ const props={seat,cat:launch,options:[o],walkable:()=>true};
+ driver.sample(0,props);driver.sample(3200,props);driver.sample(3200,props);
+ const up=driver.sample(3500,props),first=driver.sample(3500,{...props,blocked:true});
+ assert.deepEqual([first.x,first.y],[up.x,up.y]);
+ for(let t=3501,previous=first;t<4000;t+=10){
+  const falling=driver.sample(t,{...props,blocked:true});
+  assert.equal(falling.phase,'down');assert.ok(falling.y>previous.y&&falling.x<previous.x);previous=falling;
+ }
+ assert.equal(driver.sample(4000,props),null);
+});

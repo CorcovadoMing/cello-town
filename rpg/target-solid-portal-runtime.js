@@ -86,8 +86,8 @@ async function loadManorPreview(){
 }
 async function loadManorCohort(preview){
  const [a,b]=await Promise.all([
-  import('./target-manor-garden-assets.js?v=456-manor'),
-  import('./target-manor-room-assets.js?v=461-native-room-arch'),
+  import('./target-manor-garden-assets.js?v=508-lossless'),
+  import('./target-manor-room-assets.js?v=508-lossless'),
  ]);
  const [garden,room]=await Promise.all([group(a.default),group(b.default)]);
  if(room.overlay.length!==37)throw Error('Incomplete manor occlusion');

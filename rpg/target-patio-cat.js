@@ -44,7 +44,7 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
     // The paws have not left the ground. Avoid a false landing hop.
     finish(now);return null;
    }else if(a.phase!=='down'&&(canceled||expired)){
-    a.from=position(a,now);a.phase='down';a.at=now;
+    a.from=position(a,now);a.airAbort=a.phase==='up';a.phase='down';a.at=now;
    }
    if(a.phase==='up'&&now-a.at>=UP){a.phase='perch';a.at=now;a.touched=a.kind!=='table-play';}
    if(a.phase==='down'&&now-a.at>=DOWN){finish(now);return null;}
@@ -71,6 +71,13 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   if(a.phase==='perch')return a.land;
   const down=a.phase==='down',from=down?a.from:a.ground,to=down?a.ground:a.land;
   const timeline=clamp((now-a.at)/(down?DOWN:UP));
+  if(down&&a.airAbort){
+   // This cat is already airborne. The regular push from a supporting
+   // seat would hold midair for .30 of the descent and lift a second time.
+   // Carry the already-painted position into a continuous falling path.
+   const s=timeline*(.35+.65*timeline);
+   return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)};
+  }
   const prepare=down?.30:UP_PREPARE,t=clamp((timeline-prepare)/(1-prepare)),s=ease(t);
   // Preserve endpoints; vertical arc supplies lift rather than stretching cels.
   return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)-Math.sin(Math.PI*t)*(down?9:16)};
