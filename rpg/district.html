@@ -1,0 +1,18 @@
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#111827}#stage{position:relative;width:100%;aspect-ratio:836/471}canvas{position:absolute;display:block;touch-action:none}#actors,#bg{inset:0;width:100%;height:100%}#creek{left:27.494%;top:29.936%;width:26.794%;height:64.33%;pointer-events:none}#water{left:0;top:8.06794%;width:35.88517%;height:91.93206%;pointer-events:none}#observation-dock{box-sizing:border-box;min-block-size:44px;display:grid;place-items:center;padding:0 8px;font:600 13px/1.35 sans-serif;text-align:center;color:#fff5dc;pointer-events:none}#observation-dock[hidden],#observation-dock>[hidden]{display:none!important}#observation-dock:has(>#west-audio:not([hidden])){gap:5px;padding-block:4px}#observation-dock.west-controls{grid-template-columns:max-content max-content;justify-content:center;column-gap:8px;padding-block:4px}#observation-dock.west-controls>div,#observation-dock.west-controls>#west-audio{grid-column:1/-1}#observation-dock>div{max-inline-size:100%;overflow-wrap:anywhere;text-wrap:balance}#observation-dock.west-controls>#west-cat-notice[data-kind="shore-blocked"]{contain:inline-size;justify-self:stretch}</style><div id=stage><canvas id=bg width=836 height=471></canvas><canvas id=water width=300 height=433></canvas><canvas id=creek width=224 height=303></canvas><canvas id=actors width=836 height=471></canvas></div><div id="observation-dock" hidden></div><script src="district-engine.js"></script><script>
+window.__districtInit=async (req,cached,signal)=>{
+ window.__districtRequest=req;
+ const path=new URLSearchParams(location.search).has("split") ? "district-"+(req.id==="west"?"west":"south")+".json" : "district-data.json";
+ let body=cached;
+ if(typeof body!=="string"){
+  const r=await fetch(path,signal?{signal}:{});if(!r.ok)throw Error("district assets");body=await r.text();
+ }
+ signal?.throwIfAborted();
+ // A slow response is no longer relevant if the live origins have moved.
+ if(req.readArrival&&!req.readArrival()){
+  const e=new Error('Arrival changed');e.name='DistrictArrivalChanged';throw e;
+ }
+ await window.__runDistrict(JSON.parse(body));
+ signal?.throwIfAborted();
+ return body.length<=13*1024*1024?body:null;
+};
+</script>

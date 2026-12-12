@@ -1136,6 +1136,9 @@ function useCottage(now,mode=()=> 'walk'){
 }
 const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 function loop(t){
+ if(window.__districtOnscreen)return;
+ qaHandleDistrict();
+ window.__setTownMarkers?.(ready&&!room.active()&&(!canonicalStartup||document.querySelector("#town-startup").hidden));
  if(room.active()){
   entryAction=entryView=entryRewind=entryReturn=entryCamera=null;
   catGroomIdle.reset();heroNotice.reset();catStretchReturn.reset();catAlertReturn.reset();
@@ -1371,7 +1374,7 @@ function loop(t){
   catHeading=heading;
   return false;
  }:undefined;
- const roamAllowed=catWalkingFree&&!path.length&&!keys.size&&!still.matches;
+ const roamAllowed=!window.__townDistrictLoading?.()&&catWalkingFree&&!path.length&&!keys.size&&!still.matches;
  const canRoamTurn=roamAllowed&&!catDeparting&&!document.hidden&&!!catAuthored;
  if(!canRoamTurn||companion.behavior().mode!=='return')catRoamReturn.reset();
  const pondReturnFree=canFinishAutonomousPondWatch({
@@ -1966,11 +1969,31 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  }
  const next=nav.findPath(entryNavigationRoot(),p);
  if(!next){interrupt();status.textContent=(object?.label??'前方有東西')+'擋住了。請點旁邊的空地。';return;}
+ window.__townCancelDistrictForRoute?.();
  cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();
  path=Math.hypot(player.x-p.x,player.y-p.y)>.05?next:[];
  if(!path.length){interrupt();player.locomotionMode='walk';return;}
  player.locomotionMode=chooseMode(null);
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';
+}
+let qaUseDistrict=null;
+window.__routeTownMarker=(e,id)=>{
+ if(id!=='south'||!ready||room.active()||room.inputLocked()||canvas.inert)return;
+ const p={x:593,y:901};
+ routeOutdoor(e,false,'walk',false,p);
+ const dst=path.at(-1);
+ if((dst&&Math.hypot(dst.x-p.x,dst.y-p.y)<5)||(!path.length&&Math.hypot(player.x-p.x,player.y-p.y)<.1))qaUseDistrict={id,p};
+};
+function qaResumeDistrict(){last=performance.now();requestAnimationFrame(loop);}
+window.__townDistrictDraw=on=>{if(!on)qaResumeDistrict();};
+function qaHandleDistrict(){
+ const q=qaUseDistrict;if(!q)return;
+ const dst=path.at(-1);
+ if((dst&&Math.hypot(dst.x-q.p.x,dst.y-q.p.y)>5)||room.active()||keys.size){qaUseDistrict=null;return;}
+ if(player.walking||path.length)return;
+ qaUseDistrict=null;
+ if(Math.hypot(player.x-q.p.x,player.y-q.p.y)>5)return;
+ window.dispatchEvent(new CustomEvent('town-district-arrival',{detail:{id:q.id,hero:{x:player.x,y:player.y,heading:player.heading},cat:{x:lastCat.x,y:lastCat.y,heading:lastCat.heading}}}));
 }
 function callTownCat(){
  if(!ready||room.inputLocked())return;
