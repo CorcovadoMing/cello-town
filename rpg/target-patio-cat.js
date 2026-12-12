@@ -80,7 +80,8 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
   }
   const prepare=down?.30:UP_PREPARE,t=clamp((timeline-prepare)/(1-prepare)),s=ease(t);
   // Preserve endpoints; vertical arc supplies lift rather than stretching cels.
-  return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)-Math.sin(Math.PI*t)*(down?9:16)};
+  const curve=Math.sin(Math.PI*t);
+  return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)-(down?9*curve*curve:16*curve)};
  }
  function markPawVisible(){
   if(active?.kind==='table-play'&&active.phase==='perch')active.touched=true;

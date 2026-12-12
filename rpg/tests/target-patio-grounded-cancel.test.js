@@ -33,3 +33,14 @@ test('a cancelled airborne climb falls from the current body position, without a
  }
  assert.equal(driver.sample(4000,props),null);
 });
+
+test('a normal perch descent near the planted touchdown eases into its exact endpoint',()=>{
+ const driver=createPatioCat(),cat={x:606,y:450},seat={id:'west'};
+ const props={seat,cat,options:[{kind:'bench',launch:cat,land:{x:647,y:408},surfaceId:'bench',drawDepth:452,pose:'rest',heading:2}],walkable:()=>true};
+ const frame=(t,blocked=false)=>driver.sample(t,{...props,blocked});
+ frame(0);frame(3200);frame(3200);assert.equal(frame(3780).phase,'perch');
+ const start=frame(4000,true);assert.deepEqual([start.x,start.y],[647,408]);
+ const last=frame(4484,true);assert.equal(last.phase,'down');
+ assert.ok(cat.y-last.y>0&&cat.y-last.y<.55);
+ assert.equal(frame(4500,true),null);
+});
