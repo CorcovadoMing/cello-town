@@ -36,7 +36,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,catLapLoafCel,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
 import {createTargetRoom} from "./target-room.js?v=509-threshold";
-import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=507-table-contact';
+import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=510-cat-sight';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=462-pond-wake';

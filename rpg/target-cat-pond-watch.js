@@ -64,7 +64,9 @@ export function createCatPondWatch(){
     next=now+cooldown;
    }
    const a=active,t=now-a.at;
-   if(!fish[a.index]){
+   const current=fish[a.index];
+   const outside=current&&(current.x>cat.x-66||Math.hypot(current.x-cat.x,current.y-cat.y)>292);
+   if(!current||outside){
     a.pendingHeading=null;
     // A brief dip shouldn't end the watch. Keep the last drawn pose
     // without inventing movement, then raise back up if the fish stays out.
