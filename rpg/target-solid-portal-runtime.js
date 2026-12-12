@@ -82,6 +82,17 @@ async function loadManorPreview(){
  ctx.globalCompositeOperation='destination-out';ctx.beginPath();
  ctx.moveTo(1350,387);ctx.lineTo(1408,387);ctx.lineTo(1409,427);ctx.lineTo(1350,437);
  ctx.closePath();ctx.fill();ctx.restore();
+ // Tone only the existing native facade where the wall is opaque, once.
+ const rect=[1040,180,160,145],mx=rect[0]-facade.x,my=rect[1]-facade.y;
+ if(mx>=0&&my>=0&&mx+rect[2]<=cleaned.width&&my+rect[3]<=cleaned.height&&typeof ctx.getImageData==="function"&&typeof ctx.putImageData==="function"){try{
+ const mask=surface(rect[2],rect[3]),g=mask.getContext('2d',{willReadFrequently:true});
+ g.translate(-rect[0],-rect[1]);const q=g.createRadialGradient(1118,254,0,1118,254,36);q.addColorStop(0,'rgba(133,173,255,.20)');q.addColorStop(1,'rgba(133,173,255,0)');
+ g.fillStyle=q;g.beginPath();g.moveTo(1080,225);g.lineTo(1114,222);g.lineTo(1121,225);g.lineTo(1115,263);g.lineTo(1121,273);g.lineTo(1141,270);g.lineTo(1151,290);g.lineTo(1080,296);g.closePath();g.fill();
+ const color=ctx.getImageData(mx,my,rect[2],rect[3]),alpha=g.getImageData(0,0,rect[2],rect[3]).data;
+ for(let i=0;i<alpha.length;i+=4){const weight=alpha[i+3]/255;if(!weight||!color.data[i+3])continue;for(let j=0;j<3;j++)color.data[i+j]*=1+weight*(alpha[i+j]/255-1);}
+ ctx.putImageData(color,mx,my);
+ }catch{ /* Keep the original facade if pixel access is unavailable. */ }}
+
  return {facade:{...facade,img:cleaned},base,closed};
 }
 async function loadManorCohort(preview){
