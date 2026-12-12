@@ -165,3 +165,16 @@ test('a fish briefly dipping during the first turn does not cancel watch or fake
  assert.equal(a.recover(562,{requested:true})?.body.action??null,'pond-lift');
  assert.equal(a.holding(),false);
 });
+
+test('visibly alternating fish do not share the pre-watch dwell',()=>{
+ const w=createCatPondWatch(),cat={x:480,y:850,heading:6},a={x:301,y:820},b={x:320,y:918};
+ const sample=(t,fish)=>w.sample(t,{eligible:true,cat,fish});
+ for(const [t,f] of [[0,[a,null]],[130,[null,b]],[270,[a,null]],[400,[null,b]],[669,[null,b]]])assert.equal(sample(t,f),null);
+ assert.deepEqual(sample(670,[null,b]).target,b);
+});
+test('a closer fish does not reset dwell for a still visible eligible target',()=>{
+ const w=createCatPondWatch(),cat={x:480,y:850,heading:6},a={x:301,y:820},b={x:330,y:876};
+ const sample=(t,fish)=>w.sample(t,{eligible:true,cat,fish});
+ assert.equal(sample(0,[a,null]),null);assert.equal(sample(140,[a,b]),null);
+ assert.deepEqual(sample(270,[a,b]).target,a);
+});

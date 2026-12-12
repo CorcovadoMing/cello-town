@@ -15,13 +15,16 @@ export function pondCatOpaqueTouch(rgba){
  return [[0,0],[-3,0],[3,0],[0,-3],[0,3]].some(([x,y])=>
   rgba[((center+y)*pondCatHitDiameter+center+x)*4+3]>=112);
 }
-export function pondWatchTarget(cat,fish){
+export function pondWatchTarget(cat,fish,preferred=-1){
  if(!inPondWatchArea(cat))return null;
  let best=null,index=-1,d=Infinity;
  for(let j=0;j<fish.length;j++){
   const f=fish[j];if(!f||!(f.x<cat.x-85))continue;
   const dd=Math.hypot(f.x-cat.x,f.y-cat.y);
-  if(dd>=100&&dd<=270&&dd<d){best=f;index=j;d=dd;}
+  if(dd>=100&&dd<=270){
+   if(j===preferred)return {...f,index:j,d:dd};
+   if(dd<d){best=f;index=j;d=dd;}
+  }
  }
  return best?{...best,index,d}:null;
 }
@@ -30,7 +33,7 @@ export function canFinishAutonomousPondWatch({departing,walking,route,input,scen
  return !departing&&!walking&&!route&&!input&&!sceneChange&&!reduced&&!hidden;
 }
 export function createCatPondWatch(){
- let active=null,candidateAt=null,next=0,lift=null;
+ let active=null,candidateAt=null,candidateIndex=-1,next=0,lift=null;
  return {
   holding(){return !!active;},
   reset(){active=null;candidateAt=null;lift=null;},
@@ -55,9 +58,9 @@ export function createCatPondWatch(){
   sample(now,{eligible,cat,fish}){
    if(!eligible){active=null;candidateAt=null;return null;}
    if(!active){
-    const target=now>=next?pondWatchTarget(cat,fish):null;
+    const target=now>=next?pondWatchTarget(cat,fish,candidateAt===null?-1:candidateIndex):null;
     if(!target){candidateAt=null;return null;}
-    candidateAt??=now;
+    if(candidateAt===null||candidateIndex!==target.index){candidateAt=now;candidateIndex=target.index;}
     if(now-candidateAt<270)return null;
     const to=headingFor(target.x-cat.x,target.y-cat.y,cat.heading);
     active={at:now,heading:cat.heading,turn:benchTurnHeadings(cat.heading,to),index:target.index};
