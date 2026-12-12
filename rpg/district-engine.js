@@ -4149,7 +4149,7 @@ if(benchNotice&&observationDock){
  Object.assign(button.style,{pointerEvents:'auto',minHeight:'44px',color:'#fff5dc',background:'#3c4938',border:'1px solid #b0986d',borderRadius:'7px',padding:'0 12px',whiteSpace:'nowrap',font:'inherit'});
  const row=document.createElement('div');row.id='meadow-observation-row';
  Object.assign(row.style,{display:'flex',gap:'2px 10px',alignItems:'center',justifyContent:'center',flexWrap:'wrap',maxWidth:'100%',width:'100%'});
- observationDock.append(row);if(viewSign)row.append(viewSign);row.append(button,benchNotice);if(southDocked&&signEl)row.prepend(signEl);
+ observationDock.prepend(row);if(viewSign)row.append(viewSign);row.append(button,benchNotice);if(southDocked&&signEl)row.prepend(signEl);
  if(meadowCallButton)observationDock.append(meadowCallButton,poolCatNotice);
  button.addEventListener('click',e=>{
   if(M!==1)return;
