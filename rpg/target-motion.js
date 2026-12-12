@@ -36,7 +36,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,catLapLoafCel,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
 import {createTargetRoom} from "./target-room.js?v=498-window-bounce";
-import {createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=505-pond-bearing';
+import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=506-pond-dwell';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=462-pond-wake';
@@ -1374,8 +1374,15 @@ function loop(t){
  const roamAllowed=catWalkingFree&&!path.length&&!keys.size&&!still.matches;
  const canRoamTurn=roamAllowed&&!catDeparting&&!document.hidden&&!!catAuthored;
  if(!canRoamTurn||companion.behavior().mode!=='return')catRoamReturn.reset();
+ const pondReturnFree=canFinishAutonomousPondWatch({
+  departing:catDeparting,walking:player.walking,route:path.length,input:keys.size,
+  sceneChange:roomIntent!==null,reduced:still.matches,hidden:document.hidden
+ });
  const beforeOutingReturn=canRoamTurn?(root,aim)=>{
   if(catPondWatch.holding()){
+   // Let a genuine gaze finish before this autonomous return. Yielding
+   // and fresh player input already execute before this autonomous step.
+   if(pondReturnFree)return false;
    pondLift=catPondWatch.recover(t,{requested:true});
    if(pondLift)return false;
   }
@@ -1470,7 +1477,9 @@ function loop(t){
  const outingWatch=companion.behavior();
  const restingAtOuting=outingWatch.mode==='explore'&&outingWatch.outing&&!c.walking&&
   Math.hypot(c.x-outingWatch.outing.x,c.y-outingWatch.outing.y)<=1;
- const mayWatch=batch&&!!catAuthored&&(groomingAllowed||
+ const canFinishPondWatch=catPondWatch.holding()&&outingWatch.mode==='return'&&!c.walking&&
+  pondReturnFree;
+ const mayWatch=batch&&!!catAuthored&&(groomingAllowed||canFinishPondWatch||
   (wake&&restingAtOuting&&!catDeparting&&!still.matches&&!document.hidden))&&inPondWatchArea(c)&&
   (catPondWatch.holding()||c.body?.action!=='lick')&&c.groomCel<0&&c.standingStretchCel<0&&c.alertCel<0&&c.loafCel<0;
  const fishAt=batchMotionOrigin===null?0:Math.floor((t-batchMotionOrigin)*0.06)/0.06;

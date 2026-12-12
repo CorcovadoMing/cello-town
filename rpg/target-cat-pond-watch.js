@@ -25,6 +25,10 @@ export function pondWatchTarget(cat,fish){
  }
  return best?{...best,index,d}:null;
 }
+// Only an autonomous return may wait. Movement, access or reduced motion never waits for a gaze.
+export function canFinishAutonomousPondWatch({departing,walking,route,input,sceneChange,reduced,hidden}){
+ return !departing&&!walking&&!route&&!input&&!sceneChange&&!reduced&&!hidden;
+}
 export function createCatPondWatch(){
  let active=null,candidateAt=null,next=0,lift=null;
  return {

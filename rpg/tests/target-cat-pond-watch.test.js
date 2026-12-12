@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {idleDisplacement} from '../target-actor-idle.js';
-import {createCatPondWatch,pondWatchTarget,pondCatHitDiameter,pondCatOpaqueTouch} from '../target-cat-pond-watch.js';
+import {canFinishAutonomousPondWatch,createCatPondWatch,pondWatchTarget,pondCatHitDiameter,pondCatOpaqueTouch} from '../target-cat-pond-watch.js';
 const cat={x:477,y:873,heading:5}, fish=[{x:213,y:788},{x:252,y:859}];
 test('pond watch chooses a visible nearby fish from the dry southeast approach',()=>{
  assert.equal(pondWatchTarget(cat,fish)?.index,1);
@@ -145,4 +145,10 @@ test('a submerged fish cannot accumulate time to turn the cat',()=>{
  assert.equal(draw(1010,74).heading,6);
  assert.equal(draw(1309,74).heading,6);
  assert.equal(draw(1310,74).heading,7);
+});
+
+test('autonomous pond attention yields to fresh movement, scene changes and reduced motion',()=>{
+ assert.equal(canFinishAutonomousPondWatch({}),true);
+ for(const reason of ['departing','walking','route','input','sceneChange','reduced','hidden'])
+  assert.equal(canFinishAutonomousPondWatch({[reason]:true}),false,reason);
 });
