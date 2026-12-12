@@ -71,6 +71,7 @@ export function createCatPondWatch(){
    const outside=current&&(current.x>cat.x-66||Math.hypot(current.x-cat.x,current.y-cat.y)>292);
    if(!current||outside){
     a.pendingHeading=null;
+    a.retarget=null;
     // A brief dip shouldn't end the watch. Keep the last drawn pose
     // without inventing movement, then raise back up if the fish stays out.
     a.lostAt??=now;
@@ -92,6 +93,9 @@ export function createCatPondWatch(){
     if(replacement>=0){
       a.index=replacement;a.switched=true;a.retarget={x:at.x,y:at.y,t:now};
     }else return this.recover(now,{lostTarget:true});
+   }
+   if(a.lostAt!=null&&a.pose?.target&&!a.retarget&&current&&!outside){
+    a.retarget={x:a.pose.target.x,y:a.pose.target.y,t:now};
    }
    a.lostAt=null;
    if(t>=hold){active=null;candidateAt=null;return null;}

@@ -178,3 +178,19 @@ test('a closer fish does not reset dwell for a still visible eligible target',()
  assert.equal(sample(0,[a,null]),null);assert.equal(sample(140,[a,b]),null);
  assert.deepEqual(sample(270,[a,b]).target,a);
 });
+
+test('reappearing fish continues from the last look, even after a second short dip',()=>{
+ const w=createCatPondWatch(),cat={x:480,y:850,heading:6},f={x:310,y:790},g={x:330,y:902};
+ const see=(t,fish)=>w.sample(t,{eligible:true,cat,fish});
+ assert.equal(see(0,[f]),null);see(270,[f]);const watch=see(980,[f]);
+ assert.equal(see(1050,[]).body,watch.body);assert.deepEqual(see(1210,[g]).target,f);
+ const mid=see(1340,[g]);assert.deepEqual(mid.target,{x:320,y:846});
+ assert.equal(see(1350,[]).body,mid.body);assert.deepEqual(see(1450,[g]).target,mid.target);
+ assert.deepEqual(see(1710,[g]).target,g);
+});
+test('a reappearance near the end does not lengthen the watch or use a previous gaze after input',()=>{
+ const w=createCatPondWatch(),cat={x:480,y:850,heading:6},f={x:310,y:790},g={x:330,y:902};
+ const see=(t,fish)=>w.sample(t,{eligible:true,cat,fish});
+ see(0,[f]);see(270,[f]);see(5290,[f]);see(5340,[]);assert.deepEqual(see(5490,[g]).target,f);
+ assert.equal(see(5670,[g]),null);assert.equal(w.holding(),false);
+});
