@@ -43,7 +43,12 @@ function setDistrictVisibility(){
 window.districtVisibilityProof=()=>({hidden:hiddenAt!==null,ticks:districtTicks,paused:Math.round(hiddenDuration),pending:districtRAF!==null});
 const initTimes={},track=(name,fn)=>{const start=performance.now(),v=fn();initTimes[name]=performance.now()-start;return v;};
 const [town,meadow,hero,cat,ref,benchFront,downAtlas,west,westRail,westTop,westConcept,wholeBridge,groomAtlas,runAtlas,alertAtlas,seatSprite,reedArt,daisies,loafAtlas,padBase,pad0,pad1,shadow0,shadow1,oakLeaf]=await Promise.all(files.map(async (src,j)=>{const i=new Image();i.src=padMode==='corrupt'&&j===20?'data:image/png;base64,'+'broken':src;
-   try{await i.decode();return i;}catch(e){if(j<19)throw e;return null;}}));const bg=[town,meadow,west];
+   try{await i.decode();return i;}catch(e){
+    if(j===1&&src.startsWith('data:image/webp;')){
+     const error=new Error('Meadow plate could not decode',{cause:e});error.name='DistrictMeadowCodecError';throw error;
+    }
+    if(j<19)throw e;return null;
+   }}));const bg=[town,meadow,west];
 const padsOn=padMode!=="old"&&[padBase,pad0,pad1,shadow0,shadow1].every(Boolean);
 const c=document.querySelector('#actors'),g=c.getContext('2d'),cache=new Array(bg.length),makeBase=i=>{const x=document.createElement('canvas');x.width=836;x.height=471;x.getContext('2d').drawImage(i,0,0,836,471);if(i===meadow&&padsOn)x.getContext('2d').drawImage(padBase,26,385,padBase.naturalWidth/2,padBase.naturalHeight/2);
  if(i===west&&eastTrailTexture)x.getContext('2d').drawImage(eastTrailTexture,707,227);

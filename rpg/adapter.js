@@ -9,7 +9,17 @@ Object.assign(window,{__townSigns:true,__districtSplit:true,__districtContinuity
 let pending=null,active=null,keyboardDistrict=null;let catStory={},weather=null,warm=new Map(),noticeTimer=null,westPhase=null;
 // Two small recent package texts at most; never retain decoded textures or frames.
 const cacheLimit=20*1024*1024;
-let cacheRevision=0;
+let cacheRevision=0, losslessSupport=null, skipLosslessMeadow=false;
+const meadowWebPProbe="data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAdQro41p/+BiOh/AAA=";
+function canDecodeLossless(){
+ return losslessSupport??=(async()=>{
+  const i=new Image();if(typeof i.decode!=='function')return false;
+  let timer;try{
+   i.src=meadowWebPProbe;
+   return await Promise.race([i.decode().then(()=>i.naturalWidth===1&&i.naturalHeight===1,()=>false),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),500);})]);
+  }catch{return false;}finally{clearTimeout(timer);}
+ })();
+}
 window.__districtWarm=true;
 const cacheFooter=document.createElement('footer');
 const cacheClear=document.createElement('button');cacheClear.type='button';cacheClear.id='town-clear-district-cache';cacheClear.textContent='清除小鎮素材快取';
@@ -189,7 +199,7 @@ window.__townDistrictMounted=true;
 window.addEventListener('town-district-arrival',e=>{
  const detail=e.detail;if(active||!['west','south'].includes(detail.id))return;
  cancel('superseded');
- const frame=document.createElement('iframe');frame.src='./district.html?v=526-south-rail'+(window.__districtSplit?'&split':'');frame.title=detail.id==='west'?'苔橋溪谷':'蘆岸草甸';
+ const frame=document.createElement('iframe');frame.src='./district.html?v=527-meadow-plate'+(window.__districtSplit?'&split':'');frame.title=detail.id==='west'?'苔橋溪谷':'蘆岸草甸';
  Object.assign(frame.style,{position:'absolute',inset:'0',width:'100%',height:'100%',border:'0',visibility:'hidden',zIndex:12,display:'block',background:'#111827'});
  const holder=c.parentElement;
  if(getComputedStyle(holder).position==='static')holder.style.position='relative';
@@ -219,9 +229,19 @@ window.addEventListener('town-district-arrival',e=>{
  const cached=window.__districtWarm?warm.get(cacheKey):null,hit=typeof cached==='string';
  // The hidden frame and its selected package are independent reads.
  // Never fetch another district, or fetch again on a hit.
- const packet=!hit&&window.__districtSplit&&entry.abort?fetch('./district-'+detail.id+'.js',{signal:entry.abort.signal})
-  .then(async r=>{if(!r.ok)throw Error('district assets');return {body:unwrapDistrictPayload(await readDistrictText(r))};})
-  .catch(error=>({error})):null;
+ const loadPackage=async (lossless=false)=>{
+  if(pending!==entry)throw Error('district request ended');
+  const name=lossless?'district-south-lossless.js?v=527-meadow-plate':'district-'+detail.id+'.js';
+  const r=await fetch('./'+name,{signal:entry.abort.signal});if(!r.ok)throw Error('district assets');
+  return unwrapDistrictPayload(await readDistrictText(r));
+ };
+ const choosePackage=async()=>{
+  if(detail.id==='south'&&!skipLosslessMeadow&&await canDecodeLossless()){
+   try{return await loadPackage(true);}catch(err){if(pending!==entry||entry.abort.signal.aborted)throw err;}
+  }
+  return loadPackage();
+ };
+ const packet=!hit&&window.__districtSplit&&entry.abort?choosePackage().then(body=>({body}),error=>({error})):null;
  frame.addEventListener('load',async()=>{
   try {
    const win=frame.contentWindow;
@@ -229,7 +249,15 @@ window.addEventListener('town-district-arrival',e=>{
    const incoming=packet?await packet:null;
    if(pending!==entry)return;
    if(incoming?.error)throw incoming.error;
-   const raw=await win.__districtInit(window.__districtContinuity?{...detail,readArrival,catStory,observationDock:true,onlyActiveScene:true,deferCropAudit:!!window.__districtOnlyActive,westLookout:!!window.__townWestLookout,southMidFork:!!window.__southMidFork,southFlutter:!!window.__southFlutter,flutterRest:!!window.__flutterRest,southSign:!!window.__southSign,creekAudio:!!window.__creekAudio,creekLeaf:!!window.__creekLeaf,benchSupport:!!window.__benchSupport,benchSpace:!!window.__benchSpace,entryLook:!!window.__townSigns,lazyBase:!!window.__townLazyBase,meadowView:!!window.__meadowView,sharedWeather:!!window.__sharedDistrictWeather,wideMeadow:!!window.__wideMeadow,wideActors:!!window.__wideActors,shoreRest:!!window.__shoreRest,shoreGPU:!!window.__shoreGPU,districtWeather:weather,westPhase:detail.id==='west'?westPhase:null,westExitSign:!!window.__westExitSign,deckShade:!!window.__deckShade,oakWalk:!!window.__oakWalk,oakActorLight:!!window.__oakActorLight,oakSunGPU:!!window.__oakSunGPU,creekWeather:!!window.__creekWeather}:detail,incoming?.body??cached,entry.abort?.signal);
+   const req=window.__districtContinuity?{...detail,readArrival,catStory,observationDock:true,onlyActiveScene:true,deferCropAudit:!!window.__districtOnlyActive,westLookout:!!window.__townWestLookout,southMidFork:!!window.__southMidFork,southFlutter:!!window.__southFlutter,flutterRest:!!window.__flutterRest,southSign:!!window.__southSign,creekAudio:!!window.__creekAudio,creekLeaf:!!window.__creekLeaf,benchSupport:!!window.__benchSupport,benchSpace:!!window.__benchSpace,entryLook:!!window.__townSigns,lazyBase:!!window.__townLazyBase,meadowView:!!window.__meadowView,sharedWeather:!!window.__sharedDistrictWeather,wideMeadow:!!window.__wideMeadow,wideActors:!!window.__wideActors,shoreRest:!!window.__shoreRest,shoreGPU:!!window.__shoreGPU,districtWeather:weather,westPhase:detail.id==='west'?westPhase:null,westExitSign:!!window.__westExitSign,deckShade:!!window.__deckShade,oakWalk:!!window.__oakWalk,oakActorLight:!!window.__oakActorLight,oakSunGPU:!!window.__oakSunGPU,creekWeather:!!window.__creekWeather}:detail;
+   let raw;try{raw=await win.__districtInit(req,incoming?.body??cached,entry.abort?.signal);}
+   catch(err){
+    // Only the photo's decode can fail before the district creates its DOM
+    // or registers listeners. Do not re-run arbitrary renderer failures.
+    if(err?.name!=='DistrictMeadowCodecError'||pending!==entry||detail.id!=='south'||!entry.abort||entry.abort.signal.aborted)throw err;
+    skipLosslessMeadow=true;warm.delete(cacheKey);
+    raw=await win.__districtInit(req,await loadPackage(),entry.abort.signal);
+   }
    if(pending!==entry)return;
    if(window.__districtContinuity&&!readArrival()){cancel('arrival changed');return;}
    if(window.__districtWarm&&cacheRevision===requestCacheRevision)rememberPackage(cacheKey,raw);
