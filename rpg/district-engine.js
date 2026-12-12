@@ -615,7 +615,7 @@ if(meadowView){
  const stage=document.querySelector('#stage');
  viewSign=document.createElement('button');viewSign.id='meadow-view-sign';viewSign.type='button';viewSign.textContent='看池水 ↓';viewSign.setAttribute('aria-pressed','false');
  viewSign.addEventListener('click',e=>{
-  if((!observationDock&&e.detail!==0)||M!==1||seating)return;
+  if((!observationDock&&e.detail!==0)||M!==1||seating&&(!observationDock||seating.stage!=='seated'))return;
   if(observationDock&&stopMeadowApproach())return;
   if(observationDock&&viewCaption?.hidden===false){clearMeadowView();return;}
   routeDistrictPoint(viewPoint,e);
@@ -4397,8 +4397,18 @@ function draw(precomputedLight=null){
  // The pond button is inactive during a bench pose. Do not let its
  // overlaid label cover the perched cat on a narrow/just-resized view.
  if(viewSign){
-  if(seating&&!viewSign.hidden){viewHiddenForBench=true;viewSign.hidden=true;}
-  else if(!seating&&viewHiddenForBench){viewHiddenForBench=false;if(viewCaption.hidden)viewSign.hidden=false;}
+  const benchToPond=!!(observationDock&&seating&&moving?.action==='meadowView');
+  const hideForPose=!!seating&&(!observationDock||seating.stage!=='seated'&&!benchToPond);
+  if(benchToPond){
+   if(!viewSign.hasAttribute('aria-disabled')){
+    viewSign.setAttribute('aria-disabled','true');viewSign.textContent='等貓落地…';
+   }
+  }else if(viewSign.hasAttribute('aria-disabled')){
+   viewSign.removeAttribute('aria-disabled');
+   if(isMeadowApproach()&&viewSign.hasAttribute('aria-busy'))viewSign.textContent='取消前往池邊';
+  }
+  if(hideForPose&&!viewSign.hidden){viewHiddenForBench=true;viewSign.hidden=true;}
+  else if(!hideForPose&&viewHiddenForBench){viewHiddenForBench=false;if(viewCaption.hidden)viewSign.hidden=false;}
  }
 if(actorLight)lastLightPair=precomputedLight??lightPair();
  const simple=M===1&&!seating&&(laterDirty||!downs.length), roots=simple?[getPath().at(d),rejoin?.xy??catPoint(getPath(),catD)].map(p=>p.map(v=>v*.5)):null;
@@ -4980,7 +4990,8 @@ function routeDistrictPoint(at,e,canvasLayout=null){
    Math.abs(at[1]-signCenter[1])/942*canvasLayout[3]<=Math.max(44,southSize[1])/2:
    Math.abs(at[0]-signCenter[0])<=69&&Math.abs(at[1]-signCenter[1])<=47)));
  if(southSignHit)signHits++;
- const viewHit=Boolean(viewSign&&!seating&&Math.abs(at[0]-viewPoint[0])<103&&Math.abs(at[1]-viewPoint[1])<66);
+ const seatedViewButton=!!(observationDock&&e.type==='click'&&e.currentTarget===viewSign&&seating?.stage==='seated');
+ const viewHit=Boolean(viewSign&&(!seating||seatedViewButton)&&Math.abs(at[0]-viewPoint[0])<103&&Math.abs(at[1]-viewPoint[1])<66);
  const hit=(exitHit?opt[0]:southSignHit?[signCenter,'town',0]:viewHit?[viewPoint,'meadowView',viewTarget]:null)??opt.find(([p])=>Math.hypot(p[0]-at[0],p[1]-at[1])<38);
  const [sx,sy]=toLocal(at);const onWater=M===1&&sx>=0&&sx<W&&sy>=0&&sy<H&&mq.isPointInPath(water,sx,sy)||Boolean(bankGuard&&wp&&creekWater(wp));
  if(oakWalk&&M===1&&!seating&&!onWater&&!hit){
