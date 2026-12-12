@@ -199,7 +199,7 @@ window.__townDistrictMounted=true;
 window.addEventListener('town-district-arrival',e=>{
  const detail=e.detail;if(active||!['west','south'].includes(detail.id))return;
  cancel('superseded');
- const frame=document.createElement('iframe');frame.src='./district.html?v=530-meadow-dock'+(window.__districtSplit?'&split':'');frame.title=detail.id==='west'?'苔橋溪谷':'蘆岸草甸';
+ const frame=document.createElement('iframe');frame.src='./district.html?v=531-cat-call'+(window.__districtSplit?'&split':'');frame.title=detail.id==='west'?'苔橋溪谷':'蘆岸草甸';
  Object.assign(frame.style,{position:'absolute',inset:'0',width:'100%',height:'100%',border:'0',visibility:'hidden',zIndex:12,display:'block',background:'#111827'});
  const holder=c.parentElement;
  if(getComputedStyle(holder).position==='static')holder.style.position='relative';

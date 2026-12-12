@@ -831,7 +831,7 @@ if(meadowView&&observationDock){
    poolCatNotice.textContent=bankBlocked?'岸邊走不過去，橘白貓留在原地。':target===origin?(first===toward?'橘白貓就在附近，已經看著你。':'橘白貓就在附近，轉過來看你。'):'橘白貓先看你，再沿岸邊靠過來。';
    poolCatNotice.hidden=false;poolCatUntil=districtNow()+2500;
   }
-  if(toward!==first){draw();meadowCallPaints++;}
+  // The status is DOM text; the first changed pose is painted by tickMeadowCall.
  });
 }
 function finishMeadowCall(){
