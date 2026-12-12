@@ -700,7 +700,12 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  function waitByExit(dt,t){
   if(document.hidden){exitCatWait=null;return null;}
   const current=companion.view();
-  exitCatWait??={plan:planRoomExitCat(navigation,current)};
+  if(!exitCatWait){
+   const direct=planRoomExitCat(navigation,current);
+   const blocked=direct?.route.length&&!advanceRoomExitCat({current,goal:direct.route[0],hero:actor,opening:doorProgress,navigation,dt,run:actor.locomotionMode==='run'});
+   const detour=blocked&&planRoomExitCatDetour(navigation,current,actor,doorProgress,direct.goal);
+   exitCatWait={plan:detour||direct,shifted:!!detour};
+  }
   const points=exitCatWait.plan?.route;
   if(!points?.length){
    if(exitCatWait.plan?.goal&&pet.authored&&!media.matches){
