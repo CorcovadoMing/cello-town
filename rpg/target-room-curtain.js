@@ -40,7 +40,7 @@ export function makeRoomCurtains(source,buffer){
   g.drawImage(source,p.x,p.y,p.w,p.h,0,0,p.w,p.h);
   const src=g.getImageData(0,0,p.w,p.h).data,frame=g.createImageData(p.w,p.h),active=[];
   for(let y=1;y<p.h-1;y++)for(let x=1;x<p.w-1;x++){
-   const w=curtainWeight(j,x+p.x,y+p.y);if(w>.012)active.push([y*p.w+x,x,w]);
+   const w=curtainWeight(j,x+p.x,y+p.y);if(w>.012)active.push(y*p.w+x,x,w);
   }
   return {...p,c,g,src,frame,active};
  });
@@ -53,7 +53,9 @@ export function makeRoomCurtains(source,buffer){
     last=phase;
     for(const p of parts){
      const bend=curtainBreeze(t,p.side),out=p.frame.data;
-     for(const [n,x,w] of p.active){
+     // A flat list keeps the exact precomputed coordinates and weights.
+     for(let j=0;j<p.active.length;j+=3){
+      const n=p.active[j],x=p.active[j+1],w=p.active[j+2];
       const u=Math.max(0,Math.min(p.w-1.01,x-bend*w)),off=(n-x+(u|0))*4,frac=u-(u|0),i=n*4;
       for(let k=0;k<3;k++)out[i+k]=p.src[off+k]+frac*(p.src[off+k+4]-p.src[off+k]);
       out[i+3]=255;
