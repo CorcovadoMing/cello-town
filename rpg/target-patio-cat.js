@@ -2,6 +2,10 @@
 // airborne/on furniture. This state supplies only a temporary render root.
 const HOLD={lap:11000,bench:17000,table:17443,"table-play":8400,"long-bench":24500};
 const UP=580, DOWN=500, APPROACH_LIMIT=7600, DWELL=3200, UP_PREPARE=.28;
+// Existing full-body takeoff cels 3–4 show the paws off their support.
+export function patioCatTakeoffCel(progress){
+ return progress<=UP_PREPARE?Math.min(2,Math.max(0,Math.floor(progress/.10))):progress<.52?3:4;
+}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=n=>Math.max(0,Math.min(1,n));
 const point=p=>p&&[p.x,p.y].every(Number.isFinite);

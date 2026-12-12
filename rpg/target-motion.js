@@ -1,5 +1,5 @@
 import {patioPlayAt,tabletopPlayMs} from './target-patio-play.js?v=495-leaf-settle';
-import {createPatioCat} from './target-patio-cat.js?v=515-soft-touchdown';
+import {createPatioCat,patioCatTakeoffCel} from './target-patio-cat.js?v=516-grounded-takeoff';
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
@@ -1283,7 +1283,7 @@ function loop(t){
  if(onPatio){
   c={...patioGround,...patioCatFrame,walking:false,placeAboveBench:true,seatId:patioCatFrame.surfaceId};
   const u=patioCatFrame.poseProgress;
-  if(patioCatFrame.phase==='up')c.takeoff={heading:2,cel:Math.min(4,Math.floor(u/.07))};
+  if(patioCatFrame.phase==='up')c.takeoff={heading:2,cel:patioCatTakeoffCel(u)};
   if(patioCatFrame.phase==='down')c.dismount={heading:u<.10?0:u<.20?7:6,cel:u<.10?0:u<.20?1:u<.30?2:u<.70?3:4};
  }else if(patioCatFrame?.phase==='approach'){
   patioCatRoute??=nav.findPath(patioGround,patioCatFrame.goal);

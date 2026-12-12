@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPatioCat} from '../target-patio-cat.js';
+import {createPatioCat,patioCatTakeoffCel} from '../target-patio-cat.js';
 test('canceling furniture jumps before lift leaves the paws on the ground',()=>{
  for(const kind of ['lap','bench','table','table-play','long-bench']){
   for(const dt of [0,81,162,163,240,400]){
@@ -43,4 +43,9 @@ test('a normal perch descent near the planted touchdown eases into its exact end
  const last=frame(4484,true);assert.equal(last.phase,'down');
  assert.ok(cat.y-last.y>0&&cat.y-last.y<.55);
  assert.equal(frame(4500,true),null);
+});
+
+test('fully airborne patio cat silhouettes wait for the physical takeoff',()=>{
+ for(let i=0;i<=28;i++)assert.ok(patioCatTakeoffCel(i/100)<=2);
+ assert.equal(patioCatTakeoffCel(.280001),3);assert.equal(patioCatTakeoffCel(.52),4);
 });
