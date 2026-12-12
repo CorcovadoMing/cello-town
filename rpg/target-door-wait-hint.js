@@ -7,7 +7,7 @@ export function createDoorWaitHint(node,{delay=320,queue=setTimeout,drop=clearTi
   epoch++;
   if(timer!==null)drop(timer);
   timer=null;
-  if(node)node.hidden=true;
+  if(node){node.hidden=true;node.classList?.remove('town-door-wait--retry');}
  }
  function showWhile(isWaiting){
   hide();
@@ -23,7 +23,7 @@ export function createDoorWaitHint(node,{delay=320,queue=setTimeout,drop=clearTi
  function show(message){
   hide();
   if(!node)return;
-  node.textContent=message;node.hidden=false;
+  node.textContent=message;node.classList?.add('town-door-wait--retry');node.hidden=false;
  }
  return {showWhile,show,hide};
 }
