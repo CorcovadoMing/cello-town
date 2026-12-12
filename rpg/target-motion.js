@@ -3,7 +3,7 @@ import {createPatioCat,patioCatTakeoffCel} from './target-patio-cat.js?v=519-lan
 import {sceneGround} from './target-ground-choice.js?v=477-ground-base';
 import {companionSegmentClear} from './target-companion-clearance.js?v=253-pet-visual-arc';
 import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-rest-preview';
-import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
+import {createDoorWaitHint} from './target-door-wait-hint.js?v=523-door-retry';
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=485-static-gpu';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
 import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=522-manor-stone';
@@ -1128,7 +1128,7 @@ function useCottage(now,mode=()=> 'walk'){
  warmCottageEntry();
  const next=nav.findPath(player,usePresentedCottageEntry?cottageEntryStance:cottageStep);
  if(!next)return false;
- leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode=mode();door.approach();room.warmArrivalClose();
+ doorWaitHint.hide();leavePatio(now);stopBench(now);keys.clear();path=next;player.locomotionMode=mode();door.approach();room.warmArrivalClose();
  holdStrapArrival();
  if(!path.length)arriveCottage(now);
  else status.textContent=player.locomotionMode==='run'?'跑向石屋門前。':'走到石屋門前。';
@@ -1211,7 +1211,7 @@ function loop(t){
    entryView=point;entryCamera=point.camera;
    if(point.phase==='arrived'&&!entryAction.entering){
     const ticket=entryAction.ticket;entryAction.entering=true;
-    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:arrivalClosePreview?cottageDoorWatchHeading:entryAction.wide?1:cottageDoorWatchHeading,exteriorOpening:point.door,useCoherentDoor:entryAction.coherent,useSolidDoor:entryAction.solid}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent='暫時無法開啟琴房。請重新點一次門。';}});
+    room.enter({valid:()=>ticket===roomEpoch,arrivalHeading:arrivalClosePreview?cottageDoorWatchHeading:entryAction.wide?1:cottageDoorWatchHeading,exteriorOpening:point.door,useCoherentDoor:entryAction.coherent,useSolidDoor:entryAction.solid}).catch(()=>{if(ticket===roomEpoch){cancelRoom();status.textContent=entryReturn||entryRewind?'琴房載入失敗，正退回門外。':'暫時無法開啟琴房。請重新點一次門。';doorWaitHint.show(status.textContent);}});
    }
   }
  }else if(!strapRelease&&!noticeRelease&&keys.size){
@@ -1607,6 +1607,9 @@ function loop(t){
   if(roomIntent!==null&&doorFrame===1){
    const ticket=roomIntent;roomIntent=null;
    room.enter({valid:()=>ticket===roomEpoch}).catch(()=>{if(ticket===roomEpoch)status.textContent='暫時無法開啟琴房。你可以再點一次屋門。';});
+  }
+  if(!entryReturn&&!entryRewind&&status.textContent==='琴房載入失敗，正退回門外。'){
+   status.textContent='暫時無法開啟琴房。請重新點一次門。';doorWaitHint.show(status.textContent);
   }
   if(frame){
    batchLast=at;lastDraw=key;
