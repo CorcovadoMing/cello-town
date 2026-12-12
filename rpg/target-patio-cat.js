@@ -79,7 +79,8 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
    // This cat is already airborne. The regular push from a supporting
    // seat would hold midair for .30 of the descent and lift a second time.
    // Carry the already-painted position into a continuous falling path.
-   const s=timeline*(.35+.65*timeline);
+   // Keep the same initial slope, but end at rest before handing back the ground root.
+   const s=timeline*(.35+timeline*(2.3-1.65*timeline));
    return {x:lerp(from.x,to.x,s),y:lerp(from.y,to.y,s)};
   }
   const prepare=down?.30:UP_PREPARE,t=clamp((timeline-prepare)/(1-prepare)),s=ease(t);

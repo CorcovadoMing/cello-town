@@ -177,7 +177,7 @@ export function makeRoomOptics(buffer,roomObjects){
  function drawLight(ctx,ms,reduced){
   if(reduced)return;
   const t=ms*.001, opening=smooth(0,1700,ms);
-  ctx.save();ctx.globalAlpha=opening*(.68+.14*Math.sin(t*.40)+.10*Math.sin(t*.94+.65));
+  ctx.save();ctx.globalAlpha=opening*(.58+.08*Math.sin(t*.40)+.06*Math.sin(t*.94+.65));
   ctx.drawImage(beams,x0,y0);
   // Airborne dust sits in front of back wall, but then passes behind
   // foreground cello/chair. No floor speckle or particle emitters elsewhere.
