@@ -9,6 +9,20 @@ Object.assign(window,{__townSigns:true,__districtSplit:true,__districtContinuity
 let pending=null,active=null,keyboardDistrict=null;let catStory={},weather=null,warm=new Map(),noticeTimer=null,westPhase=null;
 // Two small recent package texts at most; never retain decoded textures or frames.
 const cacheLimit=20*1024*1024;
+let cacheRevision=0;
+window.__districtWarm=true;
+const cacheFooter=document.createElement('footer');
+const cacheClear=document.createElement('button');cacheClear.type='button';cacheClear.id='town-clear-district-cache';cacheClear.textContent='清除小鎮素材快取';
+const cacheStatus=document.createElement('span');cacheStatus.setAttribute('role','status');cacheStatus.id='town-cache-clear-status';
+cacheFooter.append(cacheClear,cacheStatus);
+Object.assign(cacheFooter.style,{position:'absolute',insetInline:'0',top:'calc(100% + 12px)',boxSizing:'border-box',padding:'0 10px 12px',display:'grid',gap:'4px',justifyItems:'center',textAlign:'center',overflowWrap:'anywhere',fontSize:'.875rem'});
+Object.assign(cacheClear.style,{minHeight:'44px',font:'inherit',maxWidth:'100%',whiteSpace:'normal'});
+document.querySelector('main').append(cacheFooter);
+const cacheExplanation=[...document.querySelectorAll('#town-load-dialog p')].find(p=>p.textContent.startsWith('小鎮沒有自管的素材快取'));
+if(cacheExplanation)cacheExplanation.textContent='草甸等地區可重用本頁暫存的素材。頁尾可清除這份素材快取；瀏覽器快取、存檔及其他網站資料不受影響。';
+cacheClear.addEventListener('click',()=>{
+ cacheRevision++;warm.clear();cacheStatus.textContent='已清除本頁的小鎮素材快取，不會刪除存檔，也不會清除瀏覽器的快取。';
+});
 function rememberPackage(key,body){
  warm.delete(key);if(typeof body==='string'&&body.length<=cacheLimit)warm.set(key,body);
  let size=[...warm.values()].reduce((n,v)=>n+v.length,0);
@@ -20,7 +34,7 @@ const status=document.querySelector("#status");
 const note=document.createElement("div");note.id="district-toast";note.setAttribute("aria-hidden","true");note.hidden=true;
 Object.assign(note.style,{position:"absolute",left:"12px",bottom:"12px",maxWidth:"calc(100% - 24px)",borderRadius:"8px",padding:"7px 10px",background:"rgba(24,33,27,.90)",color:"#fff8e8",font:"600 13px/1.45 sans-serif",pointerEvents:"none",zIndex:13});
 if(window.__districtCancelNotice){note.style.position="fixed";note.style.bottom="auto";document.body.append(note);}else c.parentElement.append(note);
-let noticeRAF=0,noticePlaces=0;
+let noticeRAF=0,noticePlaces=0; const restoreFooterGap=()=>{if(note.hidden)cacheFooter.style.top='calc(100% + 12px)';}; new MutationObserver(restoreFooterGap).observe(note,{attributes:true,attributeFilter:['hidden']});
 const placeNotice=()=>{
  noticePlaces++;
  const b=c.getBoundingClientRect(),w=Math.max(24,b.width-24);
@@ -28,6 +42,7 @@ const placeNotice=()=>{
  note.style.maxWidth=Math.floor(w)+'px';note.style.boxSizing='border-box';
  const h=note.offsetHeight,hud=document.querySelector('.town-hud'),below=Math.max(b.bottom,hud?.getBoundingClientRect().bottom??b.bottom)+8;
  note.style.top=(below+h+6<=innerHeight?below:b.top-h-8>=6?b.top-h-8:Math.max(0,Math.min(innerHeight-h-6,b.top+8)))+'px';
+ const edge=parseFloat(note.style.top)+h; cacheFooter.style.top='calc(100% + '+Math.max(12,Math.ceil(edge-below+20))+'px)';
 };
 let retryEntry=null;
 const retry=document.createElement('button');retry.type='button';retry.id='district-retry-now';retry.textContent='重試進區';retry.hidden=true;
@@ -200,7 +215,7 @@ window.addEventListener('town-district-arrival',e=>{
       text+=decoder.decode(value,{stream:true});
    }return text+decoder.decode();}finally{reader.releaseLock();}
  };
- const cacheKey=frame.src+'#'+detail.id;
+ const cacheKey=frame.src+'#'+detail.id, requestCacheRevision=cacheRevision;
  const cached=window.__districtWarm?warm.get(cacheKey):null,hit=typeof cached==='string';
  // The hidden frame and its selected package are independent reads.
  // Never fetch another district, or fetch again on a hit.
@@ -217,7 +232,7 @@ window.addEventListener('town-district-arrival',e=>{
    const raw=await win.__districtInit(window.__districtContinuity?{...detail,readArrival,catStory,observationDock:true,onlyActiveScene:true,deferCropAudit:!!window.__districtOnlyActive,westLookout:!!window.__townWestLookout,southMidFork:!!window.__southMidFork,southFlutter:!!window.__southFlutter,flutterRest:!!window.__flutterRest,southSign:!!window.__southSign,creekAudio:!!window.__creekAudio,creekLeaf:!!window.__creekLeaf,benchSupport:!!window.__benchSupport,benchSpace:!!window.__benchSpace,entryLook:!!window.__townSigns,lazyBase:!!window.__townLazyBase,meadowView:!!window.__meadowView,sharedWeather:!!window.__sharedDistrictWeather,wideMeadow:!!window.__wideMeadow,wideActors:!!window.__wideActors,shoreRest:!!window.__shoreRest,shoreGPU:!!window.__shoreGPU,districtWeather:weather,westPhase:detail.id==='west'?westPhase:null,westExitSign:!!window.__westExitSign,deckShade:!!window.__deckShade,oakWalk:!!window.__oakWalk,oakActorLight:!!window.__oakActorLight,oakSunGPU:!!window.__oakSunGPU,creekWeather:!!window.__creekWeather}:detail,incoming?.body??cached,entry.abort?.signal);
    if(pending!==entry)return;
    if(window.__districtContinuity&&!readArrival()){cancel('arrival changed');return;}
-   if(window.__districtWarm)rememberPackage(cacheKey,raw);
+   if(window.__districtWarm&&cacheRevision===requestCacheRevision)rememberPackage(cacheKey,raw);
    const hud=holder.querySelector('.town-hud'),dock=win.document.querySelector('#observation-dock');
    const hudHeight=hud?.style.height??'',hudInert=hud?.inert??false;
    let dockObserver=null,applied=0;
