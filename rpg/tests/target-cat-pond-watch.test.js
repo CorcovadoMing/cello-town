@@ -69,7 +69,9 @@ test('nonpainted fish is not selectable and does not shift the tracked fish inde
  const a=createCatPondWatch(),input={eligible:true,cat,fish:[null,fish[1]]};
  a.sample(0,input);a.sample(270,input);
  assert.deepEqual(a.sample(500,input)?.target,fish[1]);
- assert.equal(a.sample(700,{...input,fish:[fish[0],null]}),null);
+ const hidden=a.sample(700,{...input,fish:[fish[0],null]});
+ assert.equal(hidden.body.action,'pond-watch');assert.equal(hidden.target,undefined);
+ assert.equal(a.sample(981,{...input,fish:[fish[0],null]}),null);
 });
 
 test('a brief submerged fish keeps the planted pose without reporting an invisible target',()=>{
@@ -151,4 +153,15 @@ test('autonomous pond attention yields to fresh movement, scene changes and redu
  assert.equal(canFinishAutonomousPondWatch({}),true);
  for(const reason of ['departing','walking','route','input','sceneChange','reduced','hidden'])
   assert.equal(canFinishAutonomousPondWatch({[reason]:true}),false,reason);
+});
+
+test('a fish briefly dipping during the first turn does not cancel watch or fake a target',()=>{
+ const a=createCatPondWatch(),input={eligible:true,cat,fish:[null,fish[1]]};
+ a.sample(0,input);const opening=a.sample(270,input);
+ const dip=a.sample(370,{...input,fish:[]});
+ assert.equal(dip.body,opening.body);assert.equal(dip.target,undefined);
+ assert.equal(a.holding(),true);
+ assert.deepEqual(a.sample(560,input).target,fish[1]);
+ assert.equal(a.recover(562,{requested:true})?.body.action??null,'pond-lift');
+ assert.equal(a.holding(),false);
 });

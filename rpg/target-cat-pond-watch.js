@@ -69,7 +69,7 @@ export function createCatPondWatch(){
     // A brief dip shouldn't end the watch. Keep the last drawn pose
     // without inventing movement, then raise back up if the fish stays out.
     a.lostAt??=now;
-    if(a.pose&&Math.hypot(a.pose.body.reachX,a.pose.body.nod)>2&&now-a.lostAt<280&&t<hold)return {heading:a.pose.heading,body:a.pose.body};
+    if(a.pose&&now-a.lostAt<280&&t<hold)return {heading:a.pose.heading,body:a.pose.body};
     // Keep the same watch only when another fish is beside the last
     // visible one; don't whip the cat around for a distant replacement.
     const at=a.pose?.target;

@@ -35,7 +35,7 @@ test('the isolated preview moves furniture hit art and seat pin together without
   assert.equal(figure.groundY,o.approach.y);
  }
 });
-test('optional preview binding moves real drawImage and foot shadow transforms by the same stage offset',()=>{
+test('preview keeps art placement and both stool shadows while anchoring the table to its four posts',()=>{
  const log=[];
  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:(...args)=>log.push([key,...args])});
  const artParts=Object.fromEntries(Object.entries(generatedPatioParts).map(([id,rects])=>[id,{image:{id},...rects}]));
@@ -45,8 +45,8 @@ test('optional preview binding moves real drawImage and foot shadow transforms b
  preview.paint(ctx);
  const oldBlits=original.filter(e=>e[0]==='drawImage'),newBlits=log.filter(e=>e[0]==='drawImage');
  const oldFeet=original.filter(e=>e[0]==='translate'),newFeet=log.filter(e=>e[0]==='translate');
- assert.equal(newBlits.length,3);assert.equal(oldFeet.length,5);assert.equal(newFeet.length,7);
- // One soft shadow per prop, plus two individual post contacts on the west stool.
+ assert.equal(newBlits.length,3);assert.equal(oldFeet.length,5);assert.equal(newFeet.length,10);
+ // The classic layout still has one soft shadow per prop and two west stool contacts.
  const d=generatedPatioParts['patio-chair-west'].dest;
  assert.deepEqual(oldFeet.slice(1,3),[[ 'translate',d.x+d.width*.17,d.y+d.height-10 ],
   [ 'translate',d.x+d.width*.78,d.y+d.height-2 ]]);
@@ -54,16 +54,16 @@ test('optional preview binding moves real drawImage and foot shadow transforms b
   const off=previewPatioLayout.objects[i].artOffset??{x:0,y:0};
   assert.deepEqual(p,[...oldBlits[i].slice(0,6),oldBlits[i][6]-155+off.x,oldBlits[i][7]-100+off.y,...oldBlits[i].slice(8)]);
  }
- const table=generatedPatioParts['patio-table'].dest;
- assert.deepEqual(newFeet.slice(4,6),[
-  ['translate',table.x-155+table.width*.163,table.y-100+table.height-14],
-  ['translate',table.x-155+table.width*.756,table.y-100+table.height-3],
+ assert.deepEqual(newFeet.slice(3,9),[
+  ['translate',594,412],['translate',629,392],['translate',742,404],['translate',716,422],
+  ['translate',650,399],['translate',686,407],
  ]);
- const unchangedFeet=newFeet.filter((_,i)=>i!==4&&i!==5);
+ const unchangedFeet=[...newFeet.slice(0,3),newFeet[9]];
+ const classicStools=[...oldFeet.slice(0,3),oldFeet[4]];
  for(const [i,p] of unchangedFeet.entries()){
   assert.equal(p[0],'translate');
-  const off=previewPatioLayout.objects[i<3?0:i===3?1:2].artOffset??{x:0,y:0};
-  assert.ok(Math.abs(p[1]-(oldFeet[i][1]-155+off.x))<1e-9);
-  assert.ok(Math.abs(p[2]-(oldFeet[i][2]-100+off.y))<1e-9);
+  const off=previewPatioLayout.objects[i<3?0:2].artOffset??{x:0,y:0};
+  assert.ok(Math.abs(p[1]-(classicStools[i][1]-155+off.x))<1e-9);
+  assert.ok(Math.abs(p[2]-(classicStools[i][2]-100+off.y))<1e-9);
  }
 });

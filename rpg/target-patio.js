@@ -189,6 +189,28 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
    let contactIndex=0;
    ctx.save();
    for(const p of pieces){
+    if(layout===previewPatioLayout&&p.o.id==='patio-table'){
+     // Ground contacts traced from the four posts' actual art footprints.
+     // Far posts cast tighter shadows than the near pair. Baked only into
+     // the static backdrop; not included in hit/occlusion geometry.
+     for(const [x,y,r,flatten] of [[594,412,15,.42],[629,392,10,.39],[742,404,10,.38],[716,422,15,.42]]){
+      ctx.save();ctx.translate(x,y);ctx.scale(1,flatten);
+      const foot=ctx.createRadialGradient(0,0,0,0,0,r);
+      foot.addColorStop(0,'rgba(37,39,18,.68)');
+      foot.addColorStop(.46,'rgba(37,39,18,.40)');
+      foot.addColorStop(1,'rgba(37,39,18,0)');
+      ctx.fillStyle=foot;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+     }
+     for(const [x,y,r,flatten] of [[650,399,65,.22],[686,407,49,.25]]){
+      ctx.save();ctx.translate(x,y);ctx.scale(1,flatten);
+      const board=ctx.createRadialGradient(0,0,0,0,0,r);
+      board.addColorStop(0,'rgba(40,46,22,.22)');
+      board.addColorStop(.55,'rgba(40,46,22,.12)');
+      board.addColorStop(1,'rgba(40,46,22,0)');
+      ctx.fillStyle=board;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+     }
+     continue;
+    }
     const d=p.dest,x=d.x+d.width*.52,y=d.y+d.height-2,r=d.width*.48;
     ctx.save();ctx.translate(x,y);ctx.scale(1,.27);
     let shadow=cache?.[contactIndex];

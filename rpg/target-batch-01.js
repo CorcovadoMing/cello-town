@@ -10,7 +10,7 @@ import {makeFarBackground} from './target-batch-far.js?v=471-ground-redraw';
 import {makeBatchLilies} from './target-batch-lilies.js?v=278-upper-depth';
 import {makeBatchShore,legacyShorePatches} from './target-batch-shore.js?v=437-planted-pond-stem';
 import {makeBatchOak} from './target-batch-oak.js?v=469-left-oak';
-import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=493-table-touch';
+import {bindPatioArtwork,generatedPatioParts,previewPatioLayout} from './target-patio.js?v=507-table-contact';
 import {bakePatioStool} from './target-patio-seat-projection.js?v=483-raised-stools';
 // This experiment uses two independent source images. It never snips the
 // foreground from the background or touches the baseline renderer's buffers.
