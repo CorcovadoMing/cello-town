@@ -86,7 +86,7 @@ async function loadManorPreview(){
 }
 async function loadManorCohort(preview){
  const [a,b]=await Promise.all([
-  import('./target-manor-garden-assets.js?v=508-lossless'),
+  import('./target-manor-garden-assets.js?v=509-threshold'),
   import('./target-manor-room-assets.js?v=508-lossless'),
  ]);
  const [garden,room]=await Promise.all([group(a.default),group(b.default)]);

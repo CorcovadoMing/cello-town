@@ -6,7 +6,7 @@ import {createCatExtendedRest} from './target-cat-rest-extended.js?v=459-cat-res
 import {createDoorWaitHint} from './target-door-wait-hint.js?v=458-door-feedback';
 import {bindRenderTrial,townRenderTrial} from './target-render-trial.js?v=485-static-gpu';
 import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} from './target-exterior-exit-close.js?v=409-outdoor-ring-close-pair';
-import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=508-door-transport';
+import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=509-threshold';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
 import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
@@ -35,7 +35,7 @@ import {heroIdle,catIdle,heroSteps,catSteps,catStretch} from './target-direction
 import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directions.js?v=086';
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,catLapLoafCel,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
-import {createTargetRoom} from "./target-room.js?v=508-door-transport";
+import {createTargetRoom} from "./target-room.js?v=509-threshold";
 import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=507-table-contact';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
