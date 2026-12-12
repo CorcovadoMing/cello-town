@@ -90,5 +90,5 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
  function markPawVisible(){
   if(active?.kind==='table-play'&&active.phase==='perch')active.touched=true;
  }
- return {sample:view,markPawVisible,reset(){active=null;seatId=null;readyAt=Infinity;lastAt=-Infinity;nextSearch=-Infinity;endedAt.clear();failedUntil.clear();}};
+ return {sample:view,markPawVisible,reset(now){if(Number.isFinite(now)&&active?.touched)endedAt.set(active.kind,now);active=null;seatId=null;readyAt=Infinity;lastAt=-Infinity;nextSearch=-Infinity;if(!Number.isFinite(now))endedAt.clear();failedUntil.clear();}};
 }
