@@ -1,3 +1,4 @@
+import {roomMusicStandParts} from './target-room-music-stand.js?v=282-projected-members';
 // Calibration against the original 1672×941 painting. The plane has one
 // fixed normal and a fixed point on the glass. Reflected position and
 // viewing direction are calculated from physical screen-ground mapping;
@@ -136,6 +137,17 @@ export function makeRoomOptics(buffer,roomObjects){
  // Sample the actual already-occluded light mask. Keep the glyph/Sprite
  // silhouettes, then paint only a small physically located warm response.
  const lightMask=g.getImageData(0,0,w,h).data;
+ // The room beam renders behind the painted stand; the existing actor-light
+ // sample above is intentionally kept intact. Reuse this native beam canvas.
+ g.save();
+ g.translate(-x0,-y0);
+ g.globalCompositeOperation='destination-out';
+ g.globalAlpha=.72;
+ for(const part of roomMusicStandParts){
+  trace(g,part.outline.map(({x,y})=>[x,y]));
+  g.fill();
+ }
+ g.restore();
  const warmth=new WeakMap();
  const dustBlockers=roomObjects.filter(o=>o.id==='cello'||o.id==='stand'||o.id==='music-chair'||o.id==='chest').map(({hit})=>({hit,l:Math.min(...hit.map(p=>p.x)),r:Math.max(...hit.map(p=>p.x)),t:Math.min(...hit.map(p=>p.y)),b:Math.max(...hit.map(p=>p.y))}));
  function amountAt(x,y){
