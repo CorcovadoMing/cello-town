@@ -335,14 +335,21 @@ function line(ps){
  return {end:q.at(-1),pts:ps,at(v){v=Math.max(0,Math.min(q.at(-1),v));let lo=1,hi=q.length-1;while(lo<hi){const mid=(lo+hi)>>>1;if(q[mid]<v)lo=mid+1;else hi=mid;}const k=lo;const f=(v-q[k-1])/(q[k]-q[k-1]), a=ps[k-1],b=ps[k];return a.map((d,j)=>d+(b[j]-d)*f);}};
 }
 const placed=(im)=>{const temp=Object.assign(document.createElement('canvas'),{width:416,height:234}),q=temp.getContext('2d');q.translate(152,121);q.rotate(.105);q.drawImage(im,-51,-15,102,29);return temp;};
-const railWest=placed(westRail);
+let railWest,railOverlay,rq;
 let liveStatic=railStatic;
-const railOverlay=Object.assign(document.createElement("canvas"),{width:836,height:471}),rq=railOverlay.getContext('2d');
-Object.assign(railOverlay.style,{inset:'0',width:'100%',height:'100%',pointerEvents:'none',visibility:'hidden'});
-document.querySelector('#stage').append(railOverlay);
+function westRailCanvas(){return railWest??=placed(westRail);}
+function westRailOverlay(){
+ if(!railOverlay){
+  railOverlay=Object.assign(document.createElement("canvas"),{width:836,height:471});rq=railOverlay.getContext('2d');
+  Object.assign(railOverlay.style,{inset:'0',width:'100%',height:'100%',pointerEvents:'none',visibility:'hidden'});
+  document.querySelector('#stage').append(railOverlay);
+ }
+ return railOverlay;
+}
+if(needWest){westRailCanvas();westRailOverlay();}
 let railDraws=0,railPrepared=false;
-function prepareRail(){if(railPrepared)return;paintRail(rq);railPrepared=true;}
-function paintRail(q){q.drawImage(railWest,0,0,836,471);railDraws++;}
+function prepareRail(){if(railPrepared)return;westRailOverlay();paintRail(rq);railPrepared=true;}
+function paintRail(q){q.drawImage(westRailCanvas(),0,0,836,471);railDraws++;}
 
 let topPix=null;
 const getTopPix=()=>topPix??=(placed(westTop).getContext('2d').getImageData(0,0,416,234).data);
@@ -3830,7 +3837,7 @@ function stageBack(){
  if(baseId===M)return;
  if(quiet&&!(M===2&&Number.isFinite(window.__districtRequest?.westPhase)))visualTime=0;
  dap=-1;dapple.style.visibility=dappleOn&&M===1?'visible':'hidden';syncOakSunInk(oakSunGpu?.canvas);
- baseId=M;updateNativeMeadow();flowerFrame=-1;railOverlay.style.visibility=railStatic&&M===2?'visible':'hidden';if(railStatic&&M===2)prepareRail();padKey='';padLayer.hidden=M!==1||!padsOn;padLayer.style.visibility=padLayer.hidden?'hidden':'visible';plant.hidden=M!==1||baseline;plant.style.visibility=plant.hidden?"hidden":"visible";ensureFallbackPlate();baseDraws++;phaseId=-1;waterSlice=-1;reedFrame=-1;reed.hidden=M!==1;reed.style.visibility=M===1?'visible':'hidden';if(cast)cast.hidden=M!==1;
+ baseId=M;updateNativeMeadow();flowerFrame=-1;if(railOverlay)railOverlay.style.visibility=railStatic&&M===2?'visible':'hidden';if(railStatic&&M===2)prepareRail();padKey='';padLayer.hidden=M!==1||!padsOn;padLayer.style.visibility=padLayer.hidden?'hidden':'visible';plant.hidden=M!==1||baseline;plant.style.visibility=plant.hidden?"hidden":"visible";ensureFallbackPlate();baseDraws++;phaseId=-1;waterSlice=-1;reedFrame=-1;reed.hidden=M!==1;reed.style.visibility=M===1?'visible':'hidden';if(cast)cast.hidden=M!==1;
  lastActorBox=null;cg.clearRect(0,0,...westBox.slice(2));liveCreekRect=null;creekIndex=-1;creekKey=-1;creek.style.visibility=M===2?'visible':'hidden';sedge.hidden=M!==2||!sedgeOn;if(sedgeGround){sedgeGround.ink.hidden=sedge.hidden;sedgeGround.ink.style.visibility=sedge.hidden?'hidden':'visible';}sg.clearRect(0,0,52,40);
  wg.clearRect(0,0,BB[2],BB[3]);waterEl.hidden=M!==1;waterEl.style.visibility=M===1?'visible':'hidden';if(pierShadow)pierShadow.style.visibility=M===1?'visible':'hidden';
 }
@@ -3897,10 +3904,10 @@ function compose(fixed=-1,actors=true){
  }
  if(M===1&&wetBank){q.save();q.globalAlpha=Number(getComputedStyle(wetBank).opacity);q.drawImage(wetBank,...wetBankPaintBox);q.restore();}
  if(M===2&&wetArch){q.save();q.globalAlpha=Number(getComputedStyle(wetArch).opacity);q.drawImage(wetArch,...wetArchBox.slice(0,2));q.restore();}
- if(actors){const shore=M===2?shoreForCapture():null;if(shore)q.drawImage(shore,...shoreBox.slice(0,2));q.drawImage(c,0,0,836,471);if(liveStatic&&M===2)q.drawImage(railOverlay,0,0);if((M===2||southRain)&&drizzle)q.drawImage(mistCanvas,0,0,836,471);}return v;
+ if(actors){const shore=M===2?shoreForCapture():null;if(shore)q.drawImage(shore,...shoreBox.slice(0,2));q.drawImage(c,0,0,836,471);if(liveStatic&&M===2)q.drawImage(westRailOverlay(),0,0);if((M===2||southRain)&&drizzle)q.drawImage(mistCanvas,0,0,836,471);}return v;
 }
 window.visual722=()=>{
- const phases=[0,4,9,13], imgs=phases.map(j=>{const b=make(836,471),g=b.getContext('2d');g.drawImage(getBase(2),0,0);placeCreek(g,j,...westBox.slice(0,2));g.drawImage(railWest,0,0,836,471);return b;});
+ const phases=[0,4,9,13], imgs=phases.map(j=>{const b=make(836,471),g=b.getContext('2d');g.drawImage(getBase(2),0,0);placeCreek(g,j,...westBox.slice(0,2));g.drawImage(westRailCanvas(),0,0,836,471);return b;});
  return {pics:[...imgs.map(x=>x.toDataURL()),moments.listenAcross],proof:phases};
 };
 window.pierStill=(i)=>{const a=reedFrame,h=padLayer.hidden;reedFrame=0;padLayer.hidden=true;
@@ -3956,6 +3963,7 @@ if(window.__districtRequest?.id==='west'&&observationDock){
 const westRailBounds=[96,96,112,48];
 let westRailPick=null;
 function westRailBlocks(at){
+ westRailCanvas();
  const x=Math.floor(at[0]*railWest.width/1672),y=Math.floor(at[1]*railWest.height/942);
  const [l,t,w,h]=westRailBounds;
  if(x<l||y<t||x>=l+w||y>=t+h)return false;
@@ -4463,7 +4471,7 @@ function take(k){if(!window.__districtRequest)moments[k]=compose().toDataURL();}
 const transfers=[],entryLayers=[];
 function enter(name,dir,t){
  const paint=(label)=>{const canvas=compose(-1,false),p=atPair(),g=canvas.getContext('2d');
-  artDraw(g,0,d);artDraw(g,1,catD);if(M===2)g.drawImage(railWest,0,0,836,471);
+  artDraw(g,0,d);artDraw(g,1,catD);if(M===2)g.drawImage(westRailCanvas(),0,0,836,471);
   moments[label]=canvas.toDataURL();};
  const roots=atPair(),old=[heading,catHeading],route=getPath(),at=dist=>face(route.at(dist-dir*6),route.at(dist+dir*9));
  // Equivalent to the old transfer's first still image (draw before snapshot).
@@ -5227,9 +5235,10 @@ window.westEndProof=()=>{
  return {root,hero:p,total,visible,ground:[r,g,b],station:[d,catD]};
 };
 window.railMatch=()=>{
+ westRailOverlay();westRailCanvas();
  const n0=railDraws;
  liveStatic=false;draw();const before=compose(6),a=raw(before);
- if(!railStatic){rq.clearRect(0,0,836,471);rq.drawImage(railWest,0,0,836,471);}
+ if(!railStatic){rq.clearRect(0,0,836,471);rq.drawImage(westRailCanvas(),0,0,836,471);}
  liveStatic=true;draw();const after=compose(6),b=raw(after);
  liveStatic=railStatic;draw();railDraws=n0;
  let n=0,max=0;for(let i=0;i<a.length;i+=4){const d=Math.max(...[0,1,2].map(k=>Math.abs(a[i+k]-b[i+k])));if(d>0){n++;max=Math.max(max,d);}}
