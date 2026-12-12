@@ -18,7 +18,8 @@ const parts=[
 export const windowChestParts=Object.freeze(parts.map(([id,depth,vertices])=>Object.freeze({
  id,depth,outline:Object.freeze(vertices.map(([x,y])=>Object.freeze({x:X+x,y:Y+y}))),
 })));
-function contains(p,x,y){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
+const bounds=new Map(windowChestParts.map(({outline})=>[outline,[Math.min(...outline.map(p=>p.x)),Math.max(...outline.map(p=>p.x)),Math.min(...outline.map(p=>p.y)),Math.max(...outline.map(p=>p.y))]]));
+function contains(p,x,y){const b=bounds.get(p);if(x<b[0]||x>b[1]||y<b[2]||y>b[3])return false;let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
  const a=p[i],b=p[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;
  }return hit;}
 export const windowChestAt=(x,y)=>windowChestParts.some(p=>contains(p.outline,x,y));

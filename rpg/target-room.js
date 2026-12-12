@@ -19,7 +19,7 @@ import {makeManuscriptDesk,manuscriptDeskAt,manuscriptDeskParts} from "./target-
 import {makeInnerJamb,innerJambParts} from './target-room-inner-jamb.js?v=289-stone-jamb';
 import {createRoomDoorSwing,makeRoomDoorMotionArt,makeRoomClosedDoor,roomDoorLeafParts,projectRoomOakPoint} from './target-room-door-leaf.js?v=431-portal-published-art';
 import {makeWardrobe,wardrobeAt,wardrobeParts,physicalWardrobeFoot} from './target-room-wardrobe-model.js?v=301-wardrobe-foot';
-import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=496-chest-recall';
+import {makeWindowChest,windowChestAt,windowChestParts} from './target-room-window-chest.js?v=517-chest-bounds';
 import {makeRoomDoorPlanter,roomDoorPlanterAt,roomDoorPlanterParts} from './target-room-door-planter.js?v=497-planter-glaze';
 import {makeRoomMirrorModel,mirrorPaneDepth,roomMirrorAt,roomMirrorFootprint,roomMirrorParts} from './target-room-mirror-model.js?v=368-mirror-true-skids';
 import {makeDeskChair,deskChairAt,deskChairParts} from './target-room-desk-chair.js?v=283-desk-chair-components';
