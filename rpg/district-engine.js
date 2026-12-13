@@ -4129,7 +4129,7 @@ const benchCatInk=needSouth?(()=>{const b=make(40,16),q=b.getContext('2d');q.tra
 function benchCatShade(g,x,y,land,rest){
  const w=rest?24:17+land*3;g.save();g.globalAlpha=.70+.24*land;g.drawImage(benchCatInk,x-w/2,y-4,w,8);g.restore();
 }
-let seatedCatStamp=null,benchWatch=null,benchControl=null,benchControlLabel=null,benchWaypoint=null,benchWatchUntil=0,benchTouchHits=0,benchMaskReads=0;
+let seatedCatStamp=null,benchWatch=null,benchControl=null,benchLabelText=null,benchControlLabel=null,benchWaypoint=null,benchWatchUntil=0,benchTouchHits=0,benchMaskReads=0;
 const seatedInk=new WeakMap();let seatedScratch=null,seatedScratchContext=null,seatedScratchAlloc=0;
 function benchAlphaBits(z){
  let q=seatedScratchContext;
@@ -4146,10 +4146,25 @@ function benchAlphaBits(z){
 }
 if(benchNotice&&observationDock){
  const button=benchControl=document.createElement('button');button.type='button';button.id='meadow-bench-control';button.textContent='走到長椅';
+ button.style.display='inline-grid';button.style.placeItems='center';
+ const reserve=document.createElement('span');reserve.textContent='貓咪準備跟上…';reserve.setAttribute('aria-hidden','true');
+ reserve.style.cssText='grid-area:1/1;visibility:hidden;pointer-events:none';
+ benchLabelText=document.createElement('span');benchLabelText.textContent=button.textContent;benchLabelText.style.gridArea='1/1';
+ button.replaceChildren(reserve,benchLabelText);
  Object.assign(button.style,{pointerEvents:'auto',minHeight:'44px',color:'#fff5dc',background:'#3c4938',border:'1px solid #b0986d',borderRadius:'7px',padding:'0 12px',whiteSpace:'nowrap',font:'inherit'});
  const row=document.createElement('div');row.id='meadow-observation-row';
  Object.assign(row.style,{display:'flex',gap:'2px 10px',alignItems:'center',justifyContent:'center',flexWrap:'wrap',maxWidth:'100%',width:'100%'});
- observationDock.prepend(row);if(viewSign)row.append(viewSign);row.append(button,benchNotice);if(southDocked&&signEl)row.prepend(signEl);
+
+ observationDock.prepend(row);
+ if(viewSign){
+  const slot=document.createElement('span'),reserve=document.createElement('span');
+  Object.assign(slot.style,{display:'inline-grid',minBlockSize:'44px',pointerEvents:'none'});
+  reserve.setAttribute('aria-hidden','true');reserve.textContent='取消前往池邊';
+  reserve.style.cssText='grid-area:1/1;visibility:hidden;border:1px solid transparent;padding:5px 7px;white-space:nowrap;font:inherit';
+  Object.assign(viewSign.style,{gridArea:'1/1',font:'inherit',fontWeight:'600'});
+  slot.append(reserve,viewSign);row.append(slot);
+ }
+ row.append(button,benchNotice);if(southDocked&&signEl)row.prepend(signEl);
  if(meadowCallButton)observationDock.append(meadowCallButton,poolCatNotice);
  button.addEventListener('click',e=>{
   if(M!==1)return;
@@ -4395,7 +4410,7 @@ function draw(precomputedLight=null){
     seating?.stage==='departWait'||seating?.stage==='down'?'貓咪準備跟上…':
     seating||headingHere?'往長椅走…':'走到長椅';
   if(label!==benchControlLabel){
-   benchControlLabel=label;benchControl.textContent=label;
+   benchControlLabel=label;benchLabelText.textContent=label;
    benchControl.setAttribute('aria-disabled',String(label!=='走到長椅'&&label!=='看看貓咪'));
   }
  }
