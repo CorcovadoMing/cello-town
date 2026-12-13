@@ -1210,9 +1210,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
    if(t>wait.until||document.hidden||media.matches||inputLocked()||root?.d.open||
       cat.walking||actor.walking||route.length||keys.size||pending||Math.hypot(cat.x-wait.x,cat.y-wait.y)>6){
     pendingPetTouch=null;
+    if(t>wait.until&&status?.textContent==='等橘白貓站穩…')setStatus('橘白貓還沒站穩，等一下再點牠。');
    }else if(Math.abs(catSupport?.offset??0)<=.12){
     pendingPetTouch=null;
-    if(!tryPet(t))setStatus('橘白貓暫時不方便摸。');
+    if(!tryPet(t)&&!acknowledgeCat(wait.point,cameraScale(cat.y),t))setStatus('橘白貓暫時不方便摸。');
    }
   }
   const petClear=(petApproach||touchPet.active())&&!actor.walking&&!route.length&&!keys.size&&!root?.d.open&&!document.hidden&&visiblePetContact(actor,cat);
@@ -1311,7 +1312,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   canvas.focus({preventScroll:true});
   if(hit){catReactionAt=catReaction=null;if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
   if(onCat&&!media.matches&&!actor.walking&&!cat.walking&&!route.length&&!keys.size&&!pending&&Math.abs(catSupport?.offset??0)>.12){
-   pendingPetTouch={x:cat.x,y:cat.y,until:performance.now()+240};
+   pendingPetTouch={x:cat.x,y:cat.y,point:{...p},until:performance.now()+240};
    touchRoute.interrupt();setStatus('等橘白貓站穩…');return;
   }
   if(onCat&&(cancelledPet||tryPet(performance.now())||acknowledgeCat(p,z,performance.now()))){touchRoute.interrupt();cancelCelloInspection();cancelExitAction();return;}
