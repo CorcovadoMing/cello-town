@@ -290,7 +290,11 @@ window.addEventListener('town-district-arrival',e=>{
     if(window.__districtRetry&&status)status.textContent='已回到小鎮。可以繼續散步。';
    };
    window.__districtOnscreen=true;active=entry;window.__setTownMarkers(false);window.__townDistrictDraw?.(true);pending=null;markPending(detail.id,false);clearTimeout(entry.timeout);clearTimeout(entry.hardTimeout);c.inert=true;frame.style.visibility='visible';note.hidden=true;revealDistrict(holder,detail.id,false);
-   if(dock&&!dock.hidden&&hud){hud.inert=true;fitDock();
+   if(dock&&!dock.hidden&&hud){
+    // Allow the nested viewport to cover the last fractional CSS pixel.
+    // Otherwise WebKit can reserve a scrollbar and narrow the entire map.
+    if(detail.id==='south')frame.style.height='calc(100% + 1px)';
+    hud.inert=true;fitDock();
     if(typeof ResizeObserver==='function'){dockObserver=new ResizeObserver(fitDock);dockObserver.observe(dock);}
    }
    if(entry.kbd)win.document.querySelector(entry.id==='south'?'#south-exit-sign':'#west-exit-marker')?.focus({preventScroll:true});
