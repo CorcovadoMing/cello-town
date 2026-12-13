@@ -193,7 +193,7 @@ export function bindPatioArtwork(image,{layout,plate=layout?.plate??patioArtBox,
      // Ground contacts traced from the four posts' actual art footprints.
      // Far posts cast tighter shadows than the near pair. Baked only into
      // the static backdrop; not included in hit/occlusion geometry.
-     for(const [x,y,r,flatten] of [[594,412,15,.42],[629,392,10,.39],[742,404,10,.38],[716,422,15,.42]]){
+     for(const [x,y,r,flatten] of [[598,409,15,.42],[629,390,10,.39],[743,402,10,.38],[719,421,15,.42]]){
       ctx.save();ctx.translate(x,y);ctx.scale(1,flatten);
       const foot=ctx.createRadialGradient(0,0,0,0,0,r);
       foot.addColorStop(0,'rgba(37,39,18,.68)');

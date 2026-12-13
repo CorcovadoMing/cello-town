@@ -55,7 +55,7 @@ test('preview keeps art placement and both stool shadows while anchoring the tab
   assert.deepEqual(p,[...oldBlits[i].slice(0,6),oldBlits[i][6]-155+off.x,oldBlits[i][7]-100+off.y,...oldBlits[i].slice(8)]);
  }
  assert.deepEqual(newFeet.slice(3,9),[
-  ['translate',594,412],['translate',629,392],['translate',742,404],['translate',716,422],
+  ['translate',598,409],['translate',629,390],['translate',743,402],['translate',719,421],
   ['translate',650,399],['translate',686,407],
  ]);
  const unchangedFeet=[...newFeet.slice(0,3),newFeet[9]];

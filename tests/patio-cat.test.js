@@ -32,8 +32,16 @@ test('cancel an upward lap without discontinuity, hold hero through descent, do 
  const canceled=options(state,3380,{blocked:true});
  assert.deepEqual([canceled.x,canceled.y],[before.x,before.y]);
  assert.equal(canceled.holdHero,true);
- assert.equal(options(state,3879,{seat:null}).holdHero,true);
- assert.equal(options(state,3880,{seat:null}),null);
+ let last=canceled,end=null;
+ for(let dt=1;dt<=500;dt++){
+  const frame=options(state,3380+dt,{seat:null});
+  if(!frame){end=dt;break;}
+  assert.equal(frame.holdHero,true);
+  assert.ok(frame.y>=last.y&&frame.y<=root.y);
+  last=frame;
+ }
+ assert.ok(end>=270&&end<400);
+ assert.ok(Math.hypot(last.x-root.x,last.y-root.y)<.005);
 });
 test('choices skip unavailable anchors, then select bench and table without repeating lap',()=>{
  const state=createPatioCat();

@@ -14,7 +14,9 @@ test('canceling furniture jumps before lift leaves the paws on the ground',()=>{
    if(dt<163)assert.equal(cancelled,null);
    else {
     assert.equal(cancelled.phase,'down');
-    assert.equal(driver.sample(3699+dt,props).phase,'down');
+    const min=dt<170?271:300;
+    assert.equal(driver.sample(3200+dt+min-1,props).phase,'down');
+    assert.equal(driver.sample(3700+dt,props),null);
    }
    assert.equal(driver.sample(3701+dt,props),null);
   }
@@ -27,11 +29,15 @@ test('a cancelled airborne climb falls from the current body position, without a
  driver.sample(0,props);driver.sample(3200,props);driver.sample(3200,props);
  const up=driver.sample(3500,props),first=driver.sample(3500,{...props,blocked:true});
  assert.deepEqual([first.x,first.y],[up.x,up.y]);
- for(let t=3501,previous=first;t<4000;t+=10){
-  const falling=driver.sample(t,{...props,blocked:true});
-  assert.equal(falling.phase,'down');assert.ok(falling.y>previous.y&&falling.x<previous.x);previous=falling;
+ let previous=first,landed=0;
+ for(let dt=1;dt<=500;dt++){
+  const falling=driver.sample(3500+dt,{...props,blocked:true});
+  if(!falling){landed=dt;break;}
+  assert.equal(falling.phase,'down');assert.ok(falling.y>previous.y&&falling.x<previous.x);
+  previous=falling;
  }
- assert.equal(driver.sample(4000,props),null);
+ assert.ok(landed>=390&&landed<=500);
+ assert.ok(Math.hypot(previous.x-launch.x,previous.y-launch.y)<.005);
 });
 
 test('a normal perch descent near the planted touchdown eases into its exact endpoint',()=>{

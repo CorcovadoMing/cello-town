@@ -53,15 +53,23 @@ export function createTargetNavigation(radius=13,excluded,patio=patioObjects){
  const solid=new Uint8Array(cols*rows);
  // Same solid predicates and sample order as objectAt, but this fixed
  // nav map needs no per-sample object lookup or exclusion check.
- const footprint=collidersFor(patio).filter(o=>!excluded?.has(o.id)).map(o=>o.contains);
- function blocked(x,y){
-  if(x<0||y<0||x>=width||y>=height)return true;
-  for(let k=0;k<footprint.length;k++)if(footprint[k](x,y))return true;
-  return false;
- }
+ // Mark boundary cells and each polygon's expanded rectangle separately.
+ // Polygon membership and all nine disk samples stay identical.
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const x=i*stride+stride/2,y=j*stride+stride/2;
-  for(const [dx,dy] of offsets)if(blocked(x+dx,y+dy)){solid[j*cols+i]=1;break;}
+  if(x-radius<0||y-radius<0||x+radius>=width||y+radius>=height)solid[j*cols+i]=1;
+ }
+ for(const o of collidersFor(patio)){
+  if(excluded?.has(o.id))continue;
+  const xs=o.solid.map(p=>p[0]),ys=o.solid.map(p=>p[1]);
+  const lo=(v)=>Math.max(0,Math.ceil((v-radius-stride/2)/stride));
+  const hi=(v,n)=>Math.min(n-1,Math.floor((v+radius-stride/2)/stride));
+  const l=lo(Math.min(...xs)),r=hi(Math.max(...xs),cols),t=lo(Math.min(...ys)),b=hi(Math.max(...ys),rows);
+  for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){
+   const k=j*cols+i;if(solid[k])continue;
+   const x=i*stride+stride/2,y=j*stride+stride/2;
+   for(const [dx,dy] of offsets)if(o.contains(x+dx,y+dy)){solid[k]=1;break;}
+  }
  }
  return createNavigation({width,height,tileSize:28,blocked:(x,y)=>solid[Math.floor(y/stride)*cols+Math.floor(x/stride)]===1});
 }

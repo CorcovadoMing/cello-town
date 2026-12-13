@@ -48,11 +48,16 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
     // The paws have not left the ground. Avoid a false landing hop.
     finish(now);return null;
    }else if(a.phase!=='down'&&(canceled||expired)){
-    a.from=position(a,now);a.airAbort=a.phase==='up';a.phase='down';a.at=now;
+    a.from=position(a,now);a.airAbort=a.phase==='up';
+    // A low interrupted hop lands sooner than a completed leap. Timing
+    // follows its actual painted lift; natural dismounts stay unchanged.
+    const lift=Math.max(0,a.ground.y-a.from.y);
+    a.downMs=a.airAbort?Math.round(270+230*Math.min(1,Math.sqrt(lift/42))):DOWN;
+    a.phase='down';a.at=now;
    }
    if(a.phase==='up'&&now-a.at>=UP){a.phase='perch';a.at=now;a.touched=a.kind!=='table-play';}
-   if(a.phase==='down'&&now-a.at>=DOWN){finish(now);return null;}
-   const xy=position(a,now),u=clamp((now-a.at)/(a.phase==='down'?DOWN:UP));
+   if(a.phase==='down'&&now-a.at>=a.downMs){finish(now);return null;}
+   const xy=position(a,now),u=clamp((now-a.at)/(a.phase==='down'?a.downMs:UP));
    return {phase:a.phase,kind:a.kind,pose:a.phase==='perch'?a.pose:'hop',
     heading:a.heading,surfaceId:a.surfaceId,x:xy.x,y:xy.y,groundY:a.ground.y,
     drawDepth:a.drawDepth,
@@ -74,7 +79,7 @@ export function createPatioCat({repeatMs=30*60*1000}={}){
  function position(a,now){
   if(a.phase==='perch')return a.land;
   const down=a.phase==='down',from=down?a.from:a.ground,to=down?a.ground:a.land;
-  const timeline=clamp((now-a.at)/(down?DOWN:UP));
+  const timeline=clamp((now-a.at)/(down?a.downMs:UP));
   if(down&&a.airAbort){
    // This cat is already airborne. The regular push from a supporting
    // seat would hold midair for .30 of the descent and lift a second time.
