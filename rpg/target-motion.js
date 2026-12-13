@@ -39,7 +39,7 @@ import {createTargetRoom} from "./target-room.js?v=555-room-recall-space";
 import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=539-visible-pond-watch';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
-import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=462-pond-wake';
+import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=556-bank-fade';
 import {createPondWaves,pondWaveBounds} from './target-pond-waves.js?v=099';
 import {makeClearPondPlate} from './target-pond-clarity.js?v=100';
 import {pondFishArt} from './target-pond-fish-art.js?v=088';

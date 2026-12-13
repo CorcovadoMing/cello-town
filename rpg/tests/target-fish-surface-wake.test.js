@@ -66,3 +66,14 @@ test('the same wake phase still resamples the water on every paint',()=>{
  assert.equal(wake.stats().cells,surfaceWakeBands(7400).length);
  assert.equal(wake.paint(brush,0),false);
 });
+
+test('a mature packet fades smoothly as its footprint reaches the water edge',()=>{
+ const tail=(t,k=14850)=>surfaceWakeBands(t).find(q=>q.i===1&&q.birth===k&&q.type==='tail')?.amp??0;
+ const series=Array.from({length:21},(_,i)=>tail(14688+i*16));
+ assert.ok(series[0]>.15);
+ assert.ok(series.at(-1)<.04);
+ for(let i=1;i<series.length;i++)assert.ok(Math.abs(series[i]-series[i-1])<.075);
+ const earlier=surfaceWakeBands(5000).find(q=>q.i===0&&q.birth===5830&&q.type==='tail');
+ const unrestricted=surfaceWakeBands(5000,()=>true).find(q=>q.i===0&&q.birth===5830&&q.type==='tail');
+ assert.deepEqual(earlier,unrestricted,'away from a bank, do not dim the wake');
+});
