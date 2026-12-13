@@ -1450,6 +1450,9 @@ function exitPreview(){if(celloPerformance)return;if(!previewMode)return;const o
 $('cat-watch-access').onclick=()=>approachStation('cat');
 function returnFromCatView(){if(!watchingCat)return;endCatView();$('cat-watch-access').focus({preventScroll:true});}
 $('cat-view-back').onclick=returnFromCatView;
+for(const id of ['cat-watch-access','cat-view-back']) $(id).addEventListener('keydown',event=>{
+ if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();
+});
 $('wardrobe-open').onclick=()=>approachStation('wardrobe');$('vanity-open').onclick=()=>approachStation(mirrorRoom?'mirror':'vanity');$('preview-close').onclick=exitPreview;
 // One reversible performance state: no practice records, scores or audio capture.
 let performanceAssets=null;
