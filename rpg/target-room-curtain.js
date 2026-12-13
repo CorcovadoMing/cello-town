@@ -23,33 +23,35 @@ export function curtainBreeze(ms,side){
 export function curtainWeight(part,x,y){
  const p=curtains[part];if(!p)return 0;
  const localX=x-p.x,localY=y-p.y;
- if(!inside(p.edge,localX,localY))return 0;
+ const fromTie=Math.abs(y-p.tie);
+ if(localY<=11||fromTie<=11||!inside(p.edge,localX,localY))return 0;
  // Feather against rods, knots, and the frame without letting material
  // selection escape into the window. Coiled fabric at the tie is fixed.
- let distance=20;
+ let nearest=400;
  for(let i=0,j=p.edge.length-1;i<p.edge.length;j=i++){
   const [a,b]=p.edge[j],[c,d]=p.edge[i],u=c-a,v=d-b;
   const f=Math.max(0,Math.min(1,((localX-a)*u+(localY-b)*v)/(u*u+v*v)));
-  distance=Math.min(distance,Math.hypot(localX-a-u*f,localY-b-v*f));
+  const dx=localX-a-u*f,dy=localY-b-v*f;
+  nearest=Math.min(nearest,dx*dx+dy*dy);
  }
- return ramp(0,8,distance)*ramp(11,60,localY)*ramp(11,41,Math.abs(y-p.tie));
+ return ramp(0,8,Math.sqrt(nearest))*ramp(11,60,localY)*ramp(11,41,fromTie);
 }
 export function makeRoomCurtains(source,buffer){
  const parts=curtains.map((p,j)=>{
   const c=buffer(p.w,p.h),g=c.getContext('2d',{willReadFrequently:true});
   g.drawImage(source,p.x,p.y,p.w,p.h,0,0,p.w,p.h);
-  const src=g.getImageData(0,0,p.w,p.h).data,frame=g.createImageData(p.w,p.h),active=[];
-  for(let y=1;y<p.h-1;y++)for(let x=1;x<p.w-1;x++){
-   const w=curtainWeight(j,x+p.x,y+p.y);if(w>.012)active.push(y*p.w+x,x,w);
-  }
-  const indices=Int32Array.from(active.filter((_,i)=>i%3===0));
-  const xs=Uint8Array.from(active.filter((_,i)=>i%3===1));
-  const weight=Float64Array.from(active.filter((_,i)=>i%3===2));
+  const src=g.getImageData(0,0,p.w,p.h).data,frame=g.createImageData(p.w,p.h);
+  const active=[],coordinates=[],weights=[];
   let l=p.w,r=0,t=p.h,b=0;
-  for(let i=0;i<indices.length;i++){
-   const x=xs[i],y=(indices[i]/p.w)|0;
-   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  for(let y=12;y<p.h-1;y++){
+   if(Math.abs(y+p.y-p.tie)<=11)continue;
+   for(let x=1;x<p.w-1;x++){
+    const w=curtainWeight(j,x+p.x,y+p.y);if(w<=.012)continue;
+    active.push(y*p.w+x);coordinates.push(x);weights.push(w);
+    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+   }
   }
+  const indices=Int32Array.from(active),xs=Uint8Array.from(coordinates),weight=Float64Array.from(weights);
   const dirty=[l,t,r-l+1,b-t+1];
   const glints=Float64Array.from(indices,(n,i)=>weight[i]*2.4*Math.sin(xs[i]*.20+((n-xs[i])/p.w)*.035)*p.side);
   return {...p,c,g,src,frame,indices,xs,weight,dirty,glints};

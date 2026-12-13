@@ -39,7 +39,7 @@ import {catBackPetPose,paintStrokeHand,heroPetStrokePlan} from './target-hero-pe
 import {roomPetEastPreparation,roomPetPivotMs} from './target-room-pet-side.js';
 import {createHeroPetContact,heroPetRoute,petContacts} from './target-hero-pet-contact.js?v=468-crouch-touch';
 import {createHeroStrapIdle} from './target-hero-idle-action.js?v=250-neutral-tap';
-import {makeRoomCurtains} from './target-room-curtain.js?v=537-curtain-folds';
+import {makeRoomCurtains} from './target-room-curtain.js?v=563-curtain-setup';
 import {humanWalkSample,makeHumanWalkPainter,indoorStepDistance,consumeWalkRoute} from './target-human-walk.js?v=259-lazy-walk';
 import {advanceHeroLocomotion,advanceAuthoredStride,frameFromStride,stableWalkHeading,catSupportOffset,settleAuthoredSupport} from './target-authored-walk.js?v=212-registered-stride';
 import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-hero-pose-registration.js?v=355-door-contact-woodland';
