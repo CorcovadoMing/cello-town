@@ -25,7 +25,7 @@ const reviewedExperimentalHashes={
  'rpg/terrain-art.js':'cb888c07b122a91a6bbd969c0dfe159a5e13e21928d30bf6bb417c7033608716',
  '3D/state.js':'244819d909390bc33bf0f0c15b6356e0f8517612319af33210035e7618bcbf0b',
  '3D/room-polish.js':'1d1dbf246acda738cffe6ea9a916e3db910e9671d31fd81d54423d401d4c8714',
- '3D/app.js':'5e45ac6d3caca92b46bfa32c811e30f2006bb1b7614f44bdfb5d3297097ece44',
+ '3D/app.js':'4d3357f981c5bc2768100ea5bb61f1ffc5a92e606c58d629533e1e912fff048e',
  'rpg/ambience.js':'afbc6f8d4daed30ab700169e3aa1d5d753df589eb9feea81bea8c9cb6d2a0a61',
  'rpg/town-countryside.js':'6b5a173f032ed724067b1d65dd295f7ea02a5f1a59390afac0186af0154a3b88',
  'rpg/town-shore.js':'3f5ff1ffabea1acb2ac985d8bf36d11c9c1c71125a1dccbb6e8d3725f80952a2',
@@ -46,7 +46,7 @@ const reviewedExperimentalHashes={
 // Only the two explicit Next key prefixes and the three entry cache tokens
 // are allowed to differ from the pinned Experimental snapshots.
 function stripNextStorage(file,source){
- const tokens={'3D/index.html':['app.js?v=543-room-cat-repeat','app.js?v=20261129-072-experimental-cat-visits'],
+ const tokens={'3D/index.html':['app.js?v=551-manuscript-ink','app.js?v=20261129-072-experimental-cat-visits'],
   '3D/app.js':['state.js?v=next-storage-102-room','state.js?v=wardrobe-colors-041'],
   'rpg/index.html':['app.js?v=next-storage-102','app.js?v=20261129-095-experimental-central-table']};
  if(tokens[file])return source.replace(...tokens[file]);

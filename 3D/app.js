@@ -820,6 +820,40 @@ for(let staff=0;staff<2;staff++){
   box(x+.007,.011,n-.011,.0016,.001,.022,'#b29b72',manuscript);
  }
 }
+// Ink pieces with identical material and shadow behavior share one submission.
+// SVG needs the individual meshes to keep its existing per-object sorting.
+if(!software){
+ const ink=manuscript.children.filter(part=>part!==oldSheet);
+ const groups=new Map();
+ for(const part of ink){
+  const id=part.material.id+':'+Number(part.castShadow)+':'+Number(part.receiveShadow);
+  if(!groups.has(id))groups.set(id,[]);
+  groups.get(id).push(part);
+ }
+ for(const parts of groups.values()){
+  const chunks=parts.map(part=>{part.updateMatrix();return part.geometry.clone().applyMatrix4(part.matrix);});
+  const geometry=new T.BufferGeometry();
+  for(const name of ['position','normal','uv']){
+   const arrays=chunks.map(g=>g.getAttribute(name));
+   const values=new Float32Array(arrays.reduce((sum,a)=>sum+a.array.length,0));
+   let offset=0;
+   for(const a of arrays){values.set(a.array,offset);offset+=a.array.length;}
+   geometry.setAttribute(name,new T.BufferAttribute(values,arrays[0].itemSize));
+  }
+  let offset=0, cursor=0;
+  const index=new Uint16Array(chunks.reduce((sum,g)=>sum+(g.index?.count??g.attributes.position.count),0));
+  for(const g of chunks){
+   const n=g.index?.count??g.attributes.position.count;
+   for(let i=0;i<n;i++)index[cursor++]=offset+(g.index?g.index.getX(i):i);
+   offset+=g.attributes.position.count;g.dispose();
+  }
+  geometry.setIndex(new T.BufferAttribute(index,1));geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  const batch=new T.Mesh(geometry,parts[0].material);
+  batch.name='manuscript-ink-batch';batch.castShadow=parts[0].castShadow;batch.receiveShadow=parts[0].receiveShadow;
+  manuscript.remove(...parts);manuscript.add(batch);
+ }
+ for(const geometry of new Set(ink.map(part=>part.geometry)))geometry.dispose();
+}
 const manuscriptProjection=new T.Vector3(), manuscriptSpot={x:1.47,z:1.36};
 const readingDialog=manuscriptObservation, readingPaper=$('manuscript-paper'),readingClose=$('manuscript-close');
 let reading=null, paperMotion=null;
