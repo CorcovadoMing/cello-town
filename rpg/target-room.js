@@ -466,7 +466,9 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   return [[0,0],[-pad,0],[pad,0],[0,-pad],[0,pad]].some(([dx,dy])=>
    catPosePixel({x:point.x+dx,y:point.y+dy},root,pose,z));
  }
+ let pendingPetTouch=null;
  function cancelPet(){
+  pendingPetTouch=null;
   const wasActive=petApproach||touchPet.active();
   if(petApproach)route=[];
   petApproach=false;petApproachTurn=null;touchPet.cancel();petPose=null;
@@ -1203,6 +1205,16 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
    catSupport=settleAuthoredSupport(catSupport,{now:t,desired:moving?catSupportOffset(catStride,cat.heading)*cameraScale(cat.y):0,moving,heading:cat.heading,snap:media.matches||!!catRest});
    oldCat=cat;
   }
+  if(pendingPetTouch){
+   const wait=pendingPetTouch;
+   if(t>wait.until||document.hidden||media.matches||inputLocked()||root?.d.open||
+      cat.walking||actor.walking||route.length||keys.size||pending||Math.hypot(cat.x-wait.x,cat.y-wait.y)>6){
+    pendingPetTouch=null;
+   }else if(Math.abs(catSupport?.offset??0)<=.12){
+    pendingPetTouch=null;
+    if(!tryPet(t))setStatus('橘白貓暫時不方便摸。');
+   }
+  }
   const petClear=(petApproach||touchPet.active())&&!actor.walking&&!route.length&&!keys.size&&!root?.d.open&&!document.hidden&&visiblePetContact(actor,cat);
   if(petApproach&&!route.length&&!actor.walking&&!catRest&&(!petApproachTurn||cat.heading===1||media.matches)){
    petApproach=false;petApproachTurn=null;
@@ -1298,6 +1310,10 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   const chooseMode=target=>canRun&&(queuedMode??(touch?touchRoute.destination(e,target):'walk'))==='run'?'run':'walk';
   canvas.focus({preventScroll:true});
   if(hit){catReactionAt=catReaction=null;if(!goToObject(hit.id,chooseMode))touchRoute.interrupt();return;}
+  if(onCat&&!media.matches&&!actor.walking&&!cat.walking&&!route.length&&!keys.size&&!pending&&Math.abs(catSupport?.offset??0)>.12){
+   pendingPetTouch={x:cat.x,y:cat.y,until:performance.now()+240};
+   touchRoute.interrupt();setStatus('等橘白貓站穩…');return;
+  }
   if(onCat&&(cancelledPet||tryPet(performance.now())||acknowledgeCat(p,z,performance.now()))){touchRoute.interrupt();cancelCelloInspection();cancelExitAction();return;}
   if(!hit&&catRest?.atlas==='eastWash'&&!actor.walking&&!route.length&&!pending&&catRestUnoccluded(cat)&&
      paintedCatAt(p,{root:cat,pose:catRestAtlas.eastWash[catRest.cel],z})){
@@ -1322,6 +1338,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  const held=new Set();
  function keydown(e,afterPet=false){
   if(!inside||root?.d.open||inputLocked()||e.target!==canvas)return;
+  pendingPetTouch=null;
   const k=e.key;
   if(k in controls&&!afterPet)held.add(k);
   if(!afterPet&&touchPet.active()&&(k in controls||k==='Escape'||k.toLowerCase()==='e')){
@@ -1344,6 +1361,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  function keyup(e){if(inside&&e.key in controls){keys.delete(e.key);held.delete(e.key);e.stopImmediatePropagation();}}
  const bind=(a,e,f)=>{a.addEventListener(e,f,true);pointerEvents.push([a,e,f]);};
  bind(window,'pointerdown',e=>{
+  if(inside)pendingPetTouch=null;
   if(e.pointerType!=='touch')return;
   const eligible=!inputLocked()&&(!inside||!root?.d.open)&&e.target===canvas&&(e.button??0)===0;
   touchRoute.begin(e,eligible,eligible?canvas.getBoundingClientRect():null);
@@ -1362,7 +1380,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
  });
  bind(canvas,'pointerdown',click);bind(canvas,'keydown',keydown);bind(window,'keyup',keyup);
  // Like the outdoor route, browser focus loss may skip the matching keyup.
- const clearInput=()=>{keys.clear();held.clear();walkingCatTouch=null;touchRoute.reset();};
+ const clearInput=()=>{pendingPetTouch=null;keys.clear();held.clear();walkingCatTouch=null;touchRoute.reset();};
  const releaseMoveKeys=()=>{clearInput();cancelPet();};
  bind(canvas,'blur',clearInput);bind(window,'blur',e=>{if(e.target===window)releaseMoveKeys();});
  bind(document,'visibilitychange',()=>{if(document.hidden)releaseMoveKeys();});
