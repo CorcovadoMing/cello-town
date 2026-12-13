@@ -913,9 +913,9 @@ function presentMeadow(chosen){
 }
 if(observationDock&&viewSign){
  // A held Enter may generate repeated native clicks. It is one intent,
- // not "go / cancel / go"; a separate press still cancels as before.
+ // Don't toggle the pond route, extend a glance, or reissue a return on auto-repeat.
  observationDock.addEventListener('keydown',e=>{
-  if(e.repeat&&e.key==='Enter'&&e.target===viewSign)e.preventDefault();
+  if(e.repeat&&e.key==='Enter'&&(e.target===viewSign||e.target===benchControl||e.target===signEl))e.preventDefault();
  },true);
  observationDock.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||M!==1||seating||(e.target!==viewSign&&e.target!==meadowCallButton))return;
