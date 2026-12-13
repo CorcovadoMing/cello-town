@@ -1419,7 +1419,26 @@ function sideStoolEgress(from,o){if(from.x>=o.maxX+.005&&!inside(from,o))return 
 function pointAlongPath(from,route,u){let total=0,p=from;const lengths=route.map(q=>{const n=Math.hypot(q.x-p.x,q.z-p.z);p=q;total+=n;return n;});let remaining=Math.max(0,Math.min(1,u))*total;p=from;for(let i=0;i<route.length;i++){const q=route[i],n=lengths[i];if(remaining<=n||i===route.length-1){const f=n?Math.min(1,remaining/n):1;return{x:p.x+(q.x-p.x)*f,z:p.z+(q.z-p.z)*f};}remaining-=n;p=q;}return{...from};}
 let destination=null,pendingStation=null,watchingCat=false,catPose=0,catPoseMotion=null,catSnapshot=null;const stationSpots={exit:{x:0,z:1.9},wardrobe:{x:2.2,z:-.8},mirror:MIRROR_APPROACH,vanity:mirrorRoom?MIRROR_APPROACH:{x:.65,z:-.75},cello:{x:-1.25,z:-.66},cat:{x:-1.03,z:-.72}};const pressed=new Set();function release(){if(watchingCat)endCatView();pressed.clear();destination=null;pendingStation=null;watchingCat=false;}const keyMap={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};window.addEventListener('keydown',e=>{if(previewMode)return;if(e.target.closest('button,input,select,textarea')&&e.target!==$('cat-view-back'))return;const d=keyMap[e.key];if(d){e.preventDefault();destination=null;pendingStation=null;if(watchingCat)endCatView();watchingCat=false;pressed.add(d);}});window.addEventListener('keyup',e=>pressed.delete(keyMap[e.key]));window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{if(previewMode)return;e.preventDefault();destination=null;pendingStation=null;b.setPointerCapture(e.pointerId);pressed.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>pressed.delete(b.dataset.dir);}
 window.addEventListener('pageshow',e=>{if(e.persisted){exitNavigating=false;exitArmed=pos.z<1.4;release();}});
-const targetMarker=ring(0,.085,0,.16,.018,'#fff5cd');targetMarker.rotation.x=-Math.PI/2;targetMarker.visible=false;const raycaster=new T.Raycaster(),floorPlane=new T.Plane(new T.Vector3(0,1,0),0);let tap=null;
+// The route cue is painted on the floor, not an object that casts a shadow.
+function createFloorMarker(){
+ if(software)return ring(0,.085,0,.16,.018,'#fff5cd');
+ const vertex=[],colors=[],indices=[],steps=24;
+ for(const [inner,outer,tint] of [[.116,.136,'#51422e'],[.136,.172,'#fff0a6'],[.172,.194,'#51422e']]){
+  const start=vertex.length/3,c=new T.Color(tint);
+  for(let i=0;i<steps;i++){
+   const angle=i/steps*Math.PI*2;
+   for(const r of [inner,outer]){vertex.push(r*Math.cos(angle),r*Math.sin(angle),0);colors.push(c.r,c.g,c.b);}
+   const a=start+2*i,b=start+2*((i+1)%steps);
+   indices.push(a,a+1,b+1,a,b+1,b);
+  }
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertex,3));
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.setIndex(indices);
+ const m=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
+ m.position.set(0,.085,0);m.raycast=()=>{};scene.add(m);return m;
+}
+const targetMarker=createFloorMarker();targetMarker.rotation.x=-Math.PI/2;targetMarker.visible=false;const raycaster=new T.Raycaster(),floorPlane=new T.Plane(new T.Vector3(0,1,0),0);let tap=null;
 function approachStation(mode){if(!stationSpots[mode]||celloPerformance)return;if(mode==='exit')exitArmed=true;if(previewMode)exitPreview();release();pendingStation=mode;destination={...stationSpots[mode]};if(mode==='cello')beginPerformanceApproach();$('scene-status').textContent=mode==='exit'?'正在走向小鎮出口':mode==='wardrobe'?'正在走向衣櫃':mode==='mirror'?'正在走向全身鏡':mode==='cello'?'正在走向大提琴':mode==='cat'?'正在走到貓咪旁邊':mirrorRoom?'正在走向全身鏡':'正在走向梳妝台';area.focus({preventScroll:true});}
 let cameraMotion=null;
 function animateRoomCamera(position,zoom,restoring=false,orientation=null,duration=520){
