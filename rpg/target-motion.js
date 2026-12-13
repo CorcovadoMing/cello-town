@@ -36,7 +36,7 @@ import {headingFor,stretchFrame,walkingFrame,walkingGait} from './target-directi
 import {createCompanion} from './target-companion.js?v=461-native-room-arch';
 import {createActorIdle,createCatLap,catLapLoafCel,makeActorIdlePainter,neutralIdle} from './target-actor-idle.js?v=357-lap-land-load';
 import {createTargetRoom} from "./target-room.js?v=537-curtain-folds";
-import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=514-pond-reacquire';
+import {canFinishAutonomousPondWatch,createCatPondWatch,inPondWatchArea,pondCatHitDiameter,pondCatOpaqueTouch} from './target-cat-pond-watch.js?v=539-visible-pond-watch';
 import {createPondFish} from './target-pond-fish.js?v=362-visible-center';
 import {makeFishDisplacement} from './target-fish-displacement.js';
 import {makeFishSurfaceWake} from './target-fish-surface-wake.js?v=462-pond-wake';
@@ -1638,6 +1638,7 @@ function loop(t){
     if(drawsCat)paintPatioLeaf();
     if(drawsCat&&affectionPose)continue;
     paintOutdoorDepthActor(layer,actor,t,at,doorFrame);batchFurniture?.occlude(cx,actor);
+    if(drawsCat&&actor.body?.action==='pond-watch')catPondWatch.markBendPainted(t);
     if(actor.y<batchOak.root.y-24&&actor.x<445&&actor.x>100){batchOak.paintTrunk(cx);batch.paintOakRootLeaves(cx,at);}
     if(actor.x>1550&&actor.y<batchOutdoors.edge.roots.tree.y-20)batchOutdoors.edge.paintTrunk(cx);
     batch.occludeCottageBench(cx,actor);
@@ -1718,6 +1719,7 @@ function loop(t){
    if(v.layer===pet&&affectionPose)continue;
    if(!caseDrawn&&(v.actor.drawDepth??v.actor.groundY??v.actor.y)>=outdoorCaseAnchor.y){paintParkedCase(cx,carryPreview.parked,outdoorCaseAnchor);caseDrawn=true;}
    paint(v.layer,v.actor,t);patio.occlude(cx,v.actor);
+    if(v.layer===pet&&v.actor.body?.action==='pond-watch')catPondWatch.markBendPainted(t);
    // Reveal only the object in front of this actor. The same silhouette is
    // independent of the walkable ground and does not restrict the canopy.
    for(const o of silhouettes)if(!((v.actor.seat!=null||v.actor.placeAboveBench)&&o.id===townBench.id)&&v.actor.y<o.depth&&v.actor.x+65>=o.minX&&v.actor.x-65<=o.maxX){

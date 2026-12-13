@@ -14,15 +14,16 @@ test('the watch keeps the priority of fresh input and retains its quiet cooldown
  assert.equal(a.sample(269,input),null);
  const first=a.sample(270,input);assert.equal(first.heading,5);assert.equal(first.body.action,'pond-watch');
  const still=a.sample(1050,input);assert.equal(still.heading,6);assert.ok(still.body.nod<-2);
- assert.ok(still.body.reachX<-4);
+ assert.ok(still.body.reachX<-4);a.markBendPainted(1050);
  assert.ok(idleDisplacement('cat',6,19,14,57,49,still.body,true)[0]<-3);
  assert.deepEqual(idleDisplacement('cat',6,19,43,57,49,still.body,true),[0,0]);
  assert.deepEqual(a.sample(1120,{...input,fish:[fish[0],{x:244,y:861}]}).target,{x:244,y:861});
  assert.equal(a.sample(1220,{...input,eligible:false}),null);
  assert.equal(a.holding(),false);a.reset();
  assert.equal(a.sample(3000,input),null);
- assert.equal(a.sample(30*60*1000+270,input),null);
- assert.ok(a.sample(30*60*1000+540,input));
+ assert.equal(a.sample(30*60*1000+1049,input),null);
+ assert.equal(a.sample(30*60*1000+1050,input),null);
+ assert.ok(a.sample(30*60*1000+1320,input));
 });
 
 test('a new floor move releases the drawn neck first, retaining bearings and planted paws',()=>{
@@ -193,4 +194,17 @@ test('a reappearance near the end does not lengthen the watch or use a previous 
  const see=(t,fish)=>w.sample(t,{eligible:true,cat,fish});
  see(0,[f]);see(270,[f]);see(5290,[f]);see(5340,[]);assert.deepEqual(see(5490,[g]).target,f);
  assert.equal(see(5670,[g]),null);assert.equal(w.holding(),false);
+});
+
+test('an interruption before the unmistakable neck bend does not consume the half-hour cooldown',()=>{
+ const player={eligible:true,cat,fish};
+ for(const stage of ['unpainted','paintedTooEarly','paintedBend']){
+  const a=createCatPondWatch();a.sample(0,player);a.sample(270,player);
+  if(stage==='paintedTooEarly')a.markBendPainted(270);
+  else a.sample(720,player);
+  if(stage==='paintedBend')a.markBendPainted(720);
+  a.recover(730,{requested:true});
+  assert.equal(a.sample(2629,player),null);assert.equal(a.sample(2630,player),null);
+  assert.equal(a.sample(2900,player)?.body?.action??null,stage==='paintedBend'?null:'pond-watch');
+ }
 });

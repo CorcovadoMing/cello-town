@@ -1,7 +1,7 @@
 import {headingFor} from './target-directions.js';
 import {benchTurnHeadings} from './target-bench.js';
 
-const hold=5400,cooldown=30*60*1000;
+const hold=5400,cooldown=30*60*1000,quietRetry=1900;
 const q=(v)=>Math.round(v*20)/20;
 const ramp=(a,b,v)=>{const r=Math.max(0,Math.min(1,(v-a)/(b-a)));return r*r*(3-2*r);};
 // The dry southeast shoreline has an open sightline across the water.
@@ -34,8 +34,14 @@ export function canFinishAutonomousPondWatch({departing,walking,route,input,scen
 }
 export function createCatPondWatch(){
  let active=null,candidateAt=null,candidateIndex=-1,next=0,lift=null;
+ const end=(now)=>{if(active&&!active.watched&&Number.isFinite(now))next=Math.max(next,now+quietRetry);active=null;candidateAt=null;};
  return {
   holding(){return !!active;},
+  markBendPainted(now){
+   if(active?.visibleBend&&!active.watched){
+    active.watched=true;next=now+cooldown;
+   }
+  },
   reset(){active=null;candidateAt=null;lift=null;},
   // A floor tap starts the heroine immediately. Only the cat completes
   // the raised-head motion before its own pursuit uses the existing route.
@@ -43,7 +49,7 @@ export function createCatPondWatch(){
   recover(now,{requested=false,snap=false,lostTarget=false}={}){
    if(snap){lift=null;return null;}
    if((requested||lostTarget)&&active){
-    const from=active.pose;active=null;candidateAt=null;
+    const from=active.pose;end(now);
     if(from&&Math.hypot(from.body.reachX,from.body.nod)>2)
      lift={at:now,from};
    }
@@ -56,7 +62,7 @@ export function createCatPondWatch(){
      look,nod,ear,tail,reachX,action:'pond-lift'}};
   },
   sample(now,{eligible,cat,fish}){
-   if(!eligible){active=null;candidateAt=null;return null;}
+   if(!eligible){end(now);return null;}
    if(!active){
     const target=now>=next?pondWatchTarget(cat,fish,candidateAt===null?-1:candidateIndex):null;
     if(!target){candidateAt=null;return null;}
@@ -64,7 +70,7 @@ export function createCatPondWatch(){
     if(now-candidateAt<270)return null;
     const to=headingFor(target.x-cat.x,target.y-cat.y,cat.heading);
     active={at:now,heading:cat.heading,turn:benchTurnHeadings(cat.heading,to),index:target.index};
-    next=now+cooldown;
+    // Reserve the long interval only after the look has visibly started.
    }
    const a=active,t=now-a.at;
    const current=fish[a.index];
@@ -98,7 +104,7 @@ export function createCatPondWatch(){
     a.retarget={x:a.pose.target.x,y:a.pose.target.y,t:now};
    }
    a.lostAt=null;
-   if(t>=hold){active=null;candidateAt=null;return null;}
+   if(t>=hold){end(now);return null;}
    const nativeTarget=fish[a.index];
    const progress=a.retarget?ramp(0,260,now-a.retarget.t):1;
    const target=progress<1?{x:a.retarget.x+(nativeTarget.x-a.retarget.x)*progress,
@@ -124,6 +130,7 @@ export function createCatPondWatch(){
    const ear=q(2.05*ramp(0,110,t)*(1-ramp(125,390,t))+.88*interest*Math.sin(t*.005));
    const reachX=q(-5.6*interest*Math.cos(bearing));
    const tail=q(2.25*interest*Math.sin(t*.0028));
+   a.visibleBend=interest>=.20;
    const key=['pond-watch',a.heading,look,nod,ear,reachX,tail].join(':');
    return a.pose={heading:a.heading,target:{x:target.x,y:target.y},body:{key,look,nod,ear,tail,reachX,action:'pond-watch'}};
   },
