@@ -136,7 +136,11 @@ export function makeRoomOptics(buffer,roomObjects){
  g.restore();
  // Sample the actual already-occluded light mask. Keep the glyph/Sprite
  // silhouettes, then paint only a small physically located warm response.
- const lightMask=g.getImageData(0,0,w,h).data;
+ const lightMask=(()=>{
+  const rgba=g.getImageData(0,0,w,h).data,alpha=new Uint8Array(w*h);
+  for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
+  return alpha;
+ })();
  // The room beam renders behind the painted stand; the existing actor-light
  // sample above is intentionally kept intact. Reuse this native beam canvas.
  g.save();
@@ -152,7 +156,7 @@ export function makeRoomOptics(buffer,roomObjects){
  const dustBlockers=roomObjects.filter(o=>o.id==='cello'||o.id==='stand'||o.id==='music-chair'||o.id==='chest').map(({hit})=>({hit,l:Math.min(...hit.map(p=>p.x)),r:Math.max(...hit.map(p=>p.x)),t:Math.min(...hit.map(p=>p.y)),b:Math.max(...hit.map(p=>p.y))}));
  function amountAt(x,y){
   const u=Math.floor(x-x0),v=Math.floor(y-y0);
-  return u<0||v<0||u>=w||v>=h?0:lightMask[(v*w+u)*4+3]/255;
+  return u<0||v<0||u>=w||v>=h?0:lightMask[v*w+u]/255;
  }
  function tintSprite(ctx,pose,actor,z,elapsed,reduced,registered,standingBasis=pose){
   const [sx,sy,wide,high]=pose.rect;

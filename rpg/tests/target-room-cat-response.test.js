@@ -36,6 +36,7 @@ test('the mirror paints the listening gesture from its own native atlas heading 
  const g=new Proxy({},{
   get(_,method){
    if(method==='createLinearGradient'||method==='createRadialGradient')return ()=>grad;
+   if(method==='getImageData')return (_x,_y,w,h)=>({data:new Uint8ClampedArray(w*h*4)});
    return (...args)=>log.push([method,...args]);
   }
  });
