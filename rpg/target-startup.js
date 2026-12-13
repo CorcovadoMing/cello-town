@@ -28,12 +28,17 @@ function showLoadDetails(doc,{elapsed,transfer}){
  const received=transfer.network?'網路傳輸 '+formatTransferred(transfer.bytes)+'（'+transfer.network+' 項回應）':'未觀測到可量測的素材傳輸';
  const cache=transfer.reused?'；瀏覽器確認重用 '+transfer.reused+' 項':'；瀏覽器未回報可確認的快取重用';
  result.textContent='就緒前可量測的小鎮程式與素材：'+received+cache+'。';
- open.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+ open.addEventListener('click',()=>{
+  if(dialog.open)return;
+  dialog.showModal();
+  const content=dialog.querySelector('.town-load-content');
+  if(content)content.scrollTop=0;
+ });
  dialog.addEventListener('close',()=>open.focus({preventScroll:true}));
  open.hidden=false;
 }
 export async function startTown({
- doc=globalThis.document,load=()=>import('./target-motion.js?v=556-bank-fade'),
+ doc=globalThis.document,load=()=>import('./target-motion.js?v=557-load-pane'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
 }={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),

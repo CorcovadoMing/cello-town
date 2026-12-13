@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弓弦小鎮｜Next</title>
-<link rel="modulepreload" href="./target-motion.js?v=556-bank-fade">
+<link rel="modulepreload" href="./target-motion.js?v=557-load-pane">
 <style>
 :root{color-scheme:dark;font-family:system-ui,"PingFang TC",sans-serif;color:#f4eedf;background:#212820}
 *{box-sizing:border-box}
@@ -49,6 +49,12 @@ canvas[inert]{visibility:hidden}
 #town-load-info::before{content:"";position:absolute;inset:20px auto 0 0;border-inline-start:1px solid #484d3e}
 #town-load-info:focus-visible,#town-load-dialog button:focus-visible{outline:2px solid #f2cf8b;outline-offset:-2px}
 #town-load-dialog{width:min(360px,calc(100vw - 24px));max-height:calc(100svh - 24px);margin:auto;border:1px solid #676c57;border-radius:12px;background:#292e25;color:#f4eedf;padding:16px;overflow:auto}
+@media(max-width:480px),(max-height:500px){
+ #town-load-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+ .town-load-content{overflow:auto;min-block-size:0;overscroll-behavior:contain}
+ #town-load-dialog form{flex:none}
+ .town-load-content:focus-visible{outline:2px solid #f2cf8b;outline-offset:-2px}
+}
 #town-load-dialog::backdrop{background:#151713a6}
 #town-load-dialog h2{margin:0 0 12px;font-size:1rem}
 #town-load-dialog p{margin:0 0 9px;font-size:.82rem;line-height:1.5}
@@ -91,7 +97,7 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 <div class="town-hud">
 <button id="town-cat-call" type="button" disabled>呼喚貓咪</button>
 <div><small id="town-fps" title="重繪：畫布每秒重畫；回呼：瀏覽器每秒請遊戲更新；P95：95% 回呼間隔不超過此值。這裡沒有量螢幕呈現 FPS。">繪圖量測中…</small>
-<small id="version" aria-label="Next 版號 556">Next 556</small></div>
+<small id="version" aria-label="Next 版號 557">Next 557</small></div>
 <button id="town-load-info" type="button" aria-label="載入資訊" aria-haspopup="dialog" hidden>載入</button>
 <button id="town-render-open" type="button" aria-haspopup="dialog" onclick="document.getElementById('town-render-dialog').showModal()">繪圖</button></div>
 <dialog id="town-render-dialog" aria-labelledby="town-render-title">
@@ -107,20 +113,22 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
 </dialog>
 <dialog id="town-load-dialog" aria-labelledby="town-load-title">
  <h2 id="town-load-title">本次載入</h2>
+ <div class="town-load-content" role="region" aria-label="載入與快取資訊">
  <p id="town-load-ready"></p>
  <p id="town-load-result"></p>
  <p>小鎮沒有自管的素材快取，也不會清除瀏覽器快取、存檔或其他網站資料。</p>
  <p>想量冷啟動？關閉所有無痕／私密瀏覽視窗，再用全新的無痕／私密視窗打開小鎮。這不會清除一般視窗的進度；私密視窗不會帶入原本的進度。</p>
- <form method="dialog"><button type="submit">關閉</button></form>
+ </div>
+ <form method="dialog"><button type="submit" autofocus>關閉</button></form>
 </dialog>
 <p id="status" class="sr-only" role="status"></p>
 </main>
 <script>
  // Make the help pane keyboard-scrollable only when it is clipped.
- {
-  const dialog=document.getElementById('town-render-dialog'),content=dialog.querySelector('.town-render-content');
+ for(const [id,selector] of [['town-render-dialog','.town-render-content'],['town-load-dialog','.town-load-content']]){
+  const dialog=document.getElementById(id),content=dialog.querySelector(selector);
   const reflectScroll=()=>{
-   if(dialog.open&&content.scrollHeight>content.clientHeight+1)content.tabIndex=0;
+   if(dialog.open&&content.scrollHeight>content.clientHeight+1&&getComputedStyle(content).overflowY==='auto')content.tabIndex=0;
    else content.removeAttribute('tabindex');
   };
   dialog.addEventListener('toggle',reflectScroll);
@@ -160,5 +168,5 @@ dialog button{border:1px solid #969984;background:transparent;border-radius:10px
   },true);
  }
 </script>
-<script id="town-startup-module" type="module" src="target-startup.js?v=556-bank-fade"></script><script src="adapter.js?v=550-call-repeat"></script></body>
+<script id="town-startup-module" type="module" src="target-startup.js?v=557-load-pane"></script><script src="adapter.js?v=550-call-repeat"></script></body>
 </html>
