@@ -654,7 +654,7 @@ function pointAtLowerTrail(goal){
  if(!window.__districtRequest)return;
  if(!lowerTrailMarker){
   lowerTrailMarker=document.createElement('div');lowerTrailMarker.id='lower-trail-target';lowerTrailMarker.setAttribute('aria-hidden','true');
-  Object.assign(lowerTrailMarker.style,{position:'absolute',width:'16px',height:'7px',border:'1.25px solid #ffe6a9',boxShadow:'0 1px 1px #3d2c2090',borderRadius:'50%',background:'#bc914c44',transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:'9'});
+  Object.assign(lowerTrailMarker.style,{position:'absolute',width:'16px',height:'7px',border:'1.25px solid #ffe6a9',boxShadow:'0 1px 1px #3d2c2090',outline:'1.5px solid #503321',borderRadius:'50%',background:'#bc914c44',transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:'9'});
   document.querySelector('#stage').append(lowerTrailMarker);
  }
  const [x,y]=lower.at(goal);
