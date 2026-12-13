@@ -98,14 +98,19 @@ function projection({p,source,buffer}){
  // merged support from a small dilation so displaced silhouettes remain
  // smooth, and exclude roots which never need to be repainted.
  const rgba=b.getImageData(0,0,w,h).data,indices=[],ux=[],uy=[],xx=[],yy=[],left=[],phaseX=[],phaseY=[],phase2=[];
- const taps=[[-4,0],[0,-3],[4,0],[0,3],[-2,-2],[2,-2],[-2,2],[2,2],[0,0]];
+
  for(let j=1;j<h-1;j++){
   const r=clamp((p.h+pad-j)/p.h,0,1);
   if(r<=.25)continue;
   const flex=smooth((r-.25)/.18)*profiles[p.kind][2]*r*r;
+  const row=j*w,above3=Math.max(j-3,0)*w,below3=Math.min(j+3,h-1)*w;
+  const above2=Math.max(j-2,0)*w,below2=Math.min(j+2,h-1)*w;
   for(let i=1;i<w-1;i++){
    const k=(j*w+i)*4;
-   if(!taps.some(([a,c])=>rgba[(clamp(j+c,0,h-1)*w+clamp(i+a,0,w-1))*4+3]>4))continue;
+   const l4=Math.max(i-4,0),r4=Math.min(i+4,w-1),l2=Math.max(i-2,0),r2=Math.min(i+2,w-1);
+   if(!(rgba[(row+l4)*4+3]>4||rgba[(above3+i)*4+3]>4||rgba[(row+r4)*4+3]>4||
+        rgba[(below3+i)*4+3]>4||rgba[(above2+l2)*4+3]>4||rgba[(above2+r2)*4+3]>4||
+        rgba[(below2+l2)*4+3]>4||rgba[(below2+r2)*4+3]>4||rgba[k+3]>4))continue;
    const raw=(i-inset-p.lean*r)/p.w,u=p.mirror?1-raw:raw;
    indices.push(k);ux.push(i);uy.push(j);xx.push(flex*sx*(p.mirror?-1:1));yy.push(flex*sy*r);
    left.push(1.53*((1+Math.cos(Math.PI*clamp(u,0,1)))*.5-.23));
