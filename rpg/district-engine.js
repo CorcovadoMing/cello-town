@@ -363,7 +363,7 @@ const deckY=x=>{const y=[];for(let j=102;j<=135;j++)if(alpha(x,j)>225)y.push(j);
 const westExitVertices=[[376,128],[394,124],[409,117],[416,115],[416,131],[402,135],[388,139],[376,141]];
 const westExit=new Path2D();
 const southSign=window.__districtRequest?.id==='south'&&window.__districtRequest?.southSign;
-let signEl=null,signHits=0,southSize=null,southMeasure=0,southReturnPending=false;const southFollow=[];
+let southReturnStatus=null,southReturnIdleShadow="",signEl=null,signHits=0,southSize=null,southMeasure=0,southReturnPending=false;const southFollow=[];
 const signCenter=[654,114];let southDocked=false;
 if(southSign){
  signEl=document.createElement('button');signEl.type='button';signEl.id='south-exit-sign';signEl.textContent='↖ 回小鎮';signEl.setAttribute('aria-label','回小鎮');
@@ -706,7 +706,11 @@ function motion(at,dest,action,e){
  if(signEl){
   const pending=action==='town';
   if(pending!==southReturnPending){
-   southReturnPending=pending;signEl.textContent=pending?'↖ 回小鎮中…':'↖ 回小鎮';
+   southReturnPending=pending;
+   if(southReturnStatus){
+    southReturnStatus.textContent=pending?'正在回小鎮…':'';
+    signEl.style.boxShadow=pending?'inset 0 0 0 2px #ffe3a8, '+southReturnIdleShadow:southReturnIdleShadow;
+   }else signEl.textContent=pending?'↖ 回小鎮中…':'↖ 回小鎮';
    if(pending)signEl.setAttribute('aria-busy','true');else signEl.removeAttribute('aria-busy');
    // Keep the visual sign on the marker's actual return point.
   }
@@ -4164,7 +4168,15 @@ if(benchNotice&&observationDock){
   Object.assign(viewSign.style,{gridArea:'1/1',font:'inherit',fontWeight:'600'});
   slot.append(reserve,viewSign);row.append(slot);
  }
- row.append(button,benchNotice);if(southDocked&&signEl)row.prepend(signEl);
+ row.append(button,benchNotice);
+ if(southDocked&&signEl){
+  row.prepend(signEl);
+  southReturnIdleShadow=signEl.style.boxShadow;
+  southReturnStatus=document.createElement('div');southReturnStatus.id='meadow-return-status';
+  southReturnStatus.setAttribute('role','status');
+  Object.assign(southReturnStatus.style,{color:'#fff4dd',textAlign:'center',overflowWrap:'anywhere'});
+  observationDock.append(southReturnStatus);
+ }
  if(meadowCallButton)observationDock.append(meadowCallButton,poolCatNotice);
  button.addEventListener('click',e=>{
   if(M!==1)return;
