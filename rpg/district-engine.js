@@ -830,7 +830,7 @@ if(meadowView&&observationDock){
    if(toward!==first){draw();meadowCallPaints++;}
    return;
   }
-  b.textContent=target===origin||first===toward?'牠聽見了':'牠聽見了，正在轉頭';b.setAttribute('aria-disabled','true');
+  b.textContent=target===origin||first===toward?'牠聽見了':'正在轉頭';b.setAttribute('aria-disabled','true');
   if(poolCatNotice){
    poolCatNotice.textContent=bankBlocked?'岸邊走不過去，橘白貓留在原地。':target===origin?(first===toward?'橘白貓就在附近，已經看著你。':'橘白貓就在附近，轉過來看你。'):'橘白貓先看你，再沿岸邊靠過來。';
    poolCatNotice.hidden=false;poolCatUntil=districtNow()+2500;
@@ -878,7 +878,7 @@ function tickMeadowCall(t,delta){
     poolTapLook={cat:catD,hero:d,from:pondHeading,to:catHeading,until:t+1280,fromCall:true};
    }
    if(poolCatNotice){poolCatNotice.textContent=call.bankBlocked?'岸邊走不過去，橘白貓留在原地。':call.bankPartial?'橘白貓走了一段，在岸邊停下來看你。':call.stillFacing?'橘白貓就在附近，已經看著你。':call.origin===call.target?'橘白貓原地看向你。':'橘白貓走到你附近，停下來看你。';poolCatUntil=t+2000;}
-   if(call.origin!==call.target)meadowCallButton.textContent=call.bankPartial?'貓咪停在岸邊':'貓咪到了';
+   if(call.origin!==call.target)meadowCallButton.textContent=call.bankPartial?'停在岸邊':'貓咪到了';
    if(!call.stillFacing){draw();meadowCallPaints++;}
    if(!quiet)return;
   }
@@ -897,8 +897,8 @@ function tickMeadowCall(t,delta){
  catD+=Math.sign(left)*step;catTravel+=Math.hypot(next[0]-before[0],next[1]-before[1]);
  catHeading=face(before,next);
  meadowCallWalk=!quiet;
- if(meadowCallButton.textContent!=='貓咪正在靠近'){
-  meadowCallButton.textContent='貓咪正在靠近';
+ if(meadowCallButton.textContent!=='正在靠近'){
+  meadowCallButton.textContent='正在靠近';
   if(poolCatNotice){poolCatNotice.textContent='橘白貓正沿著岸邊走過來。';poolCatUntil=t+2000;}
  }
  draw();meadowCallPaints++;
