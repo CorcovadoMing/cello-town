@@ -51,13 +51,8 @@ export function createNavigation({width = 960, height = 560, tileSize = 30, tree
     if(exactRaster)return rasterClear(a,b,blockedCellSize);
     // Include every grid boundary, so even a diagonal touching a blocked tile
     // corner is rejected. Subpixel samples also respect existing static hazards.
-    const dx = b.x - a.x, dy = b.y - a.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), times = [0, 1];
-    for (let i = 1; i < steps; i++) times.push(i / steps);
-    for (const [start, delta, size] of [[a.x, dx, width], [a.y, dy, height]]) {
-      if (!delta) continue;
-      for (let edge = tileSize; edge < size; edge += tileSize) {const t = (edge - start) / delta; if (t > 0 && t < 1) times.push(t);}
-    }
-    for (const t of times) {
+    const dx = b.x - a.x, dy = b.y - a.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2));
+    const clearAt = t => {
       const x = a.x + dx * t, y = a.y + dy * t;
       if (!isWalkable(x, y)) return false;
       // Only tree cells need the conservative grid-corner test. Preserve the
@@ -73,7 +68,12 @@ export function createNavigation({width = 960, height = 560, tileSize = 30, tree
         if ((x1 !== cx || y0 !== cy) && treeCell(x1, y0)) return false;
         if ((x1 !== cx || y1 !== cy) && treeCell(x1, y1)) return false;
       }
-    }
+      return true;
+    };
+    if(!clearAt(0)||!clearAt(1))return false;
+    for(let i=1;i<steps;i++)if(!clearAt(i/steps))return false;
+    if(dx)for(let edge=tileSize;edge<width;edge+=tileSize){const t=(edge-a.x)/dx;if(t>0&&t<1&&!clearAt(t))return false;}
+    if(dy)for(let edge=tileSize;edge<height;edge+=tileSize){const t=(edge-a.y)/dy;if(t>0&&t<1&&!clearAt(t))return false;}
     return true;
   }
   const nodes = [];

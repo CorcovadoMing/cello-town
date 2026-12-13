@@ -16,7 +16,7 @@ function normalized(s){
 // outdoor drawing revision and its accompanying module, not future drift.
 const reviewedExperimentalHashes={
  // Next room opts in to exact 5 px solids; unconfigured outdoor routing stays identical.
- 'rpg/navigation.js':'0fbb83a07ea1ee45022df080d703b7d6fdea0e41d2502deef13545437baa788c',
+ 'rpg/navigation.js':'866e3f0001bbf7ca1e2b1bf85971e9e970e4ab5124f452079743dd259453628c',
  'rpg/art-slice.js':'7f1d6c0890bbf3af304d34a7e1f8eccc81f242d35869b1f79b02672069181296',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
  '3D/index.html':'a192f199f7fc36252dad80783d3b29c3bf260f9ac9b3d45fc74715d8259b5fff',
