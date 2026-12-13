@@ -67,8 +67,8 @@ const fpsStatus=document.querySelector('#town-fps'),catCallButton=document.query
 const fps=makeTownFps({onSample(value){
  if(!fpsStatus)return;
  const rounded=n=>Math.round(n);
- fpsStatus.textContent='畫布 '+rounded(value.canvas)+' FPS · 迴圈 '+rounded(value.fps)+'/秒 · P95 '+rounded(value.slowMs)+' ms';
- fpsStatus.title='畫布：實際重繪頻率；迴圈：遊戲收到的動畫回呼；P95：95% 回呼間隔不超過此值。不是螢幕呈現 FPS。行走姿勢：'+(value.steps===null?'未量測':rounded(value.steps)+' 格/秒');
+ fpsStatus.textContent='重繪 '+rounded(value.canvas)+'/s · 回呼 '+rounded(value.fps)+'/s · P95 '+rounded(value.slowMs)+' ms';
+ fpsStatus.title='重繪：畫布每秒實際重畫；回呼：瀏覽器每秒請遊戲更新；P95：95% 回呼間隔不超過此值。不是螢幕呈現 FPS。行走姿勢：'+(value.steps===null?'未量測':rounded(value.steps)+' 格/秒');
 }});
 let fpsRenderEpoch=null;
 if(fpsStatus)townRenderTrial.observe(({generation,active})=>{
@@ -76,7 +76,7 @@ if(fpsStatus)townRenderTrial.observe(({generation,active})=>{
  if(epoch===fpsRenderEpoch)return;
  fpsRenderEpoch=epoch;
  fps.reset();
- if(!document.hidden)fpsStatus.textContent=document.getElementById('town-render-dialog')?.open?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
+ if(!document.hidden)fpsStatus.textContent=document.getElementById('town-render-dialog')?.open?'繪圖量測暫停（選單開啟）':'繪圖量測中…';
 });
 const rendererMeterDialog=document.querySelector('#town-render-dialog');
 let fpsDialogPaused=false,fpsOutdoorWalking=false,fpsLocation=null;
@@ -86,23 +86,23 @@ function sampleFps(t,drew,pose,where,walking=false){
  if(paused!==fpsDialogPaused){
   fpsDialogPaused=paused;
   fps.reset();
-  fpsStatus.textContent=paused?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
+  fpsStatus.textContent=paused?'繪圖量測暫停（選單開啟）':'繪圖量測中…';
  }
  if(where!==fpsLocation){
   fpsLocation=where;fpsOutdoorWalking=where==='outdoor'&&walking;
-  if(!paused){fps.reset();fpsStatus.textContent='FPS 量測中…';}
+  if(!paused){fps.reset();fpsStatus.textContent='繪圖量測中…';}
  }
  if(where==='outdoor'&&walking!==fpsOutdoorWalking){
   fpsOutdoorWalking=walking;
   if(!paused){
    fps.reset();
-   fpsStatus.textContent=walking?'FPS 量測中（行走）…':'FPS 量測中（停步）…';
+   fpsStatus.textContent=walking?'繪圖量測中（行走）…':'繪圖量測中（停步）…';
   }
  }
  if(!paused)fps.mark(t,drew,pose,where,fpsRenderEpoch);
 }
 if(fpsStatus)document.addEventListener('visibilitychange',()=>{
- fps.reset();fpsStatus.textContent=document.hidden?'FPS 暫停（頁面不在前景）':rendererMeterDialog?.open?'FPS 暫停（繪圖選單開啟）':'FPS 量測中…';
+ fps.reset();fpsStatus.textContent=document.hidden?'繪圖量測暫停（頁面不在前景）':rendererMeterDialog?.open?'繪圖量測暫停（選單開啟）':'繪圖量測中…';
 });
 const startupStage=detail=>{
  if(canonicalStartup)document.dispatchEvent(new CustomEvent('town-startup:stage',{detail}));
@@ -553,7 +553,7 @@ const room=createTargetRoom({canvas,status,hero,faceWashCadence,blinkClock,blink
  return {hero:heroNoticeEAtlas,cat:westCatGreetPoses,blink:eastGazeBlinkAtlas};
 },heroRun:heroRunAuthored,pet,strapFrames:()=>{warmHeroStrap();return heroStrapAtlases;},petFrames:()=>{warmHeroPet();return heroPetAtlas;},petStrokeFrames:()=>heroPetStrokeAtlas,catRestFrames:()=>({eastWash:eastCatLickPoses,loaf:loafArt,seated:catGroomAssets?.poses,groomFrame:catGroomAssets?.frame,alert:standingAlert?.poses,alertTiming:standingAlert?.timing,stretch:standingStretch?.poses,stretchTiming:standingStretch?.timing}),carryPreview,transitionLocked:()=>!!entryAction||!!exitClose||!exitSettlementDrawn||performance.now()<exitSettledUntil,onFrame(t,drew,pose){if(room.active())sampleFps(t,drew,pose,'room');},canTrailExit:()=>!!exteriorExitArt&&nav.isWalkable(exteriorExitFoot.settled,exteriorExitFoot.y)&&nav.lineClear({x:exteriorExitFoot.settled,y:exteriorExitFoot.y},{x:1240,y:451}),onExit({coherent=false,solid=false,trailing=false,settledTrail=false}={}){
  fps.reset();fpsLocation=null;fpsOutdoorWalking=false;
- if(fpsStatus&&!document.hidden&&!rendererMeterDialog?.open)fpsStatus.textContent='FPS 量測中…';
+ if(fpsStatus&&!document.hidden&&!rendererMeterDialog?.open)fpsStatus.textContent='繪圖量測中…';
  last=undefined;lastDraw='';path=[];if(arrivalClosePreview){exitSettledUntil=performance.now()+140;exitSettlementDrawn=false;touchRoute.reset();}else touchRoute.interrupt();catGroomIdle.reset();keys.clear();cancelRoom();heroDrawSupport=null;catDrawSupport=null;
  exteriorCoherent=coherent;exteriorSolid=solid;
  const now=performance.now();
