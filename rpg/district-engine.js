@@ -4155,17 +4155,17 @@ if(benchNotice&&observationDock){
  reserve.style.cssText='grid-area:1/1;visibility:hidden;pointer-events:none';
  benchLabelText=document.createElement('span');benchLabelText.textContent=button.textContent;benchLabelText.style.gridArea='1/1';
  button.replaceChildren(reserve,benchLabelText);
- Object.assign(button.style,{pointerEvents:'auto',minHeight:'44px',color:'#fff5dc',background:'#3c4938',border:'1px solid #b0986d',borderRadius:'7px',padding:'0 12px',whiteSpace:'nowrap',font:'inherit'});
+ Object.assign(button.style,{pointerEvents:'auto',minHeight:'44px',color:'#fff5dc',background:'#3c4938',border:'1px solid #b0986d',borderRadius:'7px',padding:'0 12px',maxInlineSize:'100%',minInlineSize:'0',whiteSpace:'normal',overflowWrap:'anywhere',font:'inherit'});
  const row=document.createElement('div');row.id='meadow-observation-row';
  Object.assign(row.style,{display:'flex',gap:'2px 10px',alignItems:'center',justifyContent:'center',flexWrap:'wrap',maxWidth:'100%',width:'100%'});
 
  observationDock.prepend(row);
  if(viewSign){
   const slot=document.createElement('span'),reserve=document.createElement('span');
-  Object.assign(slot.style,{display:'inline-grid',minBlockSize:'44px',pointerEvents:'none'});
+  Object.assign(slot.style,{display:'inline-grid',minInlineSize:'0',maxInlineSize:'100%',minBlockSize:'44px',pointerEvents:'none'});
   reserve.setAttribute('aria-hidden','true');reserve.textContent='取消前往池邊';
-  reserve.style.cssText='grid-area:1/1;visibility:hidden;border:1px solid transparent;padding:5px 7px;white-space:nowrap;font:inherit';
-  Object.assign(viewSign.style,{gridArea:'1/1',font:'inherit',fontWeight:'600'});
+  reserve.style.cssText='grid-area:1/1;visibility:hidden;border:1px solid transparent;padding:5px 7px;white-space:normal;overflow-wrap:anywhere;min-width:0;font:inherit';
+  Object.assign(viewSign.style,{gridArea:'1/1',minInlineSize:'0',whiteSpace:'normal',overflowWrap:'anywhere',font:'inherit',fontWeight:'600'});
   slot.append(reserve,viewSign);row.append(slot);
  }
  row.append(button,benchNotice);
