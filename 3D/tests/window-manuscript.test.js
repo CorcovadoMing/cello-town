@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('../style.css',import.meta.url),'utf8');
 test('optional table score has one stable id and names the discovery only after activation',()=>{
  assert.match(html,/<button id="manuscript-access" hidden type="button" aria-label="查看小木桌上泛黃的樂譜">/);
  assert.match(html,/<dialog id="manuscript-observation" data-discovery-id="found-score-001" aria-labelledby="manuscript-title" aria-describedby="manuscript-line">/);
@@ -29,4 +30,11 @@ test('the new side-table footprint blocks walking through it without intersectin
  assert.ok(detour?.length>=2);
  assert.equal(detour.some(p=>inside(p,tableBox)),false);
  assert.equal([{x:0,z:1.9},{x:-1.03,z:-.72},{x:-1.85,z:-.70}].some(p=>inside(p,tableBox)),false);
+});
+
+test('short manuscript viewport isolates scrolling and keeps close outside the pane',()=>{
+ assert.match(html,/<div id="manuscript-scroll" role="region" aria-label="樂譜與旁白">/);
+ assert.match(html,/<\/p><\/div><button id="manuscript-close"/);
+ assert.match(html,/pane\.scrollHeight>pane\.clientHeight\+1/);
+ assert.match(css,/@media \(max-height:420px\)\{[\s\S]*?#manuscript-scroll\{[^}]*overflow:auto[\s\S]*?#manuscript-close\{flex:none\}/);
 });

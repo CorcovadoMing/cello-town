@@ -85,4 +85,12 @@ html,body{overscroll-behavior-y:none}
 #manuscript-line{margin:12px 0 4px;font-size:.925rem;font-weight:650;text-shadow:0 1px 3px #302519,0 1px 5px #302519}
 #manuscript-close{min-height:44px;margin:4px;padding:6px 14px;border:1px solid #d6c5a4;border-radius:9px;background:#fff4da;color:#493a25}
 @media(max-height:540px){#manuscript-paper{width:clamp(125px,38dvh,225px)}}
+#manuscript-scroll{display:contents}
+@media (max-height:420px){
+ #manuscript-observation[open]{display:flex;flex-direction:column;align-items:center;overflow:hidden}
+ #manuscript-scroll{display:block;min-block-size:0;max-inline-size:100%;overflow:auto;overscroll-behavior:contain}
+ #manuscript-scroll:focus-visible{outline:2px solid #f2cd8b;outline-offset:-2px}
+ #manuscript-paper{margin-inline:auto}
+ #manuscript-close{flex:none}
+}
 /* END SIDE TABLE MANUSCRIPT */

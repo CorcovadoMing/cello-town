@@ -19,7 +19,7 @@ const reviewedExperimentalHashes={
  'rpg/navigation.js':'0fbb83a07ea1ee45022df080d703b7d6fdea0e41d2502deef13545437baa788c',
  'rpg/art-slice.js':'7f1d6c0890bbf3af304d34a7e1f8eccc81f242d35869b1f79b02672069181296',
  'rpg/town-verge.js':'75f6e63e7ceee48cdf0214203005e3f9568f6927eb6b6c34eca62838e1777986',
- '3D/index.html':'f09b2f06771c38e7124e153621e181303d42cb0f04b7685b15b9a1a7a6be9a40',
+ '3D/index.html':'a192f199f7fc36252dad80783d3b29c3bf260f9ac9b3d45fc74715d8259b5fff',
  '3D/window-landscape.js':'fa6ac99b13edca08a0ff6f8121e7a12f7b9eda27d3bfb877e345bf4d2bbe1a43',
  'rpg/garden.js':'76dd6cd336f756937afc76d96244f7aa7a53c6e55c8827e3397987b96ba56a74',
  'rpg/terrain-art.js':'cb888c07b122a91a6bbd969c0dfe159a5e13e21928d30bf6bb417c7033608716',
