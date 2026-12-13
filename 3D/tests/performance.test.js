@@ -39,3 +39,19 @@ test('023 transition secures grips before carry, sits before bow and reverses co
  for(const b of[1000,2200,3050,3550])for(const k of['reach','carry','sit','bow'])assert.ok(Math.abs(c.performanceTransition(b-.01)[k]-c.performanceTransition(b+.01)[k])<1e-6);
  assert.ok(!app.includes('frameOpacity'));assert.ok(app.includes('a.instrument.scale.copy(cello.scale)'));assert.ok(app.includes('Math.sin(p.elapsed*.0016)'));
 });
+
+test('cancel while walking stops the route, restores room controls, and never moves the cello or camera',()=>{
+ const controls={hidden:true},cat={hidden:true},status={},back={hidden:false},stool={visible:true};
+ const camera={position:[5.8,5.3,8.2]},prop={visible:true};
+ let stopped=0,focused=0,finish=0;
+ const c={celloPerformance:{phase:'approach'},tap:{id:4},performanceParts:()=>({stool,back}),
+  release:()=>stopped++,document:{querySelector:()=>controls},
+  $:id=>id==='cat-watch-access'?cat:status,area:{focus:()=>focused++},finishPerformance:()=>finish++,camera,prop};
+ vm.createContext(c);vm.runInContext(app.slice(app.indexOf('function endPerformanceApproach'),app.indexOf('function articulatePerformanceArms')),c);
+ vm.runInContext('performanceBackAction()',c);
+ assert.equal(c.celloPerformance,null);assert.equal(c.tap,null);
+ assert.deepEqual([stopped,focused,finish,controls.hidden,cat.hidden,back.hidden,status.textContent],[1,1,0,false,false,true,'已取消前往大提琴。']);
+ assert.deepEqual(camera.position,[5.8,5.3,8.2]);assert.equal(prop.visible,true);
+ c.celloPerformance={phase:'playing'};
+ vm.runInContext('performanceBackAction()',c);assert.equal(finish,1);assert.equal(stopped,1);
+});

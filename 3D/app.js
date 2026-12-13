@@ -1517,7 +1517,7 @@ function performanceParts(){
  const seat=roomFinish(mesh(makeStoolSeat(T),'#bd9b6e',0,0,0,stool),'oak',1.05,.7);seat.name='stool-rounded-oak-seat';
  stool.traverse(o=>o.userData.station='cello');
  const grip=new T.Group();grip.name='bow-thumb-index-grip';const skin=OPTIONS.skin[state.skin];ball(-.018,.012,.018,.030,.023,.026,skin,grip);ball(.014,-.017,.006,.025,.028,.022,skin,grip);scene.add(instrument,bow,stool,grip);instrument.visible=bow.visible=stool.visible=grip.visible=false;
- const back=$('cat-view-back').cloneNode(true);back.id='performance-back';back.setAttribute('aria-label','返回房間視角');back.title='返回房間視角';back.hidden=true;document.querySelector('.stage').append(back);back.onclick=finishPerformance;
+ const back=$('cat-view-back').cloneNode(true);back.id='performance-back';back.setAttribute('aria-label','返回房間視角');back.title='返回房間視角';back.hidden=true;document.querySelector('.stage').append(back);back.onclick=performanceBackAction;
  return performanceAssets={instrument,bow,stool,grip,back};
 }
 const PERFORMANCE_YAW=Math.PI-.42, performanceUp=new T.Vector3(0,1,0);
@@ -1559,6 +1559,7 @@ function beginPerformanceApproach(){
  const a=performanceParts();celloPerformance={phase:'approach',elapsed:0,home:{position:camera.position.clone(),quaternion:camera.quaternion.clone(),zoom:camera.zoom},celloPosition:cello.position.clone(),celloRotation:cello.rotation.clone(),arms:null};
  a.grip.children.forEach(o=>o.material=mat(OPTIONS.skin[state.skin]));a.stool.position.set(STOOL_CENTER.x,0,STOOL_CENTER.z);a.stool.rotation.y=PERFORMANCE_YAW;a.stool.scale.y=.455/.375;a.stool.visible=true;
  document.querySelector('.station-controls').hidden=true;$('cat-watch-access').hidden=true;
+ a.back.setAttribute('aria-label','取消前往大提琴');a.back.title='取消前往大提琴';a.back.hidden=false;
  // Keep room approach visible; switch only once seated into the window composition.
 }
 function watchPerformanceApproach(dt){
@@ -1567,8 +1568,17 @@ function watchPerformanceApproach(dt){
  if(distance<.01||catPose>.001){p.stalled=0;return;}
  p.stalled=distance<(p.distance??Infinity)-.0001?0:(p.stalled||0)+dt;p.distance=distance;
  if(p.stalled<1.5)return;
- performanceParts().stool.visible=true;celloPerformance=null;release();document.querySelector('.station-controls').hidden=false;$('cat-watch-access').hidden=false;
+ endPerformanceApproach();
  animateRoomCamera(p.home.position,p.home.zoom,true,p.home.quaternion,reduced.matches?0:450);$('scene-status').textContent='目前無法走到大提琴旁，已回到琴房操作。';
+}
+function endPerformanceApproach(){
+ const a=performanceParts();a.stool.visible=true;if(a.back)a.back.hidden=true;
+ celloPerformance=null;release();tap=null;document.querySelector('.station-controls').hidden=false;$('cat-watch-access').hidden=false;
+}
+function performanceBackAction(){
+ if(celloPerformance?.phase!=='approach'){finishPerformance();return;}
+ endPerformanceApproach();
+ $('scene-status').textContent='已取消前往大提琴。';area.focus({preventScroll:true});
 }
 function articulatePerformanceArms(){
  const arms=[];
@@ -1578,7 +1588,9 @@ function articulatePerformanceArms(){
 function seatPerformance(){
  if(!celloPerformance)beginPerformanceApproach();release();tap=null;previewMode='performance';celloPerformance.phase='seating';celloPerformance.elapsed=0;beginPerformancePresentation();celloPerformance.arms=articulatePerformanceArms();celloPerformance.fromHeading=heading;celloPerformance.approachPosition={...pos};celloPerformance.seatPosition={...CELLO_SEAT};
  avatar.updateMatrixWorld(true);celloPerformance.restHands=celloPerformance.arms.map(r=>{const hand=r.moved.find(m=>m.child.isMesh&&m.child.geometry?.type==='SphereGeometry')?.child;return hand?hand.getWorldPosition(new T.Vector3()):r.arm.localToWorld(new T.Vector3(0,-.3,0));});celloPerformance.restHandLocal=celloPerformance.restHands.map(v=>avatar.worldToLocal(v.clone()));
- const a=performanceParts();cello.visible=false;celloShadowBridge.visible=false;pinContact.visible=false;a.instrument.visible=a.bow.visible=true;tickPerformance(0,performance.now());
+ const a=performanceParts(),hadFocus=document.activeElement===a.back;
+ a.back.hidden=true;a.back.setAttribute('aria-label','返回房間視角');a.back.title='返回房間視角';if(hadFocus)area.focus({preventScroll:true});
+ cello.visible=false;celloShadowBridge.visible=false;pinContact.visible=false;a.instrument.visible=a.bow.visible=true;tickPerformance(0,performance.now());
 }
 function aimPerformanceArm(rig,hand,bend){
  const shoulder=rig.arm.position.clone(),target=hand.clone(),distance=target.distanceTo(shoulder),l1=rig.lengths?.[0]??.30,l2=rig.lengths?.[1]??.30;
@@ -1607,7 +1619,7 @@ window.addEventListener('pagehide',()=>{
  performanceKeys.clear();performancePointers.clear();
  if(!celloPerformance)return;
  const p=celloPerformance;
- if(!p.arms){const a=performanceParts();a.stool.visible=true;celloPerformance=null;release();document.querySelector('.station-controls').hidden=false;$('cat-watch-access').hidden=false;}
+ if(!p.arms){endPerformanceApproach();}
  else if(p.phase==='egress'){p.forceExit=true;tickPerformance(0,performance.now());}
  else{p.forceExit=true;p.phase='returning';p.elapsed=4000;tickPerformance(0,performance.now());if(celloPerformance?.phase==='egress')tickPerformance(0,performance.now());}
  cameraMotion=null;performanceLens=0;camera.position.copy(p.home.position);camera.quaternion.copy(p.home.quaternion);camera.zoom=p.home.zoom;camera.updateProjectionMatrix();
@@ -1738,7 +1750,7 @@ function renderPerformanceView(t){
 }
 
 const performanceKeys=new Set(),performancePointers=new Set();
-window.addEventListener('keydown',e=>{if(!celloPerformance&&!performanceKeys.has(e.key))return;if(e.key==='Escape'&&celloPerformance?.phase==='playing'){e.preventDefault();e.stopImmediatePropagation();finishPerformance();return;}if(!keyMap[e.key]&&!['Enter',' ','Escape','e','E'].includes(e.key))return;if(celloPerformance?.phase==='playing'&&e.target===performanceAssets?.back&&['Enter',' '].includes(e.key))return;performanceKeys.add(e.key);e.preventDefault();e.stopImmediatePropagation();},{capture:true});
+window.addEventListener('keydown',e=>{if(!celloPerformance&&!performanceKeys.has(e.key))return;if(e.key==='Escape'&&['approach','playing'].includes(celloPerformance?.phase)){e.preventDefault();e.stopImmediatePropagation();performanceBackAction();return;}if(!keyMap[e.key]&&!['Enter',' ','Escape','e','E'].includes(e.key))return;if(['approach','playing'].includes(celloPerformance?.phase)&&e.target===performanceAssets?.back&&['Enter',' '].includes(e.key)){if(e.repeat)e.preventDefault();return;}performanceKeys.add(e.key);e.preventDefault();e.stopImmediatePropagation();},{capture:true});
 window.addEventListener('keyup',e=>performanceKeys.delete(e.key),{capture:true});
 window.addEventListener('pointerdown',e=>{if(!celloPerformance||e.target===performanceAssets?.back)return;if(!e.target.closest?.('.stage,aside'))return;performancePointers.add(e.pointerId);e.preventDefault();e.stopImmediatePropagation();},{capture:true});
 window.addEventListener('pointerup',e=>{if(performancePointers.delete(e.pointerId)){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
