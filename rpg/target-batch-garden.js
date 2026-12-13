@@ -235,7 +235,11 @@ function paintWholeGoldLowerBlade(ctx,ms,art){
  const v=(goldFront.y-790)/goldFront.h,u=(1067-(goldFront.x-goldFront.w/2))/goldFront.w;
  const [dx,dy]=gardenBend(goldFront.kind,gardenPoseIndex(ms,goldFront),u,v);
  const w=gardenWindEntry(ms)*smooth((v-.25)/.18);
- ctx.drawImage(art,1061+dx*w,784+dy*w);
+ // The physical base joins the lower right leaf. Wind bends the tip,
+ // not the whole blade sliding across the rooted leaf beneath it.
+ const rootX=1070.5,rootY=795.5;
+ ctx.save();ctx.transform(1,0,-dx*w/8,1-dy*w/8,rootX,rootY);
+ ctx.drawImage(art,1061-rootX,784-rootY);ctx.restore();
 }
 function paintWholeGoldCosmos(ctx,ms,art){
  const top=(goldFront.y-754)/goldFront.h,u=(1058-(goldFront.x-goldFront.w/2))/goldFront.w;

@@ -1738,11 +1738,23 @@ function celloThroughAvatar(hits){
  if(!hits.length||!isPlayer(hits[0].object))return false;
  return hits.find(h=>!isPlayer(h.object))?.object.userData.station==='cello';
 }
-area.addEventListener('pointerup',e=>{if(!tap||tap.id!==e.pointerId)return;const start=tap;tap=null;if(previewMode)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;const r=area.getBoundingClientRect();camera.updateMatrixWorld();raycaster.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);scene.updateMatrixWorld(true);const blockers=raycaster.intersectObjects(scene.children,true).filter(h=>h.object!==targetMarker);if(!watchingCat&&celloThroughAvatar(blockers)){approachStation('cello');return;}const catBehindPlayer=catThroughAvatar(raycaster.ray,blockers);if(watchingCat){if(!catBehindPlayer&&blockers[0]?.object.userData.pet!=='cat'&&forgivingRoomHit(raycaster.ray,blockers[0])!=='cat')endCatView();return;}if(catBehindPlayer){approachStation('cat');return;}if(blockers[0]?.object.userData.station){approachStation(blockers[0].object.userData.station);return;}if(blockers[0]?.object.userData.pet==='cat'){approachStation('cat');return;}
+function floorTapTarget(firstHit){
+ if(firstHit&&firstHit.point.y>.11)return null;
+ const at=new T.Vector3();
+ if(!raycaster.ray.intersectPlane(floorPlane,at)||Math.abs(at.x)>3.05||at.z< -2.35||at.z>2.35)return null;
+ return {x:Math.max(-2.2,Math.min(2.2,at.x)),z:Math.max(-.8,Math.min(1.9,at.z))};
+}
+area.addEventListener('pointerup',e=>{if(!tap||tap.id!==e.pointerId)return;const start=tap;tap=null;if(previewMode)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;const r=area.getBoundingClientRect();camera.updateMatrixWorld();raycaster.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);scene.updateMatrixWorld(true);const blockers=raycaster.intersectObjects(scene.children,true).filter(h=>h.object!==targetMarker);if(!watchingCat&&celloThroughAvatar(blockers)){approachStation('cello');return;}const catBehindPlayer=catThroughAvatar(raycaster.ray,blockers);if(watchingCat){
+ if(!catBehindPlayer&&blockers[0]?.object.userData.pet!=='cat'&&forgivingRoomHit(raycaster.ray,blockers[0])!=='cat'){
+  const target=floorTapTarget(blockers[0]);endCatView();
+  if(target){pendingStation=null;destination=target;}
+ }
+ return;
+}if(catBehindPlayer){approachStation('cat');return;}if(blockers[0]?.object.userData.station){approachStation(blockers[0].object.userData.station);return;}if(blockers[0]?.object.userData.pet==='cat'){approachStation('cat');return;}
 // Padded physical boxes, not screen-wide shortcuts. Any nearer solid surface
 // still wins; exact wardrobe/vanity/cello mesh hits were handled above.
 const hitIntent=forgivingRoomHit(raycaster.ray,blockers[0]);if(hitIntent){approachStation(hitIntent);return;}
-if(blockers[0]&&blockers[0].point.y>.11)return;const hit=new T.Vector3();if(!raycaster.ray.intersectPlane(floorPlane,hit)||Math.abs(hit.x)>3.05||hit.z< -2.35||hit.z>2.35)return;pendingStation=null;destination={x:Math.max(-2.2,Math.min(2.2,hit.x)),z:Math.max(-.8,Math.min(1.9,hit.z))};area.focus({preventScroll:true});});
+const target=floorTapTarget(blockers[0]);if(!target)return;pendingStation=null;destination=target;area.focus({preventScroll:true});});
 function resize(){const w=area.clientWidth,h=area.clientHeight;renderer.setSize(w,h);const phone=w<600,size=Math.max(3.75,(phone?3.6:3.9)*h/w),lift=phone?size*.13:0;camera.left=-size*w/h;camera.right=size*w/h;camera.top=size-lift;camera.bottom=-size-lift;camera.updateProjectionMatrix();if(celloPerformance?.cameraStarted&&celloPerformance.phase!=='returning'){const view=performanceCamera();animatePerformanceCamera(view,350);}if(watchingCat){const view=catCameraTarget();animateRoomCamera(view.position,view.zoom,false,view.quaternion,350);}if(previewMode&&previewMode!=='records'&&previewMode!=='performance'&&roomSnapshot){const target=previewCameraTarget();animateRoomCamera(target.position,target.zoom);}}new ResizeObserver(resize).observe(area);resize();controls();const reduced=matchMedia('(prefers-reduced-motion: reduce)');let last=0,lastDraw=0;
 // A real doorway arrival: the saved outfit walks inward while the view opens.
 // Only the consumed town arrival parameter opts in; direct visits never replay.
