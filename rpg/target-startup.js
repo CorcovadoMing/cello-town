@@ -38,7 +38,7 @@ function showLoadDetails(doc,{elapsed,transfer}){
  open.hidden=false;
 }
 export async function startTown({
- doc=globalThis.document,load=()=>import('./target-motion.js?v=559-ground-goal'),
+ doc=globalThis.document,load=()=>import('./target-motion.js?v=560-tap-lap'),
  timing=globalThis.performance,place=globalThis.location,stallMs=8000,
 }={}){
  const panel=doc.querySelector('#town-startup'),meter=doc.querySelector('#town-startup-progress'),

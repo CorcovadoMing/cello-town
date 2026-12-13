@@ -9,7 +9,7 @@ import {sampleExteriorExitClose,exteriorExitFoot,trailingCut,trailingMaterial} f
 import {paintManorFacade,warmSolidPortal,warmSolidSealedPortal,paintSealedSolidGarden,solidPortalReady,paintSolidPortal,solidGardenOffset} from './target-solid-portal-runtime.js?v=522-manor-stone';
 import {coherentExteriorOakColumn,coherentExteriorOakPoint,coherentExteriorCaseCenter,coherentExteriorCrossClear,exteriorPressureContacts} from './target-coherent-portal-garden.js';
 import {createDirectionalBlinkBank,createEastBlinkBank,createHeroBlink} from './target-hero-blink.js?v=374-bench-se-gaze';
-import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=358-four-lap-strokes';
+import {createLapAffection,wholePairCatFacePixel} from './target-lap-affection.js?v=560-tap-lap';
 import {catBrakePose,catBrakeMs} from './target-cat-brake.js?v=303-side-contact';
 import {catWestGreetPose} from './target-cat-west-greet.js?v=302-shared-glance';
 import {catEastLickCel,createCatEastLickRelease} from './target-cat-east-lick.js?v=301-chest-contact';
@@ -1893,6 +1893,11 @@ function visiblePatioPerchCat(point){
  const pose=q.pose==='play'?outdoorRestArt?.[lastCat.patioPlayCel]:q.pose==='rest'?loafArt?.[lastCat.loafCel]:catGroomAssets?.poses[lastCat.groomCel];
  return !!pose&&visibleCatPixel(point,lastCat,pose,outdoorActorScale(lastCat.groundY));
 }
+function respondToLapCat(){
+ touchRoute.interrupt();
+ const requested=!still.matches&&!document.hidden&&lapAffection.request(performance.now());
+ status.textContent=requested?'你伸手準備摸腿上的橘白貓。':'橘白貓蜷在你腿上休息。';
+}
 function dismissPatioPerch(e){
  touchRoute.interrupt();patioCatTapCancel=true;status.textContent='橘白貓準備跳回地面。';e.preventDefault();
 }
@@ -1933,7 +1938,7 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  if(visiblePatioPerchCat(p)){dismissPatioPerch(e);return;}
  if(hitsRestingLapCat(p)){
   // A tap on the cat itself is not a second tap on the seat underneath.
-  touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';return;
+  respondToLapCat();return;
  }
  const authoredStretch=lastPaintedGroundStretch,onCat=hitsGroundCat(p,authoredStretch);
  const furnitureHit=batch&&!batchFurniture?null:patioAt(p.x,p.y,activePatio);
@@ -2065,7 +2070,7 @@ window.addEventListener('pointerup',e=>{
  if(!touchRoute.end(e,inside&&!room.active()&&!room.inputLocked()&&e.isPrimary!==false,r))return;
  if(catAtDown?.lap&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3&&
     bench?.state==='seated'&&catLap.view()?.phase==='lap'){
-  touchRoute.interrupt();status.textContent='橘白貓蜷在你腿上休息。';e.preventDefault();return;
+  respondToLapCat();e.preventDefault();return;
  }
  if(catAtDown?.perch&&catAtDown.id===e.pointerId&&Math.hypot(e.clientX-catAtDown.x,e.clientY-catAtDown.y)<=3){
   if(patioCatFrame&&patioCatFrame.phase!=='approach'&&patioCatFrame.kind===catAtDown.perch&&patioCatFrame.surfaceId===catAtDown.surface)dismissPatioPerch(e);

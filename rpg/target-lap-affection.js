@@ -23,11 +23,17 @@ const withdrawal={
  3:[3,5],4:[4,5],5:[5],
 };
 export function createLapAffection(){
- let style=null,at=null,interrupt=null,seen=false,live=-1,slot=-1,shownAt=null;
- const reset=()=>{style=at=interrupt=shownAt=null;seen=false;live=slot=-1;};
+ let style=null,at=null,interrupt=null,seen=false,live=-1,slot=-1,shownAt=null,requested=false;
+ const reset=()=>{style=at=interrupt=shownAt=null;seen=requested=false;live=slot=-1;};
  const pose=(raw,kind)=>raw>=12?raw+(kind==='folded'?2:0):raw+(kind==='folded'?6:0);
  return {
   reset,
+  request(now){
+   // A deliberate contact can skip the quiet wait, never the settling
+   // poses, and never restart a stroke or the completed gesture.
+   if(at===null||slot>=0||seen||requested||!Number.isFinite(now)||now<at)return false;
+   requested=true;at=now-pause;return true;
+  },
   sample(now,{phase=null,poseStyle='palms',enabled=false}={}){
    if(!enabled||!Number.isFinite(now)){reset();return null;}
    if(phase==='prep-down'&&live>=0){
