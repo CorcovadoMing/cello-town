@@ -46,7 +46,7 @@ import {registeredHeroPose,heroRunLanding,heroRunLandingHold} from './target-her
 import {createTouchRoute,touchLocomotionSpeed} from './target-touch-route.js?v=494-fold-guard';
 import {makeRoomOptics,mirrorProjection,paintRoomPose} from './target-room-optics.js?v=545-alpha-mask';
 import {createNavigation} from './navigation.js?v=283-room-raster';
-import {createCompanion} from './target-companion.js?v=461-native-room-arch';
+import {createCompanion} from './target-companion.js?v=555-room-recall-space';
 import {benchLapCatPixel,benchTurnHeadings,benchTurnStepMs} from './target-bench.js?v=227-planted-turn';
 import {headingFor,walkingFrame} from './target-directions.js?v=086';
 
@@ -603,7 +603,7 @@ export function createTargetRoom({canvas,status,hero,heroRun=null,pet,faceWashCa
   // Reset old double-tap pairing, not an in-flight canvas contact.
   if(arrivalPreview)touchRoute.reset();else touchRoute.interrupt();strapIdle.reset();catLoaf.reset();eastWash.reset();eastWashTap=false;clearGreet();catRest=null;cancelPet();heroStride=heroLanding=catStride=catBrake=catSupport=strapBody=null;
   navigation??=createRoomNavigation();cat={...catSpawn,heading:1,walking:false,travel:0};oldCat=cat;
-  companion=createCompanion({navigation,initial:catSpawn,gap:59,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
+  companion=createCompanion({navigation,initial:catSpawn,gap:59,recallGap:44,pace:165,catchUp:365,runPace:354,temperament:{radius:112,idleDelay:6.4}});
   const now=performance.now();
   if(staged&&startPressureDoor('in',now)){arrivalClose=null;doorSwing.closeFrom(0,now);}
   else if(staged){

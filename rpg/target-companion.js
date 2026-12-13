@@ -4,7 +4,7 @@ import {aroundCompanionLeader,companionSegmentClear,visibleCompanionSide,visible
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=(p)=>({x:p.x,y:p.y});
 const valid=(p)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
-export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace,temperament=false,idleClearance=false}){
+export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,runPace=pace,temperament=false,idleClearance=false,recallGap=null}){
  if(!valid(initial)||!navigation.isWalkable(initial.x,initial.y)||!navigation.findPath||!navigation.lineClear)throw new TypeError('Companion must start on navigable ground');
  let cat={...point(initial),facing:'right',walking:false,travel:0},trail=[],route=[],lastGoal=null,queued=null,rejoining=false,leaderLast=null;
  const spacing=Math.max(2,gap/9);
@@ -168,7 +168,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
    // the cat's current distance every few seconds and cues one-tick steps.
    // An explicit call can still shorten the gap and take over immediately.
    if(moving||called){
-    const target=called?gap*.51:gap*(1+.18*Math.sin(age*.36)+.11*Math.sin(age*.19+1.6));
+    const target=called?(recallGap??gap*.51):gap*(1+.18*Math.sin(age*.36)+.11*Math.sin(age*.19+1.6));
     desiredGap+=(target-desiredGap)*Math.min(1,dt*(called?3.8:.82));
    }
   }
@@ -186,7 +186,7 @@ export function createCompanion({navigation,initial,gap=38,pace=128,catchUp=192,
   // and close the error gradually instead of catching up, stopping, repeat.
   // Leave obstacle routing and the normal settled distance untouched.
   const steady=player.walking===true&&leadSpeed>1&&!rejoining&&distance>=activeGap*.70&&navigation.lineClear(cat,crumb);
-  if(clearWhenClose&&!steady&&(rejoining?distance<(called?gap*.49:activeGap*.62):close)){
+  if(clearWhenClose&&!steady&&(rejoining?distance<(called?(recallGap===null?gap*.49:recallGap-gap*.02):activeGap*.62):close)){
    clearRoute();rejoining=false;called=false;mode='follow';return {...cat};
   }
   let goal=steady?crumb:close||rejoining?player:crumb;

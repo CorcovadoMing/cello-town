@@ -236,3 +236,25 @@ test('only a hidden, settled patio cat takes one grounded step-out; leaving rest
  assert.ok(dist(interrupted.view(),{x:644,y:591})<83);
  assert.ok(dist(interrupted.view(),previous)>100);
 });
+
+test('explicit recall can reserve a little more room without changing the default companion',()=>{
+ const navigation=createNavigation({width:650,height:450,tileSize:10});
+ const player={x:330,y:250,walking:false},initial={x:160,y:250};
+ const opts={navigation,initial,gap:59,pace:165,temperament:{idleDelay:60}};
+ const run=options=>{
+  const cat=createCompanion(options);
+  assert.equal(cat.call(),true);
+  for(let i=0;i<180;i++)cat.follow(player,1/60);
+  assert.equal(cat.behavior().mode,'follow');
+  assert.equal(cat.view().walking,false);
+  const gap=dist(cat.view(),player);
+  const before=cat.view();
+  for(let i=1;i<140;i++)cat.follow({x:330+i,y:250,walking:true},1/60);
+  assert.ok(dist(before,cat.view())>65);
+  return {gap,after:cat.view()};
+ };
+ const regular=run(opts),explicitDefault=run({...opts,recallGap:null}),indoors=run({...opts,recallGap:44});
+ assert.deepEqual(explicitDefault,regular);
+ assert.ok(regular.gap>=26&&regular.gap<=31,regular.gap);
+ assert.ok(indoors.gap>=40&&indoors.gap<=45,indoors.gap);
+});
