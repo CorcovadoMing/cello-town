@@ -1624,6 +1624,7 @@ function loop(t){
    fish.paint(cx);
    fishSurfaceWake?.paint(cx,at);
    cx.save();cx.clip(waterClip);batchPondPlants.lilies.paint(cx,at);cx.restore();
+   paintGroundTouchGoal(cx,activeGroundTouchGoal());
    // Match the character depth order without giving the case any actor behavior.
    let caseDrawn=!carryPreview.parked;
    // Room actions, movement, follow and seating use the original game state.
@@ -1895,6 +1896,23 @@ function visiblePatioPerchCat(point){
 function dismissPatioPerch(e){
  touchRoute.interrupt();patioCatTapCancel=true;status.textContent='橘白貓準備跳回地面。';e.preventDefault();
 }
+// A walkable ground choice owns a small visual confirmation. Hook it to
+// the path's actual terminal point, not a tap discarded by navigation.
+let groundTouchGoal=null;
+const groundTouchLand=new Path2D();
+groundTouchLand.rect(0,0,W,H);groundTouchLand.addPath(waterClip);
+function activeGroundTouchGoal(){
+ return groundTouchGoal&&path.at(-1)===groundTouchGoal?groundTouchGoal:null;
+}
+function paintGroundTouchGoal(g,goal){
+ if(!goal)return;
+ g.save();
+ // Even a valid point beside the bank must not paint a marker on water.
+ if(goal.x<417&&goal.y>685)g.clip(groundTouchLand,'evenodd');
+ g.beginPath();g.ellipse(goal.x,goal.y,20,10,0,0,2*Math.PI);
+ g.lineWidth=7;g.strokeStyle='rgba(42,35,22,.78)';g.stroke();
+ g.lineWidth=3.5;g.strokeStyle='#f5e5a8';g.stroke();g.restore();
+}
 function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorldPoint=null){
  if(room.active()||!ready||room.inputLocked())return;
  const p=queuedWorldPoint??outdoorTouchPoint(e);
@@ -1977,6 +1995,7 @@ function routeOutdoor(e,touch,queuedMode=null,paintedCatAtDown=false,queuedWorld
  window.__townCancelDistrictForRoute?.();
  cancelRoom();leavePatio(performance.now());stopBench(performance.now());keys.clear();
  path=Math.hypot(player.x-p.x,player.y-p.y)>.05?next:[];
+ groundTouchGoal=e.target===canvas?path.at(-1)??null:null;
  if(!path.length){interrupt();player.locomotionMode='walk';return;}
  player.locomotionMode=chooseMode(null);
  status.textContent=player.locomotionMode==='run'?'你朝新地點跑去。':'你朝新地點走去。';

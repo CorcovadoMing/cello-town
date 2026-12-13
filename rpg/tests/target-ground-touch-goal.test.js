@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const app=fs.readFileSync(new URL('../target-motion.js',import.meta.url),'utf8');
+test('only the terminal point of the still-active accepted ground route can draw an indicator',()=>{
+ const c={Path2D:class{rect(){}addPath(){}},waterClip:{},W:1672,H:941,path:[]};vm.createContext(c);
+ const source=app.slice(app.indexOf('let groundTouchGoal=null;'),app.indexOf('function routeOutdoor('));
+ vm.runInContext(source,c);
+ const first={x:200,y:400},other={x:200,y:400};
+ c.a=first;c.b=other;
+ const update=(p,goal)=>vm.runInContext('path='+p+'; groundTouchGoal='+goal+'; activeGroundTouchGoal()',c);
+ assert.equal(update('[a]','a'),first);
+ assert.equal(update('[b]','a'),null);
+ assert.equal(update('[]','a'),null);
+ assert.equal(update('[a,b]','a'),null);
+ assert.equal(update('[a,b]','b'),other);
+ assert.match(app,/path=.*\n groundTouchGoal=e.target===canvas\?path.at\(-1\)\?\?null:null/);
+ const clip=[];
+ const g={save(){},clip(...x){clip.push(x)},beginPath(){},ellipse(){},stroke(){},restore(){}};
+ c.g=g;
+ vm.runInContext('paintGroundTouchGoal(g,{x:315,y:742})',c);
+ assert.equal(clip[0][1],'evenodd');
+});
