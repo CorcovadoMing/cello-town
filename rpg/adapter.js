@@ -116,11 +116,16 @@ retry.addEventListener('click',e=>{
  if(!q?.room.active){keyboardDistrict=e.detail===0?failed.id:null;say('');window.__routeTownMarker?.(e,failed.id);}
 });
 const markers=[];
-let positionTownMarkers=()=>{};
+let positionTownMarkers=()=>{}, refreshTownMarkerDock=()=>{};
 const markerBoxes=new WeakMap();let markerWrites=0;
 window.__districtMarkerWrites=()=>markerWrites;
 if(window.__townSigns){
  const holder=c.parentElement;if(getComputedStyle(holder).position==='static')holder.style.position='relative';
+ const dock=document.createElement('div');dock.id='town-route-controls';dock.hidden=true;
+ Object.assign(dock.style,{padding:'4px 8px',boxSizing:'border-box',textAlign:'center'});
+ const hud=holder.querySelector('.town-hud'); if(hud)holder.insertBefore(dock,hud);else holder.append(dock);
+ const setDockVisible=()=>{dock.hidden=!markers.some(b=>b.parentElement===dock&&!b.hidden);};
+ refreshTownMarkerDock=setDockVisible;
  for(const [id,x,y] of [['south',593,901]]){
   const b=document.createElement('button');b.type='button';b.className='town-district-sign';b.id='town-sign-'+id;
   b.textContent=id==='west'?'← '+names[id]:names[id]+' ↓';b.setAttribute('aria-label','走向'+names[id]);b.hidden=true;
@@ -132,7 +137,24 @@ if(window.__townSigns){
  positionTownMarkers=()=>{
   const a=c.getBoundingClientRect(),h=holder.getBoundingClientRect();
   for(const b of markers){
-   const min=Math.min(a.width/2,b.offsetWidth/2+8);
+   if(b.hidden)continue;
+   const docked=b.dataset.districtId==='south'&&a.width<480;
+   const parent=docked?dock:holder;
+   if(b.parentElement!==parent){
+    const focused=document.activeElement===b;parent.append(b);setDockVisible();
+    if(focused)b.focus({preventScroll:true});
+   }
+   if(docked){
+    const dims=['dock'],prev=markerBoxes.get(b);
+    if(prev?.[0]!=='dock'){
+     Object.assign(b.style,{position:'relative',left:'auto',top:'auto',transform:'none',minHeight:'44px',
+      maxWidth:'100%',whiteSpace:'normal',overflowWrap:'anywhere',zIndex:'auto'});
+     markerBoxes.set(b,dims);markerWrites+=3;
+    }
+    continue;
+   }
+   const width=b.offsetWidth;
+   const min=Math.min(a.width/2,width/2+8);
    const target=a.width*Number(b.dataset.mapX)/1672;
    const x=Math.min(a.width-min,Math.max(min,target));
    const left=(a.left-h.left-holder.clientLeft+holder.scrollLeft+x)+'px';
@@ -140,7 +162,7 @@ if(window.__townSigns){
      x>target+.5?'translate(-50%,-255%)':'translate(-50%,-220%)';
    const top=(a.top-h.top-holder.clientTop+holder.scrollTop+a.height*Number(b.dataset.mapY)/941)+'px';
    const dims=[left,top,transform],prev=markerBoxes.get(b);
-   if(!prev||dims.some((v,i)=>v!==prev[i])){Object.assign(b.style,{left,top,transform});markerBoxes.set(b,dims);markerWrites+=3;}
+   if(!prev||dims.some((v,i)=>v!==prev[i])){Object.assign(b.style,{position:'absolute',left,top,transform,minHeight:'38px',maxWidth:'none',whiteSpace:'nowrap',overflowWrap:'normal',zIndex:10});markerBoxes.set(b,dims);markerWrites+=3;}
 
   }
  };
@@ -156,6 +178,7 @@ window.__setTownMarkers=on=>{
  const visible=!!on&&!active;
  if(markersOn===visible)return;markersOn=visible;
  for(const b of markers)b.hidden=!visible;
+ refreshTownMarkerDock();
  if(visible)positionTownMarkers();
 };
 
