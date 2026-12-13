@@ -1448,7 +1448,8 @@ function enterPreview(station){
 }
 function exitPreview(){if(celloPerformance)return;if(!previewMode)return;const old=roomSnapshot;release();if(tap&&area.hasPointerCapture(tap.id))area.releasePointerCapture(tap.id);tap=null;previewMode=null;heading=old.heading;avatar.rotation.copy(old.rotation);camera.quaternion.copy(old.cameraQuaternion);animateRoomCamera(old.cameraPosition,old.cameraZoom,true);area.setAttribute('aria-label',mirrorRoom?'3D房間，衣櫃可試穿，全身鏡可換造型，點地板行走':'3D房間，點衣櫃或梳妝台走近更換外觀，點地板行走');document.body.classList.remove('preview-open');delete document.body.dataset.editor;const panel=document.querySelector('aside');panel.removeAttribute('role');panel.removeAttribute('aria-label');panel.removeAttribute('style');panel.hidden=true;$('preview-close').hidden=true;old.focus?.focus({preventScroll:true});roomSnapshot=null;}
 $('cat-watch-access').onclick=()=>approachStation('cat');
-$('cat-view-back').onclick=endCatView;
+function returnFromCatView(){if(!watchingCat)return;endCatView();$('cat-watch-access').focus({preventScroll:true});}
+$('cat-view-back').onclick=returnFromCatView;
 $('wardrobe-open').onclick=()=>approachStation('wardrobe');$('vanity-open').onclick=()=>approachStation(mirrorRoom?'mirror':'vanity');$('preview-close').onclick=exitPreview;
 // One reversible performance state: no practice records, scores or audio capture.
 let performanceAssets=null;
@@ -1706,7 +1707,7 @@ window.addEventListener('pointerdown',e=>{if(!celloPerformance||e.target===perfo
 window.addEventListener('pointerup',e=>{if(performancePointers.delete(e.pointerId)){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
 window.addEventListener('click',e=>{if(celloPerformance&&e.target!==performanceAssets?.back&&e.target.closest?.('.stage,aside')){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&celloPerformance?.phase==='playing'){e.preventDefault();finishPerformance();return;}if(e.key==='Escape'&&watchingCat){e.preventDefault();endCatView();return;}if(!previewMode)return;if(e.key==='Escape'){e.preventDefault();exitPreview();return;}if(previewMode!=='records'&&e.target===area&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();previewYaw+=(e.key==='ArrowLeft'?-1:1)*Math.PI/12;}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&celloPerformance?.phase==='playing'){e.preventDefault();finishPerformance();return;}if(e.key==='Escape'&&watchingCat){e.preventDefault();returnFromCatView();return;}if(!previewMode)return;if(e.key==='Escape'){e.preventDefault();exitPreview();return;}if(previewMode!=='records'&&e.target===area&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();previewYaw+=(e.key==='ArrowLeft'?-1:1)*Math.PI/12;}});
 area.addEventListener('pointerdown',e=>{if(!e.isPrimary){tap=null;return;}if(e.button!==0)return;if(!previewMode&&!watchingCat)release();tap={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:previewYaw};if(previewMode)area.setPointerCapture(e.pointerId);});
 area.addEventListener('pointermove',e=>{if(previewMode&&previewMode!=='records'&&tap?.id===e.pointerId)previewYaw=tap.yaw+(e.clientX-tap.x)*.012;});
 area.addEventListener('pointercancel',()=>tap=null);area.addEventListener('lostpointercapture',()=>tap=null);
